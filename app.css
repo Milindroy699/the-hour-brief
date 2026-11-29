@@ -1685,3 +1685,21 @@ html:is(.qz-playing, .hb-home-open, .hb-onb-open, .hb-deck-open, .hb-hub-open, .
 .dk-inside-row b { font-family: var(--hb-serif); font-size: 1.15rem; font-weight: 600; }
 .dk-inside-row span { margin-left: 8px; font-size: 0.8rem; color: var(--ink-faint); }
 .dk-inside-row p { margin: 6px 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* A story card with a picture (cards.js .dk-has-art): the picture bleeds to the card's top and side edges (cancelling
+   .dk-scroll's padding), the section/count line sits on it as a frosted pill, and the headline rises into its fade. */
+.dk-has-art .dk-art-wrap { margin: -24px -20px 0; }
+.dk-has-art .dk-art-wrap .dk-art { border-radius: 0; aspect-ratio: 4 / 3.1; }
+.dk-has-art .dk-title { position: relative; margin-top: -42px; }
+.dk-kick-pill { position: absolute; top: 14px; left: 14px; z-index: 1; max-width: calc(100% - 28px); margin: 0; padding: 6px 11px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78); color: var(--hb-primary); -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: 0 2px 10px rgba(18, 19, 22, 0.14); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.64rem; }
+:root[data-theme="dark"] .dk-kick-pill { background: rgba(20, 18, 43, 0.62); color: #cdbfff; }
+.dk-has-art .dk-art-credit { top: auto; bottom: 30%; right: 10px; }
+/* Cards only, full screen, wherever Home exists (phones and the apps; owner, 2026-11-29: "the brief section on mobile is
+   only card view and apart from the menu, it can take the entire screen"): no List | Cards pill, no pager row (each card
+   says "Story n of m"), and the card fills the room between the header and the tab bar. Swipe, or the Listen button, as before. */
+html.hb-cardsonly .tab-switch, html.hb-cardsonly .dk-pager { display: none !important; }
+html.hb-cardsonly .dk-hold { padding: 2px 10px 8px; }
+html.hb-cardsonly .dk-head ~ .dk-track { padding-top: 4px; }
+html.hb-cardsonly .dk-face { border-radius: 22px; max-width: none; }

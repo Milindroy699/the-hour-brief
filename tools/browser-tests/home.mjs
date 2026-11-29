@@ -333,7 +333,7 @@ await open({ store: { 'hb-quiz-v1': played2 } });
 await c.ev(`sessionStorage.setItem('hb-view-v1', 'list'); 'ok'`);
 await tab('today'); await c.sleep(500);
 t = await state();
-check('a reader on List this visit: Brief shows the list, not Cards', !t.home && !t.deck && t.lit === 'today', JSON.stringify(t));
+check('cards only on phones (2026-11-29): even a reader who picked List earlier gets the Cards on Brief', !t.home && t.deck && t.lit === 'today', JSON.stringify(t));
 await tab('home'); await c.sleep(300);
 await c.ev(`document.querySelectorAll('.hm-tile')[1].click()`); await c.sleep(1200);
 t = await J(`({ home: HBHome.isOpen(), deck: !!(window.HBCards && HBCards.isOpen()), first: (document.querySelector('.dk-track > .dk-card') || {}).getAttribute?.('aria-label') })`);

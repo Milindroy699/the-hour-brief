@@ -369,9 +369,11 @@
     var headline = h3 ? h3.textContent.trim() : '';
     var b = face('story', 'Story ' + c.n + ' of ' + c.of + ' in ' + c.name);
     b.card.setAttribute('data-id', it.getAttribute('data-story-id'));
-    b.scroll.appendChild(mk('p', 'dk-kick', c.name + ' · Story ' + c.n + ' of ' + c.of));   // now the only place a story names its section, with the header gone
+    var kick = mk('p', 'dk-kick', c.name + ' · Story ' + c.n + ' of ' + c.of);   // now the only place a story names its section, with the header gone
     var art = window.HBStoryArtSrc && window.HBStoryArtSrc(it);       // the list's default picture for this story (mobile.js)
+    if (!art) b.scroll.appendChild(kick);
     if (art) {
+      b.card.classList.add('dk-has-art');
       var im = mk('img', 'dk-art'); im.src = art; im.alt = ''; im.decoding = 'async';
       im.setAttribute('data-art-for', it.getAttribute('data-story-id'));
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
@@ -380,6 +382,10 @@
       var fig = mk('div', 'dk-art-wrap');
       fig.appendChild(im);
       if (info && info.kind !== 'art' && info.credit) fig.appendChild(mk('span', 'dk-art-credit', info.credit.replace(/^Photo: /, '')));
+      // the picture runs to the card's edges and the section rides on it as a frosted pill; the headline starts in its fade
+      // (owner, 2026-11-29: "the image background take up the space left in white ... give it a tablet with slight opaque background")
+      kick.classList.add('dk-kick-pill');
+      fig.appendChild(kick);
       b.scroll.appendChild(fig);
     }
     b.scroll.appendChild(heading('h3', 'dk-title', headline));
@@ -497,6 +503,8 @@
 
   // ---- The deck ----
   function build() {
+    var HCx = window.HBChrome;
+    if (HCx && HCx.homeMode && HCx.homeMode()) document.documentElement.classList.add('hb-cardsonly');   // full screen, no List pill or pager (app.css)
     if (deck) return;
     deck = mk('section', 'hb-deck' + (sda && !reduceMotion ? ' dk-sda' : ''));
     deck.hidden = true;
