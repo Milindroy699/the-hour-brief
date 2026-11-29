@@ -233,7 +233,7 @@
     if (cur) lines.push(cur);
     return lines;
   }
-  function drawCard(res, streak, logo, medal) {
+  function drawCard(res, streak, logo, medal, badges) {
     var W = 1080, H = 1350, PAD = 84;
     var c = document.createElement('canvas');
     c.width = W; c.height = H;
@@ -286,12 +286,26 @@
     }
     // the line
     g.font = '500 64px ' + SERIF; g.fillStyle = '#ffffff';
-    var lines = wrapLines(g, cardMessage(res), W - 2 * PAD).slice(0, 2);
+    var lines = wrapLines(g, cardMessage(res), W - 2 * PAD).slice(0, badges && badges.length ? 1 : 2);   // one line when a badge needs the room
     lines.forEach(function (l, i) { g.fillText(l, PAD, 780 + i * 78); });
     var yy = 780 + lines.length * 78 + 20;
     if (streak >= 2) {
       g.font = '700 44px ' + SANS; g.fillStyle = '#ffd88a';
       g.fillText('🔥 ' + streak + '-day streak', PAD, yy + 30);
+    }
+    // badges earned today (owner, 2026-11-29: "the badge doesn't show in status pic"): their art and names, above the challenge
+    if (badges && badges.length) {
+      var by = Math.max(yy + (streak >= 2 ? 78 : 20), 930);
+      g.font = '700 28px ' + LABEL; g.fillStyle = '#ffd88a';
+      g.fillText(badges.length > 1 ? 'NEW BADGES TODAY' : 'NEW BADGE TODAY', PAD, by);
+      var bx = PAD;
+      badges.slice(0, 3).forEach(function (bd) {
+        if (bd.img) g.drawImage(bd.img, bx, by + 18, 120, 120);
+        g.font = '700 34px ' + SANS; g.fillStyle = '#ffffff';
+        var label = bd.name, lw = g.measureText(label).width;
+        if (badges.length === 1) { g.fillText(label, bx + 140, by + 92); bx += 140 + lw + 40; }
+        else { g.font = '600 24px ' + SANS; g.textAlign = 'center'; g.fillText(label.length > 16 ? label.slice(0, 15) + '…' : label, bx + 60, by + 170); g.textAlign = 'left'; bx += 290; }
+      });
     }
     // the challenge
     g.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(g, PAD, H - 250, W - 2 * PAD, 150, 36); g.fill();
@@ -313,13 +327,23 @@
   function shareScore(res, streak) {
     if (window.HBUse) window.HBUse('quiz_share');
     var text = shareText(res, streak), url = shareUrl(res);
-    Promise.all([cardAssets(), medalImg(tierOf(res))]).then(function (a) { shareCard(res, streak, text, url, a[0], a[1]); });
+    var won = BADGES.filter(function (bd) { var st = load().b || {}; return st[bd.id] === DATE; }).slice(0, 3);
+    var wonP = Promise.all(won.map(function (bd) {
+      return new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { resolve({ name: bd.name, img: img }); };
+        img.onerror = function () { resolve({ name: bd.name, img: null }); };
+        img.src = ART + 'badges/' + (BADGE_ART[bd.id] || 'locked') + '.webp';
+        setTimeout(function () { resolve({ name: bd.name, img: null }); }, 1500);
+      });
+    }));
+    Promise.all([cardAssets(), medalImg(tierOf(res)), wonP]).then(function (a) { shareCard(res, streak, text, url, a[0], a[1], a[2]); });
   }
-  function shareCard(res, streak, text, url, logo, medal) {
+  function shareCard(res, streak, text, url, logo, medal, badges) {
     var Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {};
     var native = Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform();
     var canvas = null;
-    try { canvas = drawCard(res, streak, logo, medal); } catch (e) { /* fall back to text */ }
+    try { canvas = drawCard(res, streak, logo, medal, badges); } catch (e) { /* fall back to text */ }
     if (!canvas) return share(text, url);
     var full = text + '\n' + url;
     if (native && P.Filesystem && P.Share) {
