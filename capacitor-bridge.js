@@ -736,7 +736,14 @@
         var state = res && res.receive;
         pushEvent(state === 'granted' ? 'push_perm_granted' : state === 'denied' ? 'push_perm_denied' : 'push_perm_other');
         if (state === 'granted') {
-          try { P.PushNotifications.register().catch(function () { pushEvent('push_reg_error'); }); } catch (e) { pushEvent('push_reg_error'); }
+          // Android builds before 1.1.5 (11) carry no Firebase config: register() there kills the app at launch
+          // (seen on a phone still on 1.1.4, 2026-11-30). Those builds simply don't register; an update does.
+          var oldAndroid = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android' && P.App && P.App.getInfo)
+            ? P.App.getInfo().then(function (i) { return Number(i && i.build) < 11; }).catch(function () { return true; }) : Promise.resolve(false);
+          return oldAndroid.then(function (skip) {
+            if (skip) { pushEvent('push_skip_old_build'); return; }
+            try { P.PushNotifications.register().catch(function () { pushEvent('push_reg_error'); }); } catch (e) { pushEvent('push_reg_error'); }
+          });
         }
       })
       .catch(function () {});
