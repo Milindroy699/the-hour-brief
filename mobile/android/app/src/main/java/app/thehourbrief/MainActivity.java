@@ -16,7 +16,10 @@ import android.widget.ImageView;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.PluginHandle;
 import com.getcapacitor.WebViewListener;
 import java.lang.reflect.Field;
@@ -50,6 +53,24 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // the branding videos and backgrounds from inside the app (BundledMedia); everything else as before
+        final BundledMedia media = new BundledMedia(getAssets());
+        bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse r = media.serve(request);
+                return r != null ? r : super.shouldInterceptRequest(view, request);
+            }
+        });
+        // requests the site's service worker makes go through this client, not the WebView's
+        try {
+            android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(new android.webkit.ServiceWorkerClient() {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {
+                    return media.serve(request);
+                }
+            });
+        } catch (Throwable t) { Log.w("HourBrief", "media: no service worker client: " + t); }
         if (savedInstanceState == null) {                  // a fresh launch, not a rotation or theme change
             showSplash();
             releasePluginHold();
