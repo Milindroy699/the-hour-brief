@@ -599,3 +599,9 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
   border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 12px 30px rgba(10, 9, 24, 0.3); text-shadow: none; }
 .qz-play.qz-vid .quiz-opts { margin-top: 22px; }
+/* no leftover highlight on an option when a new question appears: on a phone the "hover" sticks to whatever sits under the
+   last tap (the Next button's spot, the third option), so hover styles apply only with a real mouse (owner, 2026-11-29) */
+@media (hover: none) {
+  .quiz-opt:hover:not([aria-disabled="true"]), :root .quiz-opt:hover:not([aria-disabled="true"]) { border-color: rgba(255, 255, 255, 0.22); box-shadow: none; }
+  .qz-play .quiz-opt:focus:not(:focus-visible) { outline: none; }
+}

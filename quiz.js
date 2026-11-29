@@ -563,6 +563,7 @@
     try { fetch('/brand/motion/perfect.mp4').catch(function () { /* it streams instead */ }); } catch (e) { /* ignore */ }
   }
   function showQuestion(i, focus) {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* ignore */ }   // no focus ring carried onto the new options
     warmPerfect(i);
     var q = questions[i];
     root.textContent = '';
