@@ -6,3 +6,7 @@ node_modules
 
 tools/audio/out
 tools/video/out
+
+# local build leftovers
+__pycache__/
+mobile/ios/App/CapApp-SPM/symlinks/
