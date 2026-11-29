@@ -148,6 +148,7 @@
   .tl-h1 { font-family: var(--hb-serif); font-weight: 400; font-size: 2.3rem; line-height: 1.15; letter-spacing: -0.015em; margin: 12px 0 8px; color: var(--ink); }
   .tl-lede { font-size: 0.98rem; line-height: 1.6; color: var(--ink-soft); margin: 0 0 16px; text-wrap: pretty; }
   .tl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tl-chips[hidden] { display: none; }   /* "5 pillars · 34 sources · Updated": dropped (owner, 2026-11-29) */
   .tl-chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
     background: var(--tl-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
@@ -281,6 +282,8 @@
   .tl-card-foot span { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
   .tl-card-foot .tl-ic { font-size: 16px; }
   .tl-card-foot .tl-right { margin-left: auto; color: var(--ink-faint); }
+  .tl-status { display: inline-flex; align-items: center; gap: 10px; }
+  .tl-status .tl-views { display: inline-flex; align-items: center; gap: 5px; }
 
   .tl-next { text-align: center; padding: 34px 0 6px; }
   .tl-next-ic { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--tl-glass); box-shadow: var(--tl-rim); color: var(--hb-primary-2); font-size: 20px; }
@@ -705,8 +708,6 @@
         : 'From ' + (listNames(creatorsOf([b])) || 'tracked creators');
       return '<a class="tl-card tl-glass" href="#a=' + encodeURIComponent(b.id) + '">' +
         '<div class="tl-card-tags">' +
-          (b.id === newestId ? '<span class="tl-tag tl-tag--primary"><span class="tl-dot"></span>Latest</span>' : '') +
-          (hot[b.id] ? '<span class="tl-tag tl-tag--hot">' + hot[b.id] + '</span>' : '') +
           '<span class="tl-tag">' + minRead(b.body) + ' min read</span>' +
           '<span class="tl-tag">' + esc(plural((b.sources || []).length, 'source')) + '</span>' +
         '</div>' +
@@ -716,7 +717,12 @@
         '<div class="tl-card-foot">' +
           (b.stats.likes ? '<span>' + ic('heart') + b.stats.likes + '</span>' : '<span>' + ic('heart') + '</span>') +
           (b.stats.comments ? '<span>' + ic('chat') + b.stats.comments + '</span>' : '') +
-          (b.stats.views >= VIEWS_MIN ? '<span class="tl-right">' + ic('eye') + b.stats.views + '</span>' : '') +
+          // status on the right of the reactions (owner, 2026-11-29): Trending / Most read, else Latest; views beside it from 50 up
+          '<span class="tl-right tl-status">' +
+            (b.stats.views >= VIEWS_MIN ? '<span class="tl-views">' + ic('eye') + b.stats.views + '</span>' : '') +
+            (hot[b.id] ? '<span class="tl-tag tl-tag--hot">' + hot[b.id] + '</span>'
+              : b.id === newestId ? '<span class="tl-tag tl-tag--primary"><span class="tl-dot"></span>Latest</span>' : '') +
+          '</span>' +
         '</div>' +
       '</a>';
     }).join('');
