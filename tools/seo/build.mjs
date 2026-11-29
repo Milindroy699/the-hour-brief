@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { TODAY, todayPage, footerLinks, FOOTER_MARK } from './today.mjs';
 
 const require = createRequire(import.meta.url);
 const { CANON, text, clip, laneSection } = require('../../api/_edition.js');
@@ -198,11 +199,12 @@ export function stampHead(html, lines) {
 export const noindex = (html) => /<meta name="robots"/.test(html) ? html : html.replace(/<head>\s*\n?/, (m) => `${m}<meta name="robots" content="noindex, nofollow">\n`);
 
 // ---- site files ----
-export function sitemap(editions, { times = {}, now = new Date(), learn = [] } = {}) {
+export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '' } = {}) {
   const twoDays = now.getTime() - 2 * 864e5;
   const newest = editions.length ? published(editions[editions.length - 1].date, times) : now.toISOString();
   const url = (loc, lastmod, extra = '') => `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
   const rows = [url(CANON + '/', newest), url(CANON + '/archive/', newest)];
+  if (today) for (const p of TODAY) rows.push(url(`${CANON}/today/${p.slug}.html`, newest));   // the daily-query pages, fresh every morning
   for (const ed of [...editions].reverse()) {
     const at = published(ed.date, times);
     const news = Date.parse(at) >= twoDays ? `<news:news><news:publication><news:name>${xml(SITE.name)}</news:name><news:language>en</news:language></news:publication><news:publication_date>${at}</news:publication_date><news:title>${xml(clip(`${SITE.name}, ${shortDate(ed.date)}: ${ed.lead}`, 110))}</news:title></news:news>` : '';
@@ -324,7 +326,8 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   try { index = JSON.parse(read('editions.json')).editions || []; } catch { log('seo: editions.json unreadable; using archive/ only'); }
   const heads = Object.fromEntries(index.map((e) => [e.date, e]));
   const editions = [], full = [];
-  let latest = null, done = 0, skipped = 0;
+  let latest = null, latestHtml = '', done = 0, skipped = 0;
+  const withLinks = (h) => (h.includes(FOOTER_MARK) || !h.includes('</footer>') ? h : h.replace('</footer>', footerLinks() + '\n</footer>'));
 
   const files = fs.readdirSync(path.join(root, 'archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f)).sort();
   for (const f of files) {
@@ -332,7 +335,8 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
     try {
       const html = read(rel), ed = readEdition(html);
       if (ed.date !== f.slice(0, 10) || !ed.lanes.length) { skipped++; log(`seo: skipped ${rel} (no edition date or stories found)`); continue; }
-      write(rel, stampHead(html, editionHead(ed, { times })));
+      write(rel, withLinks(stampHead(html, editionHead(ed, { times }))));
+      latestHtml = html;
       const h = heads[ed.date] || {};
       editions.push({ date: ed.date, number: ed.number, lead: ed.lanes[0].stories[0].headline, ai: h.headline_ai, biz: h.headline_biz, mkt: h.headline_mkt });
       full.push(ed); latest = ed; done++;
@@ -340,8 +344,8 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   }
   try {
     const html = read('index.html'), ed = readEdition(html);
-    write('index.html', stampHead(html, homeHead()));
-    if (ed.date && ed.lanes.length && (!latest || ed.date >= latest.date)) latest = ed;
+    write('index.html', withLinks(stampHead(html, homeHead())));
+    if (ed.date && ed.lanes.length && (!latest || ed.date >= latest.date)) { latest = ed; latestHtml = html; }
     done++;
   } catch (e) { log(`seo: skipped index.html: ${e.message}`); }
   try { write('corrections.html', correctionsPage(read('about.html'), full)); } catch (e) { log(`seo: corrections log not rebuilt: ${e.message}`); }
@@ -349,9 +353,14 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
     try { const html = read(rel); if (html) { write(rel, stampHead(html, pageHead(html, rel))); done++; } } catch (e) { log(`seo: skipped ${rel}: ${e.message}`); }
   }
   for (const rel of NOINDEX) { const html = read(rel); if (html) write(rel, noindex(html)); }
+  // the "today" pages, from the latest edition (tools/seo/today.mjs)
+  if (latest && latestHtml) {
+    const recent = [...editions].reverse().filter((e) => e.date !== latest.date).slice(0, 7);
+    for (const p of TODAY) { try { write(`today/${p.slug}.html`, todayPage(p, latest, latestHtml, recent)); } catch (e) { log(`seo: today/${p.slug} not written: ${e.message}`); } }
+  }
   let learn = [];
   try { learn = JSON.parse(read('learn/index.json') || '[]'); } catch (e) { log(`seo: learn/index.json unreadable: ${e.message}`); }
-  write('sitemap.xml', sitemap(editions, { times, now, learn }));
+  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '' }));
   write('robots.txt', robots());
   write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
@@ -366,7 +375,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (i > 0) {
       root = path.resolve(process.argv[i + 1]);
       fs.mkdirSync(path.join(root, 'archive'), { recursive: true });
-      fs.mkdirSync(path.join(root, 'learn'), { recursive: true });
+      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true });
       for (const f of ['index.html', 'feed.xml', 'editions.json', 'learn/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
       for (const f of fs.readdirSync(path.join(repo, 'archive'))) fs.copyFileSync(path.join(repo, 'archive', f), path.join(root, 'archive', f));
     } else if (!process.env.VERCEL) {

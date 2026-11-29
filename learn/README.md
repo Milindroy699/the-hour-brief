@@ -64,6 +64,11 @@ Choosing the query (you cannot see search volumes, so use judgement):
 - Never repeat a `keyword` already in `learn/index.json`; to cover a topic again, update the old article (set `updated`) instead of writing a near-copy.
 - Take evergreen topics from `learn/backlog.json` (oldest first) and remove the one you used.
 
+## Linking (internal links are how new pages get found and ranked)
+- In the body, link 1-3 times to the most relevant fixed pages: `/today/sensex-nifty-today.html` (markets), `/today/ai-news-today.html`
+  (AI), `/today/business-news-india-today.html` (business), `/today/news-today-india.html` (current affairs, GD/interview prep).
+- Link one earlier Learn article on a related topic when one exists (`learn/index.json`), with descriptive anchor text, never "click here".
+
 ## Rules
 - Every fact comes from a source you list (the editions' own linked sources, Voices sources, or official pages). No invented numbers or quotes. Not investment advice: never tell readers to buy or sell.
 - Write for a smart reader in a hurry, not for a crawler: a real point of view, concrete examples and Indian context (₹, Indian companies) where relevant. No keyword stuffing, no filler intros.
