@@ -444,7 +444,7 @@
       var bgv = play.querySelector('.qz-bgv');
       if (bgv && bgv.src && bgv.paused) { var pp = bgv.play(); if (pp && pp.catch) pp.catch(function () { /* poster */ }); }
       document.documentElement.classList.add('qz-playing');
-      if (window.HBScreenColor) window.HBScreenColor('quiz', { top: '#301556', back: '#0f0f26', dark: true });   // the strips above and below match the loop's own edges under its scrim (no black bands; owner, 2026-11-29)
+      if (window.HBScreenColor) window.HBScreenColor('quiz', { top: '#301556', back: '#1a1236', dark: true });   // the strips above and below match the loop's own edges under its scrim (no black bands; owner, 2026-11-29)
     }
     if (at === 'result') showResult(saved, true, false, true);
     else if (at && typeof at === 'object' && at.answer >= 0 && picks.length > at.answer) showAnswer(at.answer, picks[at.answer], picks[at.answer] === questions[at.answer].answer);
