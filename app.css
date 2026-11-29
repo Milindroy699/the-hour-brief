@@ -1757,3 +1757,10 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
    (owner, 2026-11-29). The video overhangs the edge a little and the card's fill takes the sky's colour. */
 .hm-weekcard.hm-hasvid { background: #b7a9b4; border: 0; }
 .hm-weekcard.hm-hasvid .hm-vidwrap { inset: -2px; }
+
+/* Saved stories: Open (arrow) and Remove (bin) icons beside each story */
+.rd-saved-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+.rd-saved-acts .rd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 12px; border-radius: 999px; text-decoration: none; }
+.rd-saved-acts .rd-btn svg { width: 18px; height: 18px; flex: none; }
+.rd-saved-acts .rd-open { background: var(--hb-primary, #5e43f3); color: #fff; font-weight: 600; font-size: 0.85rem; }
+.rd-saved-acts .rd-remove { padding: 0; width: 40px; }

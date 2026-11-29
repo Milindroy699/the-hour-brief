@@ -757,7 +757,15 @@
         a.href = '/archive/' + x.d + '.html#' + x.id;
         left.appendChild(a);
         left.appendChild(mk('small', '', prettyDate(x.d)));
-        var rm = mk('button', 'rd-btn rd-remove', 'Remove');
+        // Open and Remove side by side, as icons (owner, 2026-11-29: "there should be both open and remove option")
+        var acts = mk('div', 'rd-saved-acts');
+        var op = mk('a', 'rd-btn rd-open');
+        op.href = a.href;
+        op.setAttribute('aria-label', 'Open ' + (x.h || 'story'));
+        op.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Open</span>';
+        acts.appendChild(op);
+        var rm = mk('button', 'rd-btn rd-remove');
+        rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
         rm.type = 'button';
         rm.setAttribute('aria-label', 'Remove ' + (x.h || 'story') + ' from saved');
         rm.addEventListener('click', function () {
@@ -766,8 +774,9 @@
           refreshSaved();
           if (!ul.children.length) { ul.remove(); body.appendChild(mk('p', '', empty)); }
         });
+        acts.appendChild(rm);
         li.appendChild(left);
-        li.appendChild(rm);
+        li.appendChild(acts);
         ul.appendChild(li);
       });
       body.appendChild(ul);
