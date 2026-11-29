@@ -240,10 +240,35 @@ async function make(date, outDir) {
   const arts = [];
   let coverArt = null;
   const local = arg('--art-dir');                // testing: ready-made pictures art-1..5.jpg instead of the model
+  // The day's story pictures (tools/social/story-art.mjs, made when the edition publishes) are reused for the same five
+  // stories, so the carousel doesn't spend the daily free image allowance on them a second time (2026-11-29: the allowance
+  // ran out). Anything missing there is made here as before.
+  const shared = local ? null : await fetch(`${PUBLIC}/social/art/${ed.date}/index.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   for (const [k, s] of five.entries()) {
+    const sh = shared && shared.stories && shared.stories[s.id];
+    if (sh && sh.f) {
+      const got = await fetch(`${PUBLIC}/social/art/${ed.date}/${sh.f}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+      if (got) {
+        const buf = Buffer.from(got), uri = `data:image/jpeg;base64,${buf.toString('base64')}`;
+        if (sh.kind === 'person' || sh.kind === 'brand') {
+          fs.writeFileSync(path.join(dir, `photo-${k + 1}.jpg`), buf);
+          s.photo = { who: sh.who, credit: sh.credit, license: '', page: sh.page || null };
+          arts.push(uri);
+          console.log(`photo ${k + 1}: ${sh.who} (shared)`);
+          if (k > 0) continue;                    // the cover keeps an illustration (the style test), as below
+        } else {
+          fs.writeFileSync(path.join(dir, `art-${k + 1}.jpg`), buf);
+          s.subject = sh.idea || '(the story picture)';
+          if (k === 0) coverArt = uri;
+          arts.push(uri);
+          console.log(`art ${k + 1}: shared`);
+          continue;
+        }
+      }
+    }
     // a real photo of the person the story is about, when Wikimedia Commons has a freely licensed one (photo.mjs)
     const forced = (arg('--photo-test') || '').split(':');            // testing: --photo-test 2:"Sundar Pichai"
-    if ((!local || forced[0] === String(k + 1)) && !arg('--no-photos')) {
+    if (!s.photo && (!local || forced[0] === String(k + 1)) && !arg('--no-photos')) {
       try {
         const who = forced[0] === String(k + 1) ? forced.slice(1).join(':') : local ? null : await entityFor(s);
         const p = who ? await freePhoto(who) : null;

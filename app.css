@@ -1745,3 +1745,8 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 .hm-bn-img img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
 .hm-bn-credit { position: absolute; left: 12px; top: 12px; max-width: 70%; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.9); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm-bn-box.has-img .hm-bn-x { z-index: 2; background: rgba(0, 0, 0, 0.4); }
+/* the zoomed illustrations (.is-art, scale 1.18 about 50% 45%) show only their middle; their own fade must end inside the
+   part that shows (about 91% down), or the picture meets the text in a hard line (owner, 2026-11-29) */
+.dk-art-wrap .dk-art.is-art { -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 89%); mask-image: linear-gradient(180deg, #000 48%, transparent 89%); }
+.hm-lead .hm-art.is-art { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 89%); mask-image: linear-gradient(180deg, #000 50%, transparent 89%); }
+.hm-story .hm-art.is-art { -webkit-mask-image: linear-gradient(180deg, #000 46%, transparent 89%); mask-image: linear-gradient(180deg, #000 46%, transparent 89%); }

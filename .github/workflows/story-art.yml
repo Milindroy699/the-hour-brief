@@ -19,6 +19,9 @@ on:
         description: Make them again even if this date is done
         type: boolean
         default: false
+      restore_skip:
+        description: Story ids NOT to restore from earlier files (e.g. a photo whose credit is unknown), comma-separated
+        default: ''
       word_only:
         description: Only add the picture for the day's "Before the news" word to a day already made
         type: boolean
@@ -70,6 +73,8 @@ jobs:
           if [ "$FORCE" != "true" ] && curl -fsS "$base/social/art/$d/index.json" -o /dev/null; then echo "pictures for $d already made"; echo "done=1" >> "$GITHUB_OUTPUT"; fi
       - name: Make the pictures
         if: steps.which.outputs.done != '1'
+        env:
+          RESTORE_SKIP: ${{ inputs.restore_skip }}
         run: node tools/social/story-art.mjs --date "${{ steps.which.outputs.date }}" --out out/art ${{ inputs.word_only && '--word-only' || '' }}
       - name: Put them on R2 (pictures first, the index last)
         if: steps.which.outputs.done != '1'

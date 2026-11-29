@@ -3,6 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- First thing on the page: its background, so the moment between two pages in the app never shows the app's dark frame (a black flash on iPhone switching to and from Voices, owner 2026-11-21). -->
+<script>
+// The phone themes: the same rules as index.html's head (Dawn by day, Midnight at night, Newsprint/Markets once unlocked).
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (window.HB_NO_HOME || (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches))) return;
+    var s = localStorage.getItem('hb-skin-v1') || 'auto', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
+    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
+    document.documentElement.setAttribute('data-skin', s);
+    document.documentElement.setAttribute('data-theme', s === 'midnight' || s === 'markets' ? 'dark' : 'light');
+  } catch (e) { /* the phone's own light/dark setting applies */ }
+})();
+</script>
+<style>html{background:#faf9fd}@media (prefers-color-scheme:dark){html{background:#121316}}html[data-skin=dawn]{background:#faf7f4}html[data-skin=midnight]{background:#0e0c20}html[data-skin=newsprint]{background:#f3ede1}html[data-skin=markets]{background:#0b1c17}</style>
 <script>/* Safari's app banner: "Open" takes an app user to this exact page in the app (app-argument), not just the app's home */document.write('<meta name="apple-itunes-app" content="app-id=6817195056, app-argument=' + location.href.replace(/["<>]/g, encodeURIComponent) + '">');</script>
 <noscript><meta name="apple-itunes-app" content="app-id=6817195056"></noscript>
 <title>What actually mattered this week — The Hour Brief</title>
@@ -133,7 +148,12 @@
       var li = el('li');
       li.appendChild(el('p', 'lane', (LANE[it.lane] || '') + (it.date ? ' · ' + new Date(it.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : '')));
       var h = el('h2'), a = el('a', '', it.headline || '');
-      var href = it.date && it.storyId ? '/s/' + it.date + '/' + encodeURIComponent(it.storyId) + '?src=week-page' : (it.date ? '/e/' + it.date : '/');
+      // In the app, straight to the story in its edition: the /s/ link is the share landing (a moment of "get the app" for
+      // people arriving from social media), which in the app showed the store pitch before the story (owner, 2026-11-29).
+      var inApp = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+      var href = it.date && it.storyId
+        ? (inApp ? '/archive/' + it.date + '.html#' + encodeURIComponent(it.storyId) : '/s/' + it.date + '/' + encodeURIComponent(it.storyId) + '?src=week-page')
+        : (it.date ? (inApp ? '/archive/' + it.date + '.html' : '/e/' + it.date) : '/');
       a.href = href; h.appendChild(a); li.appendChild(h);
       if (it.why) li.appendChild(el('p', 'why', it.why));
       var m = el('a', 'more', 'Read the story →'); m.href = href; li.appendChild(m);

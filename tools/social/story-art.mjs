@@ -37,6 +37,18 @@ async function main() {
   const dir = path.join(outRoot, ed.date);
   fs.mkdirSync(dir, { recursive: true });
   const index = { v: 1, date: ed.date, style, stories: {}, madeAt: new Date().toISOString() };
+  // What is already published for this day: a story whose new picture can't be made (the daily free image allowance used
+  // up, a model error) keeps its old one, and a day is never republished with fewer pictures (2026-11-29: a rerun over the
+  // allowance published an empty list and the cards fell back to the defaults).
+  const PUB = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
+  const prev = await fetch(`${PUB}/social/art/${ed.date}/index.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const skip = (process.env.RESTORE_SKIP || '').split(',').filter(Boolean);
+  async function keepOld(id) {
+    if (prev && prev.stories && prev.stories[id]) return prev.stories[id];
+    if (skip.includes(id)) return null;
+    const ok = await fetch(`${PUB}/social/art/${ed.date}/${id}.jpg`, { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+    return ok ? { f: `${id}.jpg`, kind: 'art', restored: true } : null;     // the picture is still there from an earlier run
+  }
   // "Before the news": a free photo of the day's word (owner, 2026-11-29: "an image from open source for Kintsugi and each
   // day's word"), from its Wikipedia article on Wikimedia Commons, credited; none if there is no free one.
   const html = fs.readFileSync(file, 'utf8');
@@ -57,9 +69,9 @@ async function main() {
     return null;
   }
   if (process.argv.includes('--word-only')) {        // add the word's picture to a day already made
-    const pub = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
-    const old = await fetch(`${pub}/social/art/${ed.date}/index.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const out = old || index;
+    const out = prev || index;
+    out.stories = out.stories || {};
+    for (const l of ed.lanes) for (const st of l.stories) if (!out.stories[st.id]) { const k = await keepOld(st.id); if (k) out.stories[st.id] = k; }
     out.word = await wordPicture();
     fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify(out, null, 1));
     return;
@@ -90,7 +102,12 @@ async function main() {
         used.push(idea);
         let buf = null;
         for (let t = 0; !buf && t < 3; t++) { try { buf = await generate(`${idea}. ${STYLES[style]} ${GUARD}`, 'klein'); } catch (e) { console.warn(`${s.id} art: ${e.message}`); } }
-        if (!buf) { console.warn(`${s.id}: no picture, the app keeps its default`); continue; }
+        if (!buf) {
+          const old = await keepOld(s.id);
+          if (old) { index.stories[s.id] = old; console.warn(`${s.id}: no new picture, kept the earlier one`); }
+          else console.warn(`${s.id}: no picture, the app keeps its default`);
+          continue;
+        }
         toJpeg(buf, f, true);
         entry = { f: path.basename(f), kind: 'art', idea };
       }
