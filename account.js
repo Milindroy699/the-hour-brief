@@ -131,7 +131,13 @@
     }).then(function (r) {
       if (!r.ok) { status((r.d && r.d.error) || 'Could not sign in. Please try again.', true); return; }
       done(finishSignIn(r, provider === 'apple' ? 'signin_apple' : 'signin_google'), r.d.account);
-    }).catch(function () { status('Sign-in was cancelled.', true); });
+    }).catch(function (e) {
+      // A real tap on "back" is a cancel; anything else (e.g. Android's "no credentials" when the app's signing
+      // fingerprint isn't in Firebase) says so, so the reader isn't told they cancelled when they didn't.
+      var m = String((e && (e.message || e.code)) || '');
+      var cancelled = /cancel/i.test(m) && !/no credential|developer|10:/i.test(m);
+      status(cancelled ? 'Sign-in was cancelled.' : 'Google sign-in isn’t available right now. Please use your phone number.' + (m ? ' (' + m.slice(0, 80) + ')' : ''), true);
+    });
   }
   // Builds the sign-in panel into `host`; onDone(changed, account) after success, onSkip() for "stay anonymous"
   function signInPanel(host, opts) {
