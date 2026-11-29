@@ -1753,3 +1753,7 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 /* the website on a wide screen: the week's card sits in the reading column like everything else, not edge to edge
    (owner, 2026-11-29: "for web, this is looking awkward") */
 @media (min-width: 641px) { .hb-week { max-width: 860px; margin-left: auto; margin-right: auto; } }
+/* the week card's moving sky: the card's own dark fill showed as a thin dark rim round the rounded edge on iPhone
+   (owner, 2026-11-29). The video overhangs the edge a little and the card's fill takes the sky's colour. */
+.hm-weekcard.hm-hasvid { background: #b7a9b4; border: 0; }
+.hm-weekcard.hm-hasvid .hm-vidwrap { inset: -2px; }
