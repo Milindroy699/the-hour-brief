@@ -1764,3 +1764,8 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 .rd-saved-acts .rd-btn svg { width: 18px; height: 18px; flex: none; }
 .rd-saved-acts .rd-open { background: var(--hb-primary, #5e43f3); color: #fff; font-weight: 600; font-size: 0.85rem; }
 .rd-saved-acts .rd-remove { padding: 0; width: 40px; }
+
+/* the section pill on a story's picture: solid enough to read without a blur (Android's WebView blurred the pill's own
+   text with backdrop-filter; owner, 2026-11-29) */
+.dk-kick-pill { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.94); color: #4a32d4; }
+:root[data-theme="dark"] .dk-kick-pill { background: rgba(20, 18, 43, 0.9); color: #d9d0ff; }

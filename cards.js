@@ -880,6 +880,12 @@
   }
 
   // Move to a card (smooth or instant), then make sure it arrived exactly.
+  // Back from the lock screen or another app (Android, owner 2026-11-29: another section's text over the card): the WebView can
+  // resume with the sticky stack mid-paint, so re-seat the current card and redraw the stack once the page is visible again.
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !track || !cards.length) return;
+    setTimeout(function () { try { goTo(idx, false); track.style.visibility = 'hidden'; void track.offsetWidth; track.style.visibility = ''; } catch (e) { /* ignore */ } }, 60);
+  });
   function goTo(i, smooth) {
     if (!track || !cards.length) return;
     i = Math.max(0, Math.min(cards.length - 1, i));
