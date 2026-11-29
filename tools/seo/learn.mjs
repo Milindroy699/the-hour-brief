@@ -18,7 +18,7 @@ const SRC = path.join(ROOT, 'learn/src'), OUT = path.join(ROOT, 'learn');
 const CANON = 'https://the-hour-brief.vercel.app';
 const APP = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
 export const TOPICS = {
-  explainer: 'News explained', markets: 'Markets & money', finance: 'Personal finance', ai: 'AI & technology',
+  explainer: 'News explained', interview: 'Interview & exam prep', markets: 'Markets & money', finance: 'Personal finance', ai: 'AI & technology',
   product: 'Product & business', voices: 'Big ideas', weekly: 'The week in review',
 };
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -36,6 +36,7 @@ export function check(a, file = '') {
   need('type', TOPICS[a.type], `must be one of ${Object.keys(TOPICS).join(', ')}`);
   need('title', a.title && a.title.length >= 20 && a.title.length <= 70, 'must be 20-70 characters');
   need('description', a.description && a.description.length >= 70 && a.description.length <= 160, 'must be 70-160 characters');
+  need('audience', !a.audience || CTAS[a.audience], `must be one of ${Object.keys(CTAS).join(', ')}`);
   need('keyword', a.keyword && a.keyword.length <= 80, 'is required');
   need('date', /^\d{4}-\d{2}-\d{2}$/.test(a.date || ''), 'must be YYYY-MM-DD');
   need('answer', a.answer && a.answer.length >= 120 && a.answer.length <= 600, 'must be 120-600 characters (the direct answer)');
@@ -52,7 +53,7 @@ function page(a, all) {
     .concat(all.filter((x) => x.slug !== a.slug && x.type !== a.type).slice(0, 3)).slice(0, 4);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, datePublished: a.date, dateModified: updated,
-      mainEntityOfPage: url, image: `${CANON}/og-image.png`, keywords: [a.keyword, ...(a.tags || [])].join(', '), articleSection: TOPICS[a.type],
+      mainEntityOfPage: url, image: `${CANON}/og-image.png`, keywords: [a.keyword, ...(a.tags || [])].join(', '), audience: a.audience ? { '@type': 'Audience', audienceType: { mba: 'MBA aspirants', gmat: 'GMAT and GRE applicants', jobs: 'job seekers and students', pro: 'working professionals', investor: 'retail investors' }[a.audience] } : undefined, articleSection: TOPICS[a.type],
       author: { '@type': 'Organization', name: 'The Hour Brief', url: CANON }, publisher: { '@type': 'Organization', name: 'The Hour Brief', logo: { '@type': 'ImageObject', url: `${CANON}/brand/logo-256.png` } },
       citation: (a.sources || []).map((s) => s.url), speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.ln-answer'] } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: (a.faq || []).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -80,13 +81,23 @@ ${brief ? `<aside class="ln-box"><b>In The Hour Brief</b><ul>${brief}</ul></asid
 <ol class="ln-src">${(a.sources || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>${s.publisher ? ` · ${esc(s.publisher)}` : ''}</li>`).join('')}</ol>
 <p class="ln-note">Written by The Hour Brief's AI editor from the sources above and checked against them; not investment advice. Spotted an error? <a href="/contact.html">Tell us</a>.</p>
 </article>
-${cta()}
+${cta(a.audience)}
 ${related.length ? `<section class="ln-more"><h2>Keep learning</h2><ul>${related.map((r) => `<li><a href="/learn/${r.slug}.html">${esc(r.title)}</a><span>${esc(TOPICS[r.type])}</span></li>`).join('')}</ul></section>` : ''}`,
   });
 }
 
-function cta() {
-  return `<section class="ln-cta"><b>Get smarter in ten minutes a day</b><p>The Hour Brief: the AI, business and Indian market news that actually mattered, every morning by 7 AM. Read it, listen to it, then take the 5-question quiz.</p>
+// The call to action, written for the article's reader (owner, 2026-11-29: MBA and exam aspirants, interview prep, working
+// professionals; "content promoting the hour brief would be a strong segue")
+const CTAS = {
+  mba: ['Walk into your GD and interview with today’s news in your head', 'MBA panels ask about what happened this week. The Hour Brief gives you the business, economy and tech stories that matter, each with the takeaway to quote, in ten minutes every morning by 7 AM. Then five quiz questions to make it stick.'],
+  gmat: ['Sound like you read the FT, in ten minutes a day', 'Admissions interviews expect a view on global business and tech. The Hour Brief gives you the stories and the implication of each, every morning by 7 AM, plus a quick quiz.'],
+  jobs: ['Bring real, current examples to your interviews', 'Interviewers love candidates who know what’s happening. The Hour Brief: the AI, product, business and market stories that mattered, every morning by 7 AM, with a 5-question quiz to keep you sharp.'],
+  pro: ['Build product sense, ten minutes at a time', 'The Hour Brief: the news that mattered with the “so what” spelled out, plus the best long-form thinking from top voices, every morning by 7 AM. Read it or listen on the way to work.'],
+  investor: ['Know why the market moved, before your coffee', 'The Hour Brief: what moved Sensex and Nifty and why, plus the AI and business stories behind it, in plain words every morning by 7 AM. Not advice, just clarity.'],
+};
+function cta(audience) {
+  const c = CTAS[audience] || ['Get smarter in ten minutes a day', 'The Hour Brief: the AI, business and Indian market news that actually mattered, every morning by 7 AM. Read it, listen to it, then take the 5-question quiz.'];
+  return `<section class="ln-cta"><b>${esc(c[0])}</b><p>${esc(c[1])}</p>
 <div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="${APP.ios}" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="${APP.android}" target="_blank" rel="noopener">Android app</a></div></section>`;
 }
 

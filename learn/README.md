@@ -12,7 +12,8 @@ the rendered HTML, `learn/index.html` and `learn/index.json`. `node tools/seo/le
 ```json
 {
   "slug": "what-rbi-repo-rate-cut-means-for-your-emi",
-  "type": "explainer | markets | finance | ai | product | voices | weekly",
+  "type": "explainer | interview | markets | finance | ai | product | voices | weekly",
+  "audience": "mba | gmat | jobs | pro | investor (who this is for, see above)",
   "keyword": "the main search query this answers, as people type it (e.g. \"rbi repo rate cut emi impact\")",
   "tags": ["2-5 related queries"],
   "title": "20-70 chars, the query's words near the front, and a reason to click",
@@ -30,16 +31,32 @@ the rendered HTML, `learn/index.html` and `learn/index.json`. `node tools/seo/le
 In `paras` only `**bold**` and `[text](url)` are allowed. Use 3-7 sections, 900-1,500 words in all, and 4-6 FAQs. Link at least
 one story from an edition or a Voices piece in `brief` whenever there is one on the topic; that is how readers reach the app.
 
+## Who it's for (owner, 2026-11-29): write every article for ONE of these readers, and say so in `audience`
+| `audience` | Who | What they search | Why The Hour Brief helps them |
+|---|---|---|---|
+| `mba` | CAT / XAT / SNAP / NMAT takers and MBA aspirants heading into GD, WAT and PI rounds | "GD topics 2026", "current affairs for MBA interview", "WAT topics with answers", "PI questions on <news topic>" | 10 minutes a day keeps them interview-ready on business, economy and tech news, with a take for each story |
+| `gmat` | GMAT / GRE takers applying to MBA and master's programmes in India and abroad | "MBA interview current affairs", "why MBA essay examples", "business news for MBA applicants" | the global business and tech context interviewers expect, daily |
+| `jobs` | students and freshers preparing for job interviews: product, consulting, analyst, STEM and tech roles; campus placements | "product manager interview questions", "guesstimate questions with answers", "case interview examples", "tech interview current affairs" | real, current examples to use in answers; the quiz keeps them sharp |
+| `pro` | working professionals who want to stay current and build product sense and first-principles thinking | "<concept> explained", "first principles thinking examples", "<company> strategy explained" | the day's news with the implication spelled out, plus Voices' best long-form thinking |
+| `investor` | everyday Indian investors | "why is Sensex falling today", "<company> results explained", "SIP vs lump sum" | what moved the market and why, in plain words (never advice) |
+
+Formats that work for these readers (use them often, alongside the weekday plan below):
+- **"GD topics this week"** (`mba`): 5 topics from the week's editions, each with background, 3 points for, 3 against, a strong opening line and a data point to quote. Sunday is a good day for it (it can replace the weekly roundup on alternate Sundays).
+- **"Current affairs for interviews"** (`mba`, `gmat`, `jobs`): the month's or week's stories an interviewer may ask about, each with a likely question and how to answer it.
+- **Interview question banks** (`jobs`): product sense, guesstimates, metrics and case questions built on a real company from the editions, with a worked answer.
+- **First principles / product teardown** (`pro`): one company move from the news, broken down: the problem, the options, why they chose this, what it teaches.
+Every article ends by showing that reader how the app fits their routine (the rendered page adds a call to action written for their `audience`; in the body, one natural line is enough, never a sales pitch).
+
 ## What to write: one a day, by IST weekday
 | Day | type | What |
 |---|---|---|
 | Mon | `explainer` | The biggest India business or tech story in today's edition, explained: what happened, why, what it means for you, what to watch next. |
-| Tue | `product` | Evergreen product management or business guide (backlog below), tied to a recent story or Voices piece. |
+| Tue | `product` | Interview prep or product thinking: a PM / case / guesstimate question bank on a real company from the editions (`jobs`), or an evergreen product guide from the backlog (`pro`). |
 | Wed | `markets` | India markets and the economy: today's market story explained (Sensex, Nifty, RBI, GDP, inflation, IPOs, results) for an ordinary investor. |
 | Thu | `ai` | AI and technology: a concept people are searching for right now, explained with this week's news (agents, a new model, a breach, chips). |
 | Fri | `voices` | The week's strongest Voices roundup turned into a standalone long read for people searching the idea (link the Voices piece). |
 | Sat | `finance` | Evergreen personal finance for India (backlog below), with current numbers from the editions where they apply. |
-| Sun | `weekly` | "This week in India business and tech": the five stories that mattered (from Sunday's recap), each with what it means. |
+| Sun | `weekly` | Alternate Sundays: "GD topics this week" for MBA aspirants (`mba`), or "This week in India business and tech" (the five stories from Sunday's recap, each with what it means). |
 
 Choosing the query (you cannot see search volumes, so use judgement):
 - Prefer what people in India actually type: "what is…", "why is… falling", "… explained", "… meaning", "how does… affect…", "… news today", plus company, product and policy names.
