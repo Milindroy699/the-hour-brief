@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sarvam credit tracking and alerts. The estimate lives in R2 (_ledger/sarvam.json); alerts are GitHub issues that @mention the
-# owner, so GitHub emails them. Needs: aws CLI credentials, R2_BUCKET, R2_ENDPOINT; for alerts: gh + GH_TOKEN (issues: write).
+# owner, so GitHub emails them, and a Telegram message to the owner. Needs: aws CLI credentials, R2_BUCKET, R2_ENDPOINT; for alerts: gh + GH_TOKEN (issues: write).
 #   credit.sh set BALANCE      record the balance you see in the Sarvam dashboard (also closes an open low-credit alert if it is fine now)
 #   credit.sh charge           subtract what the run just recorded (tools/audio/out/audio/*/manifest.json), then alert if the estimate is low
 #   credit.sh alert ran-out [DATE]   Sarvam said there is no credit: open an alert now
@@ -20,7 +20,18 @@ upload()   { aws s3 cp "$LEDGER" "s3://$R2_BUCKET/$KEY" --endpoint-url "$R2_ENDP
 
 ensure_label() { gh label create sarvam-credit --color d93f0b --description "Sarvam voice credit alerts" 2>/dev/null || true; }
 open_count()   { gh issue list --label sarvam-credit --state open --json title -q "[.[] | select(.title | test(\"$1\"; \"i\"))] | length"; }
+# Telegram as well (the owner's bot chat, via api/post-digest.js?job=owner-note; needs KV_REST_API_TOKEN). Once per key.
+telegram() {   # telegram KEY TEXT
+  [ -n "${KV_REST_API_TOKEN:-}" ] || { echo "no KV token: Telegram skipped"; return 0; }
+  node -e 'process.stdout.write(JSON.stringify({key:process.argv[1],text:process.argv[2]}))' "$1" "$2" |
+    curl -fsS -m 20 -X POST "${SITE_URL:-https://the-hour-brief.vercel.app}/api/post-digest?job=owner-note" \
+      -H "Content-Type: application/json" -H "X-KV-Token: $KV_REST_API_TOKEN" --data-binary @- || echo "Telegram note failed"
+  echo
+}
 alert() {   # alert KIND TITLE BODY
+  telegram "sarvam:$1:$(date -u +%F)" "🔈 $2
+
+$(printf '%s' "$3" | sed -e "s/$OWNER //" -e 's/\*\*//g')"
   ensure_label
   case "$1" in
     low)     [ "$(open_count '.')" = "0" ] || { echo "an alert is already open; not opening another"; return 0; } ;;
@@ -83,7 +94,8 @@ case "${1:-}" in
       test)
         ensure_label
         url="$(gh issue create --label sarvam-credit --title "TEST: Sarvam credit alert (safe to ignore)" --body "$OWNER this is a test of the credit alert. If you received an email about it, the real alerts will reach you too. Closing it now.")"
-        gh issue close "$url" --comment "Test finished." >/dev/null; echo "test alert: $url" ;;
+        gh issue close "$url" --comment "Test finished." >/dev/null; echo "test alert: $url"
+        telegram "sarvam:test:$(date -u +%s)" "🔈 TEST: Sarvam credit alert (safe to ignore). Real alerts will reach you here too." ;;
       *) echo "usage: credit.sh alert ran-out [DATE] | test"; exit 2 ;;
     esac ;;
   status) download; node credit.mjs status --file "$LEDGER" --low "$LOW" --min-days "$DAYS" || true ;;

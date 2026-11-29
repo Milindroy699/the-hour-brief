@@ -159,6 +159,7 @@
     background: var(--tl-glass); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
     border: 1px solid var(--line); box-shadow: var(--tl-rim), var(--tl-shadow); border-radius: 20px;
   }
+  .tl-why { margin: -4px 0 12px; font: 500 1.02rem/1.5 var(--hb-sans); color: var(--hb-primary-2); text-wrap: pretty; }
   .tl-art-meta { margin: -6px 0 22px; font-size: 0.92rem; color: var(--ink-soft, #6b6880); }
   .tl-backbtn {
     display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px 7px 10px; border-radius: 999px;
@@ -175,14 +176,18 @@
   .tl-tag--primary { background: var(--hb-lav); color: var(--hb-primary-2); text-transform: uppercase; letter-spacing: 0.08em; }
 
   /* ---- Home: masthead ---- */
-  .tl-mast { padding: 4px 0 22px; }
+  .tl-mast { padding: 0 0 12px; }
+  .tl-mast-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .tl-mast .tl-h1 { font-size: 1.9rem; margin: 4px 0 2px; }
+  .tl-week { font: 600 11px/14px var(--hb-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--hb-primary-2); white-space: nowrap; }
+  .tl-mast .tl-lede { font-size: 0.9rem; line-height: 1.45; margin: 0; }
 
   /* ---- Tiles: image art under a fixed dark scrim, light text in both themes (the art is what carries them) ---- */
   .tl-tiles { display: flex; flex-direction: column; gap: 12px; }
   .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .tl-tile {
     position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-    height: 230px; border-radius: 16px; background: #1b1b23; color: #ececf1; text-decoration: none;
+    height: 172px; border-radius: 16px; background: #1b1b23; color: #ececf1; text-decoration: none;
     box-shadow: 0 12px 28px -10px rgba(10, 10, 18, 0.55);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     -webkit-tap-highlight-color: transparent;
@@ -215,7 +220,7 @@
   .tl-tile[aria-disabled="true"] .tl-tile-art { filter: grayscale(0.55) brightness(0.72); }
   .tl-tile[aria-disabled="true"] .tl-tile-title { color: #c9c4d8; }
 
-  .tl-hero { height: 370px; border-radius: 24px; box-shadow: 0 20px 40px -15px rgba(10, 10, 18, 0.75), 0 0 28px rgba(124, 92, 255, 0.16); }
+  .tl-hero { height: 250px; border-radius: 24px; box-shadow: 0 20px 40px -15px rgba(10, 10, 18, 0.75), 0 0 28px rgba(124, 92, 255, 0.16); }
   .tl-hero .tl-tile-top, .tl-hero .tl-tile-bottom { padding: 16px; }
   .tl-hero .tl-tile-bottom { gap: 6px; }
   .tl-hero .tl-tile-title { font-size: 2.1rem; }
@@ -240,10 +245,13 @@
   .tl-engine > .tl-ic { color: var(--ink-faint); font-size: 18px; }
 
   /* ---- Category view ---- */
-  .tl-cat-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-  .tl-cat-head .tl-h1 { margin: 6px 0 0; }
-  .tl-cat-count { font: 600 12px/16px var(--hb-label); color: var(--ink-faint); padding-bottom: 8px; }
-  .tl-summary { padding: 18px 18px 16px; margin: 18px 0 18px; }
+  .tl-cat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
+  .tl-cat-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tl-cat-head .tl-h1 { margin: 0; font-size: 1.9rem; }
+  .tl-backbtn--icon { width: 38px; height: 38px; padding: 0; justify-content: center; flex-shrink: 0; }
+  .tl-backbtn--icon .tl-ic { font-size: 18px; }
+  .tl-cat-count { font: 600 12px/16px var(--hb-label); color: var(--ink-faint); white-space: nowrap; }
+  .tl-summary { padding: 14px 16px 14px; margin: 12px 0 14px; }
   .tl-summary h2 { font-family: var(--hb-serif); font-weight: 500; font-size: 1.45rem; line-height: 1.25; margin: 10px 0 6px; color: var(--ink); }
   .tl-summary p { margin: 0; font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); }
   .tl-summary-voice { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-soft); font-style: italic; }
@@ -277,7 +285,7 @@
 
   /* ---- Article view ---- */
   .tl-art-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 12px; }
-  .tl-art-title { font-family: var(--hb-serif); font-weight: 400; font-size: 2.05rem; line-height: 1.17; letter-spacing: -0.012em; margin: 0 0 16px; color: var(--ink); text-wrap: balance; }
+  .tl-art-title { font-family: var(--hb-serif); font-weight: 400; font-size: 2.05rem; line-height: 1.17; letter-spacing: -0.012em; margin: 12px 0 14px; color: var(--ink); text-wrap: balance; }
   .tl-byline { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; margin-bottom: 16px; }
   .tl-byline-av { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--hb-lav); color: var(--hb-primary-2); font-size: 18px; }
   .tl-byline-text b { display: block; font-size: 0.92rem; font-weight: 600; color: var(--ink); }
@@ -348,7 +356,7 @@
   .tl-skel { background: rgba(27, 27, 35, 0.07); box-shadow: none; animation: tl-skel 1.4s ease-in-out infinite alternate; }
   .tl-skel::before, .tl-skel::after { content: none; }
   @keyframes tl-skel { to { background: rgba(27, 27, 35, 0.12); } }
-  .tl-chips:empty { min-height: 54px; }               /* the chips row (two lines on a phone) arrives with the data */
+  .tl-chips:empty { min-height: 0; }               /* the chips row (two lines on a phone) arrives with the data */
 
   @media (prefers-reduced-motion: reduce) {
     .tl-skel { animation: none; }
@@ -409,11 +417,12 @@
 
   <!-- Home: category tiles -->
   <div class="tl-view" id="tl-home">
+    <!-- One line (owner, 2026-11-29: "5 pillars, 34 sources is not necessary at the top"; get the tiles above the fold):
+         the title, and the week on the right. The chips stay in the DOM, hidden, so nothing that fills them breaks. -->
     <section class="tl-mast">
-      <span class="tl-eyebrow"><span class="tl-dot"></span><span id="tl-week">Weekly synthesis</span></span>
-      <h1 class="tl-h1">Voices</h1>
-      <p class="tl-lede">Weekly roundups that synthesize what tracked thinkers, creators and operators published — across five pillars.</p>
-      <div class="tl-chips" id="tl-chips"></div>
+      <div class="tl-mast-row"><h1 class="tl-h1">Voices</h1><span class="tl-week" id="tl-week"></span></div>
+      <p class="tl-lede">What the sharpest thinkers said this week, and why it matters to you.</p>
+      <div class="tl-chips" id="tl-chips" hidden></div>
     </section>
     <div class="tl-tiles">
       <!-- Placeholders the size of the real tiles, so the page doesn't jump when the roundups arrive (first visit only:
@@ -426,10 +435,11 @@
 
   <!-- Category: the pillar's roundups -->
   <div class="tl-view" id="tl-cat" hidden>
-    <a class="tl-backbtn" href="#"><span data-ic="back"></span>Categories</a>
+    <!-- the back arrow on the title's row (owner, 2026-11-29: "Finance header comes at top", "remove tracking 3 voices") -->
     <div class="tl-cat-head">
-      <div>
-        <span class="tl-eyebrow" id="tl-cat-eyebrow"><span class="tl-dot"></span><span></span></span>
+      <div class="tl-cat-title-row">
+        <a class="tl-backbtn tl-backbtn--icon" href="#" aria-label="Back to all categories"><span data-ic="back"></span></a>
+        <span class="tl-eyebrow" id="tl-cat-eyebrow" hidden><span class="tl-dot"></span><span></span></span>
         <h1 class="tl-h1" id="tl-cat-title"></h1>
       </div>
       <span class="tl-cat-count" id="tl-cat-count"></span>
@@ -578,8 +588,8 @@
     var roundups = all.filter(function (b) { return !isEssay(b); });
     var latestRoundup = newestGenerated(roundups);
     document.getElementById('tl-week').textContent = latestRoundup
-      ? 'Weekly synthesis · Week of ' + fmtDate(latestRoundup.generatedAt, { month: 'short', day: 'numeric' })
-      : 'Weekly synthesis';
+      ? 'Week of ' + fmtDate(latestRoundup.generatedAt, { month: 'short', day: 'numeric' })
+      : '';
 
     var sources = all.reduce(function (n, b) { return n + (b.sources || []).length; }, 0);
     var roundupSources = roundups.reduce(function (n, b) { return n + (b.sources || []).length; }, 0);
@@ -725,9 +735,10 @@
       '<a class="tl-backbtn" href="#c=' + encodeURIComponent(c.key) + '">' + ic('back') + esc(c.label) + '</a>' +
       // the section is already on the back pill above, so the tag says only what kind of piece it is; the date and reading
       // time sit under the title, and "Synthesized from N sources" is the sources list at the end (owner, 2026-11-26)
-      '<div class="tl-art-tags"><span class="tl-tag tl-tag--primary">' + (essay ? 'Essay' : 'Weekly roundup') + '</span></div>' +
+      // no tag row any more (owner, 2026-11-29: save the space); an essay says so in the line under the title
       '<h1 class="tl-art-title">' + esc(b.title) + '</h1>' +
-      '<p class="tl-art-meta">' + (b.styleAuthor ? esc(byTitle) + ' · ' : '') + esc(byLine.replace(' • ', ' · ')) + '</p>' +
+      (b.why ? '<p class="tl-why">' + esc(b.why) + '</p>' : '') +            // why it matters to you (the writer's `why`, 2026-11-29)
+      '<p class="tl-art-meta">' + (essay ? 'Essay · ' : '') + (b.styleAuthor ? esc(byTitle) + ' · ' : '') + esc(byLine.replace(' • ', ' · ')) + '</p>' +
       (BY_KEY[b.category] ? '<div class="tl-banner"><img src="/brand/leaders/' + c.key + '.jpg" alt="" decoding="async"></div>' : '') +
       '<div class="tl-body">' + p.map(function (x) {
         return isSub(x) ? '<h2 class="tl-sub">' + esc(x.replace(/^##\s+/, '')) + '</h2>' : '<p>' + esc(x) + '</p>';

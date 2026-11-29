@@ -66,6 +66,31 @@ export async function entityFor(story) {
   return null;
 }
 
+// The company or brand a story is about, as its English Wikipedia title (or null), for the app's story pictures (owner,
+// 2026-11-29: "show the brand specific images ... like Audiline"). freePhoto only takes JPEG photographs, so a logo (SVG/PNG)
+// is never used; what comes back is a free photo of the brand's product, store, plant or headquarters, credited on the card.
+export async function brandFor(story) {
+  const token = process.env.CLOUDFLARE_API_TOKEN, account = process.env.CLOUDFLARE_ACCOUNT_ID || process.env.R2_ACCOUNT_ID;
+  if (!token || !account) return null;
+  for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
+    try {
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
+        method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_tokens: 60, temperature: 0, messages: [
+          { role: 'system', content: 'You name the one real company, brand or product a news headline is mainly about, as the exact title of its English Wikipedia article (for example "Nvidia", "Ola Electric", "Tata Steel", "iPhone"). Reply with only the title. Reply NONE if the story is about a market index, an economy, a policy, a government or several companies equally.' },
+          { role: 'user', content: `Headline: ${story.head}\nWhy it matters: ${story.take || ''}` },
+        ] }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const j = await r.json();
+      const t = String((j.result && j.result.response) || '').split('\n')[0].replace(/^["'\s]+|["'.\s]+$/g, '');
+      if (!t || /^none$/i.test(t) || t.length > 60) return null;
+      return t;
+    } catch (e) { /* the next model */ }
+  }
+  return null;
+}
+
 if (process.argv[1] && process.argv[1].endsWith('photo.mjs') && process.argv[2]) {
   for (const t of process.argv.slice(2)) { const p = await freePhoto(t); console.log(t, '->', p ? `${p.credit} (${p.buf.length} bytes) ${p.url}` : 'no free photo'); }
 }

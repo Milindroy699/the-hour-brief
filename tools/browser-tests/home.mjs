@@ -72,7 +72,7 @@ check('a plain open of today\'s edition lands on Home, Home lit, no deck, page s
 t = await J(`[...document.querySelectorAll('.tab-bar:not([data-early]) .tab')].map((x) => x.dataset.tab + ':' + x.textContent.trim())`);
 check('the tabs are Home · Brief · Voices · Challenge', t.join('|') === 'home:Home|today:Brief|leaders:Voices|quiz:Challenge', t.join('|'));
 t = await J(`(() => { const s = document.querySelector('.hm-scroll'); return { greet: s.querySelector('.hm-greet').textContent, kick: s.querySelector('.hm-kick').textContent,
-  mix: [...s.querySelectorAll('.hm-mix > *')].map((x) => x.className.split(' ').pop()), tiles: [...s.querySelectorAll('.hm-tile b')].map((x) => x.textContent),
+  mix: [...s.querySelectorAll('.hm-mix > *')].map((x) => x.className.split(' ').filter((k) => !['hm-bg', 'qz-vid', 'qz-still'].includes(k)).pop()), tiles: [...s.querySelectorAll('.hm-tile b')].map((x) => x.textContent),
   tops: s.querySelectorAll('.hm-story').length, voices: s.querySelectorAll('.hm-vcard').length, labels: [...s.querySelectorAll('.hm-label')].map((x) => x.textContent),
   listen: !!document.querySelector('.hm-listen') && getComputedStyle(document.querySelector('.hm-listen')).display !== 'none', quizBig: !!s.querySelector('.hm-qzbig'),
   arts: [...s.querySelectorAll('.hm-art')].every((i) => /\\/brand\\/stories\\//.test(i.src)) }; })()`);
@@ -327,7 +327,7 @@ if (SUN) console.log('(skipped: Sunday recap check, the edition under test is a 
 await open({ store: { 'hb-quiz-v1': played2 } });
 await c.ev(`window.HBWeeklyNow = () => ({ date: '${DATE}', range: '18–24 Nov', title: 'What actually mattered this week', intro: '', items: [{ headline: 'a' }, { headline: 'b' }], url: '/week.html?d=${DATE}' }); HBHome.close(); HBHome.open(); 'ok'`);
 await c.sleep(300);
-t = await J(`[...document.querySelectorAll('.hm-mix > *')].map((x) => x.className.split(' ').pop())`);
+t = await J(`[...document.querySelectorAll('.hm-mix > *')].map((x) => x.className.split(' ').filter((k) => !['hm-bg', 'qz-vid', 'qz-still'].includes(k)).pop())`);
 check('on a Sunday the week\'s recap leads Today\'s mix', t[0] === 'hm-weekcard', t.join(','));
 await open({ store: { 'hb-quiz-v1': played2 } });
 await c.ev(`sessionStorage.setItem('hb-view-v1', 'list'); 'ok'`);

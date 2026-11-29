@@ -1,6 +1,18 @@
 Daily post kit: one file per edition, `social/<YYYY-MM-DD>.json` (IST date), written each
-morning (~09:00 IST) by the "Daily post writer" Claude Code routine from that day's
-`archive/<date>.html`. Nothing here is fetched from the web.
+morning (~07:15 IST since 2026-11-30; the edition itself publishes by ~07:00) by the "Daily post writer" Claude Code
+routine from that day's `archive/<date>.html`. Nothing here is fetched from the web.
+
+## Voice: make people want to read it (owner, 2026-11-29; every text field below follows this)
+Every opening line (`insight`, `status`, `push.title`, the first line of `linkedin` / `page` / `x`, the thread's first
+post, `leaders.post`, the weekly recap's `title` and `intro`) does two jobs at once:
+1. **Intrigue:** lead with the tension, the surprising number or the open question in the story, not a summary of it.
+   ("Ola's loss shrank. That's the bad news." beats "Ola Electric reported its Q2 results.")
+2. **Why it matters to the reader personally:** their money, career, product, team, city or daily life, said plainly
+   in the next few words. ("If you hold EV stocks, this is the number to watch.")
+
+Pattern: *[surprise or tension] + [what it means for you]*. Never a generic opener ("Big news", "In today's edition",
+"Here's what happened", "Let's dive in"). Never a hook the story doesn't pay off, and nothing beyond the facts in the
+edition: the intrigue comes from the real facts, never from exaggeration.
 
 ```json
 {

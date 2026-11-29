@@ -143,6 +143,25 @@ async function toTelegram(s, l) {
   await tg('sendPhoto', { chat_id: chat, photo: l.image, caption: `${withWhatsApp(deepLinks(s.status, s, 'whatsapp-status'), 'whatsapp-status')}\n\nPost kit: ${l.kit}`.slice(0, 1024) });
   return { ok: true };
 }
+// The WhatsApp channel post and the status caption as plain messages, each one long-press → Copy (owner, 2026-11-29: "send
+// the Whatsapp channel and status post kit to Telegram as well so that i can copy paste from there easily").
+async function toTelegramWhatsApp(s) {
+  if (!process.env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'telegram bot not set up' };
+  const chat = await telegramChat();
+  if (!chat) return { ok: false, skipped: 'telegram not paired yet (message the bot, then pair)' };
+  const { buildDigest } = require('./_digest');
+  const d = await buildDigest().catch(() => null);
+  const off = { link_preview_options: { is_disabled: true } };
+  if (d && d.whatsapp && (!s.date || d.date === s.date)) {
+    await tg('sendMessage', { chat_id: chat, text: '🟢 WhatsApp channel post: copy the next message and paste it in your channel.', ...off });
+    await tg('sendMessage', { chat_id: chat, text: String(d.whatsapp).slice(0, 4096), ...off });
+  }
+  if (s.status) {
+    await tg('sendMessage', { chat_id: chat, text: '📱 WhatsApp status caption: copy the next message (the image is above).', ...off });
+    await tg('sendMessage', { chat_id: chat, text: withWhatsApp(deepLinks(s.status, s, 'whatsapp-status'), 'whatsapp-status').slice(0, 4096), ...off });
+  }
+  return { ok: true, channel: !!(d && d.whatsapp) };
+}
 // The day's LinkedIn post as its own message (its own dedupe key, so it can follow later the same day). When it already
 // went out on the owner's profile automatically, the message says so instead of asking them to post it.
 async function toTelegramPost(s, l, ctx = {}) {
@@ -431,7 +450,7 @@ async function deliverKit({ date = istToday(), force = false, dry = false, only 
   const l = links(s);
   if (dry) return { ok: true, dry: true, date, social: s, links: l };
   const result = { ok: true, date };
-  for (const [name, fn] of [['telegram', toTelegram], ['telegramPost', toTelegramPost], ['telegramLeaders', toTelegramLeaders], ['telegramShort', toTelegramShort], ['telegramX', toTelegramX], ['telegramWeekly', toTelegramWeekly], ['ownerPush', toOwnerPush]]) {
+  for (const [name, fn] of [['telegram', toTelegram], ['telegramWhatsApp', toTelegramWhatsApp], ['telegramPost', toTelegramPost], ['telegramLeaders', toTelegramLeaders], ['telegramShort', toTelegramShort], ['telegramX', toTelegramX], ['telegramWeekly', toTelegramWeekly], ['ownerPush', toOwnerPush]]) {
     if (only && name !== only) continue;
     const key = `kit:${name}:${date}`;
     if (!(await claim(key, force))) { result[name] = { ok: true, skipped: 'already sent' }; continue; }

@@ -259,7 +259,7 @@
     var host = document.querySelector('.masthead-inner');
     if (!LN || !host || document.getElementById('cap-remind')) return;
 
-    var NOTIF_ID = 8301, CHANNEL = 'daily-edition', DEFAULT_TIME = '08:30';
+    var NOTIF_ID = 8301, CHANNEL = 'daily-edition', DEFAULT_TIME = '07:15';
     var noop = function () {};
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 
@@ -283,7 +283,7 @@
       '#cap-sheet label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-weight:600}' +
       '#cap-sheet input[type=time]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line,#d7dad2);' +
         'border-radius:8px;background:var(--paper-2,#fff);color:inherit}' +
-      '#cap-sheet .cap-status{min-height:1.5em;margin:0 0 12px;font-size:.9rem}' +
+      '#cap-sheet .cap-status{min-height:1.5em;margin:0 0 12px;font-size:.9rem}#cap-sheet .cap-hint{margin:6px 0 4px;font-size:.82rem;opacity:.7}' +
       '#cap-sheet .cap-row{display:flex;gap:10px;margin-top:10px}' +
       '#cap-sheet button{flex:1;font:inherit;font-weight:600;min-height:46px;border-radius:10px;cursor:pointer;' +
         'border:1px solid var(--line,#d7dad2);background:transparent;color:inherit}' +
@@ -395,7 +395,8 @@
         '<div id="cap-sheet" role="dialog" aria-modal="true" aria-labelledby="cap-sheet-title">' +
         '<h2 id="cap-sheet-title">Daily reminder</h2>' +
         "<p>A quiet nudge each morning when the day's edition is ready. It is set on this device; nothing is sent to our servers.</p>" +
-        '<label>Remind me at <input type="time" id="cap-remind-time" value="' + DEFAULT_TIME + '"></label>' +
+        '<label>Remind me at <input type="time" id="cap-remind-time" min="07:00" value="' + DEFAULT_TIME + '"></label>' +
+        '<p class="cap-hint">The brief is ready by 7:00 AM, so pick 7:00 or later.</p>' +
         '<p class="cap-status" id="cap-remind-status" role="status" aria-live="polite"></p>' +
         '<div class="cap-row"><button type="button" id="cap-remind-off" hidden>Turn off</button>' +
         '<button type="button" class="cap-primary" id="cap-remind-on">Turn on</button></div>' +
@@ -428,6 +429,8 @@
       });
       onBtn.addEventListener('click', function () {
         var v = timeEl.value || DEFAULT_TIME;
+        // before 07:00 the day's brief isn't out yet (it publishes by ~07:00 IST), so a reminder then would open yesterday's
+        if (v < '07:00') { status.textContent = 'The brief is ready by 7:00 AM. Pick 7:00 or later.'; timeEl.value = '07:00'; return; }
         var p = v.split(':');
         status.textContent = 'Setting up…';
         enable(parseInt(p[0], 10), parseInt(p[1], 10), v).then(function (res) {

@@ -253,7 +253,48 @@
   // the same every morning. Decorative only (empty alt), and only in the app layout.
   var ART_SET = { ai: 'tech', biz: 'biz', mkt: 'mkt' }, ART_LANES = ['ai', 'biz', 'mkt'], ART_N = 6, ART_EXT = '.svg';
   // The picture for a story: its section's set, starting at a different picture each day. Also used by cards.js.
+  // The day's real pictures (owner, 2026-11-29: brand and people pictures behind the story, as Audiline does): a free
+  // Wikimedia photo of the person or brand, else a FLUX illustration, made per story when the edition is published
+  // (tools/social/story-art.mjs, on R2 at social/art/<date>/). Kept on the phone per date, so a reopen draws them at once;
+  // until they arrive (or if a day has none) the brand's abstract set below stands in.
+  var ART_BASE = (window.HB_AUDIO_BASE || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev') + '/social/art/';
+  var artMap = null, artAsked = false;
+  function artKey() { return 'hb-art-' + (editionDate() || ''); }
+  function loadArtMap() {
+    var d = editionDate();
+    if (!d) return;
+    if (!artMap) { try { artMap = JSON.parse(localStorage.getItem(artKey()) || 'null'); } catch (e) { artMap = null; } }
+    if (artAsked || (artMap && artMap.stories)) return;
+    artAsked = true;
+    fetch(ART_BASE + d + '/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      if (!m || !m.stories || m.date !== d) return;
+      artMap = m;
+      try {
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hb-art-') === 0 && k !== artKey()) localStorage.removeItem(k); });   // one day kept
+        localStorage.setItem(artKey(), JSON.stringify(m));
+      } catch (e) { /* this visit only */ }
+      // swap them in where the defaults already show
+      document.querySelectorAll('img[data-art-for]').forEach(function (im) {
+        var it = document.querySelector('.item[data-story-id="' + im.getAttribute('data-art-for') + '"]');
+        var src = it && storyArtSrc(it);
+        if (src && im.getAttribute('src') !== src) im.src = src;
+      });
+      if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
+      document.dispatchEvent(new CustomEvent('hb:art'));
+    }).catch(function () { /* the defaults stay */ });
+  }
+  // { src, kind, credit } for a story's real picture, or null
+  function storyArtInfo(item) {
+    var id = item && item.getAttribute && item.getAttribute('data-story-id');
+    if (!artMap) loadArtMap();
+    var e = id && artMap && artMap.stories && artMap.stories[id];
+    if (!e || !e.f) return null;
+    return { src: ART_BASE + artMap.date + '/' + e.f, kind: e.kind, credit: e.credit || '', who: e.who || '' };
+  }
+  window.HBStoryArtInfo = storyArtInfo;
   function storyArtSrc(item) {
+    var real = storyArtInfo(item);
+    if (real) return real.src;
     var lane = item && item.closest && item.closest('section.lane');
     var key = lane && ART_LANES.filter(function (l) { return lane.classList.contains(l); })[0];
     if (!key) return '';
@@ -272,6 +313,7 @@
         if (!inner || inner.querySelector(':scope > .story-art')) return;
         var img = mk('img', 'story-art ' + (k ? 'story-art-thumb' : 'story-art-lead'));
         img.src = storyArtSrc(it);
+        img.setAttribute('data-art-for', it.getAttribute('data-story-id'));
         img.alt = '';
         img.decoding = 'async';
         if (k > 1) img.loading = 'lazy';

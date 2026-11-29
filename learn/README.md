@@ -1,0 +1,53 @@
+# Learn: The Hour Brief's search articles
+
+One long-form article a day, written by the **"SEO writer"** routine, so people searching Google, or asking ChatGPT,
+Perplexity or Gemini, find The Hour Brief. Owner's brief (2026-11-29): get organic readers, followers and app installs with
+trending explainers, evergreen guides (product management, tech, AI, finance) linked to the brief, long-form pieces on what
+happened (from the editions and Voices), and India-focused finance news.
+
+## Each article
+`learn/src/<slug>.json`, rendered by `node tools/seo/learn.mjs` into `learn/<slug>.html` + the hub. Commit the JSON **and**
+the rendered HTML, `learn/index.html` and `learn/index.json`. `node tools/seo/learn.mjs --check` must pass first.
+
+```json
+{
+  "slug": "what-rbi-repo-rate-cut-means-for-your-emi",
+  "type": "explainer | markets | finance | ai | product | voices | weekly",
+  "keyword": "the main search query this answers, as people type it (e.g. \"rbi repo rate cut emi impact\")",
+  "tags": ["2-5 related queries"],
+  "title": "20-70 chars, the query's words near the front, and a reason to click",
+  "description": "70-160 chars: the answer in brief plus why it matters to the reader",
+  "date": "YYYY-MM-DD (today, IST)",
+  "updated": "YYYY-MM-DD (only when you revise an older article)",
+  "answer": "120-600 chars: a direct, complete answer to the query in plain words. AI assistants and Google's snippets quote this. No preamble.",
+  "why": "one sentence: why this matters to the reader personally (money, career, product, daily life)",
+  "sections": [ { "h": "a question-shaped or clearly descriptive heading", "paras": ["…"], "list": ["optional bullet points"] } ],
+  "faq": [ { "q": "a real question people ask (People also ask style)", "a": "a 1-3 sentence answer" } ],
+  "brief": [ { "title": "a related story or Voices piece", "url": "/archive/2026-11-29.html#mkt-1 or /leaders.html#a=<id>" } ],
+  "sources": [ { "title": "…", "url": "https://…", "publisher": "…" } ]
+}
+```
+In `paras` only `**bold**` and `[text](url)` are allowed. Use 3-7 sections, 900-1,500 words in all, and 4-6 FAQs. Link at least
+one story from an edition or a Voices piece in `brief` whenever there is one on the topic; that is how readers reach the app.
+
+## What to write: one a day, by IST weekday
+| Day | type | What |
+|---|---|---|
+| Mon | `explainer` | The biggest India business or tech story in today's edition, explained: what happened, why, what it means for you, what to watch next. |
+| Tue | `product` | Evergreen product management or business guide (backlog below), tied to a recent story or Voices piece. |
+| Wed | `markets` | India markets and the economy: today's market story explained (Sensex, Nifty, RBI, GDP, inflation, IPOs, results) for an ordinary investor. |
+| Thu | `ai` | AI and technology: a concept people are searching for right now, explained with this week's news (agents, a new model, a breach, chips). |
+| Fri | `voices` | The week's strongest Voices roundup turned into a standalone long read for people searching the idea (link the Voices piece). |
+| Sat | `finance` | Evergreen personal finance for India (backlog below), with current numbers from the editions where they apply. |
+| Sun | `weekly` | "This week in India business and tech": the five stories that mattered (from Sunday's recap), each with what it means. |
+
+Choosing the query (you cannot see search volumes, so use judgement):
+- Prefer what people in India actually type: "what is…", "why is… falling", "… explained", "… meaning", "how does… affect…", "… news today", plus company, product and policy names.
+- If your web search tool works, search the topic and use the related questions you see for the FAQ. If it doesn't, write the FAQ from the questions a reader would obviously have.
+- Never repeat a `keyword` already in `learn/index.json`; to cover a topic again, update the old article (set `updated`) instead of writing a near-copy.
+- Take evergreen topics from `learn/backlog.json` (oldest first) and remove the one you used.
+
+## Rules
+- Every fact comes from a source you list (the editions' own linked sources, Voices sources, or official pages). No invented numbers or quotes. Not investment advice: never tell readers to buy or sell.
+- Write for a smart reader in a hurry, not for a crawler: a real point of view, concrete examples and Indian context (₹, Indian companies) where relevant. No keyword stuffing, no filler intros.
+- Follow the voice rules in `social/README.md`: titles and the first line create intrigue and say why it matters to the reader.

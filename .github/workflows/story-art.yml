@@ -1,0 +1,75 @@
+name: Story pictures
+
+# A picture for every story in the day's edition, for the app (tools/social/story-art.mjs): a free Wikimedia photo of the
+# person or brand the story is about, else a FLUX illustration in the day's Instagram style. Put on R2 at social/art/<date>/
+# (index.json + <storyId>.jpg); mobile.js swaps them in for the default pictures on Home, in the list and on the cards.
+# Starts as soon as an edition is published (a push to main that changes index.html); the schedule is a backup.
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  schedule:
+    - cron: '0 3 * * *'      # 08:30 IST backup (skips a date already done)
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Edition date (YYYY-MM-DD) or "latest"
+        default: latest
+      force:
+        description: Make them again even if this date is done
+        type: boolean
+        default: false
+
+concurrency:
+  group: story-art
+  cancel-in-progress: false
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make sure ffmpeg is available
+        timeout-minutes: 6
+        run: |
+          command -v ffmpeg >/dev/null && exit 0
+          sudo timeout 240 apt-get update -qq && sudo timeout 240 apt-get install -y -qq ffmpeg
+      - run: (cd tools/video && npm ci --silent) && (cd tools/audio && npm ci --silent)
+      - name: Which edition, and is it done already
+        id: which
+        env:
+          DATE: ${{ inputs.date }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          d="${DATE:-latest}"
+          if [ "$d" = "latest" ]; then d=$(node -e "import('./tools/social/insta.mjs').then(m=>console.log(m.readEdition(require('fs').readFileSync('index.html','utf8')).date))"); fi
+          echo "date=$d" >> "$GITHUB_OUTPUT"
+          base="${R2_PUBLIC_URL:-https://pub-1dafea4a948540db8413a044895e083c.r2.dev}"
+          if [ "$FORCE" != "true" ] && curl -fsS "$base/social/art/$d/index.json" -o /dev/null; then echo "pictures for $d already made"; echo "done=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Make the pictures
+        if: steps.which.outputs.done != '1'
+        run: node tools/social/story-art.mjs --date "${{ steps.which.outputs.date }}" --out out/art
+      - name: Put them on R2 (pictures first, the index last)
+        if: steps.which.outputs.done != '1'
+        run: |
+          d="${{ steps.which.outputs.date }}"
+          for f in out/art/$d/*.jpg; do aws s3 cp "$f" "s3://$R2_BUCKET/social/art/$d/$(basename "$f")" --endpoint-url "$R2_ENDPOINT" --content-type image/jpeg --cache-control "public, max-age=604800" --only-show-errors; done
+          aws s3 cp "out/art/$d/index.json" "s3://$R2_BUCKET/social/art/$d/index.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "public, max-age=300"
+          echo "published $(ls out/art/$d/*.jpg | wc -l) pictures for $d"

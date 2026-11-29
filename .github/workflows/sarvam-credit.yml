@@ -38,6 +38,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       SARVAM_LOW_RUPEES: ${{ vars.SARVAM_LOW_RUPEES }}
       SARVAM_MIN_DAYS: ${{ vars.SARVAM_MIN_DAYS }}
+      KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

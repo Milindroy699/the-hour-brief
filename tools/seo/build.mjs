@@ -198,7 +198,7 @@ export function stampHead(html, lines) {
 export const noindex = (html) => /<meta name="robots"/.test(html) ? html : html.replace(/<head>\s*\n?/, (m) => `${m}<meta name="robots" content="noindex, nofollow">\n`);
 
 // ---- site files ----
-export function sitemap(editions, { times = {}, now = new Date() } = {}) {
+export function sitemap(editions, { times = {}, now = new Date(), learn = [] } = {}) {
   const twoDays = now.getTime() - 2 * 864e5;
   const newest = editions.length ? published(editions[editions.length - 1].date, times) : now.toISOString();
   const url = (loc, lastmod, extra = '') => `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
@@ -209,6 +209,9 @@ export function sitemap(editions, { times = {}, now = new Date() } = {}) {
     rows.push(url(`${CANON}/archive/${ed.date}.html`, at, news));
   }
   for (const p of PAGES.filter((p) => p !== 'archive/index.html')) rows.push(url(urlFor(p)));
+  // Learn: the daily search articles (tools/seo/learn.mjs writes learn/index.json)
+  if (learn.length) rows.push(url(`${CANON}/learn/`, learn[0].updated || learn[0].date));
+  for (const a of learn) rows.push(url(`${CANON}/learn/${a.slug}.html`, a.updated || a.date));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- rewritten on every deploy by tools/seo/build.mjs (the copy in git is only a starting point) -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
@@ -346,9 +349,11 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
     try { const html = read(rel); if (html) { write(rel, stampHead(html, pageHead(html, rel))); done++; } } catch (e) { log(`seo: skipped ${rel}: ${e.message}`); }
   }
   for (const rel of NOINDEX) { const html = read(rel); if (html) write(rel, noindex(html)); }
-  write('sitemap.xml', sitemap(editions, { times, now }));
+  let learn = [];
+  try { learn = JSON.parse(read('learn/index.json') || '[]'); } catch (e) { log(`seo: learn/index.json unreadable: ${e.message}`); }
+  write('sitemap.xml', sitemap(editions, { times, now, learn }));
   write('robots.txt', robots());
-  write('llms.txt', llms(editions, latest));
+  write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
   return { done, skipped, editions: editions.length };
 }
@@ -361,7 +366,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (i > 0) {
       root = path.resolve(process.argv[i + 1]);
       fs.mkdirSync(path.join(root, 'archive'), { recursive: true });
-      for (const f of ['index.html', 'feed.xml', 'editions.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
+      fs.mkdirSync(path.join(root, 'learn'), { recursive: true });
+      for (const f of ['index.html', 'feed.xml', 'editions.json', 'learn/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
       for (const f of fs.readdirSync(path.join(repo, 'archive'))) fs.copyFileSync(path.join(repo, 'archive', f), path.join(root, 'archive', f));
     } else if (!process.env.VERCEL) {
       console.error('Refusing to edit the repository in place: pass --out DIR (on Vercel, VERCEL=1 edits the deploy copy).');

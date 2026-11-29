@@ -31,7 +31,7 @@ const PUBLIC = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a0
 const W = 1080, H = 1350;
 const STYLE_IDS = ['riso', 'watercolor', 'clay'];
 const STYLE_NAMES = { riso: 'Risograph', watercolor: 'Watercolour and gold', clay: 'Clay 3D' };
-const GUARD = 'Absolutely no text, letters, numbers or symbols anywhere; plain unmarked surfaces; no screens, signs, paper or charts; no logos, no watermarks, no flags, no people.';
+export const GUARD = 'Absolutely no text, letters, numbers or symbols anywhere; plain unmarked surfaces; no screens, signs, paper or charts; no logos, no watermarks, no flags, no people.';
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
@@ -112,7 +112,7 @@ async function askModel(model, story, used) {
   const j = await r.json();
   return String((j.result && j.result.response) || '').replace(/^["'\s]+|["'\s]+$/g, '').split('\n')[0];
 }
-async function subjectFor(story, used) {
+export async function subjectFor(story, used) {
   for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
     try {
       const s = await askModel(model, story, used);

@@ -1022,6 +1022,13 @@ html.hb-native :is(.tl-card, .hub-card):active { transform: scale(0.985); }
 img.hb-img-wait { opacity: 0; }
 img { transition: opacity 0.3s ease; }
 .dk-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; margin: 0 0 14px; border-radius: 16px; background: #14122B; }
+/* A real photo of the story's person or brand (mobile.js storyArtInfo; owner, 2026-11-29 "like Audiline"): taller, a face kept
+   high, fading into the card so the headline sits on the picture's edge; its credit small in the corner, as the licence asks. */
+.dk-art-wrap { position: relative; margin: 0 0 6px; }
+.dk-art-wrap .dk-art { margin: 0; aspect-ratio: 4 / 3; object-position: center 22%; border-radius: 16px 16px 0 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+.dk-art-credit { position: absolute; top: 8px; right: 8px; max-width: 78%; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.92);
+  font-size: 9.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 
 /* ---- Floating tab bar on phones (preview, owner 2026-11-22) ----
    A pill floating above the home indicator, the List | Cards switch sitting just above it. While the reader scrolls
@@ -1200,7 +1207,8 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
    turning slowly, and now and then a blink. Dawn only (6 AM to 8 PM); the same rules as the night sky. */
 .hm-sun { display: none; }
 /* up in the corner beside the short edition line, clear of the greeting under it (owner, 2026-11-26: "give it its space") */
-:root[data-skin="dawn"] .hm-sun { display: block; position: absolute; top: 12px; right: 22px; width: 48px; height: 48px; animation: hm-sun-bob 7s ease-in-out infinite; }
+/* (owner, 2026-11-29: "a bit smaller or slightly lower so that it doesn't overlap with the top header"): 80%, its rays clear of the header */
+:root[data-skin="dawn"] .hm-sun { display: block; position: absolute; top: 26px; right: 20px; width: 48px; height: 48px; scale: 0.8; animation: hm-sun-bob 7s ease-in-out infinite; }
 .hm-sun-rays { position: absolute; inset: -16px; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, rgba(255, 176, 59, 0.7) 0deg 9deg, rgba(255, 176, 59, 0) 9deg 30deg);
   -webkit-mask-image: radial-gradient(circle, transparent 54%, #000 56%, #000 70%, transparent 74%); mask-image: radial-gradient(circle, transparent 54%, #000 56%, #000 70%, transparent 74%);
@@ -1275,6 +1283,10 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
 :root[data-theme="dark"] .hm-card { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3); }
 .hm-mix .hm-card { width: min(300px, 80vw); min-height: 330px; }
 .hm-art { display: block; width: 100%; height: 150px; object-fit: cover; background: #14122b; }
+.hm-card:has(> .hm-art-credit) { position: relative; }
+.hm-art-credit { position: absolute; top: 6px; right: 6px; max-width: 70%; padding: 1px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.9);
+  font-size: 8.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.hm-art { object-position: center 25%; }
 .hm-story { width: 250px; }
 .hm-story .hm-art { height: 118px; }
 .hm-card-b { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
@@ -1312,6 +1324,9 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
 .hm-qzbig { position: relative; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 32px); margin: 0 16px 18px; padding: 22px; border: 0; border-radius: 26px;
   text-align: left; font: inherit; color: #fff; cursor: pointer; box-shadow: 0 14px 30px rgba(63, 39, 196, 0.26); }
 .hm-qzbig .hm-qz-go { margin-top: 10px; }
+/* Today's mix cards with a picture behind them (home.js .hm-bg): the picture under a deep scrim of the card's own colour */
+.hm-voice.hm-bg { background: linear-gradient(180deg, rgba(8, 62, 57, 0.62) 0%, rgba(8, 62, 57, 0.9) 58%, #0b4d47 100%), var(--hm-bg) center / cover no-repeat, #0b4d47; }
+.hm-weekcard.hm-bg { background: linear-gradient(180deg, rgba(20, 18, 43, 0.35) 0%, rgba(20, 18, 43, 0.82) 55%, #14122b 100%), var(--hm-bg) center / cover no-repeat, #14122b; }
 .hm-weekcard { background: radial-gradient(120% 90% at 100% 0%, rgba(232, 176, 75, 0.28), transparent 55%), linear-gradient(150deg, #2a1f78 0%, #14122b 70%); }
 .hm-weekcard .hm-card-t { font-weight: 500; font-size: 1.36rem; }
 .hm-weekcard .hm-go { color: #e8b04b; }
@@ -1488,6 +1503,39 @@ html.hb-onb-open .tab-bar, html.hb-onb-open .tab-switch, html.hb-onb-open .hm-li
 .onb-lead { margin: 16px 0 0; font-size: 1.02rem; line-height: 1.55; color: var(--o-soft); }
 .onb-h { margin: 0 0 18px; font-family: var(--hb-serif); font-size: 1.85rem; font-weight: 500; line-height: 1.15; }
 .onb-list, .onb-tips { display: flex; flex-direction: column; gap: 12px; }
+/* the "why" slide (account.js 1a): one short reel of four illustrated scenes, story bars on top, the caption below */
+.onb-reel { position: relative; aspect-ratio: 4 / 4.6; max-height: 56vh; width: 100%; margin: 14px 0 0; border-radius: 24px; overflow: hidden; background: #14122b; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7); cursor: pointer; }
+.onb-scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .6s ease;
+  background: radial-gradient(90% 80% at 30% 20%, rgba(177, 165, 255, 0.4), transparent 60%), linear-gradient(150deg, #2e2766, #14122b); }
+.onb-scene.on { opacity: 1; }
+.onb-scene.onb-listen { background: radial-gradient(90% 80% at 30% 20%, rgba(255, 207, 92, 0.36), transparent 60%), linear-gradient(150deg, #4a3413, #14122b); }
+.onb-scene.onb-voices { background: radial-gradient(90% 80% at 30% 20%, rgba(127, 220, 209, 0.34), transparent 60%), linear-gradient(150deg, #0b4d47, #14122b); }
+.onb-scene.onb-quiz { background: radial-gradient(90% 80% at 30% 20%, rgba(143, 227, 196, 0.34), transparent 60%), linear-gradient(150deg, #3f27c4, #14122b); }
+.onb-scene .onb-ic { width: 84px; height: 84px; border-radius: 26px; }
+.onb-scene .onb-ic svg { width: 40px; height: 40px; }
+.onb-scene.on .onb-ic, .onb-scene.on img { animation: onb-kb 3.2s ease-out both; }
+@keyframes onb-kb { from { transform: scale(1.08); } to { transform: scale(1); } }
+.onb-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.onb-scene.has-img .onb-ic { display: none; }
+.onb-whyvid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+.onb-reel.has-vid .onb-whyvid { display: block; }
+.onb-reel.has-vid .onb-scene { display: none; }
+.onb-bars { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 5px; z-index: 2; }
+.onb-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+.onb-bars em { display: block; height: 100%; width: 0; background: #fff; }
+.onb-bars i.done em { width: 100%; }
+.onb-bars i.run em { animation: onb-bar 2.8s linear both; }
+@keyframes onb-bar { to { width: 100%; } }
+.onb-reel.has-vid .onb-bars i.run em { animation: none; width: 100%; }
+.onb-reel::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 12, 32, 0.35) 0%, rgba(14, 12, 32, 0) 18%, rgba(14, 12, 32, 0) 42%, rgba(14, 12, 32, 0.82) 74%, #0e0c20 100%); }
+.onb-scene .onb-ic { margin-bottom: 28%; }
+.onb-cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; gap: 4px; padding: 0 18px 18px; text-align: left; }
+.onb-cap b { font-family: var(--hb-serif, Georgia, serif); font-size: 1.45rem; font-weight: 600; line-height: 1.2; color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5); }
+.onb-cap span { font-size: 0.93rem; line-height: 1.45; color: rgba(255, 255, 255, 0.86); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); }
+.onb-cap.in { animation: onb-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes onb-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .onb-scene.on .onb-ic, .onb-scene.on img, .onb-cap.in { animation: none; } .onb-bars i.run em { animation: none; width: 100%; } }
 .onb-row, .onb-tip { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border-radius: 20px; background: var(--o-card); border: 1px solid var(--o-line); }
 .onb-ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: rgba(108, 83, 245, 0.22); color: #c9bfff; }
 .onb-ic svg { width: 22px; height: 22px; }
@@ -1582,3 +1630,18 @@ html.hb-you-dot .ab-you::after { content: ""; position: absolute; top: 3px; righ
 .acc-bar-x { flex: none; width: 40px; height: 40px; border: 0; background: none; color: #c9c4e4; cursor: pointer; }
 .acc-nudge-stop { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 8px 8px 16px; font-size: 0.88rem; color: var(--ink-soft); }
 .acc-nudge-off { color: var(--hb-primary-2); min-height: 40px; }
+
+/* Home: the rating ask (home.js rateCard), warm and quiet; both themes */
+.hm-rate { position: relative; margin: 4px 16px 18px; padding: 18px 18px 14px; border-radius: 22px; color: #3d2405;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.55), transparent 60%), linear-gradient(140deg, #ffe3a3, #ffc773 60%, #f9a94b);
+  box-shadow: 0 12px 28px -14px rgba(247, 165, 49, 0.65); transition: opacity .28s ease, transform .28s ease; }
+.hm-rate.out { opacity: 0; transform: translateY(-6px) scale(0.98); }
+.hm-rate-k { font-family: var(--hb-label); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.hm-rate-t { margin: 6px 0 6px; font-family: var(--hb-serif); font-size: 1.32rem; font-weight: 600; line-height: 1.25; color: #2b1903; }
+.hm-rate-s { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; color: #4a2e08; }
+.hm-rate-row { display: flex; gap: 10px; }
+.hm-rate-yes, .hm-rate-no { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; font: 600 0.92rem/1 var(--hb-sans); cursor: pointer; }
+.hm-rate-yes { flex: 1; background: #2b1903; color: #ffe3a3; }
+.hm-rate-no { background: rgba(43, 25, 3, 0.1); color: #2b1903; }
+.hm-rate-never { display: block; margin: 10px auto 0; padding: 4px 8px; border: 0; background: none; font-size: 0.78rem; color: #4a2e08; opacity: 0.75; text-decoration: underline; cursor: pointer; }
+:root[data-theme="dark"] .hm-rate { box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6); }

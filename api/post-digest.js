@@ -38,6 +38,11 @@ const li = require('./_linkedin');
 const JOB_BY_SCHEDULE = {
   '30 4 * * *': 'digest',
   '30 5 * * *': 'digest',
+  // The edition publishes by ~07:00 IST since 2026-11-30 (owner, 2026-11-29: "8:30 AM is a bit late for early risers"):
+  // the kit (morning push to readers + the owner's Telegram kit) now runs at 07:30, with the old 09:30 slot as its retry
+  // (every part is sent once a day), and a digest slot at 08:00 sends the push if 07:30 found no edition yet.
+  '0 2 * * *': 'kit',
+  '30 2 * * *': 'digest',
   '0 4 * * *': 'kit',
   '30 3 * * *': 'review',
   '30 12 * * *': 'insight',
@@ -131,6 +136,19 @@ module.exports = async (req, res) => {
       : out.mode === 'member'
         ? page('LinkedIn connected', `Morning posts will now go out from your profile${out.name ? ` (${out.name})` : ''}. LinkedIn keeps this connection for 60 days, until ${out.accessExpires.slice(0, 10)}; a week before, you'll get a reconnect link on Telegram.`)
         : page('LinkedIn connected', `The Hour Brief can now post to your LinkedIn Page.${out.refreshable ? ' It will stay connected on its own.' : ' LinkedIn did not grant automatic renewal, so you will need to reconnect before ' + out.accessExpires.slice(0, 10) + '.'}`));
+    return;
+  }
+
+  // A Telegram note to the owner from a GitHub job (e.g. the Sarvam credit alert in tools/audio/credit.sh). GitHub holds the
+  // KV token but not the Telegram bot token, so the KV token is the proof: POST {text, key} with "X-KV-Token: <token>".
+  if (q.job === 'owner-note') {
+    const given = Buffer.from(String(req.headers['x-kv-token'] || '')), want = Buffer.from(String(KV_TOKEN || ''));
+    if (!KV_TOKEN || given.length !== want.length || !crypto.timingSafeEqual(given, want)) { res.status(401).json({ error: 'unauthorized' }); return; }
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+    const text = String((b && b.text) || '').trim();
+    if (!text) { res.status(400).json({ error: 'text required' }); return; }
+    res.status(200).json(await notifyOwner(text, b.key ? `note:${String(b.key).slice(0, 80)}` : undefined));
     return;
   }
 

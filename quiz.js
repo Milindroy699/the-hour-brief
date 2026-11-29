@@ -369,6 +369,25 @@
     var Cap = window.Capacitor, app = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
     return app || !!(window.matchMedia && window.matchMedia('(max-width: 640px)').matches);
   }
+  // The owner's Veo quiz loop behind the quiz (owner, 2026-11-29: "the instagram style background video" for the running quiz,
+  // the Challenge start card and the quiz cards on Home). Muted, looping, inline; just its still when motion is reduced or
+  // data is being saved. A scrim (quiz.css .qz-vid) keeps the question and options as readable as before.
+  function quizBg(host) {
+    if (!host || host.querySelector(':scope > .qz-bgv')) return host;
+    var still = false;
+    try { still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* play it */ }
+    var v = document.createElement('video');
+    v.className = 'qz-bgv';
+    v.muted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.poster = '/brand/motion/quiz.jpg';
+    if (!still) { v.autoplay = true; v.preload = 'auto'; v.src = '/brand/motion/quiz.mp4'; }
+    host.classList.add('qz-vid');
+    host.insertBefore(v, host.firstChild);
+    if (!still) { var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () { /* the poster shows */ }); }
+    return host;
+  }
+  window.HBQuizBg = quizBg;
   function buildPlayer() {
     if (play) return;
     play = el('section', 'qz-play');
@@ -387,6 +406,7 @@
     playStage = el('div', 'qz-play-stage');
     play.appendChild(top);
     play.appendChild(playStage);
+    quizBg(play);
     document.body.appendChild(play);
     // Swipe up on an answer card for the next question (as in the stories apps); taps still work everywhere.
     var y0 = null;
@@ -408,6 +428,8 @@
       play.hidden = false;
       playOn = true;
       root = playStage;
+      var bgv = play.querySelector('.qz-bgv');
+      if (bgv && bgv.src && bgv.paused) { var pp = bgv.play(); if (pp && pp.catch) pp.catch(function () { /* poster */ }); }
       document.documentElement.classList.add('qz-playing');
       if (window.HBScreenColor) window.HBScreenColor('quiz', { top: '#0a0918', back: '#0a0918', dark: true });   // the strips above and below match it
     }
@@ -438,6 +460,7 @@
     go.type = 'button';
     go.addEventListener('click', function () { openPlayer(mid ? picks.length : 0); });
     card.appendChild(go);
+    if (playerMode()) quizBg(card);
     root.appendChild(card);
   }
   // An unfinished quiz survives a page change (reading a story, then Voices, then back): today's picks in sessionStorage,

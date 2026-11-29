@@ -1,0 +1,76 @@
+// A picture for every story in the edition, for the app's cards and Home (owner, 2026-11-29: "show the brand specific
+// images and keep it as background against the story card content", as Audiline does; "if this works, we can do this in
+// the Instagram stories as well"). For each story, in order:
+//   1. a freely licensed photo of the PERSON it is about (photo.mjs entityFor + freePhoto: Wikimedia Commons, credited)
+//   2. a freely licensed photo of the COMPANY or BRAND it is about (brandFor: a product, store or building; never a logo)
+//   3. an illustration from FLUX on Workers AI, in the day's Instagram style (the same idea rules: no text, no people)
+// Never news-agency photos, never AI likenesses of real people. Output: out/<date>/<storyId>.jpg (720 wide) + index.json
+//   { v, date, style, stories: { <id>: { f, kind: 'person'|'brand'|'art', who?, credit? } } }
+// which .github/workflows/story-art.yml puts on R2 at social/art/<date>/ and mobile.js reads.
+//   node tools/social/story-art.mjs [--date latest] [--out out/art] [--no-photos] [--only <id>]
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { generate, STYLES } from './art.mjs';
+import { entityFor, brandFor, freePhoto } from './photo.mjs';
+import { readEdition, rotationStyle, subjectFor, GUARD } from './insta.mjs';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const FF = process.env.FFMPEG || 'ffmpeg';
+
+function toJpeg(buf, file) {
+  const raw = file + '.raw';
+  fs.writeFileSync(raw, buf);
+  // 720 wide, plain sRGB JPEG, small enough for a phone on a slow network (~60-120 KB)
+  execFileSync(FF, ['-loglevel', 'error', '-y', '-i', raw, '-vf', 'scale=720:-2', '-q:v', '6', file]);
+  fs.unlinkSync(raw);
+}
+
+async function main() {
+  const date = arg('--date', 'latest'), outRoot = arg('--out', 'out/art'), only = arg('--only');
+  const file = date === 'latest' || !fs.existsSync(path.join(ROOT, `archive/${date}.html`)) ? path.join(ROOT, 'index.html') : path.join(ROOT, `archive/${date}.html`);
+  const ed = readEdition(fs.readFileSync(file, 'utf8'));
+  if (date !== 'latest' && ed.date !== date) throw new Error(`no edition for ${date} (found ${ed.date})`);
+  const style = arg('--style') || rotationStyle(ed.date);
+  const dir = path.join(outRoot, ed.date);
+  fs.mkdirSync(dir, { recursive: true });
+  const index = { v: 1, date: ed.date, style, stories: {}, madeAt: new Date().toISOString() };
+  const used = [], noPhotos = process.argv.includes('--no-photos'), seen = new Set();
+  for (const lane of ed.lanes) {
+    for (const st of lane.stories) {
+      if (only && st.id !== only) continue;
+      const s = { ...st, lane: lane.tag, key: lane.key }, f = path.join(dir, `${s.id}.jpg`);
+      let entry = null;
+      if (!noPhotos) {
+        for (const [kind, find] of [['person', entityFor], ['brand', brandFor]]) {
+          try {
+            const who = await find(s);
+            if (!who || seen.has(who)) continue;          // the same face or brand twice in a day reads as a mistake
+            const p = await freePhoto(who);
+            if (!p) continue;
+            toJpeg(p.buf, f);
+            seen.add(who);
+            entry = { f: path.basename(f), kind, who, credit: p.credit, page: p.page || null };
+            break;
+          } catch (e) { console.warn(`${s.id} ${kind}: ${e.message}`); }
+        }
+      }
+      if (!entry) {
+        const idea = await subjectFor(s, used);
+        used.push(idea);
+        let buf = null;
+        for (let t = 0; !buf && t < 3; t++) { try { buf = await generate(`${idea}. ${STYLES[style]} ${GUARD}`, 'klein'); } catch (e) { console.warn(`${s.id} art: ${e.message}`); } }
+        if (!buf) { console.warn(`${s.id}: no picture, the app keeps its default`); continue; }
+        toJpeg(buf, f);
+        entry = { f: path.basename(f), kind: 'art', idea };
+      }
+      index.stories[s.id] = entry;
+      console.log(`${s.id}: ${entry.kind}${entry.who ? ' · ' + entry.who : ''}`);
+    }
+  }
+  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify(index, null, 1));
+  console.log(`made ${Object.keys(index.stories).length} pictures for ${ed.date} -> ${dir}`);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

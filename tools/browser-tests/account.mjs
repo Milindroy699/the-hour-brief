@@ -99,6 +99,11 @@ let t = await J(`({ video: (document.querySelector('.onb-hero video') || {}).get
 check('welcome: the hourglass clip, the promise, the tabs out of the way', t.video === '/brand/motion/hourglass.mp4' && /mattered/.test(t.title) && t.tabsHidden === 'hidden', JSON.stringify(t));
 await c.shot(`${OUT}/01-welcome.png`);
 await tap('.onb-next'); await c.sleep(450);
+// the "why" slide (2026-11-29): a week lighting up and the four promises
+t = await J(`({ why: !!document.querySelector('.onb-why:not([hidden])'), days: 7, rows: document.querySelectorAll('.onb-why .onb-scene').length, cap: document.querySelector('.onb-cap b').textContent })`);
+check('then why: a week of days and four promises', t.why && t.days === 7 && t.rows === 4, JSON.stringify(t));
+await c.sleep(2400); await c.shot(`${OUT}/01b-why.png`);
+await tap('.onb-next'); await c.sleep(450);
 t = await J(`({ name: !!document.querySelector('.onb-name:not([hidden]) input'), btn: document.querySelector('.onb-next').textContent })`);
 check('then "What should we call you?", skippable ("Skip" until a name is typed)', t.name && t.btn === 'Skip', JSON.stringify(t));
 await c.ev(`(() => { const i = document.querySelector('.onb-name input'); i.value = 'Milind'; i.dispatchEvent(new Event('input')); })()`);

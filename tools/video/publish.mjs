@@ -47,7 +47,7 @@ async function youtubeToken() {
   if (!j.access_token) throw new Error(`youtube token: ${j.error_description || j.error || r.status}`);
   return j.access_token;
 }
-async function toYouTube(meta, video, { dry }) {
+export async function toYouTube(meta, video, { dry }) {
   if (!env('YT_CLIENT_ID') || !env('YT_CLIENT_SECRET') || !env('YT_REFRESH_TOKEN')) return { skipped: 'YouTube not connected (YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN)' };
   const body = youtubeBody(meta, env('YT_PRIVACY') || 'public');
   if (dry) return { dry: true, body };

@@ -1,0 +1,38 @@
+{
+  "product": [
+    "what is a product manager and what do they actually do",
+    "how to write a product requirements document (PRD) with an example",
+    "north star metric explained with examples from Indian startups",
+    "how to prioritise features: RICE vs MoSCoW vs Kano",
+    "what is product-market fit and how do you know you have it",
+    "unit economics explained: CAC, LTV and payback for startups",
+    "how quick commerce works in India and why it is so expensive",
+    "what is a moat in business: types with Indian examples",
+    "freemium vs free trial: which pricing model works and when",
+    "how to run A/B tests that give trustworthy answers"
+  ],
+  "finance": [
+    "what is SIP and how does it work in India",
+    "P/E ratio explained: how to tell if a stock is expensive",
+    "what is the repo rate and how it affects your home loan EMI",
+    "old vs new tax regime: which one saves you more",
+    "index fund vs active mutual fund in India",
+    "what is inflation and how it eats your savings",
+    "what is an IPO and should you apply for one",
+    "how Sensex and Nifty are calculated",
+    "emergency fund: how much you need and where to keep it",
+    "what is GDP and why the quarterly number moves markets"
+  ],
+  "ai": [
+    "what are AI agents and how are they different from chatbots",
+    "what is RAG (retrieval augmented generation) explained simply",
+    "what is a large language model and how does it work",
+    "AI hallucinations: why they happen and how to spot them",
+    "open source vs closed AI models: what the difference means",
+    "what is an AI GPU and why Nvidia dominates",
+    "how to use AI at work without leaking company data",
+    "what is prompt injection and why it is a security risk",
+    "AI regulation in India: what the rules say so far",
+    "what is a supply chain attack in software"
+  ]
+}

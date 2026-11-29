@@ -11,7 +11,7 @@
   'use strict';
   if (window.HBHome) return;
   var HC = window.HBChrome || {};
-  var shown = false, el = null, scroller = null, listenBtn = null, accTried = false, accCard = null;
+  var shown = false, el = null, scroller = null, listenBtn = null, accTried = false, accCard = null, rateTried = false, rateEl = null;
 
   function mk(tag, cls, text) {
     var e = document.createElement(tag);
@@ -122,6 +122,7 @@
     im.src = src;
     im.alt = '';
     im.decoding = 'async';
+    if (it.getAttribute) im.setAttribute('data-art-for', it.getAttribute('data-story-id'));
     return im;
   }
   function storyCard(it, l, big) {
@@ -129,6 +130,8 @@
     b.type = 'button';
     var im = art(it);
     if (im) b.appendChild(im);
+    var info = im && window.HBStoryArtInfo && window.HBStoryArtInfo(it);
+    if (info && info.kind !== 'art' && info.credit) b.appendChild(mk('span', 'hm-art-credit', info.credit.replace(/^Photo: /, '')));   // the licence asks for it
     var body = mk('span', 'hm-card-b');
     body.appendChild(tag(laneName(l), 'hm-tag-' + laneKey(l)));
     body.appendChild(mk('span', 'hm-card-t', headline(it)));
@@ -185,6 +188,7 @@
     var sub = done ? (info.streak >= 2 ? 'Your streak is ' + info.streak + ' days.' : 'Come back tomorrow to start a streak.') : (info.streak >= 1 ? 'Keeps your ' + info.streak + '-day streak going.' : 'Play daily to build a streak.');
     b.appendChild(mk('span', 'hm-qz-s', sub));
     b.appendChild(mk('span', 'hm-qz-go', done ? 'See the league' : 'Play'));
+    if (window.HBQuizBg) window.HBQuizBg(b); else b.classList.add('qz-vid', 'qz-still');   // the Veo quiz loop behind it (quiz.js)
     b.addEventListener('click', function () {
       if (done) { try { sessionStorage.setItem('hb-qz-tab', 'leagues'); } catch (e) { /* ignore */ } tab('quiz'); if (window.HBQuizTab) window.HBQuizTab('leagues'); }
       else playQuiz();
@@ -235,13 +239,76 @@
     var a = mk('button', big ? 'hm-card hm-voice' : 'hm-card hm-vcard');
     a.type = 'button';
     a.appendChild(tag('Voices · ' + (VOICE_CATS[b.category] || b.category), big ? 'hm-tag-dark' : 'hm-tag-voices'));
-    if (big) { var qd = mk('span', 'hm-quote'); qd.innerHTML = IC.quote; a.appendChild(qd); }
+    if (big) {
+      // the pillar's own picture behind it (the Voices tiles' art), under a deep scrim (owner, 2026-11-29: "many of the cards
+      // in Today's mix don't have any backgrounds")
+      var key = b.category === 'tech' || b.category === 'ai' ? 'tech-ai' : b.category;
+      if (VOICE_CATS[b.category]) { a.classList.add('hm-bg'); a.style.setProperty('--hm-bg', 'url(/brand/leaders/' + key + '.jpg)'); }
+      var qd = mk('span', 'hm-quote'); qd.innerHTML = IC.quote; a.appendChild(qd);
+    }
     a.appendChild(mk('span', 'hm-card-t', b.title));
+    if (big && b.why) a.appendChild(mk('span', 'hm-card-m hm-why', b.why));       // why it matters to you (Voices writer, 2026-11-29)
     var who = bySource(b);
     if (who) a.appendChild(mk('span', 'hm-card-m', b.kind === 'essay' ? 'Essay · ' + who : who));
     if (big) a.appendChild(mk('span', 'hm-go', 'Read the summary'));
     a.addEventListener('click', function () { go('/leaders.html#a=' + encodeURIComponent(b.id)); });
     return a;
+  }
+
+  // ---- Asking for a rating (owner, 2026-11-29: "ask them to rate and review the app if they have not ... bring an emotional
+  // angle and make sure we don't overdo it") ----
+  // In the apps only. Shown on Home from the 4th day someone opened the app; at most three times ever, three weeks apart,
+  // never on a day the account card or a streak/badge strip is already asking for attention. Tapping Rate (or "don't ask
+  // again") ends it for good. Rate opens the native review sheet where the store allows one, else the store's review page.
+  // Not gated on mood: both buttons are always offered (store rules).
+  var RKEY = 'hb-rate-v1';
+  function rateState() {
+    var st = { days: [], n: 0, t: 0, done: false };
+    try { st = Object.assign(st, JSON.parse(localStorage.getItem(RKEY) || '{}')); } catch (e) { /* fresh */ }
+    return st;
+  }
+  function rateSave(st) { try { localStorage.setItem(RKEY, JSON.stringify(st)); } catch (e) { /* this visit only */ } }
+  function rateSeen() {                                    // one mark per day the app is opened (kept short)
+    var st = rateState(), d = new Date().toISOString().slice(0, 10);
+    if (st.days.indexOf(d) < 0) { st.days.push(d); st.days = st.days.slice(-10); rateSave(st); }
+    return st;
+  }
+  function native() { var C = window.Capacitor; return !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()); }
+  function rateCard(busy) {
+    if (!native()) return null;
+    var st = rateSeen();
+    if (busy || st.done || st.n >= 3 || st.days.length < 4 || Date.now() - st.t < 21 * 86400000) return null;
+    st.n += 1; st.t = Date.now(); rateSave(st);
+    if (HC.use) HC.use('rate_ask');
+    var box = mk('section', 'hm-rate');
+    box.appendChild(mk('span', 'hm-rate-k', 'A small favour'));
+    box.appendChild(mk('h2', 'hm-rate-t', st.days.length >= 7 ? 'You’ve made this a habit. That means a lot.' : 'Has your morning got a little sharper?'));
+    box.appendChild(mk('p', 'hm-rate-s', 'The Hour Brief is made by a tiny team that reads the noise so you don’t have to. A rating is how the next curious reader finds us. It takes ten seconds.'));
+    var row = mk('div', 'hm-rate-row');
+    var yes = mk('button', 'hm-rate-yes', 'Rate The Hour Brief');
+    yes.type = 'button';
+    var later = mk('button', 'hm-rate-no', 'Not now');
+    later.type = 'button';
+    row.appendChild(yes); row.appendChild(later);
+    box.appendChild(row);
+    var never = mk('button', 'hm-rate-never', 'Don’t ask again');
+    never.type = 'button';
+    box.appendChild(never);
+    function gone(done) { var s2 = rateState(); if (done) s2.done = true; rateSave(s2); box.classList.add('out'); setTimeout(function () { box.remove(); }, 280); }
+    yes.addEventListener('click', function () {
+      if (HC.use) HC.use('rate_yes');
+      gone(true);
+      var C = window.Capacitor, P = (C && C.Plugins) || {}, ios = C && C.getPlatform && C.getPlatform() === 'ios';
+      var url = ios ? 'https://apps.apple.com/app/id6817195056?action=write-review' : 'https://play.google.com/store/apps/details?id=app.thehourbrief&showAllReviews=true';
+      // the native sheet first; the store page is the sure way (iOS may decide not to show the sheet)
+      var shown = false;
+      try { if (P.InAppReview) { var p = P.InAppReview.requestReview(); shown = true; if (p && p.catch) p.catch(function () { open(); }); } } catch (e) { shown = false; }
+      function open() { if (P.Browser) P.Browser.open({ url: url }).catch(function () { window.open(url, '_system'); }); else window.open(url, '_system'); }
+      if (!shown || ios) setTimeout(open, shown ? 1200 : 0);
+    });
+    later.addEventListener('click', function () { if (HC.use) HC.use('rate_later'); gone(false); });
+    never.addEventListener('click', function () { if (HC.use) HC.use('rate_never'); gone(true); });
+    return box;
   }
 
   // ---- drawing ----
@@ -279,14 +346,19 @@
     // a quiet sign-in reminder for someone anonymous with something worth keeping (account.js decides; once per visit)
     if (!accTried && window.HBAccount) { accTried = true; accCard = window.HBAccount.homeNudge(null); }
     if (accCard && !(window.HBAccount && window.HBAccount.signedIn())) scroller.appendChild(accCard);
+    // the rating ask, decided once per visit, never alongside another ask
+    if (!rateTried) { rateTried = true; rateEl = rateCard(!!strip || !!(accCard && !(window.HBAccount && window.HBAccount.signedIn()))); }
+    if (rateEl && rateEl.isConnected !== false) scroller.appendChild(rateEl);
 
     // Today's mix: lead story, newest Voices piece, the quiz (the recap first on Sundays)
     var mixS = section('Today’s mix');
     var mix = rail('hm-mix');
     var wk = window.HBWeeklyNow && window.HBWeeklyNow();
     if (wk) {
-      var w = mk('button', 'hm-card hm-weekcard');
+      var w = mk('button', 'hm-card hm-weekcard hm-bg');
       w.type = 'button';
+      // the owner's Veo sky: morning by day, night after 8 PM (the same hours as the themes)
+      w.style.setProperty('--hm-bg', 'url(/brand/motion/' + (hour >= 6 && hour < 20 ? 'morning' : 'night') + '.jpg)');
       w.appendChild(tag('This week · ' + wk.range, 'hm-tag-gold'));
       w.appendChild(mk('span', 'hm-card-t', wk.title));
       w.appendChild(mk('span', 'hm-go', 'Read all ' + wk.items.length + ' stories'));

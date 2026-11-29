@@ -209,6 +209,14 @@
     {
       "path": "/api/post-digest",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/post-digest",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/post-digest",
+      "schedule": "30 2 * * *"
     }
   ]
 }

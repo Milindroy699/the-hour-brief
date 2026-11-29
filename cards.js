@@ -352,7 +352,18 @@
     b.card.setAttribute('data-id', it.getAttribute('data-story-id'));
     b.scroll.appendChild(mk('p', 'dk-kick', c.name + ' · Story ' + c.n + ' of ' + c.of));   // now the only place a story names its section, with the header gone
     var art = window.HBStoryArtSrc && window.HBStoryArtSrc(it);       // the list's default picture for this story (mobile.js)
-    if (art) { var im = mk('img', 'dk-art'); im.src = art; im.alt = ''; im.decoding = 'async'; b.scroll.appendChild(im); }
+    if (art) {
+      var im = mk('img', 'dk-art'); im.src = art; im.alt = ''; im.decoding = 'async';
+      im.setAttribute('data-art-for', it.getAttribute('data-story-id'));
+      var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
+      if (info && info.kind !== 'art') {
+        // a real photo carries its credit, as its licence asks (small, over the picture's corner)
+        var fig = mk('div', 'dk-art-wrap');
+        fig.appendChild(im);
+        fig.appendChild(mk('span', 'dk-art-credit', info.credit.replace(/^Photo: /, '')));
+        b.scroll.appendChild(fig);
+      } else b.scroll.appendChild(im);
+    }
     b.scroll.appendChild(heading('h3', 'dk-title', headline));
     var paras = it.querySelectorAll('.story-body > p');
     if (!paras.length) paras = it.querySelectorAll(':scope > div > p:not(.takeaway)');

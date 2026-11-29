@@ -130,6 +130,15 @@ jobs:
       - name: Post to Instagram (once per date)
         if: steps.which.outputs.skip != '1' && (((github.event_name == 'schedule' || inputs.auto) && vars.IG_CAROUSEL == 'on') || (github.event_name == 'workflow_dispatch' && inputs.post))
         run: node tools/social/insta.mjs --post --date "${{ steps.which.outputs.date }}" ${{ inputs.force && '--force' || '' }}
+      - name: Also on YouTube Shorts (the slides as a slideshow; once per date; repo variable YT_SOCIAL=off stops it)
+        if: steps.which.outputs.skip != '1' && vars.YT_SOCIAL != 'off' && (((github.event_name == 'schedule' || inputs.auto) && vars.IG_CAROUSEL == 'on') || (github.event_name == 'workflow_dispatch' && inputs.post))
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: node tools/social/yt-social.mjs --carousel "${{ steps.which.outputs.date }}"
       - uses: actions/upload-artifact@v4
         if: always() && steps.which.outputs.skip != '1'
         with:
@@ -194,3 +203,12 @@ jobs:
       - name: Post to Instagram (once per date)
         if: steps.which.outputs.skip != '1' && (((github.event_name == 'schedule' || inputs.auto) && vars.IG_CAROUSEL == 'on') || (github.event_name == 'workflow_dispatch' && inputs.post))
         run: node tools/social/insta.mjs --post-evening --date "${{ steps.which.outputs.date }}" ${{ inputs.force && '--force' || '' }}
+      - name: Also on YouTube Shorts (the quiz Reel; once per date; repo variable YT_SOCIAL=off stops it)
+        if: steps.which.outputs.skip != '1' && vars.YT_SOCIAL != 'off' && (((github.event_name == 'schedule' || inputs.auto) && vars.IG_CAROUSEL == 'on') || (github.event_name == 'workflow_dispatch' && inputs.post))
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: node tools/social/yt-social.mjs --evening "${{ steps.which.outputs.date }}"

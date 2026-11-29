@@ -538,3 +538,31 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 /* 5 out of 5: the owner's Veo burst over the score (quiz.js playPerfect); black drops out with screen blending */
 .qz-perfect { position: fixed; inset: 0; z-index: 9996; width: 100%; height: 100%; object-fit: cover; pointer-events: none; mix-blend-mode: screen; opacity: 1; transition: opacity .35s ease; background: transparent; }
 .qz-perfect.out { opacity: 0; }
+
+/* ---- The Veo quiz loop behind the quiz (quiz.js quizBg; owner, 2026-11-29) ----
+   Video (0) < scrim (1) < content (2). The scrim darkens the top and bottom, where the text and options sit, so they read as
+   well as on the plain background; the glass shapes still show through the middle. Dark in both themes, like the player. */
+.qz-vid { position: relative; overflow: hidden; isolation: isolate; }
+.qz-bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; background: #2a1a6e; }
+.qz-vid::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 9, 24, 0.62) 0%, rgba(10, 9, 24, 0.28) 38%, rgba(10, 9, 24, 0.4) 62%, rgba(10, 9, 24, 0.78) 100%); }
+.qz-vid > :not(.qz-bgv) { position: relative; z-index: 2; }
+.qz-vid.qz-still { background: #2a1a6e url(/brand/motion/quiz.jpg) center / cover no-repeat; }
+.qz-play.qz-vid { position: fixed; }
+.qz-play.qz-vid > .qz-bgv { position: fixed; }
+.qz-play.qz-vid::after { position: fixed; }
+.qz-play.qz-vid .quiz-opt { background: rgba(10, 9, 24, 0.46); border-color: rgba(255, 255, 255, 0.22); }
+.qz-play.qz-vid .quiz-opt.is-correct { background: rgba(22, 92, 58, 0.72); }
+.qz-play.qz-vid .quiz-opt.is-wrong { background: rgba(110, 28, 36, 0.7); }
+.qz-play.qz-vid .quiz-q { text-shadow: 0 2px 18px rgba(10, 9, 24, 0.55); }
+.qz-play.qz-vid .qz-play-x { background: rgba(10, 9, 24, 0.4); }
+/* the Challenge start card: the quiz's own dark look on the loop */
+.qz-intro.qz-vid { padding: 22px 20px 20px; border-radius: 24px; min-height: 250px; display: flex; flex-direction: column; justify-content: flex-end; border: 0; color: #fff;
+  box-shadow: 0 16px 34px -14px rgba(42, 26, 110, 0.6); }
+.qz-intro.qz-vid .qz-intro-k { color: #cdbfff; }
+.qz-intro.qz-vid .qz-intro-t { color: #fff; }
+.qz-intro.qz-vid .qz-intro-s, .qz-intro.qz-vid .quiz-friend { color: rgba(255, 255, 255, 0.86); }
+/* Home: Today's mix and the big card at the end */
+.hm-qz.qz-vid, .hm-qzbig.qz-vid { background: #2a1a6e; }
+.hm-qz.qz-vid::before, .hm-qzbig.qz-vid::before { content: none; }
+.hm-qzbig.qz-vid { min-height: 230px; justify-content: flex-end; }

@@ -399,6 +399,69 @@
     s1.appendChild(mk('h1', 'onb-title', 'The news that actually mattered, in one sitting.'));
     s1.appendChild(mk('p', 'onb-lead', 'Every morning: AI and technology, business, and the Indian markets, in under ten minutes. Every story links to its source.'));
     slides.push(s1);
+    // 1a. why (owner, 2026-11-29: "tell the objective or why of this app ... a daily reading habit without the fluff on topics
+    // that matter, that help you grow, supported with audio and deep reads, critical thinking synthesised from top voices, and
+    // a quiz to make sure you read well and have fun"). A week of days lighting up (the habit), then the four promises in turn.
+    var sW = mk('div', 'onb-slide onb-why');
+    sW.appendChild(mk('h2', 'onb-h', 'Ten minutes a day that make you sharper'));
+    sW.appendChild(mk('p', 'onb-lead', 'A daily reading habit on what actually matters. No fluff, no endless feed.'));
+    // One short reel, not a second carousel (owner, 2026-11-29: "a short video or gif with illustrations which tells these four
+    // things"): four illustrated scenes that play in turn, story-style bars on top, the caption under the picture changing with
+    // each. Pictures: /brand/onboarding/why-N.jpg (the owner's Nano Banana illustrations; a gradient and icon until they exist).
+    // If /brand/onboarding/why.mp4 exists (one Veo clip of all four), it plays instead and the captions keep time with it.
+    var WHY = [
+      ['brief', 'Only what matters', 'AI and tech, business and the markets: the stories that help you grow, each with its source.'],
+      ['listen', 'Listen or go deep', 'Hear the brief on the move, or read the full story when you have the time.'],
+      ['voices', 'Think sharper', 'The best thinking from top voices, synthesised, so you see the argument, not just the news.'],
+      ['quiz', 'Make it stick', 'Five quick questions a day check you read it well. Keep a streak, play with friends.']
+    ];
+    var reel = mk('div', 'onb-reel'), bars = mk('div', 'onb-bars'), cap = mk('div', 'onb-cap');
+    var capB = mk('b'), capS = mk('span');
+    cap.appendChild(capB); cap.appendChild(capS);
+    WHY.forEach(function (r, k) {
+      var sc = mk('div', 'onb-scene onb-' + r[0]);
+      var ic = mk('span', 'onb-ic'); ic.innerHTML = svg(ICON[r[0]]);
+      sc.appendChild(ic);
+      var im = mk('img'); im.alt = ''; im.decoding = 'async';
+      im.onload = function () { sc.classList.add('has-img'); };
+      im.onerror = function () { im.remove(); };
+      im.src = '/brand/onboarding/why-' + (k + 1) + '.jpg';
+      sc.appendChild(im);
+      reel.appendChild(sc);
+      bars.appendChild(mk('i')).appendChild(mk('em'));
+    });
+    reel.appendChild(bars);
+    var whyVid = mk('video', 'onb-whyvid');
+    whyVid.muted = true; whyVid.playsInline = true; whyVid.loop = true;
+    whyVid.setAttribute('muted', ''); whyVid.setAttribute('playsinline', ''); whyVid.setAttribute('aria-hidden', 'true');
+    whyVid.addEventListener('loadeddata', function () { reel.classList.add('has-vid'); });
+    whyVid.addEventListener('error', function () { whyVid.remove(); });
+    whyVid.src = '/brand/onboarding/why.mp4';
+    reel.insertBefore(whyVid, bars);
+    reel.appendChild(cap);                                   // the words sit on the picture, over its fade (owner, 2026-11-29)
+    sW.appendChild(reel);
+    var SCENE_MS = 2800, whyT = null, whyK = -1;
+    function scene(k) {
+      whyK = k % WHY.length;
+      reel.querySelectorAll('.onb-scene').forEach(function (e, j) { e.classList.toggle('on', j === whyK); });
+      bars.querySelectorAll('i').forEach(function (e, j) { e.className = j < whyK ? 'done' : j === whyK ? 'run' : ''; });
+      capB.textContent = WHY[whyK][1]; capS.textContent = WHY[whyK][2];
+      cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+    }
+    function whyPlay(on) {
+      clearInterval(whyT); whyT = null;
+      if (!on) { try { whyVid.pause(); } catch (e) { /* ignore */ } return; }
+      if (reel.classList.contains('has-vid')) {                 // the clip sets the pace: a quarter each
+        try { whyVid.currentTime = 0; var pv = whyVid.play(); if (pv && pv.catch) pv.catch(function () { /* scenes instead */ }); } catch (e) { /* ignore */ }
+        scene(0);
+        whyT = setInterval(function () { var d = whyVid.duration || 11.2; var k = Math.min(3, Math.floor((whyVid.currentTime / d) * 4)); if (k !== whyK) scene(k); }, 200);
+        return;
+      }
+      scene(0);
+      whyT = setInterval(function () { scene(whyK + 1); }, SCENE_MS);
+    }
+    reel.addEventListener('click', function () { if (!reel.classList.contains('has-vid')) { clearInterval(whyT); scene(whyK + 1); whyT = setInterval(function () { scene(whyK + 1); }, SCENE_MS); } });
+    slides.push(sW);
     // 1b. their name (optional)
     var sN = mk('div', 'onb-slide onb-name');
     sN.appendChild(mk('h2', 'onb-h', 'What should we call you?'));
@@ -452,7 +515,7 @@
     var bell = document.getElementById('cap-remind');
     if (bell) {
       var rem = btn('onb-remind', '');
-      rem.innerHTML = '<span class="onb-ic">' + svg(ICON.bell) + '</span><span class="onb-row-t"><b>Morning reminder</b><span>A nudge when the brief is ready, every day</span></span><span class="onb-tog" aria-hidden="true"></span>';
+      rem.innerHTML = '<span class="onb-ic">' + svg(ICON.bell) + '</span><span class="onb-row-t"><b>Morning reminder</b><span>The brief is ready by 7:00 AM. Pick a time after that</span></span><span class="onb-tog" aria-hidden="true"></span>';
       rem.setAttribute('aria-pressed', 'false');
       rem.addEventListener('click', function () { wantReminder = !wantReminder; rem.setAttribute('aria-pressed', String(wantReminder)); rem.classList.toggle('on', wantReminder); });
       s3.appendChild(rem);
@@ -473,29 +536,30 @@
       closeLayer();
       if (wantReminder && bell) setTimeout(function () { bell.click(); }, 450);
     }
-    var LAST = slides.length - 1;
+    var LAST = slides.length - 1, NAME_STEP = slides.indexOf(sN);
     function show(i) {
-      if (step === 1 && i !== 1 && nameIn.value.trim()) { if (setName(nameIn.value)) use('onb_name'); }   // leaving the name step
+      if (step === NAME_STEP && i !== NAME_STEP && nameIn.value.trim()) { if (setName(nameIn.value)) use('onb_name'); }   // leaving the name step
       step = i;
       slides.forEach(function (s, k) { s.hidden = k !== i; if (k === i) { s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); } });
       dots.querySelectorAll('i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
-      next.textContent = i === 0 ? 'Get started' : i === 1 && !nameIn.value.trim() ? 'Skip' : 'Next';
+      next.textContent = i === 0 ? 'Get started' : i === NAME_STEP && !nameIn.value.trim() ? 'Skip' : 'Next';
       foot.hidden = i === LAST;
       skip.hidden = i === LAST;
-      if (i === 1) setTimeout(function () { try { nameIn.focus(); } catch (e) { /* ignore */ } }, 380);
+      whyPlay(slides[i] === sW);
+      if (i === NAME_STEP) setTimeout(function () { try { nameIn.focus(); } catch (e) { /* ignore */ } }, 380);
       if (i === LAST) signInPanel(host, {
         onDone: function (ch) { finish('onb_done'); afterSignIn(ch); },
         onSkip: function () { finish('onb_done'); }
       });
     }
-    nameIn.addEventListener('input', function () { if (step === 1) next.textContent = nameIn.value.trim() ? 'Next' : 'Skip'; });
+    nameIn.addEventListener('input', function () { if (step === NAME_STEP) next.textContent = nameIn.value.trim() ? 'Next' : 'Skip'; });
     next.addEventListener('click', function () { show(Math.min(LAST, step + 1)); });
     skip.addEventListener('click', function () { use('onb_skip'); show(LAST); });
     // swipe between the first three
     var x0 = null;
     stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     stage.addEventListener('touchend', function (e) {
-      if (x0 === null || step === LAST || step === 1) return;
+      if (x0 === null || step === LAST || step === NAME_STEP) return;
       var dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (dx < -60) show(step + 1); else if (dx > 60 && step > 0) show(step - 1);
     }, { passive: true });
