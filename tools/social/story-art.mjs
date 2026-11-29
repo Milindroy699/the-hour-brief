@@ -37,6 +37,34 @@ async function main() {
   const dir = path.join(outRoot, ed.date);
   fs.mkdirSync(dir, { recursive: true });
   const index = { v: 1, date: ed.date, style, stories: {}, madeAt: new Date().toISOString() };
+  // "Before the news": a free photo of the day's word (owner, 2026-11-29: "an image from open source for Kintsugi and each
+  // day's word"), from its Wikipedia article on Wikimedia Commons, credited; none if there is no free one.
+  const html = fs.readFileSync(file, 'utf8');
+  const word = ((/class="pause-word"[^>]*>([^<]{2,60})</.exec(html) || [])[1] || '').replace(/&[a-z]+;/g, ' ').trim();
+  async function wordPicture() {
+    if (!word || process.argv.includes('--no-photos')) return null;
+    for (const title of [word, word.charAt(0).toUpperCase() + word.slice(1)]) {
+      try {
+        const p = await freePhoto(title);
+        if (!p) continue;
+        const f = path.join(dir, 'word.jpg');
+        toJpeg(p.buf, f);
+        console.log(`word: ${word} (${p.credit})`);
+        return { f: 'word.jpg', word, credit: p.credit, page: p.page || null };
+      } catch (e) { console.warn(`word ${title}: ${e.message}`); }
+    }
+    console.log(`word: ${word || '(none)'}: no free photo`);
+    return null;
+  }
+  if (process.argv.includes('--word-only')) {        // add the word's picture to a day already made
+    const pub = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
+    const old = await fetch(`${pub}/social/art/${ed.date}/index.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const out = old || index;
+    out.word = await wordPicture();
+    fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify(out, null, 1));
+    return;
+  }
+  index.word = await wordPicture();
   const used = [], noPhotos = process.argv.includes('--no-photos'), seen = new Set();
   for (const lane of ed.lanes) {
     for (const st of lane.stories) {

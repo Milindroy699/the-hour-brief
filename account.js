@@ -436,11 +436,14 @@
     whyVid.setAttribute('muted', ''); whyVid.setAttribute('playsinline', ''); whyVid.setAttribute('aria-hidden', 'true');
     whyVid.addEventListener('loadeddata', function () { reel.classList.add('has-vid'); });
     whyVid.addEventListener('error', function () { whyVid.remove(); });
-    whyVid.src = '/brand/onboarding/why.mp4';
+    var whyStill = false;
+    try { whyStill = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* play it */ }
+    if (!whyStill) whyVid.src = '/brand/onboarding/why.mp4';   // the owner's Veo clip (2026-11-29): four 2.5 s scenes, captions keep time
+    else whyVid.remove();
     reel.insertBefore(whyVid, bars);
     reel.appendChild(cap);                                   // the words sit on the picture, over its fade (owner, 2026-11-29)
     sW.appendChild(reel);
-    var SCENE_MS = 2800, whyT = null, whyK = -1;
+    var SCENE_MS = 2500, whyT = null, whyK = -1;
     function scene(k) {
       whyK = k % WHY.length;
       reel.querySelectorAll('.onb-scene').forEach(function (e, j) { e.classList.toggle('on', j === whyK); });
@@ -454,7 +457,7 @@
       if (reel.classList.contains('has-vid')) {                 // the clip sets the pace: a quarter each
         try { whyVid.currentTime = 0; var pv = whyVid.play(); if (pv && pv.catch) pv.catch(function () { /* scenes instead */ }); } catch (e) { /* ignore */ }
         scene(0);
-        whyT = setInterval(function () { var d = whyVid.duration || 11.2; var k = Math.min(3, Math.floor((whyVid.currentTime / d) * 4)); if (k !== whyK) scene(k); }, 200);
+        whyT = setInterval(function () { var d = whyVid.duration || 10; var k = Math.min(3, Math.floor((whyVid.currentTime / d) * 4)); if (k !== whyK) scene(k); }, 200);
         return;
       }
       scene(0);

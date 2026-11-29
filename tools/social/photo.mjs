@@ -19,7 +19,10 @@ export async function freePhoto(title) {
   let sum;
   try { sum = await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`); } catch (e) { return null; }
   if (!sum || sum.type === 'disambiguation' || !sum.originalimage || !sum.originalimage.source) return null;
-  const file = decodeURIComponent(sum.originalimage.source.split('?')[0].split('/').pop());
+  // the file's own name: Wikipedia may hand back a thumbnail address (/commons/thumb/e/eb/<File>/3840px-thumbnail.jpg), whose
+  // last segment is not the file (this missed most photos until 2026-11-29)
+  const parts = new URL(sum.originalimage.source).pathname.split('/'), ti = parts.indexOf('thumb');
+  const file = decodeURIComponent(ti >= 0 && parts[ti + 3] ? parts[ti + 3] : parts[parts.length - 1]);
   if (!/\.(jpe?g)$/i.test(file)) return null;                       // photos only (logos are SVG/PNG and read poorly this big)
   if (sum.originalimage.width < 500 || sum.originalimage.height < 500) return null;
   let info;

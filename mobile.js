@@ -293,6 +293,12 @@
     return { src: ART_BASE + artMap.date + '/' + e.f, kind: e.kind, credit: e.credit || '', who: e.who || '' };
   }
   window.HBStoryArtInfo = storyArtInfo;
+  // the picture for "Before the news"'s word (story-art.mjs index.word), or null
+  window.HBWordArt = function () {
+    if (!artMap) loadArtMap();
+    var w = artMap && artMap.word;
+    return w && w.f ? { src: ART_BASE + artMap.date + '/' + w.f, credit: (w.credit || '').replace(/^Photo: /, ''), word: w.word } : null;
+  };
   function storyArtSrc(item) {
     var real = storyArtInfo(item);
     if (real) return real.src;

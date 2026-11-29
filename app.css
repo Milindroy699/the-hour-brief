@@ -1529,9 +1529,8 @@ html.hb-onb-open .tab-bar, html.hb-onb-open .tab-switch, html.hb-onb-open .hm-li
 .onb-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
 .onb-bars em { display: block; height: 100%; width: 0; background: #fff; }
 .onb-bars i.done em { width: 100%; }
-.onb-bars i.run em { animation: onb-bar 2.8s linear both; }
+.onb-bars i.run em { animation: onb-bar 2.5s linear both; }
 @keyframes onb-bar { to { width: 100%; } }
-.onb-reel.has-vid .onb-bars i.run em { animation: none; width: 100%; }
 .onb-reel::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(14, 12, 32, 0.35) 0%, rgba(14, 12, 32, 0) 18%, rgba(14, 12, 32, 0) 42%, rgba(14, 12, 32, 0.82) 74%, #0e0c20 100%); }
 .onb-scene .onb-ic { margin-bottom: 28%; }
@@ -1735,3 +1734,14 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 @media (prefers-reduced-motion: reduce) { .hm-bn, .hm-bn-box { transition: none; } }
 .hm-bn.hm-hasvid > .hm-bn-box { transform: translateY(24px); }
 .hm-bn.in.hm-hasvid > .hm-bn-box { transform: none; }
+.hm-bn:focus { outline: none; }
+.hm-bn-x:focus:not(:focus-visible) { outline: none; }
+
+/* the word's picture (story-art.mjs index.word): a small round on the Home card, a fading hero on the opened card */
+.hm-before.has-img { padding-right: 96px; }
+.hm-before-img { position: absolute; top: 16px; right: 16px; width: 66px; height: 66px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--paper), 0 6px 16px rgba(18, 19, 22, 0.18); }
+.hm-bn-box.has-img { padding-top: 0; overflow: hidden; }
+.hm-bn-img { position: relative; margin: 0 -20px -6px; height: 34vh; max-height: 260px; flex: none; }
+.hm-bn-img img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.hm-bn-credit { position: absolute; left: 12px; top: 12px; max-width: 70%; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.9); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-bn-box.has-img .hm-bn-x { z-index: 2; background: rgba(0, 0, 0, 0.4); }

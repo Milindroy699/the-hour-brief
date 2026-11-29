@@ -19,6 +19,10 @@ on:
         description: Make them again even if this date is done
         type: boolean
         default: false
+      word_only:
+        description: Only add the picture for the day's "Before the news" word to a day already made
+        type: boolean
+        default: false
 
 concurrency:
   group: story-art
@@ -62,14 +66,15 @@ jobs:
           if [ "$d" = "latest" ]; then d=$(node -e "import('./tools/social/insta.mjs').then(m=>console.log(m.readEdition(require('fs').readFileSync('index.html','utf8')).date))"); fi
           echo "date=$d" >> "$GITHUB_OUTPUT"
           base="${R2_PUBLIC_URL:-https://pub-1dafea4a948540db8413a044895e083c.r2.dev}"
+          if [ "${{ inputs.word_only }}" = "true" ]; then echo "word only"; exit 0; fi
           if [ "$FORCE" != "true" ] && curl -fsS "$base/social/art/$d/index.json" -o /dev/null; then echo "pictures for $d already made"; echo "done=1" >> "$GITHUB_OUTPUT"; fi
       - name: Make the pictures
         if: steps.which.outputs.done != '1'
-        run: node tools/social/story-art.mjs --date "${{ steps.which.outputs.date }}" --out out/art
+        run: node tools/social/story-art.mjs --date "${{ steps.which.outputs.date }}" --out out/art ${{ inputs.word_only && '--word-only' || '' }}
       - name: Put them on R2 (pictures first, the index last)
         if: steps.which.outputs.done != '1'
         run: |
           d="${{ steps.which.outputs.date }}"
-          for f in out/art/$d/*.jpg; do aws s3 cp "$f" "s3://$R2_BUCKET/social/art/$d/$(basename "$f")" --endpoint-url "$R2_ENDPOINT" --content-type image/jpeg --cache-control "public, max-age=604800" --only-show-errors; done
+          for f in $(ls out/art/$d/*.jpg 2>/dev/null); do aws s3 cp "$f" "s3://$R2_BUCKET/social/art/$d/$(basename "$f")" --endpoint-url "$R2_ENDPOINT" --content-type image/jpeg --cache-control "public, max-age=604800" --only-show-errors; done
           aws s3 cp "out/art/$d/index.json" "s3://$R2_BUCKET/social/art/$d/index.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "public, max-age=300"
-          echo "published $(ls out/art/$d/*.jpg | wc -l) pictures for $d"
+          echo "published $(ls out/art/$d/*.jpg 2>/dev/null | wc -l) pictures for $d"

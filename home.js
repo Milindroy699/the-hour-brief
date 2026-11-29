@@ -346,6 +346,15 @@
     var x = mk('button', 'hm-bn-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
     x.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 2.2);
     box.appendChild(x);
+    var wa = window.HBWordArt && window.HBWordArt();
+    if (wa) {                                         // the word's free photo, fading into the panel, with its credit
+      var fig = mk('div', 'hm-bn-img');
+      var im = mk('img'); im.src = wa.src; im.alt = word ? 'Picture of ' + word : ''; im.decoding = 'async';
+      fig.appendChild(im);
+      if (wa.credit) fig.appendChild(mk('span', 'hm-bn-credit', wa.credit));
+      box.appendChild(fig);
+      box.classList.add('has-img');
+    }
     var body = mk('div', 'hm-bn-body');
     body.appendChild(mk('p', 'hm-bn-k', 'Before the news'));
     if (word) body.appendChild(mk('h2', 'hm-bn-w', word));
@@ -360,10 +369,13 @@
     skyVideo(sh, '/brand/motion/' + sky + '.mp4', '/brand/motion/' + sky + '.jpg');
     document.body.appendChild(sh);
     document.documentElement.classList.add('hb-bn-open');
+    // the strips above and below take the sky's own edge colours under its scrim (no white band at the top)
+    if (window.HBScreenColor) window.HBScreenColor('before', sky === 'morning' ? { top: '#ab9ca7', back: '#3c3340', dark: false } : { top: '#13132b', back: '#141530', dark: true });
     requestAnimationFrame(function () { sh.classList.add('in'); });
     function close() {
       sh.classList.remove('in');
       document.documentElement.classList.remove('hb-bn-open');
+      if (window.HBScreenColor) window.HBScreenColor('before', null);
       document.removeEventListener('keydown', key);
       setTimeout(function () { sh.remove(); }, 260);
     }
@@ -372,7 +384,7 @@
     x.addEventListener('click', close);
     back.addEventListener('click', close);
     read.addEventListener('click', function () { close(); if (all && all.length) openStory(all[0].dataset.storyId); else tab('today'); });
-    try { x.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    try { sh.setAttribute('tabindex', '-1'); sh.focus({ preventScroll: true }); } catch (e) { /* ignore */ }   // focus the sheet, not the × (no ring on open)
   }
 
   // ---- drawing ----
@@ -415,6 +427,8 @@
       bn.appendChild(mk('span', 'hm-before-k', 'Before the news'));
       var pw = pt.querySelector('.pause-word');
       if (pw) bn.appendChild(mk('span', 'hm-before-w', pw.textContent.trim()));
+      var wa = window.HBWordArt && window.HBWordArt();
+      if (wa) { var th = mk('img', 'hm-before-img'); th.src = wa.src; th.alt = ''; th.decoding = 'async'; bn.appendChild(th); bn.classList.add('has-img'); }
       bn.appendChild(mk('span', 'hm-before-t', pt.textContent.replace(/\s+/g, ' ').trim()));
       bn.appendChild(mk('span', 'hm-before-more', 'Read more'));
       bn.addEventListener('click', function () { tap(); openBefore(pw ? pw.textContent.trim() : '', pt.textContent.replace(/\s+/g, ' ').trim(), all); });
