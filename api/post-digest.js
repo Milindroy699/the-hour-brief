@@ -142,8 +142,21 @@ module.exports = async (req, res) => {
   // A Telegram note to the owner from a GitHub job (e.g. the Sarvam credit alert in tools/audio/credit.sh). GitHub holds the
   // KV token but not the Telegram bot token, so the KV token is the proof: POST {text, key} with "X-KV-Token: <token>".
   if (q.job === 'owner-note') {
-    const given = Buffer.from(String(req.headers['x-kv-token'] || '')), want = Buffer.from(String(KV_TOKEN || ''));
-    if (!KV_TOKEN || given.length !== want.length || !crypto.timingSafeEqual(given, want)) { res.status(401).json({ error: 'unauthorized' }); return; }
+    // Proof: a token that can WRITE to this database (the same one, or another valid write token for it: GitHub's copy and
+    // Vercel's need not be byte-identical). A short-lived probe key; a read-only token fails it.
+    const tok = String(req.headers['x-kv-token'] || '');
+    let ok = false;
+    if (tok && KV_URL) {
+      const given = Buffer.from(tok), want = Buffer.from(String(KV_TOKEN || ''));
+      ok = given.length === want.length && crypto.timingSafeEqual(given, want);
+      if (!ok) {
+        try {
+          const r = await fetch(`${KV_URL}/set/owner-note:probe/1/EX/10`, { headers: { Authorization: `Bearer ${tok}` }, signal: AbortSignal.timeout(5000) });
+          ok = r.ok && ((await r.json()) || {}).result === 'OK';
+        } catch (e) { ok = false; }
+      }
+    }
+    if (!ok) { res.status(401).json({ error: 'unauthorized' }); return; }
     let b = req.body;
     if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
     const text = String((b && b.text) || '').trim();
