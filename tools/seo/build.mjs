@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { TODAY, todayPage, footerLinks, FOOTER_MARK } from './today.mjs';
+import { loadTopics, allStories, mentions, topicPage, topicsHub, weekPage, MIN_INDEX } from './topics.mjs';
 
 const require = createRequire(import.meta.url);
 const { CANON, text, clip, laneSection } = require('../../api/_edition.js');
@@ -199,12 +200,15 @@ export function stampHead(html, lines) {
 export const noindex = (html) => /<meta name="robots"/.test(html) ? html : html.replace(/<head>\s*\n?/, (m) => `${m}<meta name="robots" content="noindex, nofollow">\n`);
 
 // ---- site files ----
-export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '' } = {}) {
+export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '' } = {}) {
   const twoDays = now.getTime() - 2 * 864e5;
   const newest = editions.length ? published(editions[editions.length - 1].date, times) : now.toISOString();
   const url = (loc, lastmod, extra = '') => `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
   const rows = [url(CANON + '/', newest), url(CANON + '/archive/', newest)];
   if (today) for (const p of TODAY) rows.push(url(`${CANON}/today/${p.slug}.html`, newest));   // the daily-query pages, fresh every morning
+  if (week) rows.push(url(`${CANON}/today/current-affairs-this-week.html`, newest));
+  if (topics.length) rows.push(url(`${CANON}/topics/`, newest));
+  for (const t of topics) rows.push(url(`${CANON}/topics/${t.slug}.html`, t.date));
   for (const ed of [...editions].reverse()) {
     const at = published(ed.date, times);
     const news = Date.parse(at) >= twoDays ? `<news:news><news:publication><news:name>${xml(SITE.name)}</news:name><news:language>en</news:language></news:publication><news:publication_date>${at}</news:publication_date><news:title>${xml(clip(`${SITE.name}, ${shortDate(ed.date)}: ${ed.lead}`, 110))}</news:title></news:news>` : '';
@@ -327,6 +331,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   const heads = Object.fromEntries(index.map((e) => [e.date, e]));
   const editions = [], full = [];
   let latest = null, latestHtml = '', done = 0, skipped = 0;
+  const withHtml = [];
   const withLinks = (h) => (h.includes(FOOTER_MARK) || !h.includes('</footer>') ? h : h.replace('</footer>', footerLinks() + '\n</footer>'));
 
   const files = fs.readdirSync(path.join(root, 'archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f)).sort();
@@ -339,7 +344,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       latestHtml = html;
       const h = heads[ed.date] || {};
       editions.push({ date: ed.date, number: ed.number, lead: ed.lanes[0].stories[0].headline, ai: h.headline_ai, biz: h.headline_biz, mkt: h.headline_mkt });
-      full.push(ed); latest = ed; done++;
+      full.push(ed); withHtml.push({ ed, html }); latest = ed; done++;
     } catch (e) { skipped++; log(`seo: skipped ${rel}: ${e.message}`); }
   }
   try {
@@ -360,7 +365,26 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   }
   let learn = [];
   try { learn = JSON.parse(read('learn/index.json') || '[]'); } catch (e) { log(`seo: learn/index.json unreadable: ${e.message}`); }
-  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '' }));
+  // topic pages + the weekly current-affairs page (tools/seo/topics.mjs); only pages with a file in git are written
+  const topicRows = []; let week = '';
+  try {
+    const stories = allStories(withHtml), topics = loadTopics(root);
+    fs.mkdirSync(path.join(root, 'topics'), { recursive: true });
+    const found = topics.map((t) => ({ t, list: mentions(t, stories) }));
+    for (const { t, list } of found) {
+      const related = found.filter((o) => o.t !== t && o.list.length && o.list.some((s) => list.some((x) => x.id === s.id && x.date === s.date))).slice(0, 8).map((o) => o.t);
+      write(`topics/${t.slug}.html`, topicPage(t, list, related));
+      if (list.length >= MIN_INDEX) topicRows.push({ slug: t.slug, date: list[0].date });
+    }
+    write('topics/index.html', topicsHub(found.map(({ t, list }) => ({ t, n: list.length }))));
+    const days = [...new Set(stories.map((s) => s.date))].sort().reverse().slice(0, 7);
+    if (days.length) {
+      const wk = days.map((d) => ({ date: d, stories: stories.filter((s) => s.date === d) }));
+      write('today/current-affairs-this-week.html', weekPage(wk, learn.filter((a) => /gd|interview|week/i.test(`${a.type} ${a.slug}`)).slice(0, 4)));
+      week = days[0];
+    }
+  } catch (e) { log(`seo: topic pages not written: ${e.message}`); }
+  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week }));
   write('robots.txt', robots());
   write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
@@ -375,8 +399,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (i > 0) {
       root = path.resolve(process.argv[i + 1]);
       fs.mkdirSync(path.join(root, 'archive'), { recursive: true });
-      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true });
-      for (const f of ['index.html', 'feed.xml', 'editions.json', 'learn/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
+      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true }); fs.mkdirSync(path.join(root, 'tools/seo'), { recursive: true });
+      for (const f of ['tools/seo/topics.json', 'index.html', 'feed.xml', 'editions.json', 'learn/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
       for (const f of fs.readdirSync(path.join(repo, 'archive'))) fs.copyFileSync(path.join(repo, 'archive', f), path.join(root, 'archive', f));
     } else if (!process.env.VERCEL) {
       console.error('Refusing to edit the repository in place: pass --out DIR (on Vercel, VERCEL=1 edits the deploy copy).');

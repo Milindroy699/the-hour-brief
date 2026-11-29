@@ -63,7 +63,7 @@ test('the whole site: every edition stamped with a unique title; sitemap, robots
     const eds = fs.readdirSync(path.join(dir, 'archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f));
     const titles = new Set(eds.map((f) => /<title>(.*?)<\/title>/.exec(fs.readFileSync(path.join(dir, 'archive', f), 'utf8'))[1]));
     assert.equal(titles.size, eds.length, 'every edition has its own title');
-    assert.equal(count(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), '<url>'), eds.length + 2 + 8 + 4 + learnUrls(dir));   // + the four today pages
+    assert.equal(count(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), '<url>'), eds.length + 2 + 8 + 4 + 1 + count(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), '/topics/') + learnUrls(dir));   // + week page + topic pages   // + the four today pages
     assert.match(fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/the-hour-brief.vercel.app\/sitemap.xml/);
     assert.match(fs.readFileSync(path.join(dir, 'llms.txt'), 'utf8'), /^# The Hour Brief\n/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

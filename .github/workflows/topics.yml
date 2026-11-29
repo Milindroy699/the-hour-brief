@@ -1,0 +1,20 @@
+# Weekly: adds topic pages for names the editions keep mentioning (tools/seo/discover.mjs). The push deploys them and
+# indexnow.yml submits them.
+name: topics
+on:
+  schedule: [{ cron: '30 3 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { token: '${{ secrets.GH_COMMIT_TOKEN || github.token }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/seo/discover.mjs
+      - run: |
+          git config user.name "hour-brief-bot"; git config user.email "bot@users.noreply.github.com"
+          git add tools/seo/topics.json topics/
+          git diff --cached --quiet || { git commit -m "SEO: new topic pages from this week's editions"; git push; }

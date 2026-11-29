@@ -32,6 +32,10 @@ async function buildDigest() {
     ['💼', 'Product & Business', info.lanes.biz],
     ['📈', 'Stock Market', info.lanes.mkt],
   ].filter((l) => l[2]);
+  // the newest Learn article (owner 2026-11-30: one Learn link a day sends real readers, and real readers help it rank)
+  let learn = null;
+  try { const r = await fetch(`${CANON}/learn/index.json`); if (r.ok) { const a = await r.json(); learn = Array.isArray(a) && a[0] && a[0].slug ? a[0] : null; } } catch (e) { /* no Learn line */ }
+  const learnUrl = (src) => learn ? `${CANON}/learn/${learn.slug}.html?utm_source=${src}&utm_medium=channel` : '';
   const quizLine = n ? `Today’s ${n}-question quiz — about a minute` : '';
 
   const telegram = [
@@ -41,6 +45,7 @@ async function buildDigest() {
     ...lanes.flatMap(([icon, name, t]) => [`${icon} <b>${esc(name)}</b>`, esc(t), '']),
     ...(n ? [`🧠 <b>${esc(quizLine)}</b>`, `<a href="${esc(quizUrl)}">Play the quiz</a>`, ''] : []),
     `📖 <a href="${esc(editionUrl + '?src=telegram')}">Read the full edition</a>`,
+    ...(learn ? [`🎓 Learn: <a href="${esc(learnUrl('telegram'))}">${esc(learn.title)}</a>`] : []),
     `📱 <a href="${esc(CANON + '/app?src=telegram')}">Get the free app</a>: the brief at 8am, audio and the daily quiz`,
   ].join('\n');
 
@@ -51,6 +56,7 @@ async function buildDigest() {
     ...lanes.flatMap(([icon, name, t]) => [`${icon} ${bold(name)}`, t, '']),
     ...(n ? [`🧠 ${quizLine}: ${src ? quizUrl.replace('utm_source=digest', `utm_source=${src}`) : quizUrl}`, ''] : []),
     `📖 Full edition: ${editionUrl}${src ? `?src=${src}` : ''}`,
+    ...(learn ? [`🎓 Learn: ${learn.title}: ${learnUrl(src || 'digest')}`] : []),
     ...(src ? ['', `📱 Get the free app (iPhone & Android): ${CANON}/app?src=${src}`] : []),
     // channel posts get forwarded: whoever receives one can follow from it
     ...(src === 'whatsapp-channel' ? [`🟢 Forwarded to you? Follow for the brief every morning: https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L`] : []),
@@ -64,6 +70,7 @@ async function buildDigest() {
     editionUrl,
     quizUrl,
     image: `${CANON}/api/og?${new URLSearchParams({ type: 'edition', n: info.n, d: info.d, ai: info.lanes.ai || '', biz: info.lanes.biz || '', mkt: info.lanes.mkt || '' }).toString()}`,
+    learn: learn ? { title: learn.title, url: learnUrl('social') } : null,
     telegram,
     whatsapp: plainLines((s) => `*${s}*`, 'whatsapp-channel'),
     plain: plainLines((s) => s),

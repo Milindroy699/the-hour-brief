@@ -7,7 +7,7 @@ name: IndexNow
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'archive/**', 'learn/**', 'today/**']
+    paths: ['index.html', 'archive/**', 'learn/**', 'today/**', 'topics/**']
   workflow_dispatch:
 
 jobs:
@@ -23,7 +23,8 @@ jobs:
       - name: Submit
         run: |
           BASE=https://the-hour-brief.vercel.app
-          URLS="$BASE/ $BASE/learn/ $BASE/today/sensex-nifty-today.html $BASE/today/ai-news-today.html $BASE/today/business-news-india-today.html $BASE/today/news-today-india.html"
+          URLS="$BASE/ $BASE/learn/ $BASE/today/sensex-nifty-today.html $BASE/today/ai-news-today.html $BASE/today/business-news-india-today.html $BASE/today/news-today-india.html $BASE/today/current-affairs-this-week.html $BASE/topics/"
+          for t in $(node -e "for (const t of require('./tools/seo/topics.json')) console.log(t.slug)"); do URLS="$URLS $BASE/topics/$t.html"; done
           for f in $(git diff --name-only HEAD~1 HEAD -- archive learn | grep -E '\.html$'); do URLS="$URLS $BASE/$f"; done
           LIST=$(printf '%s\n' $URLS | sort -u | sed 's/.*/"&"/' | paste -sd, -)
           BODY="{\"host\":\"the-hour-brief.vercel.app\",\"key\":\"24fafff619291280cbefeb48d84486fe\",\"keyLocation\":\"$BASE/24fafff619291280cbefeb48d84486fe.txt\",\"urlList\":[$LIST]}"
