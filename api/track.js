@@ -73,9 +73,11 @@ function pairs(arr) { const o = {}; for (let i = 0; arr && i < arr.length; i += 
 
 // The last `days` days (IST), oldest first: the tallies above, daily actives in the app, and installs by platform. Installs
 // come from device:firstseen, so they go back to the app's first launch, before the g:<date> tallies existed.
-async function report(days) {
+// end: a past IST date (YYYY-MM-DD) the period ends on, for a single day or any window back in time (2026-11-29)
+const endAt = (end) => (/^\d{4}-\d{2}-\d{2}$/.test(end || '') ? Date.parse(end + 'T12:00:00Z') : Date.now() + 5.5 * 3600 * 1000);
+async function report(days, end) {
   const dates = [];
-  const now = Date.now() + 5.5 * 3600 * 1000;
+  const now = endAt(end);
   for (let i = days - 1; i >= 0; i--) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
   const cmds = [];
   for (const d of dates) cmds.push(['HGETALL', `g:${d}`], ['SCARD', `active:${d}`],
@@ -260,8 +262,8 @@ async function igStyle() {
   return { plan: parse(planRaw), posts: items.map((x, i) => ({ date: x[1], kind: x[0], post: parse(r[i * 2]), stats: parse(r[i * 2 + 1]) })).filter((x) => x.post) };
 }
 
-async function appStats(n) {
-  const dates = [], now = Date.now() + 5.5 * 3600 * 1000;
+async function appStats(n, end) {
+  const dates = [], now = endAt(end);
   for (let i = n - 1; i >= 0; i--) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
   const cmds = [['HGETALL', 'device:firstseen'], ['HGETALL', 'device:platform']];
   for (const d of dates) cmds.push(['HGETALL', `f:${d}`], ['SMEMBERS', `active:${d}`], ['HGET', `g:${d}`, 'i|ios'], ['HGET', `g:${d}`, 'i|android']);
@@ -296,7 +298,7 @@ module.exports = async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
-    try { res.status(200).json(await report(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120))); }
+    try { res.status(200).json(await report(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120), String(req.query.end || ''))); }
     catch (e) { res.status(500).json({ error: 'report failed' }); }
     return;
   }
@@ -309,7 +311,7 @@ module.exports = async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
-    try { res.status(200).json(await appStats(Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 180))); }
+    try { res.status(200).json(await appStats(Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 180), String(req.query.end || ''))); }
     catch (e) { res.status(500).json({ error: 'app stats failed' }); }
     return;
   }

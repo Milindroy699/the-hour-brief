@@ -147,6 +147,7 @@
   .gate input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--page); color: var(--ink); font: inherit; margin: 10px 0; }
   .gate button { padding: 9px 16px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   .notes { font-size: 0.8rem; color: var(--ink-2); line-height: 1.6; padding-left: 18px; }
+  .dayp input { min-height: 34px; border: 0; background: transparent; font: inherit; padding: 0 10px; color: inherit; }
 </style>
 </head>
 <body>
@@ -161,7 +162,7 @@
   <div class="filters" id="filters" hidden>
     <span class="fgroup"><span class="flabel">Period</span>
     <div class="seg" role="group" aria-label="Period" id="f-days">
-      <button type="button" data-v="1">Today</button><button type="button" data-v="7">7 days</button><button type="button" data-v="14">14 days</button><button type="button" data-v="30">30 days</button>
+      <button type="button" data-v="1">Today</button><button type="button" data-v="7">7 days</button><button type="button" data-v="14">14 days</button><button type="button" data-v="30">30 days</button><label class="dayp" title="One day"><input type="date" id="day-pick" aria-label="Pick one day"></label>
     </div></span>
     <span class="fgroup"><span class="flabel">Platform</span>
     <div class="seg" role="group" aria-label="Platform" id="f-pf">
@@ -582,7 +583,13 @@
     document.querySelectorAll('#f-pf button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.pf)); });
     try { localStorage.setItem('hb-appstats-view', JSON.stringify(S)); } catch (e) {}
   }
-  document.querySelectorAll('#f-days button').forEach(function (b) { b.addEventListener('click', function () { S.days = +b.dataset.v; syncFilters(); load(); }); });
+  document.querySelectorAll('#f-days button').forEach(function (b) { b.addEventListener('click', function () { S.days = +b.dataset.v; S.end = ''; var dp = document.getElementById('day-pick'); if (dp) dp.value = ''; syncFilters(); load(); }); });
+  // one past day (2026-11-29): the period becomes that day, compared with the day before
+  var dayPick = document.getElementById('day-pick');
+  if (dayPick) {
+    dayPick.max = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    dayPick.addEventListener('change', function () { if (!dayPick.value) return; S.days = 1; S.end = dayPick.value; syncFilters(); document.querySelectorAll('#f-days button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); load(); });
+  }
   document.querySelectorAll('#f-pf button').forEach(function (b) { b.addEventListener('click', function () { S.pf = b.dataset.v; syncFilters(); render(); }); });
   var rT = 0, lastW = window.innerWidth;
   window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rT); rT = setTimeout(render, 150); });
@@ -599,7 +606,7 @@
     if (!key) { askKey(); return; }
     document.getElementById('filters').hidden = false;
     app.classList.add('loading');
-    fetch('/api/track?action=app&days=' + Math.max(S.days * 2, 14) + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
+    fetch('/api/track?action=app&days=' + Math.max(S.days * 2, 14) + (S.end ? '&end=' + S.end : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (r) { if (r.status === 401) throw new Error('key'); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (d) { data = d; app.classList.remove('loading'); render(); stamp(); })
       .catch(function (e) {

@@ -1750,3 +1750,6 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 .dk-art-wrap .dk-art.is-art { -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 89%); mask-image: linear-gradient(180deg, #000 48%, transparent 89%); }
 .hm-lead .hm-art.is-art { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 89%); mask-image: linear-gradient(180deg, #000 50%, transparent 89%); }
 .hm-story .hm-art.is-art { -webkit-mask-image: linear-gradient(180deg, #000 46%, transparent 89%); mask-image: linear-gradient(180deg, #000 46%, transparent 89%); }
+/* the website on a wide screen: the week's card sits in the reading column like everything else, not edge to edge
+   (owner, 2026-11-29: "for web, this is looking awkward") */
+@media (min-width: 641px) { .hb-week { max-width: 860px; margin-left: auto; margin-right: auto; } }

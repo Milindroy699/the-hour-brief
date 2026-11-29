@@ -118,12 +118,13 @@
   .rbt td:first-child { white-space: nowrap; color: var(--soft); width: 1%; padding-right: 14px; }
   .rbt td:last-child { white-space: nowrap; color: var(--faint); font-size: 0.8rem; }
   .conn .s.ok { color: var(--good); } .conn .s.bad { color: var(--warn); } .conn .s.wait { color: var(--soft); }
-  #seo .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0 18px; }
-  #seo .kpi { padding: 12px 14px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
-  #seo .kpi b { display: block; font-size: 1.4rem; }
-  #seo .kpi span { font-size: 0.82rem; opacity: 0.7; }
-  #seo table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  #seo td, #seo th { padding: 8px 6px; border-bottom: 1px solid var(--line, #e5e5e5); text-align: left; vertical-align: top; }
+  #voices .kpis, #seo .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+  #voices .kpi, #seo .kpi { padding: 12px 14px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
+  #voices .kpi b, #seo .kpi b { display: block; font-size: 1.4rem; }
+  #voices .kpi span, #seo .kpi span { font-size: 0.82rem; opacity: 0.7; }
+  #voices table, #seo table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  #voices td, #voices th, #seo td, #seo th { padding: 8px 6px; border-bottom: 1px solid var(--line, #e5e5e5); text-align: left; vertical-align: top; }
+  .dayp input { height: 100%; min-height: 36px; border: 0; background: transparent; font: inherit; padding: 0 10px; color: inherit; }
 </style>
 </head>
 <body>
@@ -143,6 +144,7 @@
     <button type="button" role="tab" id="t-channels" aria-controls="p-channels" data-tab="channels">Channels</button>
     <button type="button" role="tab" id="t-analytics" aria-controls="p-analytics" data-tab="analytics">Analytics</button>
     <button type="button" role="tab" id="t-seo" aria-controls="p-seo" data-tab="seo">SEO</button>
+    <button type="button" role="tab" id="t-voices" aria-controls="p-voices" data-tab="voices">Voices</button>
     <button type="button" role="tab" id="t-runbook" aria-controls="p-runbook" data-tab="runbook">Runbook</button>
   </nav>
   <div class="panel" role="tabpanel" id="p-ops" aria-labelledby="t-ops" hidden><section class="plan" id="ops" hidden></section><p class="muted" id="ops-wait">Loading…</p></div>
@@ -152,9 +154,11 @@
   <div class="panel-head">
     <p class="sub" id="sub">Website visitors, where they came from, and how many get the app.</p>
     <div class="range" role="group" aria-label="Date range">
+      <button type="button" data-days="1">Today</button>
       <button type="button" data-days="7">7 days</button>
       <button type="button" data-days="30" aria-pressed="true">30 days</button>
       <button type="button" data-days="90">90 days</button>
+      <label class="dayp" title="One day"><input type="date" id="day-pick" aria-label="Pick one day"></label>
     </div>
   </div>
   <main id="main"><p class="muted">Loading…</p></main>
@@ -166,6 +170,7 @@
     <li>Sources and places are recorded from 21 Nov 2026; earlier days show totals only.</li>
   </ul>
   </div>
+  <div class="panel" role="tabpanel" id="p-voices" aria-labelledby="t-voices" hidden><div id="voices"><p class="muted">Loading…</p></div></div>
   <div class="panel" role="tabpanel" id="p-seo" aria-labelledby="t-seo" hidden><div id="seo"><p class="muted">Loading…</p></div></div>
   <div class="panel" role="tabpanel" id="p-runbook" aria-labelledby="t-runbook" hidden>
     <section class="plan rb">
@@ -253,7 +258,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
   var m = /[#&]key=([^&]+)/.exec(location.hash);
   if (m) { key = decodeURIComponent(m[1]); try { localStorage.setItem(KEY_STORE, key); } catch (e) {} history.replaceState(null, '', location.pathname); }
   if (!key) { try { key = localStorage.getItem(KEY_STORE) || ''; } catch (e) {} }
-  var days = 30;
+  var days = 30, dayEnd = '';   // dayEnd: one past day picked (the Analytics tab's day filter)
   try { days = +localStorage.getItem('hb-stats-days') || 30; } catch (e) {}
 
   function h(tag, attrs, kids) {
@@ -602,7 +607,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
   }
 
   // ---- Tabs: Daily run · X plan · Analytics · Runbook (the URL hash picks one: #ops, #plan, #analytics, #runbook) ----
-  var TABS = ['ops', 'plan', 'channels', 'analytics', 'seo', 'runbook'];
+  var TABS = ['ops', 'plan', 'channels', 'analytics', 'seo', 'voices', 'runbook'];
   function showTab(name, focus) {
     if (TABS.indexOf(name) < 0) name = 'ops';
     TABS.forEach(function (t) {
@@ -622,10 +627,10 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
     });
   });
   if (location.hash === '#features') { location.replace('/app-analytics.html'); return; }
-  var firstTab = (location.hash.match(/^#(ops|plan|channels|analytics|seo|runbook)$/) || [])[1];
+  var firstTab = (location.hash.match(/^#(ops|plan|channels|analytics|seo|voices|runbook)$/) || [])[1];
   // a link to another tab (#plan from the Telegram scorecard) while the page is already open, or a new #key=
   window.addEventListener('hashchange', function () {
-    var t = (location.hash.match(/^#(ops|plan|channels|analytics|seo|runbook)$/) || [])[1];
+    var t = (location.hash.match(/^#(ops|plan|channels|analytics|seo|voices|runbook)$/) || [])[1];
     if (t && key) showTab(t);
     else if (/[#&]key=/.test(location.hash)) location.reload();
   });
@@ -769,6 +774,40 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
       }))
     ]));
   }
+  // ---- Voices: every piece's real views, likes and comments, by pillar (leaders-data.json + /api/interactions) ----
+  var vxBox = document.getElementById('voices'), vxData = null;
+  var PILLARS = { 'tech-ai': 'Tech & AI', product: 'Product', business: 'Business', finance: 'Finance', principles: 'Principles' };
+  function loadVoices() {
+    fetch('/leaders-data.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var briefs = d.briefs || [], ids = briefs.map(function (b) { return b.id; }), chunks = [];
+      for (var i = 0; i < ids.length; i += 60) chunks.push(ids.slice(i, i + 60));
+      return Promise.all(chunks.map(function (c) { return fetch('/api/interactions?action=leader-stats&ids=' + encodeURIComponent(c.join(','))).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }))
+        .then(function (parts) { vxData = { briefs: briefs, stats: Object.assign.apply(Object, [{}].concat(parts)) }; renderVoices(); });
+    }).catch(function () { vxBox.innerHTML = '<p class="err">Could not load the Voices numbers.</p>'; });
+  }
+  function renderVoices() {
+    var st = vxData.stats, rows = vxData.briefs.map(function (b) { var x = st[b.id] || {}; return { b: b, v: x.views || 0, l: x.likes || 0, c: x.comments || 0 }; });
+    var pct = function (a, n) { return n ? (Math.round(a / n * 1000) / 10) + '%' : '–'; };
+    var T = rows.reduce(function (t, r) { t.v += r.v; t.l += r.l; t.c += r.c; return t; }, { v: 0, l: 0, c: 0 });
+    vxBox.innerHTML = '';
+    vxBox.appendChild(h('p', { class: 'muted', text: 'All time, every Voices piece. Views count each open of a piece (people are not deduplicated); engagement = (likes + comments) ÷ views.' }));
+    vxBox.appendChild(h('div', { class: 'kpis' }, [['Pieces', rows.length], ['Views', T.v], ['Likes', T.l], ['Comments', T.c], ['Engagement', pct(T.l + T.c, T.v)], ['Views per piece', rows.length ? Math.round(T.v / rows.length) : 0]]
+      .map(function (k) { return h('div', { class: 'kpi' }, [h('b', { text: String(k[1]) }), h('span', { text: k[0] })]); })));
+    Object.keys(PILLARS).forEach(function (cat) {
+      var list = rows.filter(function (r) { return r.b.category === cat || (cat === 'tech-ai' && (r.b.category === 'tech' || r.b.category === 'ai')); })
+        .sort(function (a, b) { return b.v - a.v; });
+      if (!list.length) return;
+      var t = list.reduce(function (s, r) { s.v += r.v; s.l += r.l; s.c += r.c; return s; }, { v: 0, l: 0, c: 0 });
+      vxBox.appendChild(h('h3', { text: PILLARS[cat] + ' · ' + list.length + ' pieces · ' + t.v + ' views · ' + pct(t.l + t.c, t.v) + ' engagement' }));
+      vxBox.appendChild(h('table', {}, [
+        h('thead', {}, [h('tr', {}, ['Piece', 'Date', 'Views', 'Likes', 'Comments', 'Engagement'].map(function (c) { return h('th', { text: c }); }))]),
+        h('tbody', {}, list.map(function (r) {
+          return h('tr', {}, [h('td', {}, [h('a', { href: '/leaders.html#a=' + encodeURIComponent(r.b.id), target: '_blank', text: r.b.title })]),
+            h('td', { text: (r.b.generatedAt || '').slice(0, 10) }), h('td', { text: String(r.v) }), h('td', { text: String(r.l) }), h('td', { text: String(r.c) }), h('td', { text: pct(r.l + r.c, r.v) })]);
+        }))
+      ]));
+    });
+  }
   function loadChannels() {
     fetch('/api/track?action=channels&days=30&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
@@ -787,7 +826,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
   function refreshAll() {
     if (!key) return;
     refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…';
-    opsData = null; planData = null; chData = null; seoData = null;
+    opsData = null; planData = null; chData = null; seoData = null; vxData = null;
     load();
   }
   refreshBtn.addEventListener('click', refreshAll);
@@ -799,6 +838,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
     if (!key) { askKey(); return; }
     if (!chData) loadChannels();
     if (!seoData) loadSeo();
+    if (!vxData) loadVoices();
     document.getElementById('gate').textContent = '';
     main = document.getElementById('main');
     document.getElementById('tabs').hidden = false;
@@ -806,15 +846,25 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
     if (!opsData) loadOps();
     if (!planData) loadPlan();
     main.innerHTML = '<p class="muted">Loading…</p>';
-    fetch('/api/track?action=report&days=' + days + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
+    fetch('/api/track?action=report&days=' + days + (dayEnd ? '&end=' + dayEnd : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (res) { if (res.status === 401) throw new Error('key'); if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
       .then(function (d) { render(d); stamp(); })
       .catch(function (e) { refreshBtn.disabled = false; refreshBtn.textContent = '↻ Refresh'; if (e.message === 'key') { try { localStorage.removeItem(KEY_STORE); } catch (x) {} askKey('That key did not work.'); } else main.innerHTML = '<p class="err">Could not load the report (' + e.message + '). Try again in a minute.</p>'; });
   }
+  var dayPick = document.getElementById('day-pick');
+  if (dayPick) {
+    dayPick.max = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    dayPick.addEventListener('change', function () {
+      if (!dayPick.value) return;
+      days = 1; dayEnd = dayPick.value;
+      document.querySelectorAll('.range button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      load();
+    });
+  }
   document.querySelectorAll('.range button').forEach(function (b) {
     b.setAttribute('aria-pressed', String(+b.dataset.days === days));
     b.addEventListener('click', function () {
-      days = +b.dataset.days;
+      days = +b.dataset.days; dayEnd = ''; var dp = document.getElementById('day-pick'); if (dp) dp.value = '';
       try { localStorage.setItem('hb-stats-days', String(days)); } catch (e) {}
       document.querySelectorAll('.range button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       load();
