@@ -276,8 +276,9 @@
       // swap them in where the defaults already show
       document.querySelectorAll('img[data-art-for]').forEach(function (im) {
         var it = document.querySelector('.item[data-story-id="' + im.getAttribute('data-art-for') + '"]');
-        var src = it && storyArtSrc(it);
+        var src = it && storyArtSrc(it), inf = it && storyArtInfo(it);
         if (src && im.getAttribute('src') !== src) im.src = src;
+        if (inf && inf.kind === 'art' && (im.classList.contains('dk-art') || im.classList.contains('hm-art'))) im.classList.add('is-art');
       });
       if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
       document.dispatchEvent(new CustomEvent('hb:art'));

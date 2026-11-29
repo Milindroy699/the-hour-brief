@@ -132,6 +132,7 @@
     if (im) b.appendChild(im);
     var info = im && window.HBStoryArtInfo && window.HBStoryArtInfo(it);
     if (info && info.kind !== 'art' && info.credit) b.appendChild(mk('span', 'hm-art-credit', info.credit.replace(/^Photo: /, '')));   // the licence asks for it
+    if (info && info.kind === 'art') im.classList.add('is-art');
     var body = mk('span', 'hm-card-b');
     body.appendChild(tag(laneName(l), 'hm-tag-' + laneKey(l)));
     body.appendChild(mk('span', 'hm-card-t', headline(it)));

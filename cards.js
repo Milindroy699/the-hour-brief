@@ -379,6 +379,7 @@
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
       // every story's picture fades into the card under it (owner, 2026-11-29: "I like the Anthropic style background
       // fading, can you do it for the other cards"); a real photo also carries its credit, as its licence asks
+      if (info && info.kind === 'art') im.classList.add('is-art');
       var fig = mk('div', 'dk-art-wrap');
       fig.appendChild(im);
       if (info && info.kind !== 'art' && info.credit) fig.appendChild(mk('span', 'dk-art-credit', info.credit.replace(/^Photo: /, '')));

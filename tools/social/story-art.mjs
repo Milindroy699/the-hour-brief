@@ -22,9 +22,9 @@ const FF = process.env.FFMPEG || 'ffmpeg';
 function toJpeg(buf, file, trim = false) {
   const raw = file + '.raw';
   fs.writeFileSync(raw, buf);
-  // 720 wide, plain sRGB JPEG, small enough for a phone on a slow network (~60-120 KB). An illustration loses 6% at each edge:
+  // 720 wide, plain sRGB JPEG, small enough for a phone on a slow network (~60-120 KB). An illustration loses 10% at each side and 8% top and bottom:
   // the print styles paint a paper margin there, which showed as a cream border on the cards (owner, 2026-11-29).
-  execFileSync(FF, ['-loglevel', 'error', '-y', '-i', raw, '-vf', (trim ? 'crop=iw*0.88:ih*0.88,' : '') + 'scale=720:-2', '-q:v', '6', file]);
+  execFileSync(FF, ['-loglevel', 'error', '-y', '-i', raw, '-vf', (trim ? 'crop=iw*0.8:ih*0.84,' : '') + 'scale=720:-2', '-q:v', '6', file]);
   fs.unlinkSync(raw);
 }
 
