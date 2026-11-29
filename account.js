@@ -725,13 +725,20 @@
     });
   }
   function deleteAccount() {
-    confirmBox('Delete your account?', 'This removes your account and everything it keeps from our servers, at once and for good. What’s on this phone stays until you remove the app.', 'Delete my account', true, function (cb) {
+    confirmBox('Delete your account?', 'This removes your account and everything it keeps from our servers, at once and for good, and starts this phone afresh: your streak, badges, saved stories and settings go too.', 'Delete my account', true, function (cb) {
       var a = acct();
       if (!a || !a.token) { set(ACCT, null); notify(); cb(); return; }
       api('delete', { token: a.token }).then(function (r) {
         if (!r.ok && r.status !== 401) { cb((r.d && r.d.error) || 'Could not delete it just now. Please try again.'); return; }
         set(ACCT, null); use('account_delete'); notify(); cb();
+        // a fresh start on this phone too (owner, 2026-11-29: deleting and signing up again showed no welcome): everything the
+        // app kept here goes, except the anonymous install id the analytics count by; then the welcome, as for a new reader
+        try {
+          Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hb-') === 0 && k !== 'hb-device-id-v1') localStorage.removeItem(k); });
+          sessionStorage.clear();
+        } catch (e) { /* what could be cleared is */ }
         if (window.HBToast) window.HBToast('Your account was deleted');
+        setTimeout(function () { location.replace('/'); }, 900);          // reopen clean: the welcome starts on the edition page
       }, function () { cb('No connection. Please try again.'); });
     });
   }
@@ -742,7 +749,7 @@
       if (v !== null) { setName(v); use('name_set'); }
     }];
     if (!signedIn()) return [nameRow];
-    return [nameRow, ['signout', 'Sign out', 'Everything stays on this phone', signOut], ['delete', 'Delete account', 'Removes it from our servers', deleteAccount]];
+    return [nameRow, ['signout', 'Sign out', 'Everything stays on this phone', signOut], ['delete', 'Delete account', 'Removes it and starts this phone afresh', deleteAccount]];
   }
 
   window.HBAccount = {
