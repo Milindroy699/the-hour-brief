@@ -264,10 +264,11 @@
     var d = editionDate();
     if (!d) return;
     if (!artMap) { try { artMap = JSON.parse(localStorage.getItem(artKey()) || 'null'); } catch (e) { artMap = null; } }
-    if (artAsked || (artMap && artMap.stories)) return;
-    artAsked = true;
+    if (artAsked) return;                       // the saved copy draws at once, and is still re-checked once a visit (it can
+    artAsked = true;                            // gain pictures later the same day: the word's photo, a restored story)
     fetch(ART_BASE + d + '/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
       if (!m || !m.stories || m.date !== d) return;
+      if (artMap && JSON.stringify(artMap) === JSON.stringify(m)) return;   // nothing new
       artMap = m;
       try {
         Object.keys(localStorage).forEach(function (k) { if (k.indexOf('hb-art-') === 0 && k !== artKey()) localStorage.removeItem(k); });   // one day kept
