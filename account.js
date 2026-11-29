@@ -39,8 +39,13 @@
   function api(action, extra) {
     var body = { op: 'account', action: action };
     for (var k in extra || {}) body[k] = extra[k];
-    return fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, d: j }; }); });
+    function once() {
+      return fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, d: j }; }); });
+    }
+    // a request cut off on the way (a flaky mobile network, the WebView dropping it) is tried once more before "No connection"
+    // (owner, 2026-11-29: the server had answered both, the phone showed "No connection")
+    return once().catch(function () { return new Promise(function (res) { setTimeout(res, 900); }).then(once); });
   }
   // What the account keeps, as this phone has it
   var KEYS = { quiz: 'hb-quiz-v1', saved: 'hb-saved-v1', league: 'hb-league-v1', prefs: 'hb-prefs-v1' };

@@ -474,7 +474,8 @@
     // Only when what is under the finger is really at its top. Home, Cards, Challenge, You and the player are layers over
     // the page, whose own scroll stays at 0 underneath them: without this, dragging down to scroll back up on Home reloaded
     // the whole app (owner, 2026-11-25, Android: "a transient screen, then Home or the wrong page").
-    var NO_PULL = /(^|\s)(hb-deck-open|qz-playing|hb-you-open|hb-hub-open)(\s|$)/;
+    // never over sign-in / the welcome or Before the news (owner, 2026-11-29: a pull there reloaded the page mid sign-up -> "No connection")
+    var NO_PULL = /(^|\s)(hb-deck-open|qz-playing|hb-you-open|hb-hub-open|hb-onb-open|hb-bn-open)(\s|$)/;
     function canPull(t) {
       if (window.scrollY > 0 || NO_PULL.test(document.documentElement.className)) return false;
       if (document.querySelector('.qz-sheet-bg, .rd-sheet-bg, .hb-sheet:not([hidden])')) return false;
@@ -541,7 +542,7 @@
     });
     function idle() {
       var cl = document.documentElement.classList, L = window.HBListen, st = L && L.state && L.state();
-      return cl.contains('hb-home-open') && !cl.contains('qz-playing') && !cl.contains('hb-you-open') && st !== 'playing' && st !== 'paused';
+      return cl.contains('hb-home-open') && !cl.contains('qz-playing') && !cl.contains('hb-you-open') && !cl.contains('hb-onb-open') && !cl.contains('hb-bn-open') && st !== 'playing' && st !== 'paused';
     }
     if (P.App) P.App.addListener('appStateChange', function (s) {
       if (!s || !s.isActive) return;
