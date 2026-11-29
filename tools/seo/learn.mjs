@@ -178,6 +178,44 @@ main ul { padding-left: 20px; }
 <main>
 ${main}
 </main>
+<script>
+/* Learn analytics (api/track.js learn:<date>): a view (with where the reader came from), reading to the end, and taps on
+   the app and brief links. No cookie, no ID. */
+(function () {
+  var slug = (location.pathname.match(/\/learn\/([a-z0-9-]+)\.html/) || [])[1] || (/\/learn\/?$/.test(location.pathname) ? 'hub' : '');
+  if (!slug) return;
+  function ref() {
+    var q = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1], r = (q || document.referrer || '').toLowerCase();
+    if (!r) return 'direct';
+    if (/google\./.test(r)) return 'google'; if (/bing\./.test(r)) return 'bing'; if (/chatgpt|openai/.test(r)) return 'chatgpt';
+    if (/perplexity/.test(r)) return 'perplexity'; if (/gemini/.test(r)) return 'gemini'; if (/copilot/.test(r)) return 'copilot';
+    if (/duckduckgo/.test(r)) return 'duckduckgo'; if (/the-hour-brief/.test(r)) return 'site';
+    if (/t\.co|twitter|x\.com|linkedin|facebook|instagram|reddit|whatsapp|t\.me|youtube/.test(r)) return 'social';
+    return 'other';
+  }
+  function send(ev) {
+    var body = JSON.stringify({ learn: { slug: slug, ev: ev, ref: ev === 'view' ? ref() : undefined } });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+  send('view');
+  var read = false;
+  window.addEventListener('scroll', function () {
+    if (read) return;
+    var faq = document.querySelector('.ln-faq') || document.querySelector('.ln-cta');
+    if (faq && faq.getBoundingClientRect().top < window.innerHeight) { read = true; send('read'); }
+  }, { passive: true });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/apps\.apple\.com|play\.google\.com|\/app\.html/.test(h)) send('store');
+    else if (a.closest('.ln-cta')) send('cta');
+    else if (/^\/(archive|leaders|$)|^\/$/.test(h) || a.closest('.ln-box')) send('brief');
+  });
+})();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
 `;

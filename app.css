@@ -1287,6 +1287,11 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
 .hm-art-credit { position: absolute; top: 6px; right: 6px; max-width: 70%; padding: 1px 6px; border-radius: 5px; background: rgba(0, 0, 0, 0.5); color: rgba(255, 255, 255, 0.9);
   font-size: 8.5px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .hm-art { object-position: center 25%; }
+/* the lead story on Home: its picture taller, fading into the card's text like the story cards (owner, 2026-11-29) */
+.hm-story .hm-art { -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent 100%); mask-image: linear-gradient(180deg, #000 50%, transparent 100%); }
+.hm-story .hm-card-b { margin-top: -26px; position: relative; }
+.hm-lead .hm-art { height: 190px; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.hm-lead .hm-card-b { margin-top: -34px; position: relative; }
 .hm-story { width: 250px; }
 .hm-story .hm-art { height: 118px; }
 .hm-card-b { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
@@ -1645,3 +1650,38 @@ html.hb-you-dot .ab-you::after { content: ""; position: absolute; top: 3px; righ
 .hm-rate-no { background: rgba(43, 25, 3, 0.1); color: #2b1903; }
 .hm-rate-never { display: block; margin: 10px auto 0; padding: 4px 8px; border: 0; background: none; font-size: 0.78rem; color: #4a2e08; opacity: 0.75; text-decoration: underline; cursor: pointer; }
 :root[data-theme="dark"] .hm-rate { box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.6); }
+
+/* the list's reading progress bar and its "Top" button belong to the list: never over Home, the quiz, onboarding, the deck or
+   You (owner, 2026-11-29: "why is Top coming here") */
+html:is(.qz-playing, .hb-home-open, .hb-onb-open, .hb-deck-open, .hb-hub-open, .hb-you-open) :is(#mob-top, #mob-progress) { display: none !important; }
+
+/* a moving sky behind the week card (home.js skyVideo): video (0) < scrim (1) < text (2), each in its own layer for iOS */
+.hm-hasvid { position: relative; overflow: hidden; isolation: isolate; }
+.hm-vidwrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.hm-vidwrap video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hm-vidscrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-transform: translateZ(0); transform: translateZ(0);
+  background: linear-gradient(180deg, rgba(20, 18, 43, 0.5) 0%, rgba(20, 18, 43, 0.12) 34%, rgba(20, 18, 43, 0.2) 60%, rgba(20, 18, 43, 0.78) 100%); }
+.hm-hasvid > :not(.hm-vidwrap):not(.hm-vidscrim) { position: relative; z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); }
+.hm-weekcard.hm-hasvid .hm-card-t { text-shadow: 0 2px 16px rgba(10, 9, 24, 0.55); }
+/* "Most read in Voices": the pillar's picture as a very light wash behind the card, the text as before */
+.hm-vcard { position: relative; overflow: hidden; isolation: isolate; }
+.hm-vcard::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--hm-vbg) center / cover no-repeat; opacity: 0.16; filter: saturate(1.2);
+  -webkit-mask-image: linear-gradient(200deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 85%); mask-image: linear-gradient(200deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 85%); }
+:root[data-theme="dark"] .hm-vcard::before { opacity: 0.3; }
+
+/* Home: "Before the news" (home.js), a quiet reflection between the greeting and Today's mix; both themes */
+.hm-before { position: relative; display: flex; flex-direction: column; gap: 6px; width: calc(100% - 32px); margin: 2px 16px 20px; padding: 16px 18px 14px; border: 0; border-radius: 20px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  background: linear-gradient(135deg, rgba(232, 176, 75, 0.16), rgba(var(--hb-primary-rgb), 0.08)), var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px rgba(18, 19, 22, 0.05); }
+.hm-before::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 0 3px 3px 0; background: linear-gradient(#e8b04b, var(--hb-primary)); }
+.hm-before-k { font-family: var(--hb-label); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a5700f; }
+:root[data-theme="dark"] .hm-before-k { color: #ffc65c; }
+.hm-before-w { font-family: var(--hb-serif); font-size: 1.5rem; font-style: italic; font-weight: 500; line-height: 1.15; }
+.hm-before-t { font-family: var(--hb-serif); font-size: 1.02rem; line-height: 1.5; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hm-before.open .hm-before-t { -webkit-line-clamp: unset; display: block; }
+.hm-before-more { align-self: flex-start; font-size: 0.82rem; font-weight: 600; color: var(--hb-primary-2); }
+/* the Brief's cover with Home: what's inside today, in place of the quote */
+.dk-inside { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 8px; }
+.dk-inside-row { padding: 14px 16px; border-radius: 16px; background: var(--hb-lav); }
+.dk-inside-row b { font-family: var(--hb-serif); font-size: 1.15rem; font-weight: 600; }
+.dk-inside-row span { margin-left: 8px; font-size: 0.8rem; color: var(--ink-faint); }
+.dk-inside-row p { margin: 6px 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

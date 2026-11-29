@@ -373,7 +373,7 @@
   // the Challenge start card and the quiz cards on Home). Muted, looping, inline; just its still when motion is reduced or
   // data is being saved. A scrim (quiz.css .qz-vid) keeps the question and options as readable as before.
   function quizBg(host) {
-    if (!host || host.querySelector(':scope > .qz-bgv')) return host;
+    if (!host || host.querySelector(':scope > .qz-bgwrap')) return host;
     var still = false;
     try { still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* play it */ }
     var v = document.createElement('video');
@@ -383,7 +383,20 @@
     v.poster = '/brand/motion/quiz.jpg';
     if (!still) { v.autoplay = true; v.preload = 'auto'; v.src = '/brand/motion/quiz.mp4'; }
     host.classList.add('qz-vid');
-    host.insertBefore(v, host.firstChild);
+    // iOS draws a <video> above its siblings inside a rounded, clipped box whatever their z-index (owner's iPhone, 2026-11-29:
+    // "there is no text in the quiz card"), so the video sits in its own layer box, the scrim is a real element, and the
+    // text gets its own compositing layer (quiz.css). The positioning is also inline, so it holds whatever CSS is cached.
+    var wrap = document.createElement('div');
+    wrap.className = 'qz-bgwrap';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.cssText = 'position:absolute;inset:0;z-index:0;overflow:hidden;border-radius:inherit;pointer-events:none';
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+    wrap.appendChild(v);
+    var scrim = document.createElement('div');
+    scrim.className = 'qz-scrim';
+    scrim.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;-webkit-transform:translateZ(0);transform:translateZ(0)';
+    host.insertBefore(scrim, host.firstChild);
+    host.insertBefore(wrap, host.firstChild);
     if (!still) { var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () { /* the poster shows */ }); }
     return host;
   }
@@ -431,7 +444,7 @@
       var bgv = play.querySelector('.qz-bgv');
       if (bgv && bgv.src && bgv.paused) { var pp = bgv.play(); if (pp && pp.catch) pp.catch(function () { /* poster */ }); }
       document.documentElement.classList.add('qz-playing');
-      if (window.HBScreenColor) window.HBScreenColor('quiz', { top: '#0a0918', back: '#0a0918', dark: true });   // the strips above and below match it
+      if (window.HBScreenColor) window.HBScreenColor('quiz', { top: '#301556', back: '#0f0f26', dark: true });   // the strips above and below match the loop's own edges under its scrim (no black bands; owner, 2026-11-29)
     }
     if (at === 'result') showResult(saved, true, false, true);
     else if (at && typeof at === 'object' && at.answer >= 0 && picks.length > at.answer) showAnswer(at.answer, picks[at.answer], picks[at.answer] === questions[at.answer].answer);

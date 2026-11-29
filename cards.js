@@ -193,6 +193,25 @@
     var tgSrc = document.querySelector('.tagline');
     if (tgSrc) b.scroll.appendChild(mk('p', 'dk-tagline', plain(tgSrc)));
     var qt = document.querySelector('.pause-text');
+    // With Home (phones and the apps), "Before the news" lives there as its own card (owner, 2026-11-29: "instead of stuffing
+    // it in the cards section at intro ... add it in the home page"); the cover then shows what's inside today instead.
+    var HCc = window.HBChrome, onHome = !!(HCc && HCc.homeMode && HCc.homeMode());
+    if (onHome) {
+      var inside = mk('div', 'dk-inside');
+      inside.appendChild(mk('p', 'dk-quote-label', 'In this edition'));
+      Array.prototype.forEach.call(document.querySelectorAll('section.lane'), function (l) {
+        var n = l.querySelectorAll('.item[data-story-id]').length;
+        if (!n || l.hidden || l.hasAttribute('data-pref-off')) return;
+        var row = mk('div', 'dk-inside-row');
+        row.appendChild(mk('b', '', laneName(l)));
+        row.appendChild(mk('span', '', n + (n === 1 ? ' story' : ' stories')));
+        var tk = l.querySelector('.lane-takeaway');
+        if (tk) row.appendChild(mk('p', '', plain(tk).replace(/^Takeaway\s*/i, '')));
+        inside.appendChild(row);
+      });
+      b.scroll.appendChild(inside);
+      qt = null;
+    }
     if (qt) {
       var fig = mk('figure', 'dk-quote');
       var lab = document.querySelector('.pause-label');
@@ -356,13 +375,12 @@
       var im = mk('img', 'dk-art'); im.src = art; im.alt = ''; im.decoding = 'async';
       im.setAttribute('data-art-for', it.getAttribute('data-story-id'));
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
-      if (info && info.kind !== 'art') {
-        // a real photo carries its credit, as its licence asks (small, over the picture's corner)
-        var fig = mk('div', 'dk-art-wrap');
-        fig.appendChild(im);
-        fig.appendChild(mk('span', 'dk-art-credit', info.credit.replace(/^Photo: /, '')));
-        b.scroll.appendChild(fig);
-      } else b.scroll.appendChild(im);
+      // every story's picture fades into the card under it (owner, 2026-11-29: "I like the Anthropic style background
+      // fading, can you do it for the other cards"); a real photo also carries its credit, as its licence asks
+      var fig = mk('div', 'dk-art-wrap');
+      fig.appendChild(im);
+      if (info && info.kind !== 'art' && info.credit) fig.appendChild(mk('span', 'dk-art-credit', info.credit.replace(/^Photo: /, '')));
+      b.scroll.appendChild(fig);
     }
     b.scroll.appendChild(heading('h3', 'dk-title', headline));
     var paras = it.querySelectorAll('.story-body > p');

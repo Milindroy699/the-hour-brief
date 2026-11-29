@@ -238,6 +238,8 @@
   function voiceCard(b, big) {
     var a = mk('button', big ? 'hm-card hm-voice' : 'hm-card hm-vcard');
     a.type = 'button';
+    // the small cards: a very light wash of the pillar's own picture (owner, 2026-11-29: "very light but nice backgrounds")
+    if (!big && VOICE_CATS[b.category]) a.style.setProperty('--hm-vbg', 'url(/brand/leaders/' + (b.category === 'tech' || b.category === 'ai' ? 'tech-ai' : b.category) + '.jpg)');
     a.appendChild(tag('Voices · ' + (VOICE_CATS[b.category] || b.category), big ? 'hm-tag-dark' : 'hm-tag-voices'));
     if (big) {
       // the pillar's own picture behind it (the Voices tiles' art), under a deep scrim (owner, 2026-11-29: "many of the cards
@@ -311,6 +313,25 @@
     return box;
   }
 
+  // A looping, muted sky behind a card, in its own layer box (iOS paints a <video> over its siblings otherwise; see quiz.js
+  // quizBg). Just the still when motion is reduced or data is being saved.
+  function skyVideo(card, src, poster) {
+    var still = false;
+    try { still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(navigator.connection && navigator.connection.saveData); } catch (e) { /* play it */ }
+    if (still) return;
+    var wrap = mk('span', 'hm-vidwrap');
+    wrap.setAttribute('aria-hidden', 'true');
+    var v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.poster = poster; v.src = src;
+    wrap.appendChild(v);
+    card.classList.add('hm-hasvid');
+    card.insertBefore(wrap, card.firstChild);
+    card.insertBefore(mk('span', 'hm-vidscrim'), wrap.nextSibling);
+    var p = v.play(); if (p && p.catch) p.catch(function () { /* the still shows */ });
+  }
+
   // ---- drawing ----
   function greeting(hour) { return hour < 5 ? 'Good evening.' : hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'; }
   function draw(keepScroll) {
@@ -341,6 +362,26 @@
     hello.appendChild(h1);
     scroller.appendChild(hello);
 
+    // "Before the news" (owner, 2026-11-29: moved here from the Brief's first card): the day's reflection, its key word as the
+    // title, three lines, tap for the rest
+    var pt = document.querySelector('.pause-text');
+    if (pt && pt.textContent.trim()) {
+      var bn = mk('button', 'hm-before');
+      bn.type = 'button';
+      bn.setAttribute('aria-expanded', 'false');
+      bn.appendChild(mk('span', 'hm-before-k', 'Before the news'));
+      var w = pt.querySelector('.pause-word');
+      if (w) bn.appendChild(mk('span', 'hm-before-w', w.textContent.trim()));
+      bn.appendChild(mk('span', 'hm-before-t', pt.textContent.replace(/\s+/g, ' ').trim()));
+      bn.appendChild(mk('span', 'hm-before-more', 'Read more'));
+      bn.addEventListener('click', function () {
+        var open = bn.classList.toggle('open');
+        bn.setAttribute('aria-expanded', String(open));
+        bn.querySelector('.hm-before-more').textContent = open ? 'Show less' : 'Read more';
+        tap();
+      });
+      scroller.appendChild(bn);
+    }
     var strip = streakStrip(info, hour);
     if (strip) scroller.appendChild(strip);
     // a quiet sign-in reminder for someone anonymous with something worth keeping (account.js decides; once per visit)
@@ -358,7 +399,10 @@
       var w = mk('button', 'hm-card hm-weekcard hm-bg');
       w.type = 'button';
       // the owner's Veo sky: morning by day, night after 8 PM (the same hours as the themes)
-      w.style.setProperty('--hm-bg', 'url(/brand/motion/' + (hour >= 6 && hour < 20 ? 'morning' : 'night') + '.jpg)');
+      // the sky moving, like the Reels (owner, 2026-11-29: "make the cloud moving just like you did for instagram")
+      var sky = hour >= 6 && hour < 20 ? 'morning' : 'night';
+      w.style.setProperty('--hm-bg', 'url(/brand/motion/' + sky + '.jpg)');
+      skyVideo(w, '/brand/motion/' + sky + '.mp4', '/brand/motion/' + sky + '.jpg');
       w.appendChild(tag('This week · ' + wk.range, 'hm-tag-gold'));
       w.appendChild(mk('span', 'hm-card-t', wk.title));
       w.appendChild(mk('span', 'hm-go', 'Read all ' + wk.items.length + ' stories'));

@@ -173,6 +173,8 @@
     background: var(--tl-glass-2); box-shadow: var(--tl-rim); color: var(--ink-soft);
     font: 600 11px/14px var(--hb-label); letter-spacing: 0.04em;
   }
+  .tl-tag--hot { background: rgba(232, 120, 40, 0.14); color: #b4520d; text-transform: uppercase; letter-spacing: 0.08em; }
+  :root[data-theme="dark"] .tl-tag--hot { color: #ffb27a; }
   .tl-tag--primary { background: var(--hb-lav); color: var(--hb-primary-2); text-transform: uppercase; letter-spacing: 0.08em; }
 
   /* ---- Home: masthead ---- */
@@ -246,7 +248,9 @@
 
   /* ---- Category view ---- */
   .tl-cat-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; }
-  .tl-cat-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tl-cat-title-row { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .tl-cat-title-row .tl-eyebrow, .tl-eyebrow[hidden] { display: none; }   /* "Tracking N voices": not needed (owner, 2026-11-29) */
+  .tl-cat-title-row .tl-h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .tl-cat-head .tl-h1 { margin: 0; font-size: 1.9rem; }
   .tl-backbtn--icon { width: 38px; height: 38px; padding: 0; justify-content: center; flex-shrink: 0; }
   .tl-backbtn--icon .tl-ic { font-size: 18px; }
@@ -688,6 +692,13 @@
       if (sortBy === 'views') return (b.stats.views - a.stats.views) || newestFirst(a, b);
       return newestFirst(a, b);
     });
+    // Real counts only, shown when they say something (owner, 2026-11-29): views from 50 up. Tags by rank, not a fixed bar,
+    // so they work at any traffic: across all of Voices, pieces in the top ~30% by views (at least one view) are tagged,
+    // "Trending" when published in the last 14 days, else "Most read".
+    var VIEWS_MIN = 50, fresh = Date.now() - 14 * 864e5, hot = {};
+    var ranked = all.filter(function (b) { return b.stats && b.stats.views > 0; }).sort(function (a, b) { return b.stats.views - a.stats.views; });
+    var cut = ranked.length ? ranked[Math.max(0, Math.ceil(ranked.length * 0.3) - 1)].stats.views : Infinity;
+    ranked.forEach(function (b) { if (b.stats.views >= cut) hot[b.id] = Date.parse(b.generatedAt || 0) >= fresh ? 'Trending' : 'Most read'; });
     document.getElementById('tl-list').innerHTML = sorted.map(function (b) {
       var voice = b.styleAuthor ? 'In ' + styleName(b.styleAuthor) + ' style'
         : isEssay(b) ? (listNames(creatorsOf([b])) || 'One source') + ' + analysis'
@@ -695,6 +706,7 @@
       return '<a class="tl-card tl-glass" href="#a=' + encodeURIComponent(b.id) + '">' +
         '<div class="tl-card-tags">' +
           (b.id === newestId ? '<span class="tl-tag tl-tag--primary"><span class="tl-dot"></span>Latest</span>' : '') +
+          (hot[b.id] ? '<span class="tl-tag tl-tag--hot">' + hot[b.id] + '</span>' : '') +
           '<span class="tl-tag">' + minRead(b.body) + ' min read</span>' +
           '<span class="tl-tag">' + esc(plural((b.sources || []).length, 'source')) + '</span>' +
         '</div>' +
@@ -702,9 +714,9 @@
         '<p class="tl-card-excerpt">' + esc(excerpt(b.body)) + '</p>' +
         '<div class="tl-card-meta">' + ic(b.styleAuthor ? 'pen' : 'voices') + '<span>' + esc(voice) + ' • ' + esc(fmtDate(dateOf(b))) + '</span></div>' +
         '<div class="tl-card-foot">' +
-          '<span>' + ic('heart') + b.stats.likes + '</span>' +
-          '<span>' + ic('chat') + b.stats.comments + '</span>' +
-          '<span class="tl-right">' + ic('eye') + b.stats.views + '</span>' +
+          (b.stats.likes ? '<span>' + ic('heart') + b.stats.likes + '</span>' : '<span>' + ic('heart') + '</span>') +
+          (b.stats.comments ? '<span>' + ic('chat') + b.stats.comments + '</span>' : '') +
+          (b.stats.views >= VIEWS_MIN ? '<span class="tl-right">' + ic('eye') + b.stats.views + '</span>' : '') +
         '</div>' +
       '</a>';
     }).join('');

@@ -543,17 +543,30 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
    Video (0) < scrim (1) < content (2). The scrim darkens the top and bottom, where the text and options sit, so they read as
    well as on the plain background; the glass shapes still show through the middle. Dark in both themes, like the player. */
 .qz-vid { position: relative; overflow: hidden; isolation: isolate; }
-.qz-bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; background: #2a1a6e; }
-.qz-vid::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+.qz-bgwrap { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; background: #2a1a6e; }
+.qz-bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.qz-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-transform: translateZ(0); transform: translateZ(0);
   background: linear-gradient(180deg, rgba(10, 9, 24, 0.62) 0%, rgba(10, 9, 24, 0.28) 38%, rgba(10, 9, 24, 0.4) 62%, rgba(10, 9, 24, 0.78) 100%); }
-.qz-vid > :not(.qz-bgv) { position: relative; z-index: 2; }
+.qz-vid > :not(.qz-bgwrap):not(.qz-scrim) { position: relative; z-index: 2; -webkit-transform: translateZ(0); transform: translateZ(0); }
 .qz-vid.qz-still { background: #2a1a6e url(/brand/motion/quiz.jpg) center / cover no-repeat; }
+.qz-vid.qz-still::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(10, 9, 24, 0.62) 0%, rgba(10, 9, 24, 0.3) 40%, rgba(10, 9, 24, 0.78) 100%); }
 .qz-play.qz-vid { position: fixed; }
-.qz-play.qz-vid > .qz-bgv { position: fixed; }
-.qz-play.qz-vid::after { position: fixed; }
+.qz-play.qz-vid > .qz-bgwrap, .qz-play.qz-vid > .qz-scrim { position: fixed; }
 .qz-play.qz-vid .quiz-opt { background: rgba(10, 9, 24, 0.46); border-color: rgba(255, 255, 255, 0.22); }
-.qz-play.qz-vid .quiz-opt.is-correct { background: rgba(22, 92, 58, 0.72); }
-.qz-play.qz-vid .quiz-opt.is-wrong { background: rgba(110, 28, 36, 0.7); }
+/* answered: a clear fill, white text, the key and mark in the answer's colour (owner, 2026-11-29: the text vanished on green —
+   app.css's dark mint ink was winning over the dark fill) */
+.qz-play.qz-vid .quiz-opt.is-correct { background: rgba(31, 157, 107, 0.9); border-color: #7fe8bd; color: #fff; font-weight: 600; box-shadow: 0 6px 22px rgba(31, 157, 107, 0.35); }
+.qz-play.qz-vid .quiz-opt.is-correct .quiz-key { background: #fff; color: #137a52; }
+.qz-play.qz-vid .quiz-opt.is-correct .quiz-mark { color: #fff; }
+.qz-play.qz-vid .quiz-opt.is-wrong { background: rgba(214, 64, 76, 0.88); border-color: #ff9aa2; color: #fff; box-shadow: 0 6px 22px rgba(214, 64, 76, 0.3); }
+.qz-play.qz-vid .quiz-opt.is-wrong .quiz-key { background: #fff; color: #b3303c; }
+.qz-play.qz-vid .quiz-opt.is-wrong .quiz-mark { color: #fff; }
+.qz-play.qz-vid .quiz-opt[aria-disabled="true"]:not(.is-correct):not(.is-wrong) { opacity: 0.6; }
+/* the score screen's outlined buttons ("Challenge a friend", "Done"): frosted glass so they read on the moving loop */
+.qz-play.qz-vid .quiz-btn:not(.primary), .qz-play.qz-vid .qz-challenge, .qz-play.qz-vid .qz-play-done {
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.42); color: #fff; font-weight: 600;
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 8px 24px rgba(10, 9, 24, 0.35); }
+.qz-play.qz-vid .qz-link { color: #fff; font-weight: 600; text-shadow: 0 1px 8px rgba(10, 9, 24, 0.6); }
 .qz-play.qz-vid .quiz-q { text-shadow: 0 2px 18px rgba(10, 9, 24, 0.55); }
 .qz-play.qz-vid .qz-play-x { background: rgba(10, 9, 24, 0.4); }
 /* the Challenge start card: the quiz's own dark look on the loop */
@@ -566,3 +579,6 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 .hm-qz.qz-vid, .hm-qzbig.qz-vid { background: #2a1a6e; }
 .hm-qz.qz-vid::before, .hm-qzbig.qz-vid::before { content: none; }
 .hm-qzbig.qz-vid { min-height: 230px; justify-content: flex-end; }
+/* the full-screen player has no rounded clip (the iOS bug above doesn't apply), and a transform there would trap the fixed
+   overlays some screens open inside it */
+.qz-play.qz-vid > :not(.qz-bgwrap):not(.qz-scrim) { -webkit-transform: none; transform: none; }

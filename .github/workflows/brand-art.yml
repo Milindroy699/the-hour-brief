@@ -1,0 +1,43 @@
+name: Brand art
+
+# One-off pictures from FLUX on Workers AI for the app (a Voices pillar's art and the like): makes a few candidates and keeps
+# them as a run artifact to choose from. Nothing is published or committed.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: File name stem (e.g. principles)
+        required: true
+      prompt:
+        description: The picture prompt
+        required: true
+      n:
+        description: How many candidates
+        default: '4'
+      model:
+        description: klein or schnell
+        default: klein
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          NAME: ${{ inputs.name }}
+          PROMPT: ${{ inputs.prompt }}
+          N: ${{ inputs.n }}
+          MODEL: ${{ inputs.model }}
+        run: node tools/social/brand-art.mjs --name "$NAME" --n "$N" --model "$MODEL" --prompt "$PROMPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brand-art
+          path: out/brand-art
+          retention-days: 7

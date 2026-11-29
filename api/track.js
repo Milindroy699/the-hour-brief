@@ -214,6 +214,25 @@ async function podcastDownload(req, res) {
 // ---- Channels (growth.html's Channels tab): live Telegram / Instagram numbers, the daily snapshots (chan:<date>, written at
 // 19:00 by post-digest via _kit.snapshotChannels, and YouTube's by .github/workflows/stats.yml), podcast downloads, and
 // the numbers no API gives that the owner logs by hand (plan:<date> wafollowers, spotify). ----
+async function learnStats(days) {
+  const dates = [];
+  for (let i = 0; i < days; i++) dates.push(new Date(Date.now() + 5.5 * 3600 * 1000 - i * 864e5).toISOString().slice(0, 10));
+  const rows = await pipeline(dates.map((d) => ['HGETALL', `learn:${d}`]));
+  const daily = [], articles = {}, refs = {}, totals = { view: 0, read: 0, cta: 0, store: 0, brief: 0 };
+  dates.forEach((d, i) => {
+    const h = pairs((rows[i] && rows[i].result) || []);
+    daily.push({ date: d, view: h.view || 0, read: h.read || 0, cta: h.cta || 0, store: h.store || 0, brief: h.brief || 0 });
+    for (const [k, n] of Object.entries(h)) {
+      const [a, b] = k.split('|');
+      if (!b) { if (a in totals) totals[a] += n; continue; }
+      if (a === 'ref') { refs[b] = (refs[b] || 0) + n; continue; }
+      const x = articles[b] || (articles[b] = { slug: b, view: 0, read: 0, cta: 0, store: 0, brief: 0 });
+      if (a in x) x[a] += n;
+    }
+  });
+  return { days, totals, daily: daily.reverse(), refs, articles: Object.values(articles).sort((x, y) => y.view - x.view).slice(0, 50) };
+}
+
 async function channels(days) {
   const { channelStats } = require('./_kit');
   const now = Date.now() + 5.5 * 3600 * 1000, dates = [];
@@ -294,6 +313,16 @@ module.exports = async (req, res) => {
     catch (e) { res.status(500).json({ error: 'app stats failed' }); }
     return;
   }
+  // Learn (SEO) numbers for growth.html › SEO (owner, 2026-11-29: "analytics tracking for the SEO module")
+  if (req.method === 'GET' && req.query && req.query.action === 'learn') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
+    try { res.status(200).json(await learnStats(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120))); }
+    catch (e) { res.status(500).json({ error: 'learn failed', detail: e.message }); }
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'channels') {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');
@@ -364,6 +393,22 @@ module.exports = async (req, res) => {
       if (u[1] === 1) cmds.push(['HINCRBY', f, `u|${u[0]}|${pf}`, '1']);
     }
     if (cmds.length && KV_URL && KV_TOKEN) { cmds.push(['EXPIRE', f, String(400 * 86400)]); await pipeline(cmds); }
+    res.status(200).json({ ok: true });
+    return;
+  }
+
+  // A Learn article's events (learn/*.html, tools/seo/learn.mjs): { learn: { slug, ev, ref } }. No ID, no cookie.
+  //   learn:<YYYY-MM-DD>  HASH  <ev>|<slug>  count   <ev>  day total   ref|<ref>  views by where they came from   (400 days)
+  if (body.learn && typeof body.learn === 'object') {
+    const slug = String(body.learn.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 90);
+    const ev = ['view', 'read', 'cta', 'store', 'brief'].includes(body.learn.ev) ? body.learn.ev : null;
+    const ref = ['google', 'bing', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'duckduckgo', 'social', 'site', 'other', 'direct'].includes(body.learn.ref) ? body.learn.ref : 'other';
+    if (slug && ev) {
+      const k = `learn:${istToday()}`, cmds = [['HINCRBY', k, `${ev}|${slug}`, '1'], ['HINCRBY', k, ev, '1']];
+      if (ev === 'view') cmds.push(['HINCRBY', k, `ref|${ref}`, '1']);
+      cmds.push(['EXPIRE', k, String(400 * 86400)]);
+      await pipeline(cmds);
+    }
     res.status(200).json({ ok: true });
     return;
   }

@@ -118,6 +118,12 @@
   .rbt td:first-child { white-space: nowrap; color: var(--soft); width: 1%; padding-right: 14px; }
   .rbt td:last-child { white-space: nowrap; color: var(--faint); font-size: 0.8rem; }
   .conn .s.ok { color: var(--good); } .conn .s.bad { color: var(--warn); } .conn .s.wait { color: var(--soft); }
+  #seo .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+  #seo .kpi { padding: 12px 14px; border: 1px solid var(--line, #ddd); border-radius: 12px; }
+  #seo .kpi b { display: block; font-size: 1.4rem; }
+  #seo .kpi span { font-size: 0.82rem; opacity: 0.7; }
+  #seo table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  #seo td, #seo th { padding: 8px 6px; border-bottom: 1px solid var(--line, #e5e5e5); text-align: left; vertical-align: top; }
 </style>
 </head>
 <body>
@@ -136,6 +142,7 @@
     <button type="button" role="tab" id="t-plan" aria-controls="p-plan" data-tab="plan">X plan</button>
     <button type="button" role="tab" id="t-channels" aria-controls="p-channels" data-tab="channels">Channels</button>
     <button type="button" role="tab" id="t-analytics" aria-controls="p-analytics" data-tab="analytics">Analytics</button>
+    <button type="button" role="tab" id="t-seo" aria-controls="p-seo" data-tab="seo">SEO</button>
     <button type="button" role="tab" id="t-runbook" aria-controls="p-runbook" data-tab="runbook">Runbook</button>
   </nav>
   <div class="panel" role="tabpanel" id="p-ops" aria-labelledby="t-ops" hidden><section class="plan" id="ops" hidden></section><p class="muted" id="ops-wait">Loading…</p></div>
@@ -159,6 +166,7 @@
     <li>Sources and places are recorded from 21 Nov 2026; earlier days show totals only.</li>
   </ul>
   </div>
+  <div class="panel" role="tabpanel" id="p-seo" aria-labelledby="t-seo" hidden><div id="seo"><p class="muted">Loading…</p></div></div>
   <div class="panel" role="tabpanel" id="p-runbook" aria-labelledby="t-runbook" hidden>
     <section class="plan rb">
       <h2>Every day</h2>
@@ -594,7 +602,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
   }
 
   // ---- Tabs: Daily run · X plan · Analytics · Runbook (the URL hash picks one: #ops, #plan, #analytics, #runbook) ----
-  var TABS = ['ops', 'plan', 'channels', 'analytics', 'runbook'];
+  var TABS = ['ops', 'plan', 'channels', 'analytics', 'seo', 'runbook'];
   function showTab(name, focus) {
     if (TABS.indexOf(name) < 0) name = 'ops';
     TABS.forEach(function (t) {
@@ -614,10 +622,10 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
     });
   });
   if (location.hash === '#features') { location.replace('/app-analytics.html'); return; }
-  var firstTab = (location.hash.match(/^#(ops|plan|channels|analytics|runbook)$/) || [])[1];
+  var firstTab = (location.hash.match(/^#(ops|plan|channels|analytics|seo|runbook)$/) || [])[1];
   // a link to another tab (#plan from the Telegram scorecard) while the page is already open, or a new #key=
   window.addEventListener('hashchange', function () {
-    var t = (location.hash.match(/^#(ops|plan|channels|analytics|runbook)$/) || [])[1];
+    var t = (location.hash.match(/^#(ops|plan|channels|analytics|seo|runbook)$/) || [])[1];
     if (t && key) showTab(t);
     else if (/[#&]key=/.test(location.hash)) location.reload();
   });
@@ -726,6 +734,41 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
       li2('Telegram views per post, WhatsApp channel stats, Spotify', false, 'only in their apps', 'No API: log WhatsApp and Spotify followers above once a week.'),
     ])));
   }
+  // ---- SEO: the Learn articles (api/track.js?action=learn; learn/index.json for titles) ----
+  var seoBox = document.getElementById('seo'), seoData = null;
+  function loadSeo() {
+    Promise.all([
+      fetch('/api/track?action=learn&days=30&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
+      fetch('/learn/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+    ]).then(function (a) { seoData = a[0]; renderSeo(a[0], a[1]); })
+      .catch(function () { seoBox.innerHTML = '<p class="err">Could not load the SEO numbers. Try again in a minute.</p>'; });
+  }
+  function renderSeo(d, idx) {
+    var t = d.totals || {}, titles = {};
+    (idx || []).forEach(function (x) { titles[x.slug] = x; });
+    var pct = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; };
+    var last7 = (d.daily || []).slice(-7).reduce(function (n, x) { return n + x.view; }, 0);
+    var refs = Object.keys(d.refs || {}).sort(function (a, b) { return d.refs[b] - d.refs[a]; });
+    seoBox.innerHTML = '';
+    seoBox.appendChild(h('p', { class: 'muted', text: (idx || []).length + ' articles published at /learn/ (one a day by the SEO writer routine). Last 30 days. Google Search Console shows search impressions and positions; these are the visits that reached the site.' }));
+    seoBox.appendChild(h('div', { class: 'kpis' }, [
+      ['Views (30 days)', t.view || 0], ['Views (7 days)', last7], ['Read to the end', pct(t.read || 0, t.view)], ['Tapped the brief', pct(t.brief || 0, t.view)],
+      ['App call to action', pct((t.cta || 0) + (t.store || 0), t.view)], ['Store taps', t.store || 0]
+    ].map(function (k) { return h('div', { class: 'kpi' }, [h('b', { text: String(k[1]) }), h('span', { text: k[0] })]); })));
+    seoBox.appendChild(h('h3', { text: 'Where readers came from' }));
+    seoBox.appendChild(refs.length ? h('table', {}, [h('tbody', {}, refs.map(function (r) { return h('tr', {}, [h('td', { text: r }), h('td', { text: String(d.refs[r]) }), h('td', { text: pct(d.refs[r], t.view) })]); }))]) : h('p', { class: 'muted', text: 'No visits yet. New pages usually take 1-4 weeks to show up in search.' }));
+    seoBox.appendChild(h('h3', { text: 'Articles' }));
+    var arts = (d.articles || []).filter(function (x) { return x.slug !== 'hub'; });
+    (idx || []).forEach(function (x) { if (!arts.some(function (y) { return y.slug === x.slug; })) arts.push({ slug: x.slug, view: 0, read: 0, cta: 0, store: 0, brief: 0 }); });
+    seoBox.appendChild(h('table', {}, [
+      h('thead', {}, [h('tr', {}, ['Article', 'Views', 'Read', 'Brief', 'App'].map(function (c) { return h('th', { text: c }); }))]),
+      h('tbody', {}, arts.map(function (x) {
+        var m = titles[x.slug] || {};
+        return h('tr', {}, [h('td', {}, [h('a', { href: '/learn/' + x.slug + '.html', target: '_blank', text: m.title || x.slug }), h('div', { class: 'muted', text: (m.date || '') + (m.keyword ? ' · “' + m.keyword + '”' : '') })]),
+          h('td', { text: String(x.view) }), h('td', { text: pct(x.read, x.view) }), h('td', { text: String(x.brief) }), h('td', { text: String(x.cta + x.store) })]);
+      }))
+    ]));
+  }
   function loadChannels() {
     fetch('/api/track?action=channels&days=30&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
@@ -744,7 +787,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
   function refreshAll() {
     if (!key) return;
     refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…';
-    opsData = null; planData = null; chData = null;
+    opsData = null; planData = null; chData = null; seoData = null;
     load();
   }
   refreshBtn.addEventListener('click', refreshAll);
@@ -755,6 +798,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
   function load() {
     if (!key) { askKey(); return; }
     if (!chData) loadChannels();
+    if (!seoData) loadSeo();
     document.getElementById('gate').textContent = '';
     main = document.getElementById('main');
     document.getElementById('tabs').hidden = false;
