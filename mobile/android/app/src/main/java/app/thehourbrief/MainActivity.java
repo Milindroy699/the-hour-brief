@@ -52,6 +52,14 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Firebase normally starts itself (FirebaseInitProvider), but on some phones it didn't (AI+ Nova 2, Android 16,
+        // 2026-11-30), and the first push/sign-in call then killed the app. Start it here if it isn't running yet.
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) {
+                com.google.firebase.FirebaseApp.initializeApp(this);
+                Log.i("HourBrief", "firebase: started by MainActivity");
+            }
+        } catch (Throwable t) { Log.w("HourBrief", "firebase: could not start: " + t); }
         super.onCreate(savedInstanceState);
         // the branding videos and backgrounds from inside the app (BundledMedia); everything else as before
         final BundledMedia media = new BundledMedia(getAssets());
