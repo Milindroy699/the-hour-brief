@@ -1348,6 +1348,16 @@
   function pastEdition() { return /^\/archive\/\d{4}-\d{2}-\d{2}(\.html)?$/.test(location.pathname); }
   function backTarget() {
     var p = location.pathname, home = pastEdition() ? '/archive/' : '/';
+    // a Voices piece opened from Home: a back arrow to Home beside the logo (owner, 2026-11-29), as stories from Home have
+    var fromHome = false;
+    try { fromHome = screenName() === 'Voices' && sessionStorage.getItem('hb-voices-from-home') === '1'; } catch (e) { /* none */ }
+    if (fromHome) return { label: 'Back to Home', go: function () {
+      try { sessionStorage.removeItem('hb-voices-from-home'); } catch (e) { /* ignore */ }
+      var ref = '';
+      try { ref = new URL(document.referrer).origin; } catch (e) { /* none */ }
+      if (ref === location.origin && history.length > 1) { showLeaving(null); setTimeout(function () { history.back(); }, LEAVE_MS); }
+      else leaveTo('/');
+    } };
     if (!pastEdition() && screenName() !== 'Archive' && !INFO_TITLES[p]) return null;
     return { label: pastEdition() ? 'Back to past editions' : 'Back', go: function () {
       var ref = '';
@@ -1719,6 +1729,7 @@
   function tabHref(name) { return name === 'today' && homeMode() ? '/?brief=1' : TAB_HREF[name]; }
   var lastTab = 'today';
   function tabGo(name) {
+    try { sessionStorage.removeItem('hb-voices-from-home'); } catch (e) { /* ignore */ }   // a tab trip is not "from Home" any more
     var L = window.HBListen;
     if (name === 'home') {
       closeQuizPage();

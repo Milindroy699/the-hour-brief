@@ -254,7 +254,7 @@
     var who = bySource(b);
     if (who) a.appendChild(mk('span', 'hm-card-m', b.kind === 'essay' ? 'Essay · ' + who : who));
     if (big) a.appendChild(mk('span', 'hm-go', 'Read the summary'));
-    a.addEventListener('click', function () { go('/leaders.html#a=' + encodeURIComponent(b.id)); });
+    a.addEventListener('click', function () { try { sessionStorage.setItem('hb-voices-from-home', '1'); } catch (e) { /* no arrow then */ } go('/leaders.html#a=' + encodeURIComponent(b.id)); });
     return a;
   }
 
