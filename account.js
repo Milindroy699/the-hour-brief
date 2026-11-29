@@ -375,8 +375,19 @@
     var q = json('hb-quiz-v1', {}), s = json('hb-saved-v1', []);
     return !(q && q.r && Object.keys(q.r).length) && !(Array.isArray(s) && s.length);
   }
+  // Everything the welcome shows, fetched the moment it starts: the "why" pictures (~35 KB each) and the clip, while the
+  // reader is still on the first screen, so they are there by the second (owner, 2026-11-29: "the images took time to
+  // load"). The app's own copy keeps them too (tools/app/manifest.mjs), so after the first launch they open from the phone.
+  function preloadWelcome() {
+    for (var k = 1; k <= 4; k++) { var im = new Image(); im.decoding = 'async'; im.src = '/brand/onboarding/why-' + k + '.jpg'; }
+    try {
+      var still = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(navigator.connection && navigator.connection.saveData);
+      if (!still) fetch('/brand/onboarding/why.mp4').catch(function () { /* the pictures stand in */ });
+    } catch (e) { /* ignore */ }
+  }
   function onboard() {
     use('onb_start');
+    preloadWelcome();
     var l = openLayer('');
     var step = 0, wantReminder = false, slides = [];
     var top = mk('div', 'onb-top');
