@@ -591,3 +591,6 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 .qz-play .qz-res .qz-play-done { margin-top: auto; position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 3; }
 .qz-play .qz-res .qz-res-links { margin-bottom: 20px; }
 
+/* the answer screen's pinned "Next question" footer: over the loop it fades into the same deep violet as the strip under the
+   home indicator (#1a1236), not near-black, so the bottom has no band (owner, 2026-11-29) */
+.qz-play.qz-vid .qz-ans-foot { background: linear-gradient(to bottom, rgba(26, 18, 54, 0), rgba(26, 18, 54, 0.72) 38%, #1a1236 78%); }
