@@ -112,7 +112,10 @@
       }
     }
     laneOnly = null;
-    var out = [{ kind: 'cover', name: 'The Hour Brief' }], lanes = [];
+    // No cover card where Home exists (owner, 2026-11-29: "it wastes space"): Home already shows the edition and its
+    // sections, so the Brief opens on the first section. The website keeps it.
+    var HCv = window.HBChrome, noCover = !!(HCv && HCv.homeMode && HCv.homeMode());
+    var out = noCover ? [] : [{ kind: 'cover', name: 'The Hour Brief' }], lanes = [];
     // Sundays: the week's recap is a card of its own, and the deck starts on it (owner, 2026-11-22). mobile.js fetches it;
     // if it arrives after the deck is up, weeklyArrived() below adds it.
     var wk = window.HBWeeklyNow && window.HBWeeklyNow();

@@ -180,7 +180,8 @@ check('delete asks first', /Delete your account\?/.test(await text()));
 await tap('.acc-danger');
 await waitFor(`!localStorage.getItem('hb-acct-v1')`, 5000);
 check('deleted: gone from the server (account, PIN, number link, both phones\' sessions)', ![...store.keys()].some((k) => alive(k) && (k.startsWith('acct:') || k.startsWith('sess:'))), [...store.keys()].join(','));
-check('and this phone keeps its own copy', await J(`JSON.parse(localStorage.getItem('hb-saved-v1')).length === 2`));
+check('and this phone starts afresh (2026-11-29): its saved stories gone too', await J(`localStorage.getItem('hb-saved-v1') === null`));
+await c.sleep(1500);   // it reopens on the edition
 
 // ---------- 5b. another country ----------
 await c.ev(`HBAccount.openSignIn('you')`); await c.sleep(400);

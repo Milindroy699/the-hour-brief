@@ -335,7 +335,12 @@
     var host = mk('div');
     stage.appendChild(host);
     var copy = reason === 'streak' ? { title: 'Keep your streak safe', text: 'Your streak lives on this phone only. Sign in and it’s kept, even if you change phones.' } : {};
-    signInPanel(host, { title: copy.title, text: copy.text, onDone: function (ch) { afterSignIn(ch); }, onSkip: closeLayer, skipText: 'Not now' });
+    signInPanel(host, { title: copy.title, text: copy.text, onDone: function (ch) {
+      afterSignIn(ch);
+      // a brand-new account (made in the last few minutes, nothing to bring back): the welcome's steps follow
+      var a = acct(), made = a && a.account && a.account.created;
+      if (made && Date.now() - made < 5 * 60 * 1000 && !(ch && (ch.quiz || ch.saved || ch.prefs))) setTimeout(function () { onboard({ signedUp: true }); }, 420);
+    }, onSkip: closeLayer, skipText: 'Not now' });
   }
 
   function heroMedia(size) {
@@ -385,7 +390,10 @@
       if (!still) fetch('/brand/onboarding/why.mp4').catch(function () { /* the pictures stand in */ });
     } catch (e) { /* ignore */ }
   }
-  function onboard() {
+  // opts.signedUp: right after a new account was made from You (owner, 2026-11-29: "i would like to give the onboarding steps
+  // still"): the same welcome, without its sign-in step; the last screen's button finishes it.
+  function onboard(opts) {
+    var signedUp = !!(opts && opts.signedUp);
     use('onb_start');
     preloadWelcome();
     var l = openLayer('');
@@ -541,7 +549,7 @@
     s4.appendChild(mini);
     var host = mk('div');
     s4.appendChild(host);
-    slides.push(s4);
+    if (!signedUp) slides.push(s4);
 
     slides.forEach(function (s, i) { s.hidden = i !== 0; stage.appendChild(s); dots.appendChild(mk('i')); });
     function finish(how) {
@@ -556,18 +564,18 @@
       step = i;
       slides.forEach(function (s, k) { s.hidden = k !== i; if (k === i) { s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); } });
       dots.querySelectorAll('i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
-      next.textContent = i === 0 ? 'Get started' : i === NAME_STEP && !nameIn.value.trim() ? 'Skip' : 'Next';
-      foot.hidden = i === LAST;
+      next.textContent = i === 0 ? 'Get started' : i === NAME_STEP && !nameIn.value.trim() ? 'Skip' : signedUp && i === LAST ? 'Start reading' : 'Next';
+      foot.hidden = !signedUp && i === LAST;
       skip.hidden = i === LAST;
       whyPlay(slides[i] === sW);
       if (i === NAME_STEP) setTimeout(function () { try { nameIn.focus(); } catch (e) { /* ignore */ } }, 380);
-      if (i === LAST) signInPanel(host, {
+      if (i === LAST && !signedUp) signInPanel(host, {
         onDone: function (ch) { finish('onb_done'); afterSignIn(ch); },
         onSkip: function () { finish('onb_done'); }
       });
     }
     nameIn.addEventListener('input', function () { if (step === NAME_STEP) next.textContent = nameIn.value.trim() ? 'Next' : 'Skip'; });
-    next.addEventListener('click', function () { show(Math.min(LAST, step + 1)); });
+    next.addEventListener('click', function () { if (signedUp && step === LAST) { if (step === NAME_STEP && nameIn.value.trim()) setName(nameIn.value); finish('onb_done'); return; } show(Math.min(LAST, step + 1)); });
     skip.addEventListener('click', function () { use('onb_skip'); show(LAST); });
     // swipe between the first three
     var x0 = null;
