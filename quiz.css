@@ -594,3 +594,8 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 /* the answer screen's pinned "Next question" footer: over the loop it fades into the same deep violet as the strip under the
    home indicator (#1a1236), not near-black, so the bottom has no band (owner, 2026-11-29) */
 .qz-play.qz-vid .qz-ans-foot { background: linear-gradient(to bottom, rgba(26, 18, 54, 0), rgba(26, 18, 54, 0.72) 38%, #1a1236 78%); }
+/* the question on a frosted glass panel, so the floating shapes never run through the words (owner, 2026-11-29) */
+.qz-play.qz-vid .quiz-q { margin: 22px 0 auto; padding: 18px 20px; border-radius: 22px; background: rgba(16, 12, 40, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 12px 30px rgba(10, 9, 24, 0.3); text-shadow: none; }
+.qz-play.qz-vid .quiz-opts { margin-top: 22px; }
