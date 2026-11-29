@@ -181,10 +181,11 @@ await tap('.acc-danger');
 await waitFor(`!localStorage.getItem('hb-acct-v1')`, 5000);
 check('deleted: gone from the server (account, PIN, number link, both phones\' sessions)', ![...store.keys()].some((k) => alive(k) && (k.startsWith('acct:') || k.startsWith('sess:'))), [...store.keys()].join(','));
 check('and this phone starts afresh (2026-11-29): its saved stories gone too', await J(`localStorage.getItem('hb-saved-v1') === null`));
-await c.sleep(1500);   // it reopens on the edition
+await c.sleep(1200); await waitFor(`document.readyState === 'complete' && !!window.HBAccount`, 6000); await c.sleep(800);   // it reopens on the edition
 
 // ---------- 5b. another country ----------
-await c.ev(`HBAccount.openSignIn('you')`); await c.sleep(400);
+// (after a delete the phone starts afresh, so sign-in would bring the whole welcome: mark it seen to test the panel alone)
+await c.ev(`localStorage.setItem('hb-onb-v1', 'done:2026-11-01'); HBAccount.openSignIn('you')`); await c.sleep(400);
 await tap('.acc-panel .acc-primary'); await c.sleep(300);
 await c.ev(`(() => { const s = document.querySelector('.acc-cc'); s.value = 'GB'; s.dispatchEvent(new Event('change')); })()`);
 await type('.acc-phone input', '07700 900123'); await tap('.acc-panel .acc-primary');

@@ -318,6 +318,8 @@
   function afterSignIn(ch) { closeLayer(); if (ch && (ch.quiz || ch.saved || ch.prefs)) setTimeout(function () { location.reload(); }, 340); }
 
   function openSignIn(reason) {
+    // someone who never had the welcome (a nudge, or You): the whole of it, ending in sign-up (owner, 2026-11-29)
+    if (!/^done:/.test(get(ONB) || '') && !signedIn()) { onboard(); return; }
     use('signin_open');
     var l = openLayer('acc-only');
     var top = mk('div', 'onb-top');
@@ -392,8 +394,10 @@
   }
   // opts.signedUp: right after a new account was made from You (owner, 2026-11-29: "i would like to give the onboarding steps
   // still"): the same welcome, without its sign-in step; the last screen's button finishes it.
+  // opts.tour: "How it works" from You (owner, 2026-11-29): the welcome, the why, what's inside and how it works, nothing to fill in
   function onboard(opts) {
-    var signedUp = !!(opts && opts.signedUp);
+    var signedUp = !!(opts && opts.signedUp), tour = !!(opts && opts.tour);
+    if (tour) signedUp = true;                      // the same ending: the last screen's button closes it
     use('onb_start');
     preloadWelcome();
     var l = openLayer('');
@@ -497,7 +501,7 @@
     nameIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') next.click(); });
     nl.appendChild(nameIn);
     sN.appendChild(nl);
-    slides.push(sN);
+    if (!tour) slides.push(sN);
     // 2. what's inside
     var s2 = mk('div', 'onb-slide');
     s2.appendChild(mk('h2', 'onb-h', 'What’s inside'));
@@ -559,12 +563,13 @@
       if (wantReminder && bell) setTimeout(function () { bell.click(); }, 450);
     }
     var LAST = slides.length - 1, NAME_STEP = slides.indexOf(sN);
+    if (tour) { s3.querySelectorAll('.onb-remind').forEach(function (r) { r.remove(); }); }
     function show(i) {
       if (step === NAME_STEP && i !== NAME_STEP && nameIn.value.trim()) { if (setName(nameIn.value)) use('onb_name'); }   // leaving the name step
       step = i;
       slides.forEach(function (s, k) { s.hidden = k !== i; if (k === i) { s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); } });
       dots.querySelectorAll('i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
-      next.textContent = i === 0 ? 'Get started' : i === NAME_STEP && !nameIn.value.trim() ? 'Skip' : signedUp && i === LAST ? 'Start reading' : 'Next';
+      next.textContent = i === 0 ? 'Get started' : i === NAME_STEP && !nameIn.value.trim() ? 'Skip' : signedUp && i === LAST ? (tour ? 'Done' : 'Start reading') : 'Next';
       foot.hidden = !signedUp && i === LAST;
       skip.hidden = i === LAST;
       whyPlay(slides[i] === sW);
@@ -757,7 +762,9 @@
           sessionStorage.clear();
         } catch (e) { /* what could be cleared is */ }
         if (window.HBToast) window.HBToast('Your account was deleted');
-        setTimeout(function () { location.replace('/'); }, 900);          // reopen clean: the welcome starts on the edition page
+        // the welcome waits for the next time the app is opened, not straight away (owner, 2026-11-29)
+        try { sessionStorage.setItem('hb-onb-later', '1'); } catch (e) { /* ignore */ }
+        setTimeout(function () { location.replace('/'); }, 900);
       }, function () { cb('No connection. Please try again.'); });
     });
   }
@@ -767,8 +774,9 @@
       var v = window.prompt('Your first name', nm || '');
       if (v !== null) { setName(v); use('name_set'); }
     }];
-    if (!signedIn()) return [nameRow];
-    return [nameRow, ['signout', 'Sign out', 'Everything stays on this phone', signOut], ['delete', 'Delete account', 'Removes it and starts this phone afresh', deleteAccount]];
+    var tourRow = ['tour', 'How it works', 'Why The Hour Brief, what’s inside, how to use it', function () { use('onb_tour'); onboard({ tour: true }); }];
+    if (!signedIn()) return [nameRow, tourRow];
+    return [nameRow, tourRow, ['signout', 'Sign out', 'Everything stays on this phone', signOut], ['delete', 'Delete account', 'Removes it and starts this phone afresh', deleteAccount]];
   }
 
   window.HBAccount = {
@@ -789,6 +797,7 @@
     }
     if (signedIn()) { setTimeout(sync, 1500); return; }
     if (!NATIVE || get(ONB) || (window.HB_COUNT_TEST && !window.HB_ONB_TEST)) return;
+    try { if (sessionStorage.getItem('hb-onb-later')) return; } catch (e) { /* ignore */ }   // just deleted an account: next launch
     if (!isNew()) { set(ONB, 'existing:' + today()); return; }    // people who used the app before this: no welcome, a sign-in later
     if (!/^\/(index\.html)?$/.test(location.pathname)) return;     // the welcome only on the edition's own page
     onboard();
