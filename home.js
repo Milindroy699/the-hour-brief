@@ -330,7 +330,12 @@
     card.classList.add('hm-hasvid');
     card.insertBefore(wrap, card.firstChild);
     card.insertBefore(mk('span', 'hm-vidscrim'), wrap.nextSibling);
-    var p = v.play(); if (p && p.catch) p.catch(function () { /* the still shows */ });
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {                 // iOS refused (Low Power Mode): the card's still, no play button
+      v.style.visibility = 'hidden';
+      var retry = function () { document.removeEventListener('touchstart', retry, true); var p2 = v.play(); if (p2 && p2.then) p2.then(function () { v.style.visibility = ''; }).catch(function () { /* the still stays */ }); };
+      document.addEventListener('touchstart', retry, true);
+    });
   }
 
   // "Before the news", opened (owner, 2026-11-29: "expanded as a card on click ... with a nice aesthetic background and from

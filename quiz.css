@@ -605,3 +605,10 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
   .quiz-opt:hover:not([aria-disabled="true"]), :root .quiz-opt:hover:not([aria-disabled="true"]) { border-color: rgba(255, 255, 255, 0.22); box-shadow: none; }
   .qz-play .quiz-opt:focus:not(:focus-visible) { outline: none; }
 }
+
+/* never iOS's own play button over a background loop; when a loop can't play, its still frame shows instead */
+.qz-bgv::-webkit-media-controls, .qz-bgv::-webkit-media-controls-start-playback-button, .qz-bgv::-webkit-media-controls-overlay-play-button,
+.hm-vidwrap video::-webkit-media-controls, .hm-vidwrap video::-webkit-media-controls-start-playback-button,
+.onb-whyvid::-webkit-media-controls, .onb-whyvid::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; opacity: 0; }
+.qz-bgwrap:has(.qz-bgv-off) { background: #2a1a6e url(/brand/motion/quiz.jpg) center / cover no-repeat; }
+.qz-bgv.qz-bgv-off { visibility: hidden; }

@@ -421,7 +421,16 @@
     scrim.style.cssText = 'position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;-webkit-transform:translateZ(0);transform:translateZ(0)';
     host.insertBefore(scrim, host.firstChild);
     host.insertBefore(wrap, host.firstChild);
-    if (!still) { var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () { /* the poster shows */ }); }
+    if (!still) {
+      // iOS may refuse to start it (Low Power Mode) and then draws its own play button over it: show the still frame
+      // instead, and try again at the first touch anywhere (owner, 2026-11-29)
+      var pr = v.play && v.play();
+      if (pr && pr.catch) pr.catch(function () {
+        v.classList.add('qz-bgv-off');
+        var retry = function () { document.removeEventListener('touchstart', retry, true); var p2 = v.play(); if (p2 && p2.then) p2.then(function () { v.classList.remove('qz-bgv-off'); }).catch(function () { /* the still stays */ }); };
+        document.addEventListener('touchstart', retry, true);
+      });
+    }
     return host;
   }
   window.HBQuizBg = quizBg;
