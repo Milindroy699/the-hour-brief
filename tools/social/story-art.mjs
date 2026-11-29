@@ -19,11 +19,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const FF = process.env.FFMPEG || 'ffmpeg';
 
-function toJpeg(buf, file) {
+function toJpeg(buf, file, trim = false) {
   const raw = file + '.raw';
   fs.writeFileSync(raw, buf);
-  // 720 wide, plain sRGB JPEG, small enough for a phone on a slow network (~60-120 KB)
-  execFileSync(FF, ['-loglevel', 'error', '-y', '-i', raw, '-vf', 'scale=720:-2', '-q:v', '6', file]);
+  // 720 wide, plain sRGB JPEG, small enough for a phone on a slow network (~60-120 KB). An illustration loses 6% at each edge:
+  // the print styles paint a paper margin there, which showed as a cream border on the cards (owner, 2026-11-29).
+  execFileSync(FF, ['-loglevel', 'error', '-y', '-i', raw, '-vf', (trim ? 'crop=iw*0.88:ih*0.88,' : '') + 'scale=720:-2', '-q:v', '6', file]);
   fs.unlinkSync(raw);
 }
 
@@ -62,7 +63,7 @@ async function main() {
         let buf = null;
         for (let t = 0; !buf && t < 3; t++) { try { buf = await generate(`${idea}. ${STYLES[style]} ${GUARD}`, 'klein'); } catch (e) { console.warn(`${s.id} art: ${e.message}`); } }
         if (!buf) { console.warn(`${s.id}: no picture, the app keeps its default`); continue; }
-        toJpeg(buf, f);
+        toJpeg(buf, f, true);
         entry = { f: path.basename(f), kind: 'art', idea };
       }
       index.stories[s.id] = entry;

@@ -332,6 +332,48 @@
     var p = v.play(); if (p && p.catch) p.catch(function () { /* the still shows */ });
   }
 
+  // "Before the news", opened (owner, 2026-11-29: "expanded as a card on click ... with a nice aesthetic background and from
+  // there allow them to go back or read today's cards"): full screen over Home, the day's sky moving behind, the word large,
+  // the whole reflection, then Back or Read today's cards. Closes on Back, the ×, Escape or the phone's back gesture.
+  function openBefore(word, text, all) {
+    if (document.querySelector('.hm-bn')) return;
+    var hour = new Date().getHours(), sky = hour >= 6 && hour < 20 ? 'morning' : 'night';
+    var sh = mk('section', 'hm-bn hm-bn-' + sky);
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Before the news');
+    sh.style.setProperty('--hm-bg', 'url(/brand/motion/' + sky + '.jpg)');
+    var box = mk('div', 'hm-bn-box');
+    var x = mk('button', 'hm-bn-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 2.2);
+    box.appendChild(x);
+    var body = mk('div', 'hm-bn-body');
+    body.appendChild(mk('p', 'hm-bn-k', 'Before the news'));
+    if (word) body.appendChild(mk('h2', 'hm-bn-w', word));
+    body.appendChild(mk('p', 'hm-bn-t', text));
+    box.appendChild(body);
+    var acts = mk('div', 'hm-bn-acts');
+    var read = mk('button', 'hm-bn-go', 'Read today’s cards'); read.type = 'button';
+    var back = mk('button', 'hm-bn-back', 'Back'); back.type = 'button';
+    acts.appendChild(read); acts.appendChild(back);
+    box.appendChild(acts);
+    sh.appendChild(box);
+    skyVideo(sh, '/brand/motion/' + sky + '.mp4', '/brand/motion/' + sky + '.jpg');
+    document.body.appendChild(sh);
+    document.documentElement.classList.add('hb-bn-open');
+    requestAnimationFrame(function () { sh.classList.add('in'); });
+    function close() {
+      sh.classList.remove('in');
+      document.documentElement.classList.remove('hb-bn-open');
+      document.removeEventListener('keydown', key);
+      setTimeout(function () { sh.remove(); }, 260);
+    }
+    function key(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', key);
+    x.addEventListener('click', close);
+    back.addEventListener('click', close);
+    read.addEventListener('click', function () { close(); if (all && all.length) openStory(all[0].dataset.storyId); else tab('today'); });
+    try { x.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+
   // ---- drawing ----
   function greeting(hour) { return hour < 5 ? 'Good evening.' : hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'; }
   function draw(keepScroll) {
@@ -370,16 +412,11 @@
       bn.type = 'button';
       bn.setAttribute('aria-expanded', 'false');
       bn.appendChild(mk('span', 'hm-before-k', 'Before the news'));
-      var w = pt.querySelector('.pause-word');
-      if (w) bn.appendChild(mk('span', 'hm-before-w', w.textContent.trim()));
+      var pw = pt.querySelector('.pause-word');
+      if (pw) bn.appendChild(mk('span', 'hm-before-w', pw.textContent.trim()));
       bn.appendChild(mk('span', 'hm-before-t', pt.textContent.replace(/\s+/g, ' ').trim()));
       bn.appendChild(mk('span', 'hm-before-more', 'Read more'));
-      bn.addEventListener('click', function () {
-        var open = bn.classList.toggle('open');
-        bn.setAttribute('aria-expanded', String(open));
-        bn.querySelector('.hm-before-more').textContent = open ? 'Show less' : 'Read more';
-        tap();
-      });
+      bn.addEventListener('click', function () { tap(); openBefore(pw ? pw.textContent.trim() : '', pt.textContent.replace(/\s+/g, ' ').trim(), all); });
       scroller.appendChild(bn);
     }
     var strip = streakStrip(info, hour);
