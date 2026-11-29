@@ -113,5 +113,5 @@ ${recent.length ? `<section class="more"><h2>Earlier days</h2>${recent.map((r) =
 // a small block of links into the evergreen pages, added to each deployed edition page's footer (crawl paths; owner 2026-11-29)
 export const FOOTER_MARK = '<!-- seo:links -->';
 export function footerLinks() {
-  return `${FOOTER_MARK}<div class="disclaimer seo-links">Every morning: ${TODAY.map((t) => `<a href="/today/${t.slug}.html">${esc(t.name)}</a>`).join(' · ')} · <a href="/learn/">Learn</a> · <a href="/leaders.html">Voices</a></div>`;
+  return `${FOOTER_MARK}<div class="disclaimer seo-links">Every morning: ${TODAY.map((t) => `<a href="/today/${t.slug}.html">${esc(t.name)}</a>`).join(' · ')} · <a href="/today/current-affairs-this-week.html">Current affairs this week</a> · <a href="/topics/">Topics</a> · <a href="/learn/">Learn</a> · <a href="/leaders.html">Voices</a></div>`;
 }
