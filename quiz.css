@@ -585,3 +585,9 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 /* the full-screen player has no rounded clip (the iOS bug above doesn't apply), and a transform there would trap the fixed
    overlays some screens open inside it */
 .qz-play.qz-vid > :not(.qz-bgwrap):not(.qz-scrim) { -webkit-transform: none; transform: none; }
+/* Done in the thumb's reach (owner, 2026-11-29): the score card fills the screen, so Done sits at its foot above the home
+   indicator, and stays there (sticky) when Review answers opens and the screen scrolls. Share stays the hero under the
+   score; the × at the top stays as the expected close. */
+.qz-play .qz-res .qz-play-done { margin-top: auto; position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 3; }
+.qz-play .qz-res .qz-res-links { margin-bottom: 20px; }
+
