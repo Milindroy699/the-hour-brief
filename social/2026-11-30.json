@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-30",
+  "edition": 104,
+  "lane": "ai",
+  "storyId": "ai-4",
+  "storyTitle": "Nvidia halts licensed Hopper AI chip shipments to China",
+  "insight": "Roughly 600,000 Nvidia H200 chips sit in Hong Kong because Beijing, not Washington, is withholding the import approval.",
+  "linkedin": "600,000 Nvidia chips are stuck, and Washington isn't why.\n\nReports say roughly 600,000 H200 chips sit in Hong Kong warehouses because Beijing has withheld approval for large-scale imports.\n\nNvidia has also stopped shipping licensed Hopper chips to China, after selling $2.4 billion of them last quarter, and its guidance now excludes them.\n\nIf you own AI stocks, China is no longer a sure revenue line: both capitals now control the tap.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-11-30\n\n#AI #Nvidia #Semiconductors",
+  "status": "600,000 Nvidia chips are stuck in Hong Kong, and Beijing, not Washington, is the one holding them back. Today's brief 👉 https://the-hour-brief.vercel.app/e/2026-11-30",
+  "push": {
+    "title": "Nvidia's China chips stuck in Beijing",
+    "body": "About 600,000 H200 chips wait in Hong Kong because Beijing withheld import approval, not the US."
+  },
+  "page": "Today's edition of The Hour Brief opens with a Monday of big decisions. In AI, Anthropic denies that Claude was trained to sabotage work, its shares close back above the $83 IPO price, and Nvidia halts licensed Hopper chip shipments to China while a new US rule closes a Southeast Asia loophole in chip export controls.\n\nAI & Tech: Anthropic answers a founder's public accusation, and about 600,000 H200 chips wait in Hong Kong for Beijing's approval.\n\nBusiness: Tata Sons' board meets today on a six-month IPO timeline, and Indian startups post a second straight weekly funding rise.\n\nMarkets: India's Q2 FY27 GDP print lands today, with the RBI's rate meeting due December 2-4.\n\n#AI #Business #IndianMarkets",
+  "x": "Washington isn't what's holding up 600,000 Nvidia chips. Beijing is.\n\nThe H200s sit in Hong Kong warehouses because China withheld import approval.\n\nhttps://the-hour-brief.vercel.app/e/2026-11-30\n\n#AI",
+  "generatedAt": "2026-11-30T01:46:38Z",
+  "xpack": {
+    "thread": [
+      "Today: Nvidia has stopped sending licensed Hopper chips to China. It sold $2.4 billion of them last quarter. And a Tata board meeting, a GDP print and an RBI meeting are all lined up. Here's what mattered 👇",
+      "Nvidia halted licensed Hopper chip shipments to China, and its guidance now leaves them out. Last quarter it sold $2.4 billion of them there. A big revenue line just went to zero in the forecast.",
+      "About 600,000 H200 chips are sitting in Hong Kong warehouses. Beijing hasn't approved large-scale imports. So China is now slowing Nvidia down as much as the US is.",
+      "The US also closed a loophole in chip export rules. Chinese AI firms can't just rent data centres in Malaysia, Thailand, Indonesia, Singapore or Brazil without a licence. The fight is now about who gets to log in.",
+      "Tata Sons' board meets today. On the table: a six-month IPO timeline, with a listing within 90 days of shareholder approval. And what to do about Shapoorji Pallonji's 18%+ stake. The RBI pushed this to a head.",
+      "India's Q2 GDP number comes out today. Estimates run from 7.0% to 7.8%, almost a full point apart. The RBI meets December 2-4 after raising rates to 5.50% in October. The print could move markets.",
+      "Chips, a listing and a GDP print: three big institutions being tested at once.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-11-30"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Anthropic's shares closed back above the $83 IPO price after two days below it. They rose 10.98% to $91.88 in one session. That's how unsettled investors still are about valuing AI labs.\n\nhttps://the-hour-brief.vercel.app/s/2026-11-30/ai-2"
+      },
+      {
+        "time": "18:00",
+        "text": "The Tata Sons board meets today, after the RBI told it to move toward listing. The agenda has a six-month IPO clock. India's biggest group may finally have to pick a side.\n\nhttps://the-hour-brief.vercel.app/s/2026-11-30/biz-1"
+      }
+    ],
+    "poll": {
+      "question": "Which date was Tata Sons' board meeting on its IPO timeline moved to?",
+      "options": [
+        "November 26",
+        "December 10",
+        "November 30",
+        "December 4"
+      ],
+      "answer": "The answer: November 30. It moved from November 26 after Noel Tata objected to insufficient notice.\n\nhttps://the-hour-brief.vercel.app/s/2026-11-30/biz-1"
+    },
+    "replies": {
+      "facts": [
+        "Nvidia sold $2.4 billion of licensed Hopper chips to China in the quarter ended October 25, and its guidance now excludes them.",
+        "Roughly 600,000 H200 chips are waiting in Hong Kong warehouses because Beijing hasn't approved large-scale imports.",
+        "The new US export rule adds licence requirements for Malaysia, Thailand, Indonesia, Singapore and Brazil to stop remote chip access.",
+        "Anthropic's Class A shares rose 10.98% on November 27 to $91.88, back above the $83 IPO price.",
+        "AI data centres have proposed 181 GW of on-site gas power in the US, UK and Europe, per BloombergNEF.",
+        "Indian startups raised about $195.2 million across 24 deals last week, up about 14% from $171 million.",
+        "The RBI raised its repo rate 25 bps to 5.50% in October and moved to 'calibrated tightening'.",
+        "Nifty closed last week at 25,607.20, down 0.7%, ending a four-week winning streak."
+      ],
+      "searches": [
+        "Nifty GDP",
+        "Nvidia China",
+        "Tata Sons IPO",
+        "Anthropic shares"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "finance-2026-11-23",
+    "category": "finance",
+    "title": "Cycles Rotate, Leverage Kills: Three Indian Investing Lessons",
+    "post": "You can't predict the next market leader, but you can know what would ruin you.\n\nSOIC walks through seven Indian bull runs since 1999, each led by a different sector.\n\nRahul Rathi on Groww's Moneytalks says two guardrails remove most risk: no leverage, and a PEG check on valuation.\n\nHis test is Buffett's inversion: ask how you'd turn 100 into zero, and the answer is a bad promoter or borrowed money.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=finance-2026-11-23\n\n#Investing #IndianMarkets #RiskManagement"
+  }
+}
