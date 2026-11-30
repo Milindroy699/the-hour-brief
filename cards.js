@@ -667,6 +667,7 @@
   function armIdle() { clearTimeout(idleT); idleT = setTimeout(showNav, window.HB_CARD_IDLE_MS || 6000); }
   function onManualNav() { showNav(); armIdle(); }
   function onSwiped() {
+    if (!hasSwiped) countSwipe();                      // one per opening of the cards
     hasSwiped = true;
     quietNav();
     armIdle();
@@ -1093,8 +1094,9 @@
     if (wantLane && !laneShown(wantLane)) wantLane = null;
     if (shown) {
       syncBack();
-      if (wantLane !== laneOnly) { showLane(wantLane); if (!o.id) return true; }
+      if (wantLane !== laneOnly) { showLane(wantLane); if (!o.id) { hasSwiped = false; maybeNudge(); return true; } }
       if (o.id) { var j = indexOfStory(o.id); if (j >= 0) goTo(j, true); }
+      hasSwiped = false; maybeNudge();                 // another way in while the cards are up (a category, a story): nudge again
       return true;
     }
     laneOnly = wantLane;
@@ -1122,6 +1124,7 @@
     fadeAll();
     lastTouch = 0;
     downAt = 0;
+    hasSwiped = false;                                 // each opening nudges until the reader swipes
     setView('cards');
     playIdx = -1;
     fabOpen = false;
@@ -1143,7 +1146,11 @@
   var NUDGE_KEY = 'hb-deck-nudge-v1', nudgeT = [], nudged = null;
   // once per visit (owner, 2026-11-30: "every time the user comes to the app, give them the nudge"): sessionStorage
   function nudgeCount() { try { var v = sessionStorage.getItem(NUDGE_KEY); return v === 'done' ? -1 : (parseInt(v, 10) || 0); } catch (e) { return -1; } }
-  function nudgeDone() { try { sessionStorage.setItem(NUDGE_KEY, 'done'); } catch (e) { /* fine */ } cancelNudge(); }
+  // the reader's own swipes, counted on this phone (owner, 2026-11-30: "stop nudging once they swipe by themselves")
+  var SWIPES_KEY = 'hb-own-swipes-v1';
+  function ownSwipes() { try { return parseInt(localStorage.getItem(SWIPES_KEY), 10) || 0; } catch (e) { return 0; } }
+  function countSwipe() { try { localStorage.setItem(SWIPES_KEY, String(ownSwipes() + 1)); } catch (e) { /* fine */ } }
+  function nudgeDone() { cancelNudge(); }
   function cancelNudge() {
     nudgeT.forEach(clearTimeout);
     nudgeT = [];
@@ -1160,8 +1167,8 @@
     nudgeT.push(setTimeout(function () { track.classList.remove('dk-peek'); }, 1600));
   }
   function maybeNudge() {
-    var n = nudgeCount();
-    if (n < 0 || n >= 1 || hasSwiped || idx >= cards.length - 1) return;   // counted when it shows (a quick reopen doesn't use it up)
+    cancelNudge();
+    if (nudgeCount() < 0 || ownSwipes() >= 3 || idx >= cards.length - 1) return;   // stops for good after 3 swipes of their own (this phone); until then every way into the cards (Brief, a category, a story from Home, Listen) nudges; a swipe stops it (owner, 2026-11-30)
     var openedAt = lastTouch;
     function once(withPill) {
       if (!shown || hasSwiped || lastTouch !== openedAt) return;       // they've started on their own
@@ -1169,7 +1176,6 @@
       if (!hold) return;
       if (withPill) {
         showSwipeHint('Swipe to flip through the cards', 4200);
-        nudgeT.push(setTimeout(function () { try { sessionStorage.setItem(NUDGE_KEY, '1'); } catch (e) { /* fine */ } }, 1600));   // used up once it has played (a reopen right away cancels it first)
       }
       if (plainDeck) { peek(); return; }
       hold.classList.remove('dk-nudge');
