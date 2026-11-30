@@ -751,8 +751,36 @@
 
   // ---- Android hardware back button ----
   if (P.App) {
+    // Back steps out of whatever is open first, then to Home, and only then leaves the page / closes the app (owner,
+    // 2026-11-30: "back closes the app instead of taking me to the previous step"). Brief, Challenge, Audio, You and the
+    // sheets all live inside one page, so the WebView had no history to go back through.
+    var appBack = function () {
+      var c = document.documentElement.classList, HC = window.HBChrome, L = window.HBListen;
+      var shown = function (el) { return !!(el && el.getClientRects().length); };
+      if (c.contains('hb-onb-open')) {                       // the welcome stays; a sign-in panel on its own closes
+        var x = document.querySelector('.hb-onb.acc-only .onb-x');
+        if (x) x.click();
+        return true;
+      }
+      var modal = Array.prototype.filter.call(document.querySelectorAll('[aria-modal="true"]'), function (el) {
+        return shown(el) && !el.classList.contains('hb-onb') && !(el.closest && el.closest('.hb-you'));
+      });
+      if (modal.length) {                                    // a sheet, the quiz player, Before the news: Escape closes each
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        return true;
+      }
+      if (c.contains('hb-you-open') && HC && HC.closeYou) { HC.closeYou(); return true; }
+      if (c.contains('hb-hub-open') && L && L.closeHub) { L.closeHub(); return true; }
+      var onEdition = /^\/(index\.html)?$/.test(location.pathname);
+      if (onEdition && HC && HC.homeMode && HC.homeMode() && !c.contains('hb-home-open')) { HC.tab('home'); return true; }
+      return false;
+    };
     P.App.addListener('backButton', function (info) {
+      var done = false;
+      try { done = appBack(); } catch (e) { /* fall through to the page history */ }
+      if (done) return;
       if (info && info.canGoBack) { window.history.back(); }
+      else if (!/^\/(index\.html)?$/.test(location.pathname)) { location.assign('/'); }   // a page opened on its own: Home
       else if (P.App.exitApp) { P.App.exitApp(); }
     });
   }
