@@ -1,33 +1,223 @@
 [
-  { "slug": "nvidia", "name": "Nvidia", "kind": "company", "match": "nvidia|jensen huang" },
-  { "slug": "openai", "name": "OpenAI", "kind": "company", "match": "openai|chatgpt|sam altman" },
-  { "slug": "google", "name": "Google", "kind": "company", "match": "google|alphabet|gemini|sundar pichai" },
-  { "slug": "microsoft", "name": "Microsoft", "kind": "company", "match": "microsoft|satya nadella|copilot" },
-  { "slug": "apple", "name": "Apple", "kind": "company", "match": "\\bapple\\b|iphone|tim cook" },
-  { "slug": "meta", "name": "Meta", "kind": "company", "match": "\\bmeta\\b|zuckerberg|instagram|whatsapp" },
-  { "slug": "amazon", "name": "Amazon", "kind": "company", "match": "amazon|\\baws\\b" },
-  { "slug": "anthropic", "name": "Anthropic", "kind": "company", "match": "anthropic|\\bclaude\\b" },
-  { "slug": "tesla", "name": "Tesla", "kind": "company", "match": "tesla|elon musk" },
-  { "slug": "tsmc", "name": "TSMC", "kind": "company", "match": "tsmc|taiwan semiconductor" },
-  { "slug": "reliance", "name": "Reliance Industries", "kind": "company", "match": "reliance|mukesh ambani|\\bjio\\b" },
-  { "slug": "tata", "name": "Tata Group", "kind": "company", "match": "\\btata\\b|\\btcs\\b" },
-  { "slug": "infosys", "name": "Infosys", "kind": "company", "match": "infosys" },
-  { "slug": "adani", "name": "Adani Group", "kind": "company", "match": "adani" },
-  { "slug": "hdfc-bank", "name": "HDFC Bank", "kind": "company", "match": "hdfc" },
-  { "slug": "zomato-eternal", "name": "Zomato (Eternal)", "kind": "company", "match": "zomato|eternal ltd|blinkit" },
-  { "slug": "swiggy", "name": "Swiggy", "kind": "company", "match": "swiggy|instamart" },
-  { "slug": "ola-electric", "name": "Ola Electric", "kind": "company", "match": "ola electric|bhavish aggarwal" },
-  { "slug": "paytm", "name": "Paytm", "kind": "company", "match": "paytm" },
-  { "slug": "flipkart", "name": "Flipkart", "kind": "company", "match": "flipkart" },
-  { "slug": "zepto", "name": "Zepto", "kind": "company", "match": "zepto" },
-  { "slug": "rbi", "name": "RBI", "kind": "institution", "match": "\\brbi\\b|reserve bank of india|repo rate" },
-  { "slug": "sebi", "name": "SEBI", "kind": "institution", "match": "\\bsebi\\b" },
-  { "slug": "us-fed", "name": "US Federal Reserve", "kind": "institution", "match": "federal reserve|\\bfed (rate|chair|meeting|hike|cut|policy)|\\bfomc\\b|powell" },
-  { "slug": "ipo", "name": "IPOs in India", "kind": "topic", "match": "\\bipo\\b|listing gains|public issue" },
-  { "slug": "rupee", "name": "Rupee vs dollar", "kind": "topic", "match": "rupee" },
-  { "slug": "gold", "name": "Gold price", "kind": "topic", "match": "\\bgold\\b" },
-  { "slug": "crude-oil", "name": "Crude oil", "kind": "topic", "match": "crude|brent|\\bopec\\b" },
-  { "slug": "semiconductors", "name": "Semiconductors", "kind": "topic", "match": "semiconductor|chipmaker|\\bchips?\\b" },
-  { "slug": "ai-data-centres", "name": "AI data centres", "kind": "topic", "match": "data cent(er|re)|ai capex|hyperscaler" },
-  { "slug": "startup-funding-india", "name": "Startup funding in India", "kind": "topic", "match": "raises \\$|funding round|series [a-e]\\b|unicorn" }
+  {
+    "slug": "nvidia",
+    "name": "Nvidia",
+    "kind": "company",
+    "match": "nvidia|jensen huang"
+  },
+  {
+    "slug": "openai",
+    "name": "OpenAI",
+    "kind": "company",
+    "match": "openai|chatgpt|sam altman"
+  },
+  {
+    "slug": "google",
+    "name": "Google",
+    "kind": "company",
+    "match": "google|alphabet|gemini|sundar pichai"
+  },
+  {
+    "slug": "microsoft",
+    "name": "Microsoft",
+    "kind": "company",
+    "match": "microsoft|satya nadella|copilot"
+  },
+  {
+    "slug": "apple",
+    "name": "Apple",
+    "kind": "company",
+    "match": "\\bapple\\b|iphone|tim cook"
+  },
+  {
+    "slug": "meta",
+    "name": "Meta",
+    "kind": "company",
+    "match": "\\bmeta\\b|zuckerberg|instagram|whatsapp"
+  },
+  {
+    "slug": "amazon",
+    "name": "Amazon",
+    "kind": "company",
+    "match": "amazon|\\baws\\b"
+  },
+  {
+    "slug": "anthropic",
+    "name": "Anthropic",
+    "kind": "company",
+    "match": "anthropic|\\bclaude\\b"
+  },
+  {
+    "slug": "tesla",
+    "name": "Tesla",
+    "kind": "company",
+    "match": "tesla|elon musk"
+  },
+  {
+    "slug": "tsmc",
+    "name": "TSMC",
+    "kind": "company",
+    "match": "tsmc|taiwan semiconductor"
+  },
+  {
+    "slug": "reliance",
+    "name": "Reliance Industries",
+    "kind": "company",
+    "match": "reliance|mukesh ambani|\\bjio\\b"
+  },
+  {
+    "slug": "tata",
+    "name": "Tata Group",
+    "kind": "company",
+    "match": "\\btata\\b|\\btcs\\b"
+  },
+  {
+    "slug": "infosys",
+    "name": "Infosys",
+    "kind": "company",
+    "match": "infosys"
+  },
+  {
+    "slug": "adani",
+    "name": "Adani Group",
+    "kind": "company",
+    "match": "adani"
+  },
+  {
+    "slug": "hdfc-bank",
+    "name": "HDFC Bank",
+    "kind": "company",
+    "match": "hdfc"
+  },
+  {
+    "slug": "zomato-eternal",
+    "name": "Zomato (Eternal)",
+    "kind": "company",
+    "match": "zomato|eternal ltd|blinkit"
+  },
+  {
+    "slug": "swiggy",
+    "name": "Swiggy",
+    "kind": "company",
+    "match": "swiggy|instamart"
+  },
+  {
+    "slug": "ola-electric",
+    "name": "Ola Electric",
+    "kind": "company",
+    "match": "ola electric|bhavish aggarwal"
+  },
+  {
+    "slug": "paytm",
+    "name": "Paytm",
+    "kind": "company",
+    "match": "paytm"
+  },
+  {
+    "slug": "flipkart",
+    "name": "Flipkart",
+    "kind": "company",
+    "match": "flipkart"
+  },
+  {
+    "slug": "zepto",
+    "name": "Zepto",
+    "kind": "company",
+    "match": "zepto"
+  },
+  {
+    "slug": "rbi",
+    "name": "RBI",
+    "kind": "institution",
+    "match": "\\brbi\\b|reserve bank of india|repo rate"
+  },
+  {
+    "slug": "sebi",
+    "name": "SEBI",
+    "kind": "institution",
+    "match": "\\bsebi\\b"
+  },
+  {
+    "slug": "us-fed",
+    "name": "US Federal Reserve",
+    "kind": "institution",
+    "match": "federal reserve|\\bfed (rate|chair|meeting|hike|cut|policy)|\\bfomc\\b|powell"
+  },
+  {
+    "slug": "ipo",
+    "name": "IPOs in India",
+    "kind": "topic",
+    "match": "\\bipo\\b|listing gains|public issue"
+  },
+  {
+    "slug": "rupee",
+    "name": "Rupee vs dollar",
+    "kind": "topic",
+    "match": "rupee"
+  },
+  {
+    "slug": "gold",
+    "name": "Gold price",
+    "kind": "topic",
+    "match": "\\bgold\\b"
+  },
+  {
+    "slug": "crude-oil",
+    "name": "Crude oil",
+    "kind": "topic",
+    "match": "crude|brent|\\bopec\\b"
+  },
+  {
+    "slug": "semiconductors",
+    "name": "Semiconductors",
+    "kind": "topic",
+    "match": "semiconductor|chipmaker|\\bchips?\\b"
+  },
+  {
+    "slug": "ai-data-centres",
+    "name": "AI data centres",
+    "kind": "topic",
+    "match": "data cent(er|re)|ai capex|hyperscaler"
+  },
+  {
+    "slug": "startup-funding-india",
+    "name": "Startup funding in India",
+    "kind": "topic",
+    "match": "raises \\$|funding round|series [a-e]\\b|unicorn"
+  },
+  {
+    "slug": "wall-street",
+    "name": "Wall Street",
+    "kind": "topic",
+    "match": "Wall\\s+Street",
+    "added": "2026-11-30"
+  },
+  {
+    "slug": "nasdaq",
+    "name": "Nasdaq",
+    "kind": "topic",
+    "match": "Nasdaq",
+    "added": "2026-11-30"
+  },
+  {
+    "slug": "nse",
+    "name": "NSE",
+    "kind": "topic",
+    "match": "NSE",
+    "added": "2026-11-30"
+  },
+  {
+    "slug": "ceo",
+    "name": "CEO",
+    "kind": "topic",
+    "match": "CEO",
+    "added": "2026-11-30"
+  },
+  {
+    "slug": "amd",
+    "name": "AMD",
+    "kind": "topic",
+    "match": "AMD",
+    "added": "2026-11-30"
+  }
 ]
