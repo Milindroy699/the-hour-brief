@@ -1917,22 +1917,14 @@
   // its loader at the same point of the turn (its --hb-spin-delay counts from the tap) and keeps it up until its screen
   // is really ready (bootDone), so it never blinks: loader, then the page (owner, 2026-11-19).
   // The page only leaves once the cover is fully in (LEAVE_MS): the website waits here, the apps in capacitor-bridge go().
-  var leavingT = 0, LEAVE_MS = 140;
+  var leavingT = 0, LEAVE_MS = 0;
   function showLeaving(e) {
     if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0)) return;   // opening in a new tab
     var h = document.documentElement, tab = e && e.currentTarget;
     if (tab && tab.parentNode) Array.prototype.forEach.call(tab.parentNode.querySelectorAll('.tab'), function (t) { if (t === tab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
-    if (!h.classList.contains('hb-leaving')) {
-      h.style.setProperty('--hb-spin-delay', '0ms');
-      h.classList.add('hb-leaving');
-      try { sessionStorage.setItem('hb-loader-at', String(Date.now())); } catch (err) { /* the next page just fades in */ }
-    }
-    if (e && !NATIVE && tab && tab.href && !e.defaultPrevented) {
-      e.preventDefault();
-      setTimeout(function () { location.href = tab.href; }, LEAVE_MS);
-    }
-    clearTimeout(leavingT);
-    leavingT = setTimeout(function () { h.classList.remove('hb-leaving'); }, 10000);   // never stuck if the trip fails
+    // No cover any more (owner, 2026-11-30: a white screen between Voices and the other tabs on iPhone): the page stays
+    // on screen until the next one paints, and that page shows the loader only if its own wait is noticeable (0.25s).
+    void leavingT; void h;
   }
   function leaveTo(href) {                            // the same, for a page change that isn't a tab (Menu, back arrow)
     showLeaving(null);
@@ -2260,7 +2252,7 @@
     revealing = true;
     whenSettled(function () {
       h.classList.add('hb-reveal');                     // page shows; the loader completes and fades off it (app.css)
-      setTimeout(function () { h.classList.remove('hb-boot', 'hb-reveal', 'hb-from-loader'); syncTabs(); }, 280);
+      setTimeout(function () { h.classList.remove('hb-boot', 'hb-reveal', 'hb-from-loader'); syncTabs(); }, 130);
       syncTabs();
     });
   }

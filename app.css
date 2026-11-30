@@ -987,8 +987,8 @@ html.hb-boot:not(.hb-from-loader)::after, html.hb-boot:not(.hb-from-loader) body
 }
 html.hb-boot:not(.hb-from-loader) body::before { animation-name: hb-slide, hb-loader-in; animation-duration: 1.1s, 0.2s; }
 /* Ready (html.hb-reveal, 280ms before hb-boot goes): the bar fills, then the loader fades off the finished page. */
-html.hb-boot.hb-reveal body::before { background-size: 100% 100%, auto; background-position: 0 0, 0 0; animation: hb-loader-out 0.18s ease 0.1s forwards; }
-html.hb-boot.hb-reveal::before, html.hb-boot.hb-reveal::after, html.hb-boot.hb-reveal:not(.hb-from-loader)::after { animation: hb-loader-out 0.2s ease 0.08s forwards; }
+html.hb-boot.hb-reveal body::before { background-size: 100% 100%, auto; background-position: 0 0, 0 0; animation: hb-loader-out 0.1s ease forwards; }
+html.hb-boot.hb-reveal::before, html.hb-boot.hb-reveal::after, html.hb-boot.hb-reveal:not(.hb-from-loader)::after { animation: hb-loader-out 0.12s ease forwards; }
 html.hb-leaving .tab-switch, html.hb-leaving .hb-getapp, html.hb-boot .tab-switch, html.hb-boot .hb-getapp { visibility: hidden; }
 /* One flip straight away (so even a short wait shows the turn), a short rest, the second flip, a rest. */
 @keyframes hb-hourglass {

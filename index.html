@@ -51,6 +51,9 @@
     if (/[?&]audio=1(&|$)/.test(q)) pre('/listen.js');
   } catch (e) {}
 })();
+
+// Arriving hidden (hb-boot): no cross-fade from the last page into this page's empty background, which read as a white dip between tabs on iPhone (owner, 2026-11-30). The last page stays until this one paints, then this one fades in.
+window.addEventListener('pagereveal', function (e) { if (e.viewTransition && document.documentElement.classList.contains('hb-boot')) { var t = e.viewTransition; ['ready','finished','updateCallbackDone'].forEach(function (k) { if (t[k] && t[k].catch) t[k].catch(function () {}); }); try { t.skipTransition(); } catch (x) {} } });
 </script>
 <script>
 // The tab bar from the very first frame (owner, 2026-11-19): mobile.js builds the real one a beat after the page first

@@ -36,6 +36,7 @@ class MainViewController: CAPBridgeViewController {
     func applyPageBackground(_ color: UIColor) {
         webView?.backgroundColor = color
         webView?.scrollView.backgroundColor = color
+        if #available(iOS 15.0, *) { webView?.underPageBackgroundColor = color }
         view.backgroundColor = color
     }
 
@@ -52,6 +53,10 @@ class MainViewController: CAPBridgeViewController {
         }
         webView?.backgroundColor = pageBackground
         webView?.scrollView.backgroundColor = pageBackground
+        // WebKit paints a new page white until its first frame, whatever the colours above, unless the web view is
+        // non-opaque: at night (Midnight theme, phone in light mode) every switch to or from Voices flashed white
+        // (owner, 2026-11-30). Non-opaque, the theme colour sent by the page (hbTheme) shows through instead.
+        webView?.isOpaque = false
         // From 1.1.5 (5): the page sends its theme's background (capacitor-bridge.js HBStatusBar, message "hbTheme"), so the
         // strips the page doesn't draw (under the tab bar, past the end of a page) match the app's day/night theme instead of
         // the phone's light/dark setting (a white band under Voices; owner, 2026-11-26).
