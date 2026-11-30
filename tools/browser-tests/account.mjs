@@ -83,7 +83,7 @@ let appId = await c.preload(APP);
 await c.viewport(412, 915, true, false);
 async function fresh(p = '/', store = {}, wait = 3500) {
   await c.goto(B + '/about.html', 400);
-  await c.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hb-swipe-hint-v1','1'); localStorage.setItem('hb-deck-nudge-v1','done');
+  await c.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hb-swipe-hint-v1','1'); sessionStorage.setItem('hb-deck-nudge-v1','done');
     ${Object.entries(store).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(typeof v === 'string' ? v : JSON.stringify(v))});`).join(' ')} 1`);
   await c.goto(B + p, wait);
 }

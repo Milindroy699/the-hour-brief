@@ -322,11 +322,7 @@
     // summary, not a pull-quote from within it, and a boxed label next to a lane name read oddly here.
     var tk = c.lane.querySelector('.lane-takeaway');
     if (tk) b.scroll.appendChild(mk('p', 'dk-body-lg', plain(tk, true)));
-    var start = btn('dk-hint', 'Swipe to start');
-    start.addEventListener('click', function () { goTo(idx + 1, true); });
-    var bar = mk('div', 'dk-actions dk-startbar');       // pinned below the scrolling part, so it is always in reach
-    bar.appendChild(start);
-    b.face.appendChild(bar);
+    // no "Swipe to start" button any more (owner, 2026-11-30): the swipe nudge (maybeNudge) shows how, every visit
     return b.card;
   }
 
@@ -857,7 +853,7 @@
       // While a move we started is still animating, the scroll position is between the old card and the new one: keep the
       // target as the current card (otherwise the header and markers flicker back to the old card for the first half).
       var moving = goal !== null && Date.now() - goalAt < goalMs;
-      if (i !== idx && !moving) { idx = i; paint(); onSwiped(); }
+      if (i !== idx && !moving) { idx = i; paint(); if (lastTouch) onSwiped(); }   // only a reader's own swipe counts (not the deck reopening where they were)
       clearTimeout(settleT);
       settleT = setTimeout(function () { announce(); fadeAll(); align(); }, 200);
     });
@@ -1145,24 +1141,37 @@
   // opens at most, and never again once they have swiped (onSwiped marks it done). The slide is a plain CSS animation
   // on .dk-hold, so it never touches the scroll position or the snap points. Reduced motion: the pill only.
   var NUDGE_KEY = 'hb-deck-nudge-v1', nudgeT = [], nudged = null;
-  function nudgeCount() { try { var v = localStorage.getItem(NUDGE_KEY); return v === 'done' ? -1 : (parseInt(v, 10) || 0); } catch (e) { return -1; } }
-  function nudgeDone() { try { localStorage.setItem(NUDGE_KEY, 'done'); } catch (e) { /* fine */ } cancelNudge(); }
+  // once per visit (owner, 2026-11-30: "every time the user comes to the app, give them the nudge"): sessionStorage
+  function nudgeCount() { try { var v = sessionStorage.getItem(NUDGE_KEY); return v === 'done' ? -1 : (parseInt(v, 10) || 0); } catch (e) { return -1; } }
+  function nudgeDone() { try { sessionStorage.setItem(NUDGE_KEY, 'done'); } catch (e) { /* fine */ } cancelNudge(); }
   function cancelNudge() {
     nudgeT.forEach(clearTimeout);
     nudgeT = [];
     if (nudged) { nudged.classList.remove('dk-nudge'); nudged = null; }
+    if (track) track.classList.remove('dk-peek');
+  }
+  // the plain (Android) deck's nudge: every card slides a fifth of a screen left and back (a CSS animation on the holds,
+  // app.css .dk-peek), so the next card shows at the edge; the scroll position and snapping are never touched.
+  function peek() {
+    if (!track) return;
+    track.classList.remove('dk-peek');
+    void track.offsetWidth;
+    track.classList.add('dk-peek');
+    nudgeT.push(setTimeout(function () { track.classList.remove('dk-peek'); }, 1600));
   }
   function maybeNudge() {
     var n = nudgeCount();
-    if (n < 0 || n >= 3 || hasSwiped || idx >= cards.length - 1) return;
-    try { localStorage.setItem(NUDGE_KEY, String(n + 1)); } catch (e) { return; }
+    if (n < 0 || n >= 1 || hasSwiped || idx >= cards.length - 1) return;   // counted when it shows (a quick reopen doesn't use it up)
     var openedAt = lastTouch;
     function once(withPill) {
       if (!shown || hasSwiped || lastTouch !== openedAt) return;       // they've started on their own
       var hold = cards[idx] && cards[idx].el.querySelector('.dk-hold');
       if (!hold) return;
-      if (withPill) showSwipeHint('Swipe to flip through the cards', 4200);
-      if (plainDeck) return;
+      if (withPill) {
+        showSwipeHint('Swipe to flip through the cards', 4200);
+        nudgeT.push(setTimeout(function () { try { sessionStorage.setItem(NUDGE_KEY, '1'); } catch (e) { /* fine */ } }, 1600));   // used up once it has played (a reopen right away cancels it first)
+      }
+      if (plainDeck) { peek(); return; }
       hold.classList.remove('dk-nudge');
       void hold.offsetWidth;                                             // restart the animation if it ran before
       hold.classList.add('dk-nudge');

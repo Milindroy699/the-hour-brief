@@ -37,7 +37,7 @@ const cached = () => JP(`caches.open('hb-core-v1').then((c) => c.keys()).then((k
 
 // ---------- 1. first open: the copy is made ----------
 await c.goto(B + '/about.html', 400);
-await c.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hb-swipe-hint-v1','1'); localStorage.setItem('hb-deck-nudge-v1','done'); 1`);
+await c.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hb-swipe-hint-v1','1'); sessionStorage.setItem('hb-deck-nudge-v1','done'); 1`);
 await c.goto(B + '/', 3000);
 check('in the app, the page installs the copy (sw.js)', await waitFor(`navigator.serviceWorker && navigator.serviceWorker.controller !== null`, 8000), await J(`String(!!navigator.serviceWorker)`));
 const man = JSON.parse(await (await fetch(B + '/app-manifest.json')).text());

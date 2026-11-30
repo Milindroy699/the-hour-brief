@@ -852,6 +852,8 @@ html.hb-deck-open #mob-progress, html.hb-deck-open #mob-top { display: none; }
 .dk-plain .dk-hold { position: relative; }
 .dk-plain .dk-face { animation: none !important; transform: none !important; opacity: 1 !important; will-change: auto; }
 .dk-plain .dk-card { z-index: auto !important; }
+.dk-plain .dk-track.dk-peek .dk-hold { animation: dk-peek 1.5s cubic-bezier(0.45, 0, 0.25, 1); }
+@keyframes dk-peek { 0%, 100% { transform: none; } 35% { transform: translate3d(-20%, 0, 0); } 65% { transform: none; } 80% { transform: translate3d(-6%, 0, 0); } }
 .dk-nav svg { width: 20px; height: 20px; stroke-width: 2.4; }
 .dk-nav:disabled { opacity: 0.25; cursor: default; }
 .dk-nav:not(:disabled):active { transform: scale(0.92); }

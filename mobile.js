@@ -1177,6 +1177,13 @@
     catch (e) { return; }  // can't remember a "Not now" (e.g. Safari private mode): don't nag every visit
     if (Date.now() < installUntil() || location.hash) return;
     var os = mobileOS();
+    // Android Chrome can tell when the Play app is already on the phone (manifest.webmanifest related_applications, and
+    // the app's asset_statements from 1.1.8): then no "Get the app" (owner, 2026-11-30)
+    if (os === 'android' && navigator.getInstalledRelatedApps) {
+      if (!document.querySelector('link[rel="manifest"]')) { var ml = document.createElement('link'); ml.rel = 'manifest'; ml.href = '/manifest.webmanifest'; document.head.appendChild(ml); }
+      navigator.getInstalledRelatedApps().then(function (apps) { if (!(apps && apps.length)) getAppBar(os); }).catch(function () { getAppBar(os); });
+      return;
+    }
     if (os) { getAppBar(os); return; }
     if (!laneBase || document.querySelector('.hb-tip')) return;
     track('install_nudge_shown', { place: 'getapp-card' });

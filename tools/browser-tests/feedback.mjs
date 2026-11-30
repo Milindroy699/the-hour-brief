@@ -29,7 +29,7 @@ await c.preload(`(() => { const f = window.fetch; window.fetch = (u, o) => { u =
 await c.viewport(412, 915, true, false);
 async function fresh(p = '/', wait = 3500) {
   await c.goto(B + '/about.html', 400);
-  await c.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hb-swipe-hint-v1','1'); localStorage.setItem('hb-deck-nudge-v1','done'); 1`);
+  await c.ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('hb-swipe-hint-v1','1'); sessionStorage.setItem('hb-deck-nudge-v1','done'); 1`);
   await c.goto(B + p, wait);
 }
 const touchTap = async (x, y) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await c.sleep(60); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
