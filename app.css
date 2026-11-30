@@ -848,6 +848,10 @@ html.hb-deck-open #mob-progress, html.hb-deck-open #mob-top { display: none; }
 }
 /* Reduced motion: a plain side-by-side slide, nothing held back or tilted. */
 @media (prefers-reduced-motion: reduce) { .dk-hold { position: relative; } .dk-sda .dk-face { animation: none; } }
+/* Android (cards.js .dk-plain): side by side, nothing held behind, nothing see-through; each card paints on its own */
+.dk-plain .dk-hold { position: relative; }
+.dk-plain .dk-face { animation: none !important; transform: none !important; opacity: 1 !important; will-change: auto; }
+.dk-plain .dk-card { z-index: auto !important; }
 .dk-nav svg { width: 20px; height: 20px; stroke-width: 2.4; }
 .dk-nav:disabled { opacity: 0.25; cursor: default; }
 .dk-nav:not(:disabled):active { transform: scale(0.92); }

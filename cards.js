@@ -19,6 +19,10 @@
 
   var VIEW_KEY = 'hb-view-v1';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Android (app and browser): a plain side-by-side swipe, no stacking. Android's WebView draws the stacked deck's sticky
+  // cards with the scroll-driven animation in the wrong order at times, so the card behind showed through the current
+  // one (overlapping text, customer screenshots 2026-11-30), and the swipe stuttered. The plain deck is native scroll-snap.
+  var plainDeck = reduceMotion || /Android/i.test(navigator.userAgent || '');
   var canInert = 'inert' in HTMLElement.prototype;
 
   var deck = null, track = null, ui = {}, cards = [], idx = 0, shown = false;
@@ -510,7 +514,7 @@
     var HCx = window.HBChrome;
     if (HCx && HCx.homeMode && HCx.homeMode()) document.documentElement.classList.add('hb-cardsonly');   // full screen, no List pill or pager (app.css)
     if (deck) return;
-    deck = mk('section', 'hb-deck' + (sda && !reduceMotion ? ' dk-sda' : ''));
+    deck = mk('section', 'hb-deck' + (plainDeck ? ' dk-plain' : sda ? ' dk-sda' : ''));
     deck.hidden = true;
     deck.setAttribute('role', 'region');
     deck.setAttribute('aria-roledescription', 'carousel');
@@ -811,7 +815,7 @@
   // one is. Where each card sits is position: sticky's job (see app.css), so this only adds the small drop, shrink and
   // tilt: a frame of lag in those is invisible, unlike the sideways shift the old version had to keep up with.
   function stack() {
-    if (!track || !cards.length || reduceMotion || sda) return;
+    if (!track || !cards.length || plainDeck || sda) return;
     var w = track.clientWidth || 1, pos = track.scrollLeft / w;
     var lo = Math.max(0, Math.floor(pos) - 1), hi = Math.min(cards.length - 1, Math.ceil(pos) + 3), now = [];
     for (var i = lo; i <= hi; i++) {
@@ -1158,7 +1162,7 @@
       var hold = cards[idx] && cards[idx].el.querySelector('.dk-hold');
       if (!hold) return;
       if (withPill) showSwipeHint('Swipe to flip through the cards', 4200);
-      if (reduceMotion) return;
+      if (plainDeck) return;
       hold.classList.remove('dk-nudge');
       void hold.offsetWidth;                                             // restart the animation if it ran before
       hold.classList.add('dk-nudge');

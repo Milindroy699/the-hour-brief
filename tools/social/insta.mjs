@@ -287,6 +287,8 @@ async function make(date, outDir) {
     s.subject = local ? '(local test art)' : await subjectFor(s, five.slice(0, k).map((x) => x.subject));
     let buf = local ? fs.readFileSync(path.join(local, `art-${k + 1}.jpg`)) : null;
     for (let tries = 0; !buf && tries < 3; tries++) { try { buf = await generate(`${s.subject}. ${STYLES[style]} ${GUARD}`, 'klein'); } catch (e) { console.warn(`art ${k + 1}: ${e.message}`); } }
+    // the picture service out of its daily allowance (Workers AI 429, 2026-11-30 07:00): post with a brand picture rather than not at all
+    if (!buf) { try { buf = fs.readFileSync(path.resolve(import.meta.dirname, '../../brand/backgrounds/cards-dark.jpg')); console.warn(`art ${k + 1}: brand picture instead`); } catch (e) { /* none */ } }
     if (!buf) throw new Error(`no art for story ${k + 1}`);
     const f = path.join(dir, `art-${k + 1}.jpg`);
     fs.writeFileSync(f, buf);
