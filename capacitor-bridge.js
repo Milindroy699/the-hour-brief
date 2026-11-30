@@ -199,7 +199,7 @@
     };
     // A tab trip covers the screen with the loader first (mobile.js showLeaving): leave once it is fully in, so the
     // old page never shows through it.
-    var wait = 0;   // no loader cover on tab trips any more (2026-11-30): leave straight away
+    var wait = a && a.classList && a.classList.contains('tab') ? 140 : 0;
     if (document.readyState === 'complete') { setTimeout(leave, wait); return; }
     window.addEventListener('load', function () { setTimeout(leave, wait); });
     setTimeout(leave, 6000);                                     // a stuck image must not trap the reader here for long
