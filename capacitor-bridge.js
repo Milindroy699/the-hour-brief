@@ -755,6 +755,7 @@
     // 2026-11-30: "back closes the app instead of taking me to the previous step"). Brief, Challenge, Audio, You and the
     // sheets all live inside one page, so the WebView had no history to go back through.
     var appBack = function () {
+      if (window.HBVoicesInline && window.HBVoicesInline.isOpen()) { window.HBVoicesInline.close(); return true; }   // the Voices trial
       var c = document.documentElement.classList, HC = window.HBChrome, L = window.HBListen;
       var shown = function (el) { return !!(el && el.getClientRects().length); };
       if (c.contains('hb-onb-open')) {                       // the welcome stays; a sign-in panel on its own closes

@@ -27,6 +27,35 @@
   var mq = window.matchMedia('(max-width: 640px)');
   var Cap0 = window.Capacitor;
   var NATIVE = !!(Cap0 && typeof Cap0.isNativePlatform === 'function' && Cap0.isNativePlatform());
+  // Voices inside the main page, a TRIAL (voices-inline.js; owner 2026-12-01). VIN: this device has it on. EMBED: this is
+  // the Voices page inside that frame: the other tabs and every other page's link go to the page around it.
+  var VIN = false; try { VIN = localStorage.getItem('hb-voices-inline') === '1'; } catch (e) { /* off */ }
+  var EMBED = window.top !== window && /[?&]embed=1(&|$)/.test(location.search);
+  if (EMBED) {
+    window.addEventListener('click', function (e) {
+      var tab = e.target.closest && e.target.closest('.tab[data-tab]');
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (tab) {
+        if (tab.getAttribute('data-tab') === 'leaders') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        e.preventDefault(); e.stopImmediatePropagation();
+        parent.postMessage({ hbTab: tab.getAttribute('data-tab') }, location.origin);
+        return;
+      }
+      if (!a) return;
+      var raw = a.getAttribute('href') || '';
+      if (!raw || raw.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(raw)) return;
+      var u; try { u = new URL(raw, location.href); } catch (err) { return; }
+      if (u.origin === location.origin && /\/leaders\.html$/.test(u.pathname)) {        // stays in Voices
+        if (u.hash) { e.preventDefault(); e.stopImmediatePropagation(); location.hash = u.hash; }
+        return;
+      }
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (u.origin === location.origin && (u.pathname === '/' || u.pathname === '/index.html') && !u.search && !u.hash) parent.postMessage({ hbTab: 'home' }, location.origin);
+      else parent.postMessage({ hbNav: u.href, ext: u.origin !== location.origin }, location.origin);
+    }, true);
+  } else if (VIN && document.querySelector('script[src="/quiz.js"]')) {      // today's page (index.html) only
+    var vs = document.createElement('script'); vs.src = '/voices-inline.js'; vs.defer = true; document.head.appendChild(vs);
+  }
   // The reading skin is everywhere now: phones, the apps at any width, and the desktop website (one centred column).
   // ?classic=1 shows the old wide layout (a safety valve; phones and the apps are unaffected).
   var CLASSIC = /[?&]classic=1(&|$)/.test(location.search);
@@ -1655,6 +1684,17 @@
       var a = mk('a', '', l[0]);
       a.href = l[1];
       foot.appendChild(a);
+    });
+    // Five quick taps on the footer's empty space: the Voices trial on or off for this device (owner, 2026-12-01).
+    var taps = [];
+    foot.addEventListener('click', function (e) {
+      if (e.target.closest('a')) return;
+      var now = Date.now(); taps = taps.filter(function (t) { return now - t < 2500; }); taps.push(now);
+      if (taps.length < 5) return;
+      taps = [];
+      var on = false; try { on = localStorage.getItem('hb-voices-inline') === '1'; if (on) localStorage.removeItem('hb-voices-inline'); else localStorage.setItem('hb-voices-inline', '1'); } catch (err) { return; }
+      toast(on ? 'Voices trial off. Reopening…' : 'Voices trial on. Reopening…');
+      setTimeout(function () { location.href = '/'; }, 900);
     });
     sc.appendChild(foot);
     sc.scrollTop = keep;

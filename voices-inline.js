@@ -1,0 +1,66 @@
+// Voices inside the main page — a TRIAL, on only where localStorage 'hb-voices-inline' is '1' (owner, 2026-12-01: test
+// on one phone, then keep or roll back). Turned on/off with five quick taps on the You panel's footer (mobile.js).
+// The Voices page (leaders.html?embed=1) is loaded once, quietly, in a full-screen frame over today's page, and shown or
+// hidden when its tab is tapped: no page load between Home and Voices, so no blank (white on iPhone at night) between
+// them. Inside the frame, mobile.js sends the other tabs and any other page's link back here (postMessage).
+(function () {
+  'use strict';
+  if (window.HBVoicesInline) return;
+  var frame = null, shown = false;
+  function make() {
+    if (frame) return frame;
+    frame = document.createElement('iframe');
+    frame.id = 'hb-vin';
+    frame.title = 'Voices';
+    frame.src = '/leaders.html?embed=1';
+    frame.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:9995;visibility:hidden;background:var(--bg)');
+    document.body.appendChild(frame);
+    return frame;
+  }
+  function open() {
+    make();
+    if (shown) return;
+    shown = true;
+    frame.style.visibility = 'visible';
+    document.documentElement.classList.add('hb-vin-open');
+    try { history.pushState({ hbVin: 1 }, ''); } catch (e) { /* back just leaves */ }
+    try { frame.contentWindow.postMessage({ hbVinShown: 1 }, location.origin); } catch (e) { /* not ready */ }
+  }
+  function close(viaPop) {
+    if (!shown) return;
+    shown = false;
+    frame.style.visibility = 'hidden';
+    document.documentElement.classList.remove('hb-vin-open');
+    if (!viaPop && history.state && history.state.hbVin) { try { history.back(); } catch (e) { /* fine */ } }
+  }
+  window.addEventListener('popstate', function () { if (shown) close(true); });
+  // The Voices tab: before the page's own handlers (capacitor-bridge's link catcher, mobile.js showLeaving).
+  window.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.tab[data-tab="leaders"], .hm-t-voices');
+    if (!t) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open();
+  }, true);
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    var d = e.data;
+    if (d.hbTab) {
+      close();
+      if (window.HBChrome && window.HBChrome.tab) window.HBChrome.tab(d.hbTab === 'today' ? 'today' : d.hbTab);
+    } else if (d.hbNav) {
+      // another page, or a site outside: a real link here, so the app's own handling (system browser etc.) applies
+      var a = document.createElement('a');
+      a.href = d.hbNav;
+      if (d.ext) a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  });
+  // Load it quietly once today's page has settled, so the first tap is instant too.
+  var warm = function () { setTimeout(make, 2500); };
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm);
+  window.HBVoicesInline = { open: open, close: close, isOpen: function () { return shown; } };
+})();
