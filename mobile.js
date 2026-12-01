@@ -30,8 +30,9 @@
   // Voices inside the main page, a TRIAL (voices-inline.js; owner 2026-12-01). VIN: this device has it on. EMBED: this is
   // the Voices page inside that frame: the other tabs and every other page's link go to the page around it.
   // A link turns it on or off for this phone: https://the-hour-brief.vercel.app/?vin=1 (or ?vin=0), opened in the app.
-  try { var vq = /[?&]vin=([01])(&|$)/.exec(location.search); if (vq) { if (vq[1] === '1') localStorage.setItem('hb-voices-inline', '1'); else localStorage.removeItem('hb-voices-inline'); history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])vin=[01](&|$)/, function (m, p1, p2) { return p2 ? p1 : ''; }).replace(/[?&]$/, '') + location.hash); } } catch (e) { /* off */ }
-  var VIN = false; try { VIN = localStorage.getItem('hb-voices-inline') === '1'; } catch (e) { /* off */ }
+  try { var vq = /[?&]vin=([01])(&|$)/.exec(location.search); if (vq) { localStorage.setItem('hb-voices-inline', vq[1]); history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])vin=[01](&|$)/, function (m, p1, p2) { return p2 ? p1 : ''; }).replace(/[?&]$/, '') + location.hash); } } catch (e) { /* off */ }
+  // On for everyone on phones and in the apps since 2026-12-01 (owner liked the trial); ?vin=0 turns it off for one phone.
+  var VIN = !window.HB_NO_HOME && (NATIVE || !!(window.matchMedia && matchMedia('(max-width: 640px)').matches)); try { if (localStorage.getItem('hb-voices-inline') === '0') VIN = false; } catch (e) { /* on */ }
   var EMBED = window.top !== window && /[?&]embed=1(&|$)/.test(location.search);
   if (EMBED) {
     window.addEventListener('click', function (e) {
@@ -1694,7 +1695,7 @@
       var now = Date.now(); taps = taps.filter(function (t) { return now - t < 2500; }); taps.push(now);
       if (taps.length < 5) return;
       taps = [];
-      var on = false; try { on = localStorage.getItem('hb-voices-inline') === '1'; if (on) localStorage.removeItem('hb-voices-inline'); else localStorage.setItem('hb-voices-inline', '1'); } catch (err) { return; }
+      var on = VIN; try { localStorage.setItem('hb-voices-inline', on ? '0' : '1'); } catch (err) { return; }
       toast(on ? 'Voices trial off. Reopening…' : 'Voices trial on. Reopening…');
       setTimeout(function () { location.href = '/'; }, 900);
     });
