@@ -13,7 +13,7 @@
     frame.id = 'hb-vin';
     frame.title = 'Voices';
     frame.src = '/leaders.html?embed=1';
-    frame.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:9995;visibility:hidden;background:var(--bg)');
+    frame.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;z-index:9984;visibility:hidden;background:var(--bg)');
     document.body.appendChild(frame);
     return frame;
   }
@@ -23,6 +23,7 @@
     shown = true;
     frame.style.visibility = 'visible';
     document.documentElement.classList.add('hb-vin-open');
+    lightTab();
     try { history.pushState({ hbVin: 1 }, ''); } catch (e) { /* back just leaves */ }
     try { frame.contentWindow.postMessage({ hbVinShown: 1 }, location.origin); } catch (e) { /* not ready */ }
   }
@@ -31,11 +32,22 @@
     shown = false;
     frame.style.visibility = 'hidden';
     document.documentElement.classList.remove('hb-vin-open');
-    if (!viaPop && history.state && history.state.hbVin) { try { history.back(); } catch (e) { /* fine */ } }
+    // no history.back() here: it ran after the next screen had added its own history entry and closed that instead
+    if (!viaPop && history.state && history.state.hbVin) { try { history.replaceState(null, ''); } catch (e) { /* fine */ } }
   }
+  function lightTab() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-bar .tab'), function (t) { if (t.getAttribute('data-tab') === 'leaders') t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  }
+  // the page re-lights its tabs on its own events: keep Voices lit while the frame shows
+  new MutationObserver(function () { if (shown) { var v = document.querySelector('.tab-bar .tab[data-tab="leaders"]'); if (v && !v.hasAttribute('aria-current')) lightTab(); } })
+    .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
   window.addEventListener('popstate', function () { if (shown) close(true); });
   // The Voices tab: before the page's own handlers (capacitor-bridge's link catcher, mobile.js showLeaving).
+  // The page's own tab bar stays on top of the frame (the frame's is hidden), so it never moves between screens
+  // (owner, 2026-12-01): another tab closes the frame and then does what it always does.
   window.addEventListener('click', function (e) {
+    var other = e.target.closest && e.target.closest('.tab-bar .tab[data-tab]:not([data-tab="leaders"])');
+    if (other && shown) { close(); return; }
     var t = e.target.closest && e.target.closest('.tab[data-tab="leaders"], .hm-t-voices');
     if (!t) return;
     e.preventDefault();

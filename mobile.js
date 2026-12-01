@@ -36,7 +36,7 @@
   var EMBED = window.top !== window && /[?&]embed=1(&|$)/.test(location.search);
   if (EMBED) {
     // The app shows no website footer (links, 'Get the app', podcasts): inside the app's Voices frame neither (owner, 2026-12-01)
-    try { var es = document.createElement('style'); es.textContent = 'footer.colophon,.hb-get,.hb-app-foot{display:none!important}'; document.head.appendChild(es); } catch (e) { /* shown */ }
+    try { var es = document.createElement('style'); es.textContent = 'footer.colophon,.hb-get,.hb-app-foot,.tab-bar{display:none!important}body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}'; document.head.appendChild(es); } catch (e) { /* shown */ }
     window.addEventListener('click', function (e) {
       var tab = e.target.closest && e.target.closest('.tab[data-tab]');
       var a = e.target.closest && e.target.closest('a[href]');
@@ -644,7 +644,9 @@
         });
       }, { passive: true });
     }
-    bar.hidden = top.hidden = !reader();
+    // Phones and the app never show the list (Home, the cards and the screens sit over it), so neither does its reading
+    // bar or its Top button: they showed through on Challenge (owner, 2026-12-01).
+    bar.hidden = top.hidden = !reader() || homeMode();
   }
 
   // ---- Small DOM helper ----
