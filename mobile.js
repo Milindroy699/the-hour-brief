@@ -1891,6 +1891,22 @@
     quizPrevFocus = null;
   }
   window.HBQuizPage = { close: closeQuizPage, isOpen: function () { return quizOvShown; } };
+  // Never the old list on a phone or in the app (owner, 2026-12-01: "once, I saw the list view"): whenever a screen closes
+  // and nothing is left over the list (no Home, cards, Challenge, Audio), go to Home. Checked a moment later, so a screen
+  // that opens right after another closes (Challenge -> a story's card) is not interrupted.
+  var listGuardT = 0;
+  function listGuard() {
+    clearTimeout(listGuardT);
+    listGuardT = setTimeout(function () {
+      if (!homeMode() || !isFeed() || pastEdition()) return;
+      var L = window.HBListen, hub = !!(L && L.hubOpen && L.hubOpen());
+      if (deckOpen() || homeOpen() || quizOvShown || hub || document.documentElement.classList.contains('hb-boot')) return;
+      openHome();
+      setTimeout(syncTabs, 60);
+    }, 450);
+  }
+  document.addEventListener('hb:hub', listGuard);
+  document.addEventListener('hb:deck', listGuard);
   // A story asked for from elsewhere on the page (the quiz's "Read the story"): in Cards, the deck opens on that story's
   // card (it used to land on the first card: closing Challenge put the deck back at the start); in List, the caller scrolls.
   // The deck opens first and whatever was on top (Home, Challenge) closes in the same task, once it is up: closing first
