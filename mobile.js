@@ -1003,7 +1003,9 @@
   }
   // after: runs once the deck is up (or couldn't open), in the same task, so whatever it closes never shows a frame on its own
   function openCards(opts, after) {
-    withCards(function (c) { if (!c.open(opts)) toast('Nothing to show as cards yet.'); if (after) after(); }, after);
+    // Whatever is on top (Home, Challenge) closes only once the deck has really been painted under it, two frames on: closing
+    // in the same frame let a phone show what was underneath for an instant (owner, 2026-12-01: a flash between Home and Brief).
+    withCards(function (c) { if (!c.open(opts)) toast('Nothing to show as cards yet.'); if (after) requestAnimationFrame(function () { requestAnimationFrame(after); }); }, after);
   }
 
   // What the page address asks for when Cards is the view: {} = just open, {id} = a shared story's card, null = stay on the list
