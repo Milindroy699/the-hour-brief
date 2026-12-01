@@ -612,3 +612,10 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 .onb-whyvid::-webkit-media-controls, .onb-whyvid::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; opacity: 0; }
 .qz-bgwrap:has(.qz-bgv-off) { background: #2a1a6e url(/brand/motion/quiz.jpg) center / cover no-repeat; }
 .qz-bgv.qz-bgv-off { visibility: hidden; }
+
+/* Buttons lower, nearer the thumb, so they never sit over the text above (owner, 2026-12-01): less empty space under
+   Next question and Done. The foot's negative margin matches the stage's bottom padding. */
+.qz-play .qz-play-stage { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+.qz-play .qz-ans-foot { margin-bottom: calc(-6px - env(safe-area-inset-bottom, 0px)); padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
+.qz-play .qz-res .qz-play-done { bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
+.qz-play .qz-res .qz-res-links { margin-bottom: 4px; }
