@@ -362,4 +362,43 @@ async function postLeaders({ date = istToday(), force = false, dry = false } = {
   return { date, article: b.id, ...out };
 }
 
-module.exports = { authLink, callback, status, postMorning, postLeaders, postMember, memberStatus, memberReminder, littleText, weekStart, pickLeader, leaderPost };
+// ---- The day in 5: the Instagram carousel's slides as one multi-image Page post (owner, 2026-12-01) ----
+// The slides are already public on R2 (tools/social/insta.mjs, social/ig/<date>/); meta.json is written last, so its
+// presence means every slide is there. Runs on the ig-morning slots (09:45 IST: usually not made yet, skipped; 11:45 IST).
+const R2_PUBLIC = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
+async function carouselPost(date) {
+  const meta = await fetch(`${R2_PUBLIC}/social/ig/${date}/meta.json`, { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!meta || !Array.isArray(meta.slides) || meta.slides.length < 2) return null;
+  const link = `${CANON}/archive/${date}.html?src=linkedin-carousel`;
+  const cap = String(meta.caption || `The day in 5 · ${date}`)
+    .replace(/\n*Which one surprised you\?[^\n]*/i, '\n\nWhich one surprised you? Tell us in the comments.')
+    .replace(/[^\n]*link in bio\.?[^\n]*/i, `The full brief, the audio and a 1-minute quiz: ${link}`)
+    .replace(/\n#[^\n]*$/, '\n#News #AI #Business #StockMarket #India #Startups');
+  const heads = (meta.stories || []).map((st) => st.head);
+  const alt = (i) => (i === 0 ? `The day in 5, ${date}` : heads[i - 1] ? heads[i - 1] : `The Hour Brief, ${date}`).slice(0, 300);
+  return { text: cap, images: meta.slides.slice(0, 20).map((f, i) => ({ url: `${R2_PUBLIC}/social/ig/${date}/${f}`, alt: alt(i) })) };
+}
+async function publishCarousel({ text, images }) {
+  const token = await accessToken();
+  const ids = [];
+  for (const im of images) ids.push({ id: await uploadImage(token, im.url), altText: im.alt });
+  const r = await rest(token, 'posts', {
+    method: 'POST',
+    body: {
+      author: orgUrn(), commentary: littleText(text), visibility: 'PUBLIC',
+      distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
+      content: { multiImage: { images: ids } }, lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false,
+    },
+  });
+  return { ok: true, postUrn: r.headers.get('x-restli-id') || null, images: ids.length };
+}
+async function postCarousel({ date = istToday(), force = false, dry = false } = {}) {
+  if (!configured()) return { ok: false, skipped: 'linkedin not set up' };
+  if (process.env.LI_CAROUSEL === 'off') return { ok: false, skipped: 'LI_CAROUSEL off' };
+  const post = await carouselPost(date);
+  if (!post) return { ok: false, skipped: 'carousel not made yet', date };
+  if (dry) return { ok: true, dry: true, date, post };
+  return { date, ...(await once(`li:posted:carousel:${date}`, () => publishCarousel(post), { force })) };
+}
+
+module.exports = { postCarousel, authLink, callback, status, postMorning, postLeaders, postMember, memberStatus, memberReminder, littleText, weekStart, pickLeader, leaderPost };

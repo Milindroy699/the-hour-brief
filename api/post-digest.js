@@ -16,6 +16,7 @@
 //   insight            the second daily push to every app user (today's insight)
 //   review             the owner's 9:00 IST push to review today's Stock Market section (retried by the digest slots)
 //   linkedin-morning   LinkedIn Page: today's edition highlight
+//   linkedin-carousel  LinkedIn Page: the Instagram carousel's slides as one multi-image post (also run by ig-morning)
 //   linkedin-leaders   LinkedIn Page: the day's Thought Leaders highlight (weekdays: roundups; weekends: Principles)
 //   linkedin-auth      returns a one-time LinkedIn consent link for the Page admin
 //   linkedin-status    whether the Page is connected and when its tokens expire
@@ -183,7 +184,12 @@ module.exports = async (req, res) => {
       case 'x': return send(await deliverXSlot({ slot: String(q.slot || ''), dry, force }));
       case 'channels': return send(await snapshotChannels());
       case 'ig': return send(await startInstagram(['morning', 'evening', 'check'].includes(q.kind) ? q.kind : 'check', { dry }));
-      case 'ig-morning': return send(await startInstagram('morning', { dry }));
+      case 'ig-morning': {
+        const ig = await startInstagram('morning', { dry });
+        let liCarousel; try { liCarousel = await li.postCarousel({ dry, force }); } catch (e) { liCarousel = { ok: false, error: e.message }; }
+        return send({ ...ig, liCarousel });
+      }
+      case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
       case 'streak': return send({ ok: true, streak: await sendStreakReminder({ dry, force }) });
       case 'digest': break;

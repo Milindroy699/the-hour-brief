@@ -29,6 +29,8 @@
   var NATIVE = !!(Cap0 && typeof Cap0.isNativePlatform === 'function' && Cap0.isNativePlatform());
   // Voices inside the main page, a TRIAL (voices-inline.js; owner 2026-12-01). VIN: this device has it on. EMBED: this is
   // the Voices page inside that frame: the other tabs and every other page's link go to the page around it.
+  // A link turns it on or off for this phone: https://the-hour-brief.vercel.app/?vin=1 (or ?vin=0), opened in the app.
+  try { var vq = /[?&]vin=([01])(&|$)/.exec(location.search); if (vq) { if (vq[1] === '1') localStorage.setItem('hb-voices-inline', '1'); else localStorage.removeItem('hb-voices-inline'); history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])vin=[01](&|$)/, function (m, p1, p2) { return p2 ? p1 : ''; }).replace(/[?&]$/, '') + location.hash); } } catch (e) { /* off */ }
   var VIN = false; try { VIN = localStorage.getItem('hb-voices-inline') === '1'; } catch (e) { /* off */ }
   var EMBED = window.top !== window && /[?&]embed=1(&|$)/.test(location.search);
   if (EMBED) {
