@@ -636,6 +636,8 @@
       : '<div class="tl-tile' + (hero ? ' tl-hero' : '') + '" aria-disabled="true" aria-label="' + esc(c.label + ', coming soon') + '">';
     var close = n ? '</a>' : '</div>';
 
+    // Fewer words on the tiles (owner, 2026-12-01: 'less crowded'): no source names, no second book icon.
+    void voice;
     if (hero) {
       return open + art +
         '<div class="tl-tile-top">' +
@@ -643,10 +645,9 @@
           '<span class="tl-gicon">' + ic(c.icon) + '</span>' +
         '</div>' +
         '<div class="tl-tile-bottom">' +
-          (voice ? '<span class="tl-voicechip">' + ic(voice.styled ? 'pen' : 'voices') + '<span>' + esc(voice.text) + '</span></span>' : '') +
           '<h2 class="tl-tile-title">' + esc(c.label) + '</h2>' +
           '<p class="tl-hero-desc">' + esc(n ? briefs[0].title : c.tag) + '</p>' +
-          (n ? '<div class="tl-hero-cta"><span>Read this week’s roundup ' + ic('arrow') + '</span><span class="tl-roundic">' + ic('book') + '</span></div>' : '') +
+          (n ? '<div class="tl-hero-cta"><span>Read this week’s roundup ' + ic('arrow') + '</span></div>' : '') +
         '</div>' + close;
     }
     return open + art +
@@ -655,7 +656,6 @@
         '<span class="tl-gpill">' + (n ? esc(plural(n, 'brief')) : 'Coming soon') + '</span>' +
       '</div>' +
       '<div class="tl-tile-bottom">' +
-        (voice ? '<span class="tl-tile-voice">' + esc(voice.text) + '</span>' : '') +
         '<h3 class="tl-tile-title">' + esc(c.label) + '</h3>' +
         '<p class="tl-tile-tag">' + esc(c.tag) + '</p>' +
       '</div>' + close;

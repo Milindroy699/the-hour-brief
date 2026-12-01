@@ -1204,6 +1204,7 @@
     track('web_open_' + (mobileOS() || 'desktop'), { new: GROWTH_SRC.isNew ? 1 : 0 });
   }
   function maybeSuggestInstall() {
+    if (EMBED) return;                                // Voices inside the app's own page: never 'Get the app'
     if (NATIVE) return;
     try { localStorage.setItem(INSTALL_KEY + '-probe', '1'); localStorage.removeItem(INSTALL_KEY + '-probe'); }
     catch (e) { return; }  // can't remember a "Not now" (e.g. Safari private mode): don't nag every visit
