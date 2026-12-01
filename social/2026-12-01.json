@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-01",
+  "edition": 105,
+  "lane": "biz",
+  "storyId": "biz-2",
+  "storyTitle": "India's economy grows 7.9% in Q2 FY27, beating every forecast",
+  "insight": "India grew 7.9%, far above the RBI's own 7.2% forecast, which leaves less room for a rate cut when it decides on Thursday.",
+  "linkedin": "India just beat the RBI's own growth forecast by 0.7 points.\n\nGDP grew 7.9% in July-September, against the RBI's 7.2% projection and market estimates of 7.4-7.6%.\n\nInvestment did the lifting: gross fixed capital formation grew 10.4%.\n\nIf you hold a floating-rate loan, a number this strong narrows the room for a cut on December 4.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-01\n\n#India #GDP #RBI",
+  "status": "India grew 7.9%, well above the RBI's own 7.2% forecast. Less room for a rate cut on Thursday? Today's brief 👉 https://the-hour-brief.vercel.app/e/2026-12-01",
+  "push": {
+    "title": "India beat the RBI's own forecast",
+    "body": "GDP grew 7.9% against the RBI's 7.2%, which narrows the room for a rate cut on December 4."
+  },
+  "page": "Today's edition of The Hour Brief leads with a resolution at the top of Indian business: Tata Sons' board approved its IPO over Noel Tata's dissent and rejected his restructuring plan, on the same day India reported 7.9% GDP growth for Q2 FY27, ahead of every forecast.\n\nAI & Tech: Google's Gemini 4 Carbon API pricing doubles today as its introductory rate expires, and OpenAI's ChatGPT Wallet lets its shopping agent pay without seeing card details.\n\nBusiness: Beyond Tata, WeWork India's profit jumped 219% and Ripik.ai raised a $14 million Series B.\n\nMarkets: The Sensex rose 2.02% and the Nifty 2.12% on Monday, with the RBI's decision due Thursday and Tata Steel's board reviewing its APL Apollo Tubes deal today.\n\n#AI #Business #IndianMarkets",
+  "x": "India beat the RBI's own growth forecast.\n\nGDP grew 7.9% against the RBI's 7.2%, four days before its rate decision.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-01\n\n#GDP",
+  "generatedAt": "2026-12-01T01:46:21Z",
+  "xpack": {
+    "thread": [
+      "Today: India's economy grew 7.9%, beating even the RBI's own forecast. Tata Sons' board approved its IPO. Wall Street just had its worst November since 2008. Here's what mattered 👇",
+      "India's Q2 GDP grew 7.9%. The RBI had projected 7.2% and markets expected 7.4-7.6%. Investment grew 10.4%. That's a much stronger print than anyone priced in.",
+      "The RBI decides on rates on December 4. A number this far above its own estimate leaves less room for a cut. Markets cheered anyway: the Sensex rose 2.02% and the Nifty 2.12% on Monday.",
+      "Tata Sons' board approved its IPO plan, with Noel Tata dissenting. It also rejected his restructuring plan. The Bombay High Court still has the last word.",
+      "Wall Street ended its worst November since 2008. The S&P 500 fell 3.1% in the month and the Nasdaq 3.8%, even after a Monday bounce. Foreign investors still bought about ₹94,230 crore of Indian shares.",
+      "Google's Gemini 4 Carbon API prices doubled today, to $4 per million input tokens and $20 for output. The cheap launch rate is over, and now the real bill arrives.",
+      "A growth beat, a boardroom vote and a price hike: the bill came due everywhere today.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-01"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Google just doubled the price of its Gemini 4 Carbon API. The intro rate of $2 per million input tokens ended November 30. Now it's $4 in and $20 out.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-01/ai-1"
+      },
+      {
+        "time": "18:00",
+        "text": "Foreign investors bought about ₹94,230 crore of Indian shares in November. Domestic funds sold about ₹55,570 crore. When the two sides disagree, it can turn fast.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-01/mkt-5"
+      }
+    ],
+    "poll": {
+      "question": "What did India's Q2 FY27 GDP growth come in at, beating the RBI's own forecast?",
+      "options": [
+        "7.2%",
+        "7.5%",
+        "7.9%",
+        "8.3%"
+      ],
+      "answer": "The answer: 7.9%. The government's print came in above the RBI's own 7.2% projection.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-01/biz-2"
+    },
+    "replies": {
+      "facts": [
+        "India's Q2 FY27 GDP grew 7.9%, against the RBI's own 7.2% projection and market estimates of 7.4-7.6%.",
+        "Gross fixed capital formation grew 10.4% in India's July-September quarter.",
+        "The Sensex closed Monday at 85,021.02, up 1,681.76 points, and the Nifty rose 2.12% to 26,150.55.",
+        "The S&P 500 fell 3.1% and the Nasdaq 3.8% in November, their worst November since 2008.",
+        "Foreign investors bought about ₹94,230 crore of Indian equities in November while domestic funds sold about ₹55,570 crore.",
+        "Google's Gemini 4 Carbon API went from $2 to $4 per million input tokens on December 1.",
+        "WeWork India's Q2 profit jumped 219% to ₹20.4 crore, on revenue up 33.6% to ₹767.8 crore.",
+        "Tata Sons' board approved its IPO plan with chairman N. Chandrasekaran in favour and Noel Tata dissenting."
+      ],
+      "searches": [
+        "Nifty RBI",
+        "India GDP",
+        "Tata Sons IPO",
+        "Gemini pricing"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "tech-ai-2026-11-30",
+    "category": "tech-ai",
+    "title": "Jensen Huang came back because one person can now outweigh a whole company",
+    "post": "Nvidia is worth about $95 million per employee. AT&T had 729,000 staff.\n\nBen Thompson argues AI will make one empowered person outweigh a whole department, and Nvidia is the proof.\n\nNvidia's board removed Jensen Huang, then he was reinstated and the company gained nearly a trillion dollars of market cap.\n\nThompson's bet is a world of small teams and sovereign individuals, \"Brownlee for everything\".\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-11-30\n\n#AI #Strategy #Nvidia"
+  }
+}
