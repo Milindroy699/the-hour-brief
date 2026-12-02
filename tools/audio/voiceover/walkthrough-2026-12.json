@@ -1,0 +1,16 @@
+{
+  "about": "Voiceover for the app demo video, updated to today's app (2026-12-02): Home, the Brief cards, Listen, Voices, the Challenge, rewards and leagues. One clip per scene, in the app's own Listen voice.",
+  "voice": "neha",
+  "pace": 1.1,
+  "segments": [
+    { "id": "01-home", "text": "This is The Hour Brief. Open the app, and Home shows you today at a glance: the top stories, the day's Voices, and your quiz." },
+    { "id": "02-cards", "text": "Tap Brief, and the day becomes a deck of cards. Swipe through AI and tech, business, and the markets, one clear idea at a time." },
+    { "id": "03-takeaway", "text": "Every story ends with the takeaway that matters, and a link to its source. Save it for later, or share it, in one tap." },
+    { "id": "04-listen", "text": "Short on time? Tap the headphones, and listen to today's brief, read aloud, like a five minute podcast." },
+    { "id": "05-voices", "text": "Voices brings you the week's sharpest thinking, from the creators worth following, in tech, product, business, finance and principles." },
+    { "id": "06-challenge", "text": "Then take the daily Challenge. Five quick questions on today's news, with the answer and the why after each one." },
+    { "id": "07-rewards", "text": "Keep your streak going to earn badges, and unlock new looks for the app, like Newsprint and Markets." },
+    { "id": "08-leagues", "text": "Start a league with friends, college, or your office, and see who stays sharpest every week." },
+    { "id": "09-outro", "text": "The Hour Brief. Everything that mattered today, in one sitting. Free on iPhone and Android." }
+  ]
+}
