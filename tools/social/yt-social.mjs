@@ -34,24 +34,41 @@ async function once(kind, date, fn) {
 async function carousel(date) {
   const meta = JSON.parse((await get(`${PUBLIC}/social/ig/${date}/meta.json`)).toString());
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ytc-'));
+  // Narrated (owner, 2026-12-02: "for YouTube there is no audio"): each story slide plays that story from the day's Listen
+  // recording (audio/<date>/manifest.json cues), the cover plays its intro; other slides (quiz, app) a short silent beat.
+  let mp3 = null, cues = [];
+  try {
+    const man = JSON.parse((await get(`${PUBLIC}/audio/${date}/manifest.json`)).toString());
+    const q = man.modes && (man.modes.quick || Object.values(man.modes)[0]);
+    if (q && q.file && q.cues) { mp3 = path.join(dir, 'ep.mp3'); fs.writeFileSync(mp3, await get(`${PUBLIC}/audio/${date}/${q.file}`)); cues = q.cues; }
+  } catch (e) { console.log(`youtube carousel: no recording for ${date} (${e.message}); silent`); }
+  const storyIds = (meta.stories || []).map((st) => st.id);
+  const cueFor = (k) => {
+    if (!mp3) return null;
+    if (k === 0) return cues.find((c) => c.kind === 'intro') || null;
+    const id = storyIds[k - 1];
+    return id ? cues.find((c) => c.id === `story:${id}`) || null : null;
+  };
   const parts = [];
   for (const [k, f] of meta.slides.entries()) {
     const img = path.join(dir, `s${k}.jpg`), clip = path.join(dir, `c${k}.mp4`);
     fs.writeFileSync(img, await get(`${PUBLIC}/social/ig/${date}/${f}`));
-    const d = k === 0 ? 2.6 : 3.2;                          // the cover a little shorter: the stories are the point
-    execFileSync(FF, ['-loglevel', 'error', '-y', '-loop', '1', '-t', String(d), '-i', img, '-filter_complex',
+    const cue = cueFor(k);
+    const d = cue ? Math.min(Math.max(cue.end - cue.start + 0.5, 3), 30) : (k === 0 ? 2.6 : 3.2);
+    const audioIn = cue ? ['-ss', String(cue.start), '-t', String(d), '-i', mp3] : ['-f', 'lavfi', '-t', String(d), '-i', 'anullsrc=r=44100:cl=stereo'];
+    execFileSync(FF, ['-loglevel', 'error', '-y', '-loop', '1', '-t', String(d), '-i', img, ...audioIn, '-filter_complex',
       `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=28:2,eq=brightness=-0.12[bg];` +
       `[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,fps=30,format=yuv420p,` +
-      `fade=t=in:st=0:d=0.25,fade=t=out:st=${(d - 0.25).toFixed(2)}:d=0.25[v]`,
-      '-map', '[v]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-r', '30', clip]);
+      `fade=t=in:st=0:d=0.25,fade=t=out:st=${(d - 0.25).toFixed(2)}:d=0.25[v];` +
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,apad,atrim=0:${d.toFixed(3)},afade=t=out:st=${(d - 0.3).toFixed(2)}:d=0.3[a]`,
+      '-map', '[v]', '-map', '[a]', '-t', String(d), '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-r', '30', '-c:a', 'aac', '-b:a', '128k', clip]);
     parts.push(clip);
   }
   const list = path.join(dir, 'list.txt');
   fs.writeFileSync(list, parts.map((p) => `file '${p}'`).join('\n'));
   const out = path.join(dir, 'carousel.mp4');
-  // a silent track: some players treat a video with no audio stream as broken
-  execFileSync(FF, ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
-    '-shortest', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', out]);
+  execFileSync(FF, ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out]);
+  if (process.env.YT_KEEP) fs.copyFileSync(out, process.env.YT_KEEP);
   const first = meta.caption.split('\n')[0] || 'The day in 5';
   const yt = {
     title: `${first} · The Hour Brief #shorts`.slice(0, 100),
