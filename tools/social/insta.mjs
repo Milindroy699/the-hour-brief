@@ -321,6 +321,16 @@ async function post(date, { dry, force }) {
   if (dry) { console.log(JSON.stringify({ dry: true, account: a.username, style: meta.style, urls, caption: meta.caption.slice(0, 200) + '…' }, null, 1)); return; }
   // A carousel already put together by an earlier run that Instagram then refused to publish ("Application request limit
   // reached", 2026-12-02): publish that one instead of building 8 more (each build spends the same allowance).
+  if (!force) {
+    const mine = await igCall('GET', `/${a.userId}/media`, { fields: 'id,caption,permalink', limit: '5', access_token: a.token }, a.host).catch(() => ({ data: [] }));
+    const hit = (mine.data || []).find((m) => (m.caption || '').slice(0, 60) === String(meta.caption).slice(0, 60));
+    if (hit) {
+      await kv(['SET', key, JSON.stringify({ id: hit.id, url: hit.permalink || '', style: meta.style, at: new Date().toISOString(), found: true }), 'EX', String(120 * 86400)]);
+      await kv(['SADD', 'ig:carousels', date]);
+      console.log(`instagram carousel: already on the account for ${date} (${hit.permalink})`);
+      return;
+    }
+  }
   const ckey = `ig:container:${date}`;
   let c = null;
   if (!force) { const saved = await kv(['GET', ckey]).catch(() => null); if (saved) c = { id: String(saved) }; }
@@ -342,6 +352,16 @@ async function post(date, { dry, force }) {
   for (let t = 0; ; t++) {
     try { p = await igCall('POST', `/${a.userId}/media_publish`, { creation_id: c.id, access_token: a.token }, a.host); break; }
     catch (e) {
+      // Instagram can answer with an error and publish anyway (2026-12-02: "request limit reached", yet the carousel was up,
+      // and a retry posted it twice). Ask the carousel itself before trying again or giving up.
+      const st = await igCall('GET', `/${c.id}`, { fields: 'status_code,id', access_token: a.token }, a.host).catch(() => ({}));
+      if (st.status_code === 'PUBLISHED') {
+        const mine = await igCall('GET', `/${a.userId}/media`, { fields: 'id,caption', limit: '3', access_token: a.token }, a.host).catch(() => ({ data: [] }));
+        const hit = (mine.data || []).find((m) => (m.caption || '').slice(0, 60) === String(meta.caption).slice(0, 60));
+        p = { id: hit ? hit.id : c.id };
+        console.log('instagram: it was published despite the error');
+        break;
+      }
       if (t >= 4 || !/request limit|rate limit|too many/i.test(e.message)) throw e;
       console.log(`instagram: ${e.message}; trying again in 3 minutes (${t + 1}/4)`);
       await new Promise((r) => setTimeout(r, 180000));
