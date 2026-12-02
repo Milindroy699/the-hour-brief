@@ -298,10 +298,12 @@ const dayNo = (date) => Math.round(Date.parse(date + 'T00:00:00Z') / 864e5);
 const TEMPO = 1.1;
 // the picture card (rounded, inset) between the masthead and the words; the bottom ~380px stays clear for the apps' buttons
 const CARD = { x: 80, y: 380, w: 920, h: 720, r: 44 };
-function v2Overlay({ when, index, label, headline, chunk, hook }) {
+function v2Overlay({ when, index, label, headline, chunk, hook, frac = 1, said = 1e9 }) {
   return el('div', { width: W, height: H, flexDirection: 'column', padding: '120px 80px 0', color: C.ink, fontFamily: SANS }, [
     masthead(when),
-    el('div', { gap: 14, marginTop: 40 }, [0, 1, 2].map((i) => el('div', { flexGrow: 1, height: 10, borderRadius: 5, backgroundColor: i <= index ? C.violet : C.line }))),
+    // the progress bar: this section's segment fills as it is spoken
+    el('div', { gap: 14, marginTop: 40 }, [0, 1, 2].map((i) => el('div', { flexGrow: 1, flexBasis: 0, height: 10, borderRadius: 5, backgroundColor: i < index ? C.violet : C.line, overflow: 'hidden' },
+      i === index ? [el('div', { width: `${Math.round(Math.min(1, Math.max(0, frac)) * 1000) / 10}%`, height: 10, borderRadius: 5, backgroundColor: C.violet })] : []))),
     // over the picture: the section chip at its top-left, and (first second only) the hook at its foot
     el('div', { position: 'absolute', left: CARD.x + 28, top: CARD.y + 28 }, [
       el('div', { fontFamily: LABEL, fontSize: 32, letterSpacing: 2, color: '#fff', backgroundColor: C.violetDeep, padding: '10px 22px', borderRadius: 999 }, `${index + 1} / 3 · ${label.toUpperCase()}`),
@@ -313,7 +315,9 @@ function v2Overlay({ when, index, label, headline, chunk, hook }) {
     el('div', { position: 'absolute', left: 80, right: 120, top: CARD.y + CARD.h + 40, flexDirection: 'column' }, [
       el('div', { fontFamily: SERIF, fontSize: 54, fontWeight: 500, lineHeight: 1.12 }, clip(headline, 120)),
       el('div', { marginTop: 30, backgroundColor: C.card, borderRadius: 30, padding: '24px 34px', border: `2px solid ${C.line}` },
-        [el('div', { fontSize: 56, fontWeight: 700, lineHeight: 1.18 }, chunk)]),
+        // word by word: the words already spoken in full ink, the rest faint, so the line reads along with the voice
+        [el('div', { fontSize: 56, fontWeight: 700, lineHeight: 1.18, flexWrap: 'wrap' }, String(chunk).split(' ').map((w, i, all) =>
+          el('span', { color: i < said ? C.ink : 'rgba(29,26,51,0.28)', marginRight: i < all.length - 1 ? 15 : 0 }, w)))]),
     ]),
   ]);
 }
@@ -332,6 +336,7 @@ function v2End({ when }) {
   ], { glow: '50% 40%' });
 }
 async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
+  const T0 = Date.now(), tick = (m) => console.log(`short v2 +${((Date.now() - T0) / 1000).toFixed(1)}s ${m}`);
   // the pictures are made by story-art.yml at about the same time as the recording: wait up to 10 minutes for them
   let idx = null;
   for (let i = 0; i < 21 && !idx; i++) {
@@ -366,31 +371,38 @@ async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
     const list = [];
     let t = 0;
     for (const [i, ch] of chunks.entries()) {
-      const file = path.join(work, `v2-${k}-${i}.png`);
-      await render(v2Overlay({ when, index: k, label: s.lane.label, headline: s.lane.headline, chunk: ch.text, hook: k === 0 && t < 1.6 ? hook : null }), file, f);
-      list.push(`file '${file}'\nduration ${ch.dur.toFixed(3)}`);
-      t += ch.dur;
+      const words = ch.text.split(' ');
+      const wts = words.map((w) => w.length + 3), wsum = wts.reduce((a2, b2) => a2 + b2, 0);
+      for (let wi = 0; wi < words.length; wi++) {
+        const d = (ch.dur * wts[wi]) / wsum;
+        const file = path.join(work, `v2-${k}-${i}-${wi}.png`);
+        await render(v2Overlay({ when, index: k, label: s.lane.label, headline: s.lane.headline, chunk: ch.text, said: wi + 1, frac: (t + d) / segDur, hook: k === 0 && t < 1.6 ? hook : null }), file, f);
+        list.push(`file '${file}'\nduration ${d.toFixed(3)}`);
+        t += d;
+      }
     }
     const last = list[list.length - 1].split('\n')[0];
     fs.writeFileSync(path.join(work, `v2-${k}.txt`), list.join('\n') + '\n' + last + '\n');
+    tick(`section ${k + 1}: ${list.length} caption frames drawn`);
     const frames = Math.ceil(segDur * 30);
     const zin = k % 2 === 0;   // a slow push in on one section, out on the next
     const z = zin ? `min(1+on*${(0.10 / frames).toFixed(6)},1.10)` : `max(1.10-on*${(0.10 / frames).toFixed(6)},1)`;
     const top = pics[k].top, CW = Math.round(CARD.w * 1.15), CH = Math.round(CARD.h * 1.15);
     const clipOut = path.join(work, `v2-${k}.mp4`);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-ss', skyAt.toFixed(2), '-i', path.join(MOTION, 'morning.mp4'),
-      '-loop', '1', '-i', pics[k].file, '-loop', '1', '-i', maskPng, '-f', 'concat', '-safe', '0', '-i', path.join(work, `v2-${k}.txt`),
+      '-i', pics[k].file, '-loop', '1', '-i', maskPng, '-f', 'concat', '-safe', '0', '-i', path.join(work, `v2-${k}.txt`),   // one picture frame: zoompan draws the whole section from it
       '-ss', s.start.toFixed(3), '-t', (s.end - s.start).toFixed(3), '-i', mp3,
       '-filter_complex',
       `[0:v]scale=${W}:${H}:flags=lanczos,setsar=1,fps=30[sky];` +
       `[1:v]scale=${CW}:${CH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${CW}:${CH}:(iw-ow)/2:${top ? '0' : '(ih-oh)/2'},` +
         `zoompan=z='${z}':x='iw/2-(iw/zoom/2)':y='${top ? '0' : 'ih/2-(ih/zoom/2)'}':d=${frames}:s=${CARD.w}x${CARD.h}:fps=30,format=rgba[pic];` +
-      `[2:v]scale=${CARD.w}:${CARD.h},format=gray[m];[pic][m]alphamerge[card];` +
-      `[sky][card]overlay=${CARD.x}:${CARD.y}:shortest=0[b1];[3:v]fps=30,format=rgba[ov];[b1][ov]overlay=0:0:shortest=0,` +
-        `trim=0:${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p${k === 0 ? '' : ',fade=t=in:st=0:d=0.18'}[v];` +
+      `[2:v]scale=${CARD.w}:${CARD.h},format=gray[m];[pic][m]alphamerge,fade=t=in:st=0:d=0.5:alpha=1[card];` +
+      `[sky][card]overlay=x=${CARD.x}:y='${CARD.y}+70*pow(max(0,1-t/0.5),2)':shortest=0[b1];[3:v]fps=30,format=rgba[ov];[b1][ov]overlay=0:0:shortest=0,` +
+        `trim=0:${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p[v];` +
       `[4:a]atempo=${TEMPO},aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${segDur.toFixed(3)}[a]`,
       '-map', '[v]', '-map', '[a]', '-t', segDur.toFixed(3), '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-c:a', 'aac', '-b:a', '128k', clipOut]);
     skyAt += segDur;
+    tick(`section ${k + 1}: video done`);
     parts.push(clipOut);
   }
   // the ending: 3.8s, the comment ask and the follow, with the day's closing line from the outro if it is on R2
