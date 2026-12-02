@@ -392,13 +392,47 @@ async function publishCarousel({ text, images }) {
   });
   return { ok: true, postUrn: r.headers.get('x-restli-id') || null, images: ids.length };
 }
+
+// The day in 5 on the owner's personal profile (owner, 2026-12-02: the Page API isn't approved; "post it on Milind Roy's
+// profile"). UGC image posts: each slide registered as a feed-share image, then one IMAGE post with all of them.
+async function publishMemberCarousel({ text, images }) {
+  const a = await memberAuth();
+  if (!a) throw new Error('personal LinkedIn not connected yet');
+  if (a.accessExp <= Date.now()) throw new Error('personal LinkedIn connection expired; reconnect');
+  const owner = `urn:li:person:${a.sub}`, H = { Authorization: `Bearer ${a.access}`, 'X-Restli-Protocol-Version': '2.0.0' };
+  const media = [];
+  for (const im of images.slice(0, 9)) {
+    const reg = await fetch('https://api.linkedin.com/v2/assets?action=registerUpload', {
+      method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({ registerUploadRequest: { recipes: ['urn:li:digitalmediaRecipe:feedshare-image'], owner, serviceRelationships: [{ relationshipType: 'OWNER', identifier: 'urn:li:userGeneratedContent' }] } }),
+    });
+    if (!reg.ok) throw new Error(`linkedin registerUpload: HTTP ${reg.status} ${(await reg.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)}`);
+    const v = (await reg.json()).value || {};
+    const up = v.uploadMechanism && v.uploadMechanism['com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest'];
+    if (!up || !up.uploadUrl || !v.asset) throw new Error('linkedin registerUpload: no upload URL');
+    const img = await fetch(im.url, { signal: AbortSignal.timeout(20000) });
+    if (!img.ok) throw new Error(`slide fetch HTTP ${img.status}`);
+    const put = await fetch(up.uploadUrl, { method: 'PUT', headers: { Authorization: `Bearer ${a.access}` }, body: Buffer.from(await img.arrayBuffer()), signal: AbortSignal.timeout(30000) });
+    if (!put.ok) throw new Error(`linkedin image upload: HTTP ${put.status}`);
+    media.push({ status: 'READY', media: v.asset, description: { text: im.alt.slice(0, 200) }, title: { text: im.alt.slice(0, 200) } });
+  }
+  const r = await fetch('https://api.linkedin.com/v2/ugcPosts', {
+    method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ author: owner, lifecycleState: 'PUBLISHED',
+      specificContent: { 'com.linkedin.ugc.ShareContent': { shareCommentary: { text: String(text).slice(0, 2900) }, shareMediaCategory: 'IMAGE', media } },
+      visibility: { 'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC' } }),
+  });
+  if (!r.ok) throw new Error(`linkedin ugcPosts: HTTP ${r.status} ${(await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)}`);
+  return { ok: true, postUrn: r.headers.get('x-restli-id') || null, images: media.length, on: 'profile' };
+}
 async function postCarousel({ date = istToday(), force = false, dry = false } = {}) {
-  if (!configured()) return { ok: false, skipped: 'linkedin not set up' };
   if (process.env.LI_CAROUSEL === 'off') return { ok: false, skipped: 'LI_CAROUSEL off' };
   const post = await carouselPost(date);
   if (!post) return { ok: false, skipped: 'carousel not made yet', date };
   if (dry) return { ok: true, dry: true, date, post };
-  return { date, ...(await once(`li:posted:carousel:${date}`, () => publishCarousel(post), { force })) };
+  // the Page when its API is approved (LI_CAROUSEL_PAGE=on), otherwise the owner's profile
+  const page = configured() && process.env.LI_CAROUSEL_PAGE === 'on';
+  return { date, ...(await once(`li:posted:carousel:${date}`, () => (page ? publishCarousel(post) : publishMemberCarousel(post)), { force })) };
 }
 
 module.exports = { postCarousel, authLink, callback, status, postMorning, postLeaders, postMember, memberStatus, memberReminder, littleText, weekStart, pickLeader, leaderPost };
