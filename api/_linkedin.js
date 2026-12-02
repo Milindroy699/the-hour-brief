@@ -321,7 +321,7 @@ async function pickLeader(date = istToday()) {
 // built from the article's highlight.
 function leaderPost(b, punchy) {
   const label = PILLAR_LABEL[b.category] || 'Voices';
-  const link = `${CANON}/leaders.html#a=${encodeURIComponent(b.id)}`;
+  const link = `${CANON}/leaders.html?src=linkedin-page#a=${encodeURIComponent(b.id)}`;
   const from = (b.sources || []).map((s) => s.creator).filter(Boolean);
   return {
     text: punchy ? withApp(punchy, 'linkedin-page') : withApp([

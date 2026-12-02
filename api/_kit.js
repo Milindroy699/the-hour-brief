@@ -19,6 +19,13 @@ const DEDUPE_TTL = String(8 * 86400);   // 8 days: growth.html's Daily run board
 // App install link appended to everything that goes out: the smart link /app (app.html) sends phones to their own store
 // and shows desktops a QR code. `src` says where the link was shared; it reaches Google Play as the install referrer.
 const APP_LINKS = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
+// ?src= on one of our links, before any #fragment (Voices links are /leaders.html#a=<id>), unless it already has one.
+function withSrc(u, src) {
+  if (!src || /[?&](src|utm_source)=/.test(u)) return u;
+  const i = u.indexOf('#'), base = i < 0 ? u : u.slice(0, i), hash = i < 0 ? '' : u.slice(i);
+  return `${base}${base.includes('?') ? '&' : '?'}src=${encodeURIComponent(src)}${hash}`;
+}
+const voicesLink = (id, src) => withSrc(`${CANON}/leaders.html#a=${encodeURIComponent(id)}`, src);
 const appLink = (src) => `${CANON}/app${src ? `?src=${encodeURIComponent(src)}` : ''}`;
 const appBlock = (src) => `📱 Get the free app (iPhone & Android): ${appLink(src)}`;
 // Insert a block just above a post's closing hashtags (whether on their own line or ending the last sentence), or at
@@ -77,7 +84,7 @@ function primaryPost(s) {
     return { kind: 'weekly', label: 'Weekly recap: What actually mattered', text: weekLinks(s.weekly.linkedin, s, 'linkedin'), link: weekLink(s, 'linkedin') };
   }
   if (s.leaders && s.leaders.id && s.leaders.post) {
-    return { kind: 'leaders', label: `Voices pick: ${s.leaders.title || s.leaders.id}`, text: s.leaders.post, link: `${CANON}/leaders.html#a=${encodeURIComponent(s.leaders.id)}` };
+    return { kind: 'leaders', label: `Voices pick: ${s.leaders.title || s.leaders.id}`, text: tagLinks(s.leaders.post, 'linkedin'), link: voicesLink(s.leaders.id, 'linkedin') };
   }
   return { kind: 'insight', label: 'Today’s insight', text: deepLinks(s.linkedin, s, 'linkedin'), link: links(s).story };
 }
@@ -88,7 +95,7 @@ const LANE_OF = { 'tech-ai': 'ai', business: 'biz', product: 'biz', finance: 'mk
 function leadersWhatsApp(s) {
   const L = s.leaders;
   if (!L || !L.id || !L.post) return null;
-  const link = `${CANON}/leaders.html#a=${encodeURIComponent(L.id)}`;
+  const link = voicesLink(L.id, 'whatsapp-status'), fwd = voicesLink(L.id, 'whatsapp-forward');
   const lines = String(L.post).split(/\n+/).map((x) => x.trim()).filter(Boolean);
   const hook = lines[0];
   const points = lines.slice(1).filter((x) => !/^#/.test(x) && !/^Read the full breakdown/i.test(x));
@@ -96,7 +103,7 @@ function leadersWhatsApp(s) {
     hook,
     image: `${CANON}/api/og?${new URLSearchParams({ type: 'status', k: 'Voices', i: hook, d: s.date, lane: LANE_OF[L.category] || '' }).toString()}`,
     status: `${hook}\n\nRead the full breakdown 👉 ${link}\n\n${channelLine}\n${appBlock('whatsapp-status')}`,
-    message: [`*${hook}*`, ...points, `Read the full breakdown 👉 ${link}`, `${channelLine}\n${appBlock('whatsapp')}`].join('\n\n'),
+    message: [`*${hook}*`, ...points, `Read the full breakdown 👉 ${fwd}`, `${channelLine}\n${appBlock('whatsapp-forward')}`].join('\n\n'),
   };
 }
 
@@ -279,7 +286,7 @@ const PLAN_START = '2026-11-22';
 function planWeek(date) { return Math.max(1, Math.floor((Date.parse(date) - Date.parse(PLAN_START)) / (7 * 864e5)) + 1); }
 const replyTarget = (date) => [25, 25, 40, 50][Math.min(planWeek(date), 4) - 1] || 60;
 // Tag the site links in a post with where it was posted (no deep-link rewriting: each post already links its own story).
-const tagLinks = (text, src) => String(text || '').replace(/https:\/\/the-hour-brief\.vercel\.app\/[^\s]*/g, (u) => (/[?&]src=/.test(u) ? u : `${u}${u.includes('?') ? '&' : '?'}src=${encodeURIComponent(src)}`));
+const tagLinks = (text, src) => String(text || '').replace(/https:\/\/the-hour-brief\.vercel\.app\/[^\s]*/g, (u) => withSrc(u, src));
 const xSearch = (q) => `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
 const hasXPack = (s) => !!(s && s.xpack && Array.isArray(s.xpack.thread) && s.xpack.thread.length);
 
@@ -631,4 +638,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { sendStreakReminder, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { withSrc, voicesLink, sendStreakReminder, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

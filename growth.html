@@ -392,7 +392,7 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
     ]));
     var podRows = Object.keys(pods).map(function (k) { return [k, pods[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
     main.appendChild(h('div', { class: 'grid2' }, [
-      card('Podcast and posts → app', 'Taps on app links people found outside the site.', table(['Came from', 'App taps'], srcRows.filter(function (r) { return /^(podcast|telegram|whatsapp-channel|whatsapp|linkedin|linkedin-page|whatsapp-status|qr|share-page|shared-link)$/.test(r[0]) && r[3]; }).map(function (r) { return [r[0], r[3]]; }), 1)),
+      card('Podcast and posts → app', 'Taps on app links people found outside the site.', table(['Came from', 'App taps'], srcRows.filter(function (r) { return /^(podcast|telegram|whatsapp-channel|whatsapp|whatsapp-forward|whatsapp-status|linkedin|linkedin-page|linkedin-carousel|instagram|instagram-bio|youtube|youtube-shorts|qr|share-page|shared-link)$/.test(r[0]) && r[3]; }).map(function (r) { return [r[0], r[3]]; }), 1)),
       card('Podcast apps and channels opened from the site', 'Taps on the Spotify, Apple Podcasts…, WhatsApp and Telegram links.', table(['Link', 'Taps'], podRows, 1)),
     ]));
     document.getElementById('sub').textContent = 'Last ' + D.length + ' days · updated ' + new Date(r.generated).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
