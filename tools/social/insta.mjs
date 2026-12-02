@@ -319,16 +319,35 @@ async function post(date, { dry, force }) {
   if (!a) { console.log('instagram: not connected'); return; }
   const urls = meta.slides.map((s) => `${PUBLIC}/social/ig/${date}/${s}`);
   if (dry) { console.log(JSON.stringify({ dry: true, account: a.username, style: meta.style, urls, caption: meta.caption.slice(0, 200) + '…' }, null, 1)); return; }
-  const children = [];
-  for (const u of urls) children.push((await igCall('POST', `/${a.userId}/media`, { image_url: u, is_carousel_item: 'true', access_token: a.token }, a.host)).id);
-  const c = await igCall('POST', `/${a.userId}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption: meta.caption, access_token: a.token }, a.host);
+  // A carousel already put together by an earlier run that Instagram then refused to publish ("Application request limit
+  // reached", 2026-12-02): publish that one instead of building 8 more (each build spends the same allowance).
+  const ckey = `ig:container:${date}`;
+  let c = null;
+  if (!force) { const saved = await kv(['GET', ckey]).catch(() => null); if (saved) c = { id: String(saved) }; }
+  if (c) console.log(`instagram: reusing the carousel built earlier (${c.id})`);
+  if (!c) {
+    const children = [];
+    for (const u of urls) children.push((await igCall('POST', `/${a.userId}/media`, { image_url: u, is_carousel_item: 'true', access_token: a.token }, a.host)).id);
+    c = await igCall('POST', `/${a.userId}/media`, { media_type: 'CAROUSEL', children: children.join(','), caption: meta.caption, access_token: a.token }, a.host);
+    await kv(['SET', ckey, c.id, 'EX', String(20 * 3600)]).catch(() => {});
+  }
   for (let i = 0; i < 30; i++) {
     const st = await igCall('GET', `/${c.id}`, { fields: 'status_code', access_token: a.token }, a.host).catch(() => ({}));
     if (st.status_code === 'FINISHED' || !st.status_code) break;
     if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error(`instagram carousel processing: ${st.status_code}`);
     await new Promise((r) => setTimeout(r, 5000));
   }
-  const p = await igCall('POST', `/${a.userId}/media_publish`, { creation_id: c.id, access_token: a.token }, a.host);
+  // the allowance refills over the hour: wait and try again a few times before giving the run up
+  let p = null;
+  for (let t = 0; ; t++) {
+    try { p = await igCall('POST', `/${a.userId}/media_publish`, { creation_id: c.id, access_token: a.token }, a.host); break; }
+    catch (e) {
+      if (t >= 4 || !/request limit|rate limit|too many/i.test(e.message)) throw e;
+      console.log(`instagram: ${e.message}; trying again in 3 minutes (${t + 1}/4)`);
+      await new Promise((r) => setTimeout(r, 180000));
+    }
+  }
+  await kv(['DEL', ckey]).catch(() => {});
   const link = await igCall('GET', `/${p.id}`, { fields: 'permalink', access_token: a.token }, a.host).catch(() => ({}));
   const rec = { id: p.id, url: link.permalink || '', style: meta.style, at: new Date().toISOString() };
   await kv(['SET', key, JSON.stringify(rec), 'EX', String(120 * 86400)]);
