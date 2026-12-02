@@ -266,7 +266,7 @@ export function plan({ manifest, html }) {
   return { file: q.file, segs, duration: segs.reduce((a, s) => a + (s.end - s.start), 0) + END_SECONDS, heads };
 }
 
-export function postText({ date, edition, heads, when }) {
+export function postText({ date, edition, heads, when, v2 }) {
   const items = LANES.map(([id, label], i) => `${i + 1}. ${label}: ${heads[id]}`);
   const tags = '#Shorts #India #News #StockMarket #Sensex #Nifty #AI #Business';
   const lead = clip(heads.ai || heads.biz || heads.mkt, 62);
@@ -278,12 +278,127 @@ export function postText({ date, edition, heads, when }) {
         `Listen on Spotify: ${SPOTIFY}`, `Apple Podcasts: ${APPLE}`, `Amazon Music: ${AMAZON}`, `Every morning on WhatsApp: ${WHATSAPP}`, `and Telegram: ${TELEGRAM}`, '', 'Narrated by an AI-generated voice. Not investment advice.', '', tags].join('\n'),
     },
     instagram: {
-      caption: [`3 things that mattered today (${when}) 👇`, '', ...items, '',
+      caption: [v2 ? `${clip(heads.ai || heads.biz || heads.mkt, 80)} 👀 + 2 more stories that matter today` : `3 things that mattered today (${when}) 👇`, '', ...items, '', ...(v2 ? ['Which one matters most to you? Comment 1, 2 or 3 👇', ''] : []),
         '📱 The full brief, read aloud, with a daily quiz: free app, link in bio.', '🎧 Also on Spotify · every morning on WhatsApp and Telegram.', 'Narrated by an AI-generated voice. Not investment advice.', '',
         tags.replace('#Shorts ', '#Reels ')].join('\n'),
     },
     whatsapp: `🎬 3 things that mattered today (${when})\n\nFull brief 👉 ${SITE}/e/${date}?src=whatsapp-video\n📱 Free app: ${SITE}/app?src=whatsapp-video`,
   };
+}
+
+
+// ---- v2 (owner, 2026-12-03: "changes in the video style or animation … to garner views and engagement", "everyday …
+// something unique"): a hook in the first second (the top story's picture and a headline, the voice already talking; no
+// opener, no date read out), each section over its lead story's picture (story-art.yml: a free photo of the person or
+// company, or the day's illustration) with a slow zoom, big few-word captions for watching muted, narration at 1.1x, and a
+// short ending that asks for a comment and a follow. Unique each day: the accent colour and the hook line rotate by date,
+// and the pictures are the day's own, in the day's art style. Falls back to v1 when the pictures aren't there.
+const ACCENTS = ['#ffd84d', '#7cf2c4', '#ff8a5c', '#8fd3ff', '#ff7ab6', '#c6ff6b', '#b9a6ff'];
+const HOOKS = ['3 things you need to know today', 'Before your first meeting:', 'Missed the news? 45 seconds.', 'Today in 3 stories', 'What everyone will talk about today', 'Your 45-second news catch-up', 'The 3 headlines that matter today'];
+const dayNo = (date) => Math.round(Date.parse(date + 'T00:00:00Z') / 864e5);
+const TEMPO = 1.1, PIC = 1080, PIC_Y = 250;
+function chunkLines(t, max = 26) { return captionLines(t, max); }
+function v2Overlay({ accent, index, label, headline, chunk, hook }) {
+  const shadow = '0 4px 18px rgba(0,0,0,0.55)';
+  return el('div', { width: W, height: H, flexDirection: 'column', fontFamily: SANS, color: '#fff' }, [
+    // top bar: progress and section chip, over a dark strip
+    el('div', { height: PIC_Y, flexDirection: 'column', justifyContent: 'flex-end', padding: '0 64px 28px', backgroundColor: '#0c0d15' }, [
+      el('div', { gap: 12 }, [0, 1, 2].map((i) => el('div', { flexGrow: 1, height: 10, borderRadius: 5, backgroundColor: i <= index ? accent : 'rgba(255,255,255,0.2)' }))),
+      el('div', { marginTop: 26, alignItems: 'center', gap: 18 }, [
+        el('div', { fontFamily: LABEL, fontSize: 34, letterSpacing: 2, color: '#0c0d15', backgroundColor: accent, padding: '8px 22px', borderRadius: 12 }, `${index + 1}/3 · ${label.toUpperCase()}`),
+        el('div', { fontFamily: LABEL, fontSize: 30, letterSpacing: 1, color: 'rgba(255,255,255,0.7)' }, 'THE HOUR BRIEF'),
+      ]),
+    ]),
+    // the picture shows through here; the hook sits on it in the first second
+    el('div', { height: PIC, flexDirection: 'column', justifyContent: 'flex-end', padding: '0 56px 40px' }, hook ? [
+      el('div', { fontSize: 76, fontWeight: 700, lineHeight: 1.08, textShadow: shadow, backgroundColor: accent, color: '#0c0d15', padding: '18px 28px', borderRadius: 18 }, hook),
+    ] : []),
+    // below the picture: the headline and the big caption (the bottom ~380px stays clear for the app's buttons)
+    el('div', { flexGrow: 1, flexDirection: 'column', padding: '34px 64px 0', backgroundColor: '#0c0d15' }, [
+      el('div', { fontSize: 46, fontWeight: 700, lineHeight: 1.18, color: 'rgba(255,255,255,0.92)' }, clip(headline, 110)),
+      el('div', { flexGrow: 1, alignItems: 'center', paddingBottom: 300 }, [el('div', { fontSize: 88, fontWeight: 700, lineHeight: 1.08, color: accent }, chunk)]),
+    ]),
+  ]);
+}
+function v2End({ accent }) {
+  return el('div', { width: W, height: H, flexDirection: 'column', alignItems: 'center', padding: '260px 80px 400px', fontFamily: SANS, color: '#fff', backgroundColor: '#0c0d15',
+    backgroundImage: 'radial-gradient(circle at 50% 35%, rgba(94,67,243,0.6), rgba(12,13,21,0) 62%)' }, [
+    img(logo(), 190, { boxShadow: '0 0 80px rgba(139,108,246,0.6)' }),
+    el('div', { marginTop: 60, fontSize: 84, fontWeight: 700, lineHeight: 1.08, textAlign: 'center', justifyContent: 'center' }, 'Which one matters most to you?'),
+    el('div', { marginTop: 30, fontSize: 58, fontWeight: 700, color: accent, justifyContent: 'center' }, 'Comment 1, 2 or 3'),
+    el('div', { flexGrow: 1 }),
+    el('div', { fontSize: 46, fontWeight: 700, justifyContent: 'center', textAlign: 'center' }, 'Follow for tomorrow’s 3'),
+    el('div', { marginTop: 18, fontSize: 36, color: '#c9c5ea', justifyContent: 'center', textAlign: 'center' }, 'Every story + the full audio: free app, link in bio'),
+  ]);
+}
+async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
+  // the pictures are made by story-art.yml at about the same time as the recording: wait up to 10 minutes for them
+  let idx = null;
+  for (let i = 0; i < 21 && !idx; i++) {
+    idx = await fetch(`${base}/social/art/${date}/index.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!idx && i < 20) { console.log('short v2: waiting for the story pictures…'); await new Promise((r) => setTimeout(r, 30000)); }
+  }
+  if (!idx || !idx.stories) return null;
+  const lanes = p.segs.filter((s) => s.lane);
+  const pics = [];
+  for (const s of lanes) {
+    const e = idx.stories[`${s.lane.id}-1`];
+    if (!e || !e.f) return null;
+    const r = await fetch(`${base}/social/art/${date}/${e.f}`).catch(() => null);
+    if (!r || !r.ok) return null;
+    const file = path.join(work, `pic-${s.lane.id}.jpg`);
+    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+    pics.push({ file, top: e.kind === 'person' });
+  }
+  const n = dayNo(date), accent = ACCENTS[n % ACCENTS.length], hook = HOOKS[n % HOOKS.length];
+  const parts = [];
+  for (const [k, s] of lanes.entries()) {
+    const segDur = (s.end - s.start) / TEMPO;
+    // captions: the section's narration in short chunks, timed by length; the first ~1.6s of the first section is the hook
+    const spoken = s.lines.map((l) => l.text).join(' ');
+    const chunks = timeLines(chunkLines(spoken), segDur);
+    const list = [];
+    let t = 0;
+    for (const [i, ch] of chunks.entries()) {
+      const file = path.join(work, `v2-${k}-${i}.png`);
+      await render(v2Overlay({ accent, index: k, label: s.lane.label, headline: s.lane.headline, chunk: ch.text, hook: k === 0 && t < 1.6 ? hook : null }), file, f);
+      list.push(`file '${file}'\nduration ${ch.dur.toFixed(3)}`);
+      t += ch.dur;
+    }
+    const last = list[list.length - 1].split('\n')[0];
+    fs.writeFileSync(path.join(work, `v2-${k}.txt`), list.join('\n') + '\n' + last + '\n');
+    const frames = Math.ceil(segDur * 30);
+    const zin = k % 2 === 0;   // zoom in on one section, out on the next
+    const z = zin ? `min(1+on*${(0.14 / frames).toFixed(6)},1.14)` : `max(1.14-on*${(0.14 / frames).toFixed(6)},1)`;
+    const clipOut = path.join(work, `v2-${k}.mp4`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', pics[k].file, '-f', 'concat', '-safe', '0', '-i', path.join(work, `v2-${k}.txt`),
+      '-ss', s.start.toFixed(3), '-t', (s.end - s.start).toFixed(3), '-i', mp3,
+      '-filter_complex', `[0:v]scale=${PIC * 1.2}:${PIC * 1.2}:force_original_aspect_ratio=increase,crop=${PIC * 1.2}:${PIC * 1.2}:(iw-ow)/2:${pics[k].top ? '0' : '(ih-oh)/2'},zoompan=z='${z}':x='iw/2-(iw/zoom/2)':y='${pics[k].top ? '0' : 'ih/2-(ih/zoom/2)'}':d=${frames}:s=${PIC}x${PIC}:fps=30,pad=${W}:${H}:0:${PIC_Y}:color=0x0c0d15[bg];` +
+        `[1:v]fps=30,format=rgba[ov];[bg][ov]overlay=0:0:shortest=0,trim=0:${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p${k === 0 ? '' : ',fade=t=in:st=0:d=0.2'}[v];` +
+        `[2:a]atempo=${TEMPO},aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${segDur.toFixed(3)}[a]`,
+      '-map', '[v]', '-map', '[a]', '-t', segDur.toFixed(3), '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', clipOut]);
+    parts.push(clipOut);
+  }
+  // the ending: 3.8s, the comment ask and the follow, with the day's closing line from the outro if it is on R2
+  const endPng = path.join(work, 'v2-end.png');
+  await render(v2End({ accent }), endPng, f);
+  const bye = OUTRO.find((o) => o.kind === 'bye');
+  const byeName = `outro-${outroKey(bye, manifest.voice || 'neha', manifest.pace || 1.4)}.mp3`;
+  const byeFile = path.join(work, byeName);
+  const br = await fetch(`${base}/shorts/${byeName}`).catch(() => null);
+  const hasBye = !!(br && br.ok);
+  if (hasBye) fs.writeFileSync(byeFile, Buffer.from(await br.arrayBuffer()));
+  const END = 3.8, endOut = path.join(work, 'v2-end.mp4');
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-t', String(END), '-i', endPng, ...(hasBye ? ['-i', byeFile] : ['-f', 'lavfi', '-t', String(END), '-i', 'anullsrc=r=44100:cl=stereo']),
+    '-filter_complex', `[0:v]fps=30,format=yuv420p,fade=t=in:st=0:d=0.2[v];[1:a]atempo=${TEMPO},volume=4dB,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${END}[a]`,
+    '-map', '[v]', '-map', '[a]', '-t', String(END), '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', endOut]);
+  parts.push(endOut);
+  fs.writeFileSync(path.join(work, 'v2-all.txt'), parts.map((x) => `file '${x}'`).join('\n'));
+  fs.mkdirSync(out, { recursive: true });
+  const mp4 = path.join(out, `${date}.mp4`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(work, 'v2-all.txt'), '-c', 'copy', '-movflags', '+faststart', mp4]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '0.4', '-i', mp4, '-frames:v', '1', '-q:v', '3', path.join(out, `${date}.jpg`)]);
+  return { mp4, style: 'v2', accent, hook };
 }
 
 async function main() {
@@ -309,8 +424,21 @@ async function main() {
   if (!ares.ok) throw new Error(`audio ${p.file}: ${ares.status}`);
   fs.writeFileSync(mp3, Buffer.from(await ares.arrayBuffer()));
 
-  // frames: one per caption line, then the end card
   const f = fonts();
+  if (process.env.SHORT_STYLE === 'v2') {   // repo variable SHORT_STYLE=v2 turns it on (short.yml)
+    const v2 = await makeV2({ p, date, base, work, out, mp3, manifest, f }).catch((e) => { console.warn('short v2 failed, v1 instead:', e.message); return null; });
+    if (v2) {
+      const probe = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v2.mp4]).toString().trim());
+      const meta = { v: 2, style: 'v2', accent: v2.accent, hook: v2.hook, date, edition, audio: p.file, duration: Math.round(probe * 10) / 10, bytes: fs.statSync(v2.mp4).size,
+        video: `shorts/${date}.mp4`, cover: `shorts/${date}.jpg`, generated: new Date().toISOString(), ...postText({ date, edition, heads: p.heads, when, v2: true }) };
+      fs.writeFileSync(path.join(out, `${date}.json`), JSON.stringify(meta, null, 2));
+      fs.rmSync(work, { recursive: true, force: true });
+      console.log(`short v2 for ${date}: ${meta.duration}s, ${(meta.bytes / 1e6).toFixed(1)} MB -> ${v2.mp4}`);
+      return;
+    }
+    console.log('short v2: pictures not ready, v1');
+  }
+  // frames: one per caption line, then the end card
   const motion = hasMotion();
   CLEAR = motion;
   C = motion ? DAY : NIGHT;

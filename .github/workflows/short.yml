@@ -89,6 +89,7 @@ jobs:
         if: steps.which.outputs.skip != '1'
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}     # only used once, to record the spoken outro (then kept on R2)
+          SHORT_STYLE: ${{ vars.SHORT_STYLE }}              # v2: the picture style (2026-12-03); empty = v1
         run: node tools/video/short.mjs --date "${{ steps.which.outputs.date }}" --out out/shorts
       - name: Publish (video and cover first, the json that announces them last)
         if: steps.which.outputs.skip != '1'
