@@ -48,7 +48,7 @@ jobs:
   short:
     if: (github.event_name == 'workflow_dispatch' && !inputs.check) || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30   # v2 can wait up to 10 min for the story pictures
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
