@@ -293,43 +293,43 @@ export function postText({ date, edition, heads, when, v2 }) {
 // company, or the day's illustration) with a slow zoom, big few-word captions for watching muted, narration at 1.1x, and a
 // short ending that asks for a comment and a follow. Unique each day: the accent colour and the hook line rotate by date,
 // and the pictures are the day's own, in the day's art style. Falls back to v1 when the pictures aren't there.
-const ACCENTS = ['#ffd84d', '#7cf2c4', '#ff8a5c', '#8fd3ff', '#ff7ab6', '#c6ff6b', '#b9a6ff'];
-const HOOKS = ['3 things you need to know today', 'Before your first meeting:', 'Missed the news? 45 seconds.', 'Today in 3 stories', 'What everyone will talk about today', 'Your 45-second news catch-up', 'The 3 headlines that matter today'];
+const HOOKS = ['Three stories worth your next minute', 'Before your first meeting', 'What mattered today, in under a minute', 'Today, in three stories', 'The three headlines that matter today', 'Your one-minute catch-up', 'What you should know this morning'];
 const dayNo = (date) => Math.round(Date.parse(date + 'T00:00:00Z') / 864e5);
-const TEMPO = 1.1, PIC = 1080, PIC_Y = 250;
-function chunkLines(t, max = 26) { return captionLines(t, max); }
-function v2Overlay({ accent, index, label, headline, chunk, hook }) {
-  const shadow = '0 4px 18px rgba(0,0,0,0.55)';
-  return el('div', { width: W, height: H, flexDirection: 'column', fontFamily: SANS, color: '#fff' }, [
-    // top bar: progress and section chip, over a dark strip
-    el('div', { height: PIC_Y, flexDirection: 'column', justifyContent: 'flex-end', padding: '0 64px 28px', backgroundColor: '#0c0d15' }, [
-      el('div', { gap: 12 }, [0, 1, 2].map((i) => el('div', { flexGrow: 1, height: 10, borderRadius: 5, backgroundColor: i <= index ? accent : 'rgba(255,255,255,0.2)' }))),
-      el('div', { marginTop: 26, alignItems: 'center', gap: 18 }, [
-        el('div', { fontFamily: LABEL, fontSize: 34, letterSpacing: 2, color: '#0c0d15', backgroundColor: accent, padding: '8px 22px', borderRadius: 12 }, `${index + 1}/3 · ${label.toUpperCase()}`),
-        el('div', { fontFamily: LABEL, fontSize: 30, letterSpacing: 1, color: 'rgba(255,255,255,0.7)' }, 'THE HOUR BRIEF'),
-      ]),
+const TEMPO = 1.1;
+// the picture card (rounded, inset) between the masthead and the words; the bottom ~380px stays clear for the apps' buttons
+const CARD = { x: 80, y: 380, w: 920, h: 720, r: 44 };
+function v2Overlay({ when, index, label, headline, chunk, hook }) {
+  return el('div', { width: W, height: H, flexDirection: 'column', padding: '120px 80px 0', color: C.ink, fontFamily: SANS }, [
+    masthead(when),
+    el('div', { gap: 14, marginTop: 40 }, [0, 1, 2].map((i) => el('div', { flexGrow: 1, height: 10, borderRadius: 5, backgroundColor: i <= index ? C.violet : C.line }))),
+    // over the picture: the section chip at its top-left, and (first second only) the hook at its foot
+    el('div', { position: 'absolute', left: CARD.x + 28, top: CARD.y + 28 }, [
+      el('div', { fontFamily: LABEL, fontSize: 32, letterSpacing: 2, color: '#fff', backgroundColor: C.violetDeep, padding: '10px 22px', borderRadius: 999 }, `${index + 1} / 3 · ${label.toUpperCase()}`),
     ]),
-    // the picture shows through here; the hook sits on it in the first second
-    el('div', { height: PIC, flexDirection: 'column', justifyContent: 'flex-end', padding: '0 56px 40px' }, hook ? [
-      el('div', { fontSize: 76, fontWeight: 700, lineHeight: 1.08, textShadow: shadow, backgroundColor: accent, color: '#0c0d15', padding: '18px 28px', borderRadius: 18 }, hook),
-    ] : []),
-    // below the picture: the headline and the big caption (the bottom ~380px stays clear for the app's buttons)
-    el('div', { flexGrow: 1, flexDirection: 'column', padding: '34px 64px 0', backgroundColor: '#0c0d15' }, [
-      el('div', { fontSize: 46, fontWeight: 700, lineHeight: 1.18, color: 'rgba(255,255,255,0.92)' }, clip(headline, 110)),
-      el('div', { flexGrow: 1, alignItems: 'center', paddingBottom: 300 }, [el('div', { fontSize: 88, fontWeight: 700, lineHeight: 1.08, color: accent }, chunk)]),
+    ...(hook ? [el('div', { position: 'absolute', left: CARD.x, top: CARD.y + CARD.h - 210, width: CARD.w, height: 210, alignItems: 'flex-end', padding: '0 36px 34px',
+      borderRadius: `0 0 ${CARD.r}px ${CARD.r}px`, backgroundImage: 'linear-gradient(to bottom, rgba(12,13,21,0), rgba(12,13,21,0.78))' }, [
+      el('div', { fontFamily: SERIF, fontSize: 60, fontWeight: 500, lineHeight: 1.08, color: '#fff' }, hook),
+    ])] : []),
+    el('div', { position: 'absolute', left: 80, right: 120, top: CARD.y + CARD.h + 40, flexDirection: 'column' }, [
+      el('div', { fontFamily: SERIF, fontSize: 54, fontWeight: 500, lineHeight: 1.12 }, clip(headline, 120)),
+      el('div', { marginTop: 30, backgroundColor: C.card, borderRadius: 30, padding: '24px 34px', border: `2px solid ${C.line}` },
+        [el('div', { fontSize: 56, fontWeight: 700, lineHeight: 1.18 }, chunk)]),
     ]),
   ]);
 }
-function v2End({ accent }) {
-  return el('div', { width: W, height: H, flexDirection: 'column', alignItems: 'center', padding: '260px 80px 400px', fontFamily: SANS, color: '#fff', backgroundColor: '#0c0d15',
-    backgroundImage: 'radial-gradient(circle at 50% 35%, rgba(94,67,243,0.6), rgba(12,13,21,0) 62%)' }, [
-    img(logo(), 190, { boxShadow: '0 0 80px rgba(139,108,246,0.6)' }),
-    el('div', { marginTop: 60, fontSize: 84, fontWeight: 700, lineHeight: 1.08, textAlign: 'center', justifyContent: 'center' }, 'Which one matters most to you?'),
-    el('div', { marginTop: 30, fontSize: 58, fontWeight: 700, color: accent, justifyContent: 'center' }, 'Comment 1, 2 or 3'),
-    el('div', { flexGrow: 1 }),
-    el('div', { fontSize: 46, fontWeight: 700, justifyContent: 'center', textAlign: 'center' }, 'Follow for tomorrow’s 3'),
-    el('div', { marginTop: 18, fontSize: 36, color: '#c9c5ea', justifyContent: 'center', textAlign: 'center' }, 'Every story + the full audio: free app, link in bio'),
-  ]);
+// the rounded mask for the picture card
+const v2Mask = () => el('div', { width: CARD.w, height: CARD.h, backgroundColor: '#000' }, [el('div', { width: CARD.w, height: CARD.h, borderRadius: CARD.r, backgroundColor: '#fff' })]);
+function v2End({ when }) {
+  return frameShell([
+    masthead(when),
+    el('div', { flexGrow: 0.7 }),
+    el('div', { justifyContent: 'center' }, [img(logo(), 190, { boxShadow: '0 0 80px rgba(139,108,246,0.6)' })]),
+    el('div', { fontFamily: SERIF, fontSize: 88, lineHeight: 1.06, marginTop: 56, fontWeight: 500, justifyContent: 'center', textAlign: 'center' }, 'Which one matters most to you?'),
+    el('div', { fontSize: 44, color: C.soft, marginTop: 26, justifyContent: 'center', textAlign: 'center' }, 'Tell us in the comments: 1, 2 or 3'),
+    el('div', { justifyContent: 'center', marginTop: 52 }, [el('div', { fontFamily: LABEL, fontSize: 38, letterSpacing: 2, backgroundColor: C.violetDeep, padding: '18px 40px', borderRadius: 999 }, 'FOLLOW FOR TOMORROW’S THREE')]),
+    el('div', { fontSize: 34, color: C.faint, marginTop: 36, justifyContent: 'center', textAlign: 'center' }, 'Every story and the full audio: free app, link in bio'),
+    el('div', { flexGrow: 0.4 }),
+  ], { glow: '50% 40%' });
 }
 async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
   // the pictures are made by story-art.yml at about the same time as the recording: wait up to 10 minutes for them
@@ -338,50 +338,65 @@ async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
     idx = await fetch(`${base}/social/art/${date}/index.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (!idx && i < 20) { console.log('short v2: waiting for the story pictures…'); await new Promise((r) => setTimeout(r, 30000)); }
   }
-  if (!idx || !idx.stories) return null;
+  if (!idx || !idx.stories) { console.warn("short v2: no picture index"); return null; }
   const lanes = p.segs.filter((s) => s.lane);
   const pics = [];
   for (const s of lanes) {
     const e = idx.stories[`${s.lane.id}-1`];
-    if (!e || !e.f) return null;
+    if (!e || !e.f) { console.warn(`short v2: no picture for ${s.lane.id}-1`); return null; }
     const r = await fetch(`${base}/social/art/${date}/${e.f}`).catch(() => null);
-    if (!r || !r.ok) return null;
+    if (!r || !r.ok) { console.warn(`short v2: picture ${e.f} ${r ? r.status : "unreachable"}`); return null; }
     const file = path.join(work, `pic-${s.lane.id}.jpg`);
     fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
     pics.push({ file, top: e.kind === 'person' });
   }
-  const n = dayNo(date), accent = ACCENTS[n % ACCENTS.length], hook = HOOKS[n % HOOKS.length];
+  const n = dayNo(date), hook = HOOKS[n % HOOKS.length];
+  const when = new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  if (!hasMotion()) { console.warn("short v2: no sky loops"); return null; }
+  CLEAR = true; C = DAY;
+  const maskPng = path.join(work, 'v2-mask.png');
+  { const svg = await satori(v2Mask(), { width: CARD.w, height: CARD.h, fonts: f }); fs.writeFileSync(maskPng, new Resvg(svg).render().asPng()); }
+  let skyAt = 0;
   const parts = [];
   for (const [k, s] of lanes.entries()) {
     const segDur = (s.end - s.start) / TEMPO;
     // captions: the section's narration in short chunks, timed by length; the first ~1.6s of the first section is the hook
     const spoken = s.lines.map((l) => l.text).join(' ');
-    const chunks = timeLines(chunkLines(spoken), segDur);
+    const chunks = timeLines(captionLines(spoken, 30), segDur);
     const list = [];
     let t = 0;
     for (const [i, ch] of chunks.entries()) {
       const file = path.join(work, `v2-${k}-${i}.png`);
-      await render(v2Overlay({ accent, index: k, label: s.lane.label, headline: s.lane.headline, chunk: ch.text, hook: k === 0 && t < 1.6 ? hook : null }), file, f);
+      await render(v2Overlay({ when, index: k, label: s.lane.label, headline: s.lane.headline, chunk: ch.text, hook: k === 0 && t < 1.6 ? hook : null }), file, f);
       list.push(`file '${file}'\nduration ${ch.dur.toFixed(3)}`);
       t += ch.dur;
     }
     const last = list[list.length - 1].split('\n')[0];
     fs.writeFileSync(path.join(work, `v2-${k}.txt`), list.join('\n') + '\n' + last + '\n');
     const frames = Math.ceil(segDur * 30);
-    const zin = k % 2 === 0;   // zoom in on one section, out on the next
-    const z = zin ? `min(1+on*${(0.14 / frames).toFixed(6)},1.14)` : `max(1.14-on*${(0.14 / frames).toFixed(6)},1)`;
+    const zin = k % 2 === 0;   // a slow push in on one section, out on the next
+    const z = zin ? `min(1+on*${(0.10 / frames).toFixed(6)},1.10)` : `max(1.10-on*${(0.10 / frames).toFixed(6)},1)`;
+    const top = pics[k].top, CW = Math.round(CARD.w * 1.15), CH = Math.round(CARD.h * 1.15);
     const clipOut = path.join(work, `v2-${k}.mp4`);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-i', pics[k].file, '-f', 'concat', '-safe', '0', '-i', path.join(work, `v2-${k}.txt`),
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-ss', skyAt.toFixed(2), '-i', path.join(MOTION, 'morning.mp4'),
+      '-loop', '1', '-i', pics[k].file, '-loop', '1', '-i', maskPng, '-f', 'concat', '-safe', '0', '-i', path.join(work, `v2-${k}.txt`),
       '-ss', s.start.toFixed(3), '-t', (s.end - s.start).toFixed(3), '-i', mp3,
-      '-filter_complex', `[0:v]scale=${PIC * 1.2}:${PIC * 1.2}:force_original_aspect_ratio=increase,crop=${PIC * 1.2}:${PIC * 1.2}:(iw-ow)/2:${pics[k].top ? '0' : '(ih-oh)/2'},zoompan=z='${z}':x='iw/2-(iw/zoom/2)':y='${pics[k].top ? '0' : 'ih/2-(ih/zoom/2)'}':d=${frames}:s=${PIC}x${PIC}:fps=30,pad=${W}:${H}:0:${PIC_Y}:color=0x0c0d15[bg];` +
-        `[1:v]fps=30,format=rgba[ov];[bg][ov]overlay=0:0:shortest=0,trim=0:${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p${k === 0 ? '' : ',fade=t=in:st=0:d=0.2'}[v];` +
-        `[2:a]atempo=${TEMPO},aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${segDur.toFixed(3)}[a]`,
-      '-map', '[v]', '-map', '[a]', '-t', segDur.toFixed(3), '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', clipOut]);
+      '-filter_complex',
+      `[0:v]scale=${W}:${H}:flags=lanczos,setsar=1,fps=30[sky];` +
+      `[1:v]scale=${CW}:${CH}:force_original_aspect_ratio=increase:flags=lanczos,crop=${CW}:${CH}:(iw-ow)/2:${top ? '0' : '(ih-oh)/2'},` +
+        `zoompan=z='${z}':x='iw/2-(iw/zoom/2)':y='${top ? '0' : 'ih/2-(ih/zoom/2)'}':d=${frames}:s=${CARD.w}x${CARD.h}:fps=30,format=rgba[pic];` +
+      `[2:v]scale=${CARD.w}:${CARD.h},format=gray[m];[pic][m]alphamerge[card];` +
+      `[sky][card]overlay=${CARD.x}:${CARD.y}:shortest=0[b1];[3:v]fps=30,format=rgba[ov];[b1][ov]overlay=0:0:shortest=0,` +
+        `trim=0:${segDur.toFixed(3)},setpts=PTS-STARTPTS,format=yuv420p${k === 0 ? '' : ',fade=t=in:st=0:d=0.18'}[v];` +
+      `[4:a]atempo=${TEMPO},aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${segDur.toFixed(3)}[a]`,
+      '-map', '[v]', '-map', '[a]', '-t', segDur.toFixed(3), '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-c:a', 'aac', '-b:a', '128k', clipOut]);
+    skyAt += segDur;
     parts.push(clipOut);
   }
   // the ending: 3.8s, the comment ask and the follow, with the day's closing line from the outro if it is on R2
   const endPng = path.join(work, 'v2-end.png');
-  await render(v2End({ accent }), endPng, f);
+  C = NIGHT;
+  await render(v2End({ when }), endPng, f);
   const bye = OUTRO.find((o) => o.kind === 'bye');
   const byeName = `outro-${outroKey(bye, manifest.voice || 'neha', manifest.pace || 1.4)}.mp3`;
   const byeFile = path.join(work, byeName);
@@ -390,7 +405,8 @@ async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
   if (hasBye) fs.writeFileSync(byeFile, Buffer.from(await br.arrayBuffer()));
   const END = 3.8, endOut = path.join(work, 'v2-end.mp4');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-t', String(END), '-i', endPng, ...(hasBye ? ['-i', byeFile] : ['-f', 'lavfi', '-t', String(END), '-i', 'anullsrc=r=44100:cl=stereo']),
-    '-filter_complex', `[0:v]fps=30,format=yuv420p,fade=t=in:st=0:d=0.2[v];[1:a]atempo=${TEMPO},volume=4dB,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${END}[a]`,
+    '-stream_loop', '-1', '-i', path.join(MOTION, 'night.mp4'),
+    '-filter_complex', `[2:v]scale=${W}:${H}:flags=lanczos,setsar=1,fps=30[sky];[0:v]fps=30,format=rgba[e];[sky][e]overlay=0:0:shortest=1,trim=0:${END},setpts=PTS-STARTPTS,format=yuv420p,fade=t=in:st=0:d=0.2[v];[1:a]atempo=${TEMPO},volume=4dB,aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,atrim=0:${END}[a]`,
     '-map', '[v]', '-map', '[a]', '-t', String(END), '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-c:a', 'aac', '-b:a', '128k', endOut]);
   parts.push(endOut);
   fs.writeFileSync(path.join(work, 'v2-all.txt'), parts.map((x) => `file '${x}'`).join('\n'));
@@ -398,7 +414,7 @@ async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
   const mp4 = path.join(out, `${date}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(work, 'v2-all.txt'), '-c', 'copy', '-movflags', '+faststart', mp4]);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '0.4', '-i', mp4, '-frames:v', '1', '-q:v', '3', path.join(out, `${date}.jpg`)]);
-  return { mp4, style: 'v2', accent, hook };
+  return { mp4, style: 'v2', accent: C.violet, hook };
 }
 
 async function main() {
