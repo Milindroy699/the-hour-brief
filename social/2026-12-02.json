@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-02",
+  "edition": 106,
+  "lane": "ai",
+  "storyId": "ai-2",
+  "storyTitle": "OpenAI's scaled-back $20 billion funding round struggles to close as investors balk at its losses",
+  "insight": "OpenAI cut its raise from $30 billion to $20 billion and is still struggling to close it. Investors are now pricing its losses.",
+  "linkedin": "OpenAI's funding round shrank by a third, and it still won't close.\n\nIt now seeks up to $20 billion at a $1.25 trillion valuation, down from $30 billion at $1.4 trillion-plus. Only about $11 billion is secured.\n\nThe reason is about $13.5 billion in quarterly operating losses, plus Anthropic's IPO pulling investor attention away.\n\nIf you hold AI stocks, this is the first real test of how much loss investors will fund.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-02\n\n#AI #OpenAI #Funding",
+  "status": "OpenAI cut its raise from $30B to $20B and still can't close it. Investors are pricing its $13.5B quarterly loss. Today's brief 👉 https://the-hour-brief.vercel.app/e/2026-12-02",
+  "push": {
+    "title": "OpenAI's round shrank by a third",
+    "body": "It wants $20B, not $30B, and only $11B is secured. Investors are pricing its $13.5B quarterly loss."
+  },
+  "page": "Today's edition of The Hour Brief leads with a company choosing to slow down: Anthropic pushed pretraining of its next frontier model to January 2027 at the earliest, moving more than 100 technical staff to security and alignment work. Close behind, Tata Sons' board approved its IPO plan 5:1 over Noel Tata's dissent.\n\nAI & Tech: OpenAI's scaled-back $20 billion round is struggling to close, and Nvidia's CFO says its growth plans are \"completely still intact\".\n\nBusiness: Beyond Tata, government-backed Soket AI Labs raised $27 million and seven IPOs open in India's first week of December.\n\nMarkets: The Sensex and Nifty fell for a second session while Tata stocks jumped up to 12%, as the RBI's three-day meeting began.\n\n#AI #Business #IndianMarkets",
+  "x": "OpenAI's raise shrank by a third and still won't close.\n\nIt now seeks $20 billion, not $30 billion, with about $11 billion secured.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-02\n\n#AI",
+  "generatedAt": "2026-12-02T01:46:12Z",
+  "xpack": {
+    "thread": [
+      "Anthropic is slowing down on purpose. OpenAI can't close its round. Tata Sons just voted on its IPO. The RBI meets today. Here's what mattered 👇",
+      "Anthropic pushed training of its next frontier model from November 2026 to January 2027 at the earliest. No incident forced it. It moved more than 100 technical staff to security and alignment work.",
+      "OpenAI cut its raise to as much as $20 billion, from $30 billion. About $11 billion is secured. Investors are looking at its roughly $13.5 billion in quarterly operating losses.",
+      "Tata Sons' board approved its IPO plan 5:1 over Noel Tata's dissent. The listing plan is due at the RBI by December 11. Tata Investment jumped as much as 12% on the news.",
+      "The Sensex fell 0.63% and the Nifty 0.98% on Tuesday. Autos and realty dragged. Tata stocks went the other way, which tells you the fall was broad and the rally was specific.",
+      "The RBI's rate panel started a three-day meeting today. 56 of 61 economists in a Reuters poll expect a 25 bps hike to 5.75%. Inflation was 6.09% in October, above the 6% ceiling.",
+      "Slowing down, shrinking a round, a split vote: today everyone was weighing cost against speed.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-02"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Nvidia's CFO says growth plans are \"completely still intact\" after Jensen Huang's 11-day ouster. The target is still 75% revenue growth next year.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-02/ai-3"
+      },
+      {
+        "time": "18:00",
+        "text": "Apple is reportedly exploring letting you buy an iPhone through an AI chatbot. For decades it controlled that exact moment. Now it may hand it over.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-02/ai-6"
+      }
+    ],
+    "poll": {
+      "question": "By what vote margin did Tata Sons' board approve its IPO plan over Noel Tata's dissent?",
+      "options": [
+        "3:1",
+        "6:1",
+        "5:1",
+        "4:1"
+      ],
+      "answer": "The answer: 5:1. Tata Sons' board voted 5:1 to approve the listing plan, with Noel Tata dissenting.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-02/biz-1"
+    },
+    "replies": {
+      "facts": [
+        "Anthropic pushed pretraining of its next frontier model to January 2027 at the earliest, and moved 100+ technical staff to security work.",
+        "OpenAI's funding target fell from $30 billion at $1.4 trillion-plus to up to $20 billion at $1.25 trillion.",
+        "OpenAI has about $13.5 billion in quarterly operating losses, and has reportedly pushed its IPO to the first half of 2027.",
+        "Nvidia's CFO Colette Kress reaffirmed 75% revenue growth next fiscal year; the stock closed nearly 3% higher.",
+        "Tata Sons' board approved its IPO plan 5:1; the RBI deadline for submitting the listing plan is December 11.",
+        "Tata Investment rose as much as 12% and Tata Chemicals up to 9.6% on Tuesday while the Nifty fell 0.98%.",
+        "Soket AI Labs' $27 million seed is about $21 million government compute and storage through the IndiaAI Mission.",
+        "56 of 61 economists in a Reuters poll expect the RBI to hike by 25 bps to 5.75%; October inflation was 6.09%."
+      ],
+      "searches": [
+        "Tata Sons IPO",
+        "RBI rate hike",
+        "OpenAI funding",
+        "Nvidia Kress"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "business-2026-11-30",
+    "category": "business",
+    "title": "TVS built India's quality machine by being boring. Can its family keep it that way?",
+    "post": "TVS cut engine rejects from 50,000 parts per million to 100.\n\nOn The Ken's Intermission, Seetharaman Ganesan and Rohin Dharmakumar say Venu Srinivasan cut staff from 2,100 to 1,300 in four months without cutting R&D.\n\nTVS then won the Deming Prize, and 41 of the 68 non-Japanese winners are now Indian.\n\nTheir lesson: cost-cutting and quality are not opposites, and boring work compounds.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=business-2026-11-30\n\n#Business #Quality #TVS"
+  }
+}
