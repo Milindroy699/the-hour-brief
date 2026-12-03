@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>What are AI agents? How they differ from chatbots (2026) | The Hour Brief</title>
+<meta name="description" content="AI agents act on goals with tools, while chatbots only reply. Why OpenAI's Dots, Claude on AWS and coding agents matter this week, and the risks to know.">
+<link rel="canonical" href="https://the-hour-brief.vercel.app/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="What are AI agents? How they differ from chatbots (2026) | The Hour Brief">
+<meta property="og:description" content="AI agents act on goals with tools, while chatbots only reply. Why OpenAI's Dots, Claude on AWS and coding agents matter this week, and the risks to know."><meta property="og:url" content="https://the-hour-brief.vercel.app/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html"><meta property="og:image" content="https://the-hour-brief.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="The Hour Brief" href="/feed.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What are AI agents? How they differ from chatbots (2026)","description":"AI agents act on goals with tools, while chatbots only reply. Why OpenAI's Dots, Claude on AWS and coding agents matter this week, and the risks to know.","datePublished":"2026-12-03","dateModified":"2026-12-03","mainEntityOfPage":"https://the-hour-brief.vercel.app/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html","image":"https://the-hour-brief.vercel.app/og-image.png","keywords":"what are ai agents and how are they different from chatbots, ai agents explained, ai agent vs chatbot, what is openai dots agent, are ai agents safe, agentic ai meaning","audience":{"@type":"Audience","audienceType":"working professionals"},"articleSection":"AI & technology","author":{"@type":"Organization","name":"The Hour Brief","url":"https://the-hour-brief.vercel.app"},"publisher":{"@type":"Organization","name":"The Hour Brief","logo":{"@type":"ImageObject","url":"https://the-hour-brief.vercel.app/brand/logo-256.png"}},"citation":["https://www.engadget.com/ai/openai-is-testing-dots-personal-agents-on-its-20-per-month-plus-tier-150055844.html","https://www.anthropic.com/news/anthropic-amazon-compute"],"speakable":{"@type":"SpeakableSpecification","cssSelector":[".ln-answer"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between an AI agent and a chatbot?","acceptedAnswer":{"@type":"Answer","text":"A chatbot responds to one prompt at a time with text. An agent is given a goal and tools, plans its own steps, takes actions and checks results, so it can complete tasks rather than only answer questions."}},{"@type":"Question","name":"What is OpenAI's Dots agent?","acceptedAnswer":{"@type":"Answer","text":"Dots is OpenAI's always-on agent. It launched on the $100-a-month Pro tier and OpenAI has begun testing it with some $20-a-month ChatGPT Plus subscribers, and has opened it to US ChatGPT Business Standard users, per Engadget and Tom's Guide reports."}},{"@type":"Question","name":"Are AI agents safe to use?","acceptedAnswer":{"@type":"Answer","text":"They are as safe as the permissions you give them. Keep them to narrow, reversible tasks, require confirmation before payments or deletions, and review what they did, because they can act on a model's mistakes."}},{"@type":"Question","name":"Can AI agents replace programmers?","acceptedAnswer":{"@type":"Answer","text":"Programmer Simon Willison says agents now write most of his code, yet argues engineers are not finished: knowing what is possible, security and trade-offs still need human expertise."}},{"@type":"Question","name":"Why does Anthropic's Claude Platform on AWS matter?","acceptedAnswer":{"@type":"Answer","text":"It lets enterprise customers have Claude operated by Anthropic with data processed outside AWS's usual boundary, which addresses data-control concerns that block regulated companies from using agents."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Hour Brief","item":"https://the-hour-brief.vercel.app/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://the-hour-brief.vercel.app/learn/"},{"@type":"ListItem","position":3,"name":"What are AI agents? How they differ from chatbots (2026)","item":"https://the-hour-brief.vercel.app/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html"}]}</script>
+<style>
+:root { --bg: #f6f5f1; --paper: #fff; --ink: #17191c; --soft: #52585a; --faint: #838a8a; --line: #dedbd2; --brand: #5e43f3; --brand-soft: #efeaff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121317; --paper: #1b1d21; --ink: #edeeec; --soft: #a9adaf; --faint: #7b8082; --line: #2c2f34; --brand: #b1a5ff; --brand-soft: #241f3a; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 -apple-system, "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.ln-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.ln-top img { width: 30px; height: 30px; border-radius: 8px; }
+.ln-top a { color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
+.ln-top a span { color: var(--brand); }
+.ln-top .ln-app { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--brand); }
+main { max-width: 720px; margin: 0 auto; padding: 18px 16px 48px; }
+.ln-crumbs { font-size: 13px; color: var(--faint); }
+.ln-crumbs a { color: var(--soft); }
+.ln-kick { margin: 18px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
+h1 { font-family: Georgia, "Newsreader", serif; font-weight: 500; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.15; letter-spacing: -0.015em; margin: 6px 0 10px; text-wrap: balance; }
+h2 { font-family: Georgia, "Newsreader", serif; font-weight: 600; font-size: 1.45rem; line-height: 1.3; margin: 34px 0 8px; }
+.ln-meta, .ln-lede { color: var(--soft); font-size: 15px; }
+a { color: var(--brand); }
+.ln-answer { margin: 18px 0; padding: 16px 18px; border-radius: 16px; background: var(--brand-soft); border: 1px solid var(--line); }
+.ln-answer b { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+.ln-answer p { margin: 6px 0 0; }
+.ln-why { padding-left: 14px; border-left: 3px solid var(--brand); }
+.ln-box, .ln-cta { margin: 28px 0; padding: 16px 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+.ln-faq details { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ln-faq summary { cursor: pointer; font-weight: 600; }
+.ln-faq p { margin: 8px 0 0; color: var(--soft); }
+.ln-src { font-size: 14px; color: var(--soft); }
+.ln-note { font-size: 13px; color: var(--faint); }
+.ln-cta b { font-size: 1.1rem; }
+.ln-cta p { margin: 6px 0 12px; color: var(--soft); font-size: 15px; }
+.ln-cta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ln-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+.ln-alt { background: transparent; color: var(--brand); border: 1px solid var(--line); }
+main ul { padding-left: 20px; }
+.ln-more ul, .ln-latest ul, main > section > ul { list-style: none; padding: 0; }
+.ln-more li, .ln-latest li, main > section > ul > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
+.ln-more li span, .ln-latest li span, main > section > ul > li span { font-size: 13px; color: var(--faint); }
+</style>
+</head>
+<body>
+<header class="ln-top"><img src="/brand/logo-128.png?v=hourglass" alt="" width="30" height="30"><a href="/">The Hour <span>Brief</span></a><a class="ln-app" href="/app.html">Get the app</a></header>
+<main>
+<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/learn/">Learn</a> › <span>AI &amp; technology</span></nav>
+<article>
+<p class="ln-kick">AI &amp; technology</p>
+<h1>What are AI agents? How they differ from chatbots (2026)</h1>
+<p class="ln-meta">3 December 2026 · 5 min read</p>
+<div class="ln-answer"><b>The short answer</b><p>An AI agent is software built on a language model that takes a goal, uses tools such as a browser, code or payments, and keeps working step by step until the job is done. A chatbot only replies to each prompt. The difference is initiative and action: agents can change things in the world, so mistakes cost more.</p></div>
+<p class="ln-why"><b>Why it matters to you:</b> Agents are arriving in the $20 ChatGPT plan and in workplace tools, so knowing what they can do, and where they fail, will shape how you work and which jobs and products you build.</p>
+<h2>What is an AI agent, in plain words?</h2>
+<p>An AI agent is software built on a large language model that is given a goal and some tools, and then works toward the goal on its own: it decides the next step, uses a tool, looks at the result and decides again. A chatbot answers the question you typed. An agent keeps going until the job is done, or until it gets stuck and asks you.</p>
+<p>The simplest way to remember it: a chatbot produces text, an agent produces outcomes. Ask a chatbot to help you plan a trip and you get an itinerary to copy. Ask an agent and it can, in principle, compare fares, hold a booking and add it to your calendar, provided you have given it access to those tools.</p>
+<h2>How is an AI agent different from a chatbot?</h2>
+<p>The differences come down to four things. They matter because each one changes how much you must trust the system.</p>
+<ul><li><strong>Initiative:</strong> a chatbot waits for each prompt; an agent can act on a standing instruction, sometimes on a schedule or in the background.</li><li><strong>Tools:</strong> a chatbot mostly talks; an agent can browse, run code, read your files, send messages or, in some products, pay.</li><li><strong>Memory and loops:</strong> an agent repeats a plan, act, check cycle many times for one request, and often remembers context between sessions.</li><li><strong>Stakes:</strong> a wrong chatbot answer wastes a minute; a wrong agent action can send an email, move money or delete a file.</li></ul>
+<h2>Why is everyone talking about agents this week?</h2>
+<p>Three stories in <a href="/archive/2026-12-03.html#ai-2">today's edition</a> show agents moving from demos to mass products. OpenAI has begun testing its always-on &quot;Dots&quot; agent with a group of ChatGPT Plus subscribers. Dots launched on the $100-a-month Pro tier, so testing it at $20 a month is a test of how much autonomous task-completion ordinary users want. OpenAI has not said how large the test is or whether it will stay, and it separately opened Dots to US ChatGPT Business Standard users.</p>
+<p>Earlier this week OpenAI also launched <a href="/archive/2026-12-01.html#ai-3">ChatGPT Wallet for its shopping agent</a>, which is exactly the step from talking about a purchase to making one. And on the enterprise side, <a href="/archive/2026-12-03.html#ai-4">Anthropic and AWS announced the &quot;Claude Platform on AWS&quot;</a>, where customers can keep processing inside their own boundary. That matters for agents because an agent that touches company files and systems is only useful to banks, hospitals and governments if their data stays where their rules require.</p>
+<p>Meanwhile the coding world has already felt the shift. In a recent Voices piece, programmer Simon Willison says 98 percent of the code he has written in the past six months was written for him, and that the change came when agents became able to run build, test and tweak loops for hours without losing track, where earlier they drifted after about twenty turns. Read the <a href="/leaders.html#a=product-2026-11-30">full Voices summary</a>.</p>
+<h2>What can go wrong with AI agents?</h2>
+<p>Agents inherit every weakness of the language model underneath them, and then act on it. The practical risks are worth knowing before you hand one the keys.</p>
+<ul><li><strong>Mistakes with consequences:</strong> a model that confidently misreads an instruction can take the wrong action, not just write the wrong sentence.</li><li><strong>Over-permissioning:</strong> an agent with access to your email, files and payments can do more damage than one with a narrow task.</li><li><strong>Cost:</strong> loops use many model calls. Efficiency, not raw intelligence, was the through-line of the AI roundup covered in <a href="/leaders.html#a=tech-ai-2026-11-23">Voices</a>, where cheaper models took the headlines.</li><li><strong>Burnout and attention:</strong> Willison describes &quot;AI mania&quot;, the pull to keep an agent busy at every moment, as a real cost for the humans using them.</li></ul>
+<h2>How should an ordinary person or team start using agents?</h2>
+<p>Start narrow and reversible. Give an agent a task whose output you can check in a minute, such as summarising a folder, drafting replies you approve before sending, or cleaning a spreadsheet. Keep payments and deletions behind a confirmation step. Write the goal the way you would brief a new colleague: what done looks like, what is off limits, and when to stop and ask.</p>
+<p>Willison's point in the Voices piece is the useful one for professionals: the people who get the most from agents are the ones who know what is possible and worth building, so they can write a short, precise instruction. The skill that stays valuable is judgement about the goal, not typing out the work.</p>
+<p>If you are preparing for interviews, agents are now a standard case topic. Our <a href="/learn/ai-product-manager-interview-questions-with-answers.html">AI product manager interview questions</a> article works through pricing and trust questions built on this week's AI news, and the <a href="/today/ai-news-today.html">AI news today page</a> tracks the next agent launches.</p>
+<h2>What to watch next</h2>
+<p>Watch three signals. First, whether OpenAI keeps Dots on the $20 Plus tier after the test, which would show agents becoming a default feature rather than a premium one. Second, whether more enterprises adopt private-processing options like Anthropic's, which would show that data control is the gate for serious agent use. Third, how companies describe agent failures: the first widely reported costly mistake by an autonomous agent will shape how much people let them do.</p>
+<p>The Hour Brief covers these in ten minutes a day, with a one-line takeaway on each story, so you can follow the agent race without reading every launch post.</p>
+<aside class="ln-box"><b>In The Hour Brief</b><ul><li><a href="/archive/2026-12-03.html#ai-2">OpenAI expands its always-on Dots agent to ChatGPT Plus</a></li><li><a href="/archive/2026-12-03.html#ai-4">Anthropic launches Claude Platform on AWS</a></li><li><a href="/archive/2026-12-01.html#ai-3">OpenAI launches ChatGPT Wallet for its shopping agent</a></li><li><a href="/leaders.html#a=product-2026-11-30">Coding is 'solved,' so why is Simon Willison sleeping badly?</a></li></ul></aside>
+<h2>Frequently asked questions</h2>
+<div class="ln-faq"><details><summary>What is the difference between an AI agent and a chatbot?</summary><p>A chatbot responds to one prompt at a time with text. An agent is given a goal and tools, plans its own steps, takes actions and checks results, so it can complete tasks rather than only answer questions.</p></details>
+<details><summary>What is OpenAI's Dots agent?</summary><p>Dots is OpenAI's always-on agent. It launched on the $100-a-month Pro tier and OpenAI has begun testing it with some $20-a-month ChatGPT Plus subscribers, and has opened it to US ChatGPT Business Standard users, per Engadget and Tom's Guide reports.</p></details>
+<details><summary>Are AI agents safe to use?</summary><p>They are as safe as the permissions you give them. Keep them to narrow, reversible tasks, require confirmation before payments or deletions, and review what they did, because they can act on a model's mistakes.</p></details>
+<details><summary>Can AI agents replace programmers?</summary><p>Programmer Simon Willison says agents now write most of his code, yet argues engineers are not finished: knowing what is possible, security and trade-offs still need human expertise.</p></details>
+<details><summary>Why does Anthropic's Claude Platform on AWS matter?</summary><p>It lets enterprise customers have Claude operated by Anthropic with data processed outside AWS's usual boundary, which addresses data-control concerns that block regulated companies from using agents.</p></details></div>
+<h2>Sources</h2>
+<ol class="ln-src"><li><a href="https://www.engadget.com/ai/openai-is-testing-dots-personal-agents-on-its-20-per-month-plus-tier-150055844.html" target="_blank" rel="noopener">OpenAI is testing Dots personal agents on its $20-per-month Plus tier</a> · Engadget</li><li><a href="https://www.anthropic.com/news/anthropic-amazon-compute" target="_blank" rel="noopener">Anthropic and Amazon compute announcement</a> · Anthropic</li></ol>
+<p class="ln-note">Written by The Hour Brief's AI editor from the sources above and checked against them; not investment advice. Spotted an error? <a href="/contact.html">Tell us</a>.</p>
+</article>
+<section class="ln-cta"><b>Build product sense, ten minutes at a time</b><p>The Hour Brief: the news that mattered with the “so what” spelled out, plus the best long-form thinking from top voices, every morning by 7 AM. Read it or listen on the way to work.</p>
+<div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="https://apps.apple.com/app/id6817195056" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="https://play.google.com/store/apps/details?id=app.thehourbrief" target="_blank" rel="noopener">Android app</a></div></section>
+<section class="ln-more"><h2>Keep learning</h2><ul><li><a href="/learn/rbi-policy-december-2026-repo-rate-hike-emi-impact.html">RBI policy Dec 2026: repo rate hike and what it does to your EMI</a><span>Markets &amp; money</span></li><li><a href="/learn/ai-product-manager-interview-questions-with-answers.html">AI product manager interview questions, with worked answers</a><span>Product &amp; business</span></li><li><a href="/learn/tata-sons-ipo-explained-rbi-listing-deadline.html">Tata Sons IPO explained: why the RBI is forcing a listing</a><span>News explained</span></li></ul></section>
+</main>
+<script>
+/* Learn analytics (api/track.js learn:<date>): a view (with where the reader came from), reading to the end, and taps on
+   the app and brief links. No cookie, no ID. */
+(function () {
+  var slug = (location.pathname.match(//learn/([a-z0-9-]+).html/) || [])[1] || (//learn/?$/.test(location.pathname) ? 'hub' : '');
+  if (!slug) return;
+  function ref() {
+    var q = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1], r = (q || document.referrer || '').toLowerCase();
+    if (!r) return 'direct';
+    if (/google./.test(r)) return 'google'; if (/bing./.test(r)) return 'bing'; if (/chatgpt|openai/.test(r)) return 'chatgpt';
+    if (/perplexity/.test(r)) return 'perplexity'; if (/gemini/.test(r)) return 'gemini'; if (/copilot/.test(r)) return 'copilot';
+    if (/duckduckgo/.test(r)) return 'duckduckgo'; if (/the-hour-brief/.test(r)) return 'site';
+    if (/t.co|twitter|x.com|linkedin|facebook|instagram|reddit|whatsapp|t.me|youtube/.test(r)) return 'social';
+    return 'other';
+  }
+  function send(ev) {
+    var body = JSON.stringify({ learn: { slug: slug, ev: ev, ref: ev === 'view' ? ref() : undefined } });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+  send('view');
+  var read = false;
+  window.addEventListener('scroll', function () {
+    if (read) return;
+    var faq = document.querySelector('.ln-faq') || document.querySelector('.ln-cta');
+    if (faq && faq.getBoundingClientRect().top < window.innerHeight) { read = true; send('read'); }
+  }, { passive: true });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/apps.apple.com|play.google.com|/app.html/.test(h)) send('store');
+    else if (a.closest('.ln-cta')) send('cta');
+    else if (/^/(archive|leaders|$)|^/$/.test(h) || a.closest('.ln-box')) send('brief');
+  });
+})();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

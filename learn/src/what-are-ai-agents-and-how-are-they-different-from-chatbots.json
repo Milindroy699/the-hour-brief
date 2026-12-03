@@ -1,0 +1,126 @@
+{
+ "slug": "what-are-ai-agents-and-how-are-they-different-from-chatbots",
+ "type": "ai",
+ "audience": "pro",
+ "keyword": "what are ai agents and how are they different from chatbots",
+ "tags": [
+  "ai agents explained",
+  "ai agent vs chatbot",
+  "what is openai dots agent",
+  "are ai agents safe",
+  "agentic ai meaning"
+ ],
+ "title": "What are AI agents? How they differ from chatbots (2026)",
+ "description": "AI agents act on goals with tools, while chatbots only reply. Why OpenAI's Dots, Claude on AWS and coding agents matter this week, and the risks to know.",
+ "date": "2026-12-03",
+ "answer": "An AI agent is software built on a language model that takes a goal, uses tools such as a browser, code or payments, and keeps working step by step until the job is done. A chatbot only replies to each prompt. The difference is initiative and action: agents can change things in the world, so mistakes cost more.",
+ "why": "Agents are arriving in the $20 ChatGPT plan and in workplace tools, so knowing what they can do, and where they fail, will shape how you work and which jobs and products you build.",
+ "sections": [
+  {
+   "h": "What is an AI agent, in plain words?",
+   "paras": [
+    "An AI agent is software built on a large language model that is given a goal and some tools, and then works toward the goal on its own: it decides the next step, uses a tool, looks at the result and decides again. A chatbot answers the question you typed. An agent keeps going until the job is done, or until it gets stuck and asks you.",
+    "The simplest way to remember it: a chatbot produces text, an agent produces outcomes. Ask a chatbot to help you plan a trip and you get an itinerary to copy. Ask an agent and it can, in principle, compare fares, hold a booking and add it to your calendar, provided you have given it access to those tools."
+   ]
+  },
+  {
+   "h": "How is an AI agent different from a chatbot?",
+   "paras": [
+    "The differences come down to four things. They matter because each one changes how much you must trust the system."
+   ],
+   "list": [
+    "**Initiative:** a chatbot waits for each prompt; an agent can act on a standing instruction, sometimes on a schedule or in the background.",
+    "**Tools:** a chatbot mostly talks; an agent can browse, run code, read your files, send messages or, in some products, pay.",
+    "**Memory and loops:** an agent repeats a plan, act, check cycle many times for one request, and often remembers context between sessions.",
+    "**Stakes:** a wrong chatbot answer wastes a minute; a wrong agent action can send an email, move money or delete a file."
+   ]
+  },
+  {
+   "h": "Why is everyone talking about agents this week?",
+   "paras": [
+    "Three stories in [today's edition](/archive/2026-12-03.html#ai-2) show agents moving from demos to mass products. OpenAI has begun testing its always-on \"Dots\" agent with a group of ChatGPT Plus subscribers. Dots launched on the $100-a-month Pro tier, so testing it at $20 a month is a test of how much autonomous task-completion ordinary users want. OpenAI has not said how large the test is or whether it will stay, and it separately opened Dots to US ChatGPT Business Standard users.",
+    "Earlier this week OpenAI also launched [ChatGPT Wallet for its shopping agent](/archive/2026-12-01.html#ai-3), which is exactly the step from talking about a purchase to making one. And on the enterprise side, [Anthropic and AWS announced the \"Claude Platform on AWS\"](/archive/2026-12-03.html#ai-4), where customers can keep processing inside their own boundary. That matters for agents because an agent that touches company files and systems is only useful to banks, hospitals and governments if their data stays where their rules require.",
+    "Meanwhile the coding world has already felt the shift. In a recent Voices piece, programmer Simon Willison says 98 percent of the code he has written in the past six months was written for him, and that the change came when agents became able to run build, test and tweak loops for hours without losing track, where earlier they drifted after about twenty turns. Read the [full Voices summary](/leaders.html#a=product-2026-11-30)."
+   ]
+  },
+  {
+   "h": "What can go wrong with AI agents?",
+   "paras": [
+    "Agents inherit every weakness of the language model underneath them, and then act on it. The practical risks are worth knowing before you hand one the keys."
+   ],
+   "list": [
+    "**Mistakes with consequences:** a model that confidently misreads an instruction can take the wrong action, not just write the wrong sentence.",
+    "**Over-permissioning:** an agent with access to your email, files and payments can do more damage than one with a narrow task.",
+    "**Cost:** loops use many model calls. Efficiency, not raw intelligence, was the through-line of the AI roundup covered in [Voices](/leaders.html#a=tech-ai-2026-11-23), where cheaper models took the headlines.",
+    "**Burnout and attention:** Willison describes \"AI mania\", the pull to keep an agent busy at every moment, as a real cost for the humans using them."
+   ]
+  },
+  {
+   "h": "How should an ordinary person or team start using agents?",
+   "paras": [
+    "Start narrow and reversible. Give an agent a task whose output you can check in a minute, such as summarising a folder, drafting replies you approve before sending, or cleaning a spreadsheet. Keep payments and deletions behind a confirmation step. Write the goal the way you would brief a new colleague: what done looks like, what is off limits, and when to stop and ask.",
+    "Willison's point in the Voices piece is the useful one for professionals: the people who get the most from agents are the ones who know what is possible and worth building, so they can write a short, precise instruction. The skill that stays valuable is judgement about the goal, not typing out the work.",
+    "If you are preparing for interviews, agents are now a standard case topic. Our [AI product manager interview questions](/learn/ai-product-manager-interview-questions-with-answers.html) article works through pricing and trust questions built on this week's AI news, and the [AI news today page](/today/ai-news-today.html) tracks the next agent launches."
+   ]
+  },
+  {
+   "h": "What to watch next",
+   "paras": [
+    "Watch three signals. First, whether OpenAI keeps Dots on the $20 Plus tier after the test, which would show agents becoming a default feature rather than a premium one. Second, whether more enterprises adopt private-processing options like Anthropic's, which would show that data control is the gate for serious agent use. Third, how companies describe agent failures: the first widely reported costly mistake by an autonomous agent will shape how much people let them do.",
+    "The Hour Brief covers these in ten minutes a day, with a one-line takeaway on each story, so you can follow the agent race without reading every launch post."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is the difference between an AI agent and a chatbot?",
+   "a": "A chatbot responds to one prompt at a time with text. An agent is given a goal and tools, plans its own steps, takes actions and checks results, so it can complete tasks rather than only answer questions."
+  },
+  {
+   "q": "What is OpenAI's Dots agent?",
+   "a": "Dots is OpenAI's always-on agent. It launched on the $100-a-month Pro tier and OpenAI has begun testing it with some $20-a-month ChatGPT Plus subscribers, and has opened it to US ChatGPT Business Standard users, per Engadget and Tom's Guide reports."
+  },
+  {
+   "q": "Are AI agents safe to use?",
+   "a": "They are as safe as the permissions you give them. Keep them to narrow, reversible tasks, require confirmation before payments or deletions, and review what they did, because they can act on a model's mistakes."
+  },
+  {
+   "q": "Can AI agents replace programmers?",
+   "a": "Programmer Simon Willison says agents now write most of his code, yet argues engineers are not finished: knowing what is possible, security and trade-offs still need human expertise."
+  },
+  {
+   "q": "Why does Anthropic's Claude Platform on AWS matter?",
+   "a": "It lets enterprise customers have Claude operated by Anthropic with data processed outside AWS's usual boundary, which addresses data-control concerns that block regulated companies from using agents."
+  }
+ ],
+ "brief": [
+  {
+   "title": "OpenAI expands its always-on Dots agent to ChatGPT Plus",
+   "url": "/archive/2026-12-03.html#ai-2"
+  },
+  {
+   "title": "Anthropic launches Claude Platform on AWS",
+   "url": "/archive/2026-12-03.html#ai-4"
+  },
+  {
+   "title": "OpenAI launches ChatGPT Wallet for its shopping agent",
+   "url": "/archive/2026-12-01.html#ai-3"
+  },
+  {
+   "title": "Coding is 'solved,' so why is Simon Willison sleeping badly?",
+   "url": "/leaders.html#a=product-2026-11-30"
+  }
+ ],
+ "sources": [
+  {
+   "title": "OpenAI is testing Dots personal agents on its $20-per-month Plus tier",
+   "url": "https://www.engadget.com/ai/openai-is-testing-dots-personal-agents-on-its-20-per-month-plus-tier-150055844.html",
+   "publisher": "Engadget"
+  },
+  {
+   "title": "Anthropic and Amazon compute announcement",
+   "url": "https://www.anthropic.com/news/anthropic-amazon-compute",
+   "publisher": "Anthropic"
+  }
+ ]
+}
