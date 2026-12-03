@@ -36,7 +36,7 @@
   var EMBED = window.top !== window && /[?&]embed=1(&|$)/.test(location.search);
   if (EMBED) {
     // The app shows no website footer (links, 'Get the app', podcasts): inside the app's Voices frame neither (owner, 2026-12-01)
-    try { var es = document.createElement('style'); es.textContent = 'footer.colophon,.hb-get,.hb-app-foot,.tab-bar{display:none!important}body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}'; document.head.appendChild(es); } catch (e) { /* shown */ }
+    try { var es = document.createElement('style'); es.textContent = 'footer.colophon,.hb-get,.hb-app-foot,.tab-bar{display:none!important}html,body{overscroll-behavior-y:contain}body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}'; document.head.appendChild(es); } catch (e) { /* shown */ }
     window.addEventListener('click', function (e) {
       var tab = e.target.closest && e.target.closest('.tab[data-tab]');
       var a = e.target.closest && e.target.closest('a[href]');

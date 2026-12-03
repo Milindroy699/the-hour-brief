@@ -7,6 +7,9 @@
   'use strict';
   if (window.HBVoicesInline) return;
   var frame = null, shown = false;
+  // While Voices shows, the page behind it must not move: scrolling past the end of Voices was carrying on into the
+  // 15,000px edition page underneath ("I can scroll the Voices section infinitely", owner 2026-12-03).
+  try { var st = document.createElement('style'); st.textContent = 'html.hb-vin-open,html.hb-vin-open body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}#hb-vin{touch-action:auto}'; document.head.appendChild(st); } catch (e) { /* unlocked */ }
   function make() {
     if (frame) return frame;
     frame = document.createElement('iframe');
