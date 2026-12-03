@@ -47,6 +47,7 @@ async function buildDigest() {
     `📖 <a href="${esc(editionUrl + '?src=telegram')}">Read the full edition</a>`,
     ...(learn ? [`🎓 Learn: <a href="${esc(learnUrl('telegram'))}">${esc(learn.title)}</a>`] : []),
     `📱 <a href="${esc(CANON + '/app?src=telegram')}">Get the free app</a>: the brief at 8am, audio and the daily quiz`,
+    `📝 <a href="https://substack.com/@thehourbrief">Read us on Substack</a>`,
   ].join('\n');
 
   // src tags each link so the growth report can credit the channel (whatsapp-channel for the post kit's WhatsApp text).
@@ -57,7 +58,7 @@ async function buildDigest() {
     ...(n ? [`🧠 ${quizLine}: ${src ? quizUrl.replace('utm_source=digest', `utm_source=${src}`) : quizUrl}`, ''] : []),
     `📖 Full edition: ${editionUrl}${src ? `?src=${src}` : ''}`,
     ...(learn ? [`🎓 Learn: ${learn.title}: ${learnUrl(src || 'digest')}`] : []),
-    ...(src ? ['', `📱 Get the free app (iPhone & Android): ${CANON}/app?src=${src}`] : []),
+    ...(src ? ['', `📱 Get the free app (iPhone & Android): ${CANON}/app?src=${src}`, '📝 Read us on Substack: https://substack.com/@thehourbrief'] : []),
     // channel posts get forwarded: whoever receives one can follow from it
     ...(src === 'whatsapp-channel' ? [`🟢 Forwarded to you? Follow for the brief every morning: https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L`] : []),
   ].join('\n');

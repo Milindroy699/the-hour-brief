@@ -36,11 +36,14 @@ function beforeTags(text, block) {
   if (m && m[1].trim()) return `${m[1].replace(/\s+$/, '')}\n\n${block}\n\n${m[2].trim()}`;
   return `${t}\n\n${block}`;
 }
-const withApp = (text, src) => beforeTags(text, appBlock(src));
+// The Substack (owner, 2026-12-03): offered with the app links on every post draft and post, LinkedIn and WhatsApp alike.
+const SUBSTACK_PROFILE = 'https://substack.com/@thehourbrief';
+const substackLine = `📝 Read us on Substack: ${SUBSTACK_PROFILE}`;
+const withApp = (text, src) => beforeTags(text, `${appBlock(src)}\n${substackLine}`);
 // The WhatsApp channel, offered on everything posted to WhatsApp (status and chat messages), above the app links.
 const WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
 const channelLine = '🟢 Follow on WhatsApp for the brief every morning: ' + WA_CHANNEL;
-const withWhatsApp = (text, src) => beforeTags(text, `${channelLine}\n${appBlock(src)}`);
+const withWhatsApp = (text, src) => beforeTags(text, `${channelLine}\n${appBlock(src)}\n${substackLine}`);
 // Deep links: the day's post is about one story (s.storyId), so its link should open that story, not the top of the edition.
 // The routine writes the texts with an edition link (/e/<date>); this turns it into the story's link (/s/<date>/<id>, which
 // the app opens directly when installed, and the website scrolls to) and tags it with the channel (?src=) for the growth report.
@@ -103,7 +106,7 @@ function leadersWhatsApp(s) {
     hook,
     image: `${CANON}/api/og?${new URLSearchParams({ type: 'status', k: 'Voices', i: hook, d: s.date, lane: LANE_OF[L.category] || '' }).toString()}`,
     status: `${hook}\n\nRead the full breakdown 👉 ${link}\n\n${channelLine}\n${appBlock('whatsapp-status')}`,
-    message: [`*${hook}*`, ...points, `Read the full breakdown 👉 ${fwd}`, `${channelLine}\n${appBlock('whatsapp-forward')}`].join('\n\n'),
+    message: [`*${hook}*`, ...points, `Read the full breakdown 👉 ${fwd}`, `${channelLine}\n${appBlock('whatsapp-forward')}\n${substackLine}`].join('\n\n'),
   };
 }
 

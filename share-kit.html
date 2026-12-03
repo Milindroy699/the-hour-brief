@@ -276,7 +276,8 @@
   function appBlock(src) { return '📱 Get the free app (iPhone & Android): ' + location.origin + '/app?src=' + src; }
   // Everything posted to WhatsApp also offers the channel (same as api/_kit.js withWhatsApp).
   var CHANNEL_LINE = '🟢 Follow on WhatsApp for the brief every morning: https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
-  function waBlock(src) { return CHANNEL_LINE + '\n' + appBlock(src); }
+  var SUBSTACK_LINE = '📝 Read us on Substack: https://substack.com/@thehourbrief';   // same as api/_kit.js substackLine
+  function waBlock(src) { return CHANNEL_LINE + '\n' + appBlock(src) + '\n' + SUBSTACK_LINE; }
   function withWhatsApp(text, src) {
     var t = String(text || '').replace(/\s+$/, '');
     var m = /^([\s\S]*?)\s*((?:#[A-Za-z]\w*\s*)+)$/.exec(t);
@@ -284,7 +285,7 @@
     return t + '\n\n' + waBlock(src);
   }
   function withApp(text, src) {
-    var block = appBlock(src);
+    var block = appBlock(src) + '\n' + SUBSTACK_LINE;
     var t = String(text || '').replace(/\s+$/, '');
     var m = /^([\s\S]*?)\s*((?:#[A-Za-z]\w*\s*)+)$/.exec(t);
     if (m && m[1].trim()) return m[1].replace(/\s+$/, '') + '\n\n' + block + '\n\n' + m[2].trim();
