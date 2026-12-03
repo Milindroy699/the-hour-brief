@@ -321,6 +321,21 @@ ${mast}
 `;
 }
 
+// ---- widget feed ----
+export function widgetFeed(html) {
+  const m = /data-edition-date="(\d{4}-\d{2}-\d{2})"/.exec(html);
+  const lanes = { ai: 'AI & Tech', biz: 'Business', mkt: 'Markets' };
+  const items = [];
+  for (const lane of Object.keys(lanes)) {
+    for (const n of [1, 2]) {
+      const r = new RegExp(`data-story-id="${lane}-${n}"[\\s\\S]*?<h3>([\\s\\S]*?)</h3>`).exec(html);
+      if (r) items.push({ id: `${lane}-${n}`, lane: lanes[lane], title: text(r[1]) });
+    }
+  }
+  const date = m ? m[1] : '';
+  return { date, url: date ? `${CANON}/` : CANON, items };
+}
+
 // ---- run ----
 export function build(root, { log = console.log, now = new Date() } = {}) {
   const read = (rel) => { try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch { return ''; } };
@@ -386,6 +401,8 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   } catch (e) { log(`seo: topic pages not written: ${e.message}`); }
   write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week }));
   write('robots.txt', robots());
+  // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
+  try { write('widget.json', JSON.stringify(widgetFeed(read('index.html')))); } catch (e) { log(`seo: widget.json not written: ${e.message}`); }
   write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
   return { done, skipped, editions: editions.length };

@@ -1,0 +1,125 @@
+// Home-screen widget (2026-12-03): today's date and the lead story of AI, Business and Markets, from /widget.json
+// (written on every deploy by tools/seo/build.mjs). Tapping a story opens it in the app; the rest opens today.
+import WidgetKit
+import SwiftUI
+
+private let site = "https://the-hour-brief.vercel.app"
+
+struct Story: Codable, Hashable { let id: String; let lane: String; let title: String }
+struct Feed: Codable { let date: String; let items: [Story] }
+
+struct BriefEntry: TimelineEntry {
+    let date: Date
+    let feed: Feed?
+}
+
+struct Provider: TimelineProvider {
+    private let cacheKey = "hb.widget.feed"
+    private var cached: Feed? {
+        guard let d = UserDefaults.standard.data(forKey: cacheKey) else { return nil }
+        return try? JSONDecoder().decode(Feed.self, from: d)
+    }
+    static let sample = Feed(date: "", items: [
+        Story(id: "ai-1", lane: "AI & Tech", title: "The day's biggest AI story, in one line"),
+        Story(id: "biz-1", lane: "Business", title: "What moved in business in India and worldwide"),
+        Story(id: "mkt-1", lane: "Markets", title: "How Sensex and Nifty closed, and why"),
+    ])
+
+    func placeholder(in context: Context) -> BriefEntry { BriefEntry(date: Date(), feed: Provider.sample) }
+
+    func getSnapshot(in context: Context, completion: @escaping (BriefEntry) -> Void) {
+        completion(BriefEntry(date: Date(), feed: cached ?? Provider.sample))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<BriefEntry>) -> Void) {
+        var req = URLRequest(url: URL(string: site + "/widget.json")!)
+        req.cachePolicy = .reloadIgnoringLocalCacheData
+        req.timeoutInterval = 10
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            var feed = cached
+            if let data = data, let f = try? JSONDecoder().decode(Feed.self, from: data), !f.items.isEmpty {
+                feed = f
+                UserDefaults.standard.set(data, forKey: cacheKey)
+            }
+            // check again in an hour: the edition lands around 7 AM IST, and iOS spaces refreshes out as it sees fit
+            completion(Timeline(entries: [BriefEntry(date: Date(), feed: feed)], policy: .after(Date().addingTimeInterval(3600))))
+        }.resume()
+    }
+}
+
+private let violet = Color(red: 0.62, green: 0.53, blue: 0.88)
+private let ink = Color(red: 0.95, green: 0.94, blue: 0.98)
+private let sky = LinearGradient(colors: [Color(red: 0.10, green: 0.086, blue: 0.22), Color(red: 0.059, green: 0.055, blue: 0.133)],
+                                 startPoint: .top, endPoint: .bottom)
+
+struct BriefView: View {
+    @Environment(\.widgetFamily) var family
+    let entry: BriefEntry
+
+    private var stories: [Story] {
+        var seen = Set<String>(), out = [Story]()
+        for s in entry.feed?.items ?? [] where !seen.contains(s.lane) { seen.insert(s.lane); out.append(s) }
+        return Array(out.prefix(family == .systemSmall ? 1 : 3))
+    }
+    private var dateText: String {
+        guard let d = entry.feed?.date, !d.isEmpty else { return "" }
+        let p = DateFormatter(); p.dateFormat = "yyyy-MM-dd"; p.locale = Locale(identifier: "en_US_POSIX")
+        guard let day = p.date(from: d) else { return d }
+        let f = DateFormatter(); f.dateFormat = family == .systemSmall ? "d MMM" : "EEE d MMM"; f.locale = Locale(identifier: "en_GB")
+        return f.string(from: day)
+    }
+    private func link(_ s: Story) -> URL {
+        URL(string: "\(site)/archive/\(entry.feed?.date ?? "").html?src=widget#\(s.id)")!
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: family == .systemLarge ? 14 : 8) {
+            HStack(spacing: 6) {
+                Text("⏳").font(.system(size: 13))
+                Text("The Hour Brief").font(.system(size: 14, weight: .bold, design: .serif)).foregroundColor(.white).lineLimit(1)
+                Spacer(minLength: 4)
+                Text(dateText).font(.system(size: 11, weight: .medium)).foregroundColor(violet).lineLimit(1)
+            }
+            if stories.isEmpty {
+                Spacer()
+                Text("Today's brief is on its way").font(.system(size: 13, design: .serif)).foregroundColor(ink)
+                Spacer()
+            } else {
+                ForEach(stories, id: \.self) { s in
+                    Link(destination: link(s)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(s.lane.uppercased()).font(.system(size: 9, weight: .bold)).kerning(0.8).foregroundColor(violet)
+                            Text(s.title).font(.system(size: family == .systemSmall ? 14 : 13, design: .serif)).foregroundColor(ink)
+                                .lineLimit(family == .systemSmall ? 5 : (family == .systemLarge ? 4 : 2))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if family != .systemSmall { Spacer(minLength: 0) }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .widgetURL(URL(string: site + "/?src=widget"))
+        .modifier(SkyBackground())
+    }
+}
+
+struct SkyBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.containerBackground(for: .widget) { sky }
+        } else {
+            content.padding(14).background(sky)
+        }
+    }
+}
+
+@main
+struct HourWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "HourBriefToday", provider: Provider()) { entry in BriefView(entry: entry) }
+            .configurationDisplayName("Today's brief")
+            .description("The lead story in AI, business and markets, fresh every morning.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}

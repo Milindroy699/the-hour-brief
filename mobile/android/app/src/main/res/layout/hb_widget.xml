@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hour Brief home-screen widget: today's date and the lead story of each lane (AI, Business, Markets). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hbw_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/hb_widget_bg"
+    android:padding="14dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="18dp" android:layout_height="18dp"
+            android:src="@mipmap/ic_launcher_round" android:contentDescription="@null" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:text="The Hour Brief"
+            android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:fontFamily="serif" />
+        <TextView android:id="@+id/hbw_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#B9A8E8" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/hbw_row0" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical" android:paddingTop="6dp">
+        <TextView android:id="@+id/hbw_lane0" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#9F86E0" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08" />
+        <TextView android:id="@+id/hbw_title0" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#F2EFFA" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" android:fontFamily="serif" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hbw_row1" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/hbw_lane1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#9F86E0" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08" />
+        <TextView android:id="@+id/hbw_title1" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#F2EFFA" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" android:fontFamily="serif" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hbw_row2" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical">
+        <TextView android:id="@+id/hbw_lane2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#9F86E0" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08" />
+        <TextView android:id="@+id/hbw_title2" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#F2EFFA" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" android:fontFamily="serif" />
+    </LinearLayout>
+</LinearLayout>

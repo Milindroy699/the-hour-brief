@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0F70B7D4AF446D2CED6E4139 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA574233C619D7948876AB95 /* Foundation.framework */; };
 		15924DA8AF8E097CA4C57782 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 9C1425556FC4E1B0B18F01A2 /* FirebaseAnalytics */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		39E0B4DFD2664BA26634D6D1 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = FA0947C44FA744CB9F05547C /* FirebaseMessaging */; };
@@ -17,12 +18,42 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		5A0137920E048A2FCCF2C01E /* HourWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 16030A2646AD3A47212D501F /* HourWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		64E7CF292D62126BF5ACC879 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1B8763244E845A28229953CD /* SwiftUI.framework */; };
+		6AE1424D97027F479276BE48 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 87864B0270805D11A6E93C26 /* WidgetKit.framework */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		B0AECA60E3E87078062C855A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 746A918228F40B5A42F4124B /* GoogleService-Info.plist */; };
 		D6F711F8297473D49B37C8B4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 55FEFFD7E802D9B49FA25608 /* PrivacyInfo.xcprivacy */; };
+		DA89513212D04AC53C2132B4 /* HourWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9386414627D6B67A822BB3 /* HourWidget.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		D0426615F7C7C1FAFC0F9EE6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 726DBE38BB1D206A0A49A9E0;
+			remoteInfo = HourWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		84B906079C0400BC1FA6FEC8 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A0137920E048A2FCCF2C01E /* HourWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		16030A2646AD3A47212D501F /* HourWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HourWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B8763244E845A28229953CD /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -34,9 +65,13 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		55FEFFD7E802D9B49FA25608 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		746A918228F40B5A42F4124B /* GoogleService-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		87864B0270805D11A6E93C26 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/WidgetKit.framework; sourceTree = DEVELOPER_DIR; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		AD20C40FFED1C5DB4F4D30B3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BA574233C619D7948876AB95 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		DF83CE3F30911E07005E7007 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		FA9386414627D6B67A822BB3 /* HourWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HourWidget.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +85,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E0666D14DA13871181065AAC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F70B7D4AF446D2CED6E4139 /* Foundation.framework in Frameworks */,
+				6AE1424D97027F479276BE48 /* WidgetKit.framework in Frameworks */,
+				64E7CF292D62126BF5ACC879 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -59,6 +104,8 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				B4437E8986F3FC876F196832 /* Frameworks */,
+				FC23383EC873B1471EDCFD62 /* HourWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -66,6 +113,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				16030A2646AD3A47212D501F /* HourWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -89,6 +137,34 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		B4437E8986F3FC876F196832 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E6B6C3A254FE6DED554799D0 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E6B6C3A254FE6DED554799D0 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				BA574233C619D7948876AB95 /* Foundation.framework */,
+				87864B0270805D11A6E93C26 /* WidgetKit.framework */,
+				1B8763244E845A28229953CD /* SwiftUI.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		FC23383EC873B1471EDCFD62 /* HourWidget */ = {
+			isa = PBXGroup;
+			children = (
+				FA9386414627D6B67A822BB3 /* HourWidget.swift */,
+				AD20C40FFED1C5DB4F4D30B3 /* Info.plist */,
+			);
+			name = HourWidget;
+			path = HourWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -99,10 +175,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				84B906079C0400BC1FA6FEC8 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AB2C03CD9EAE3DCE40989034 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -113,6 +191,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		726DBE38BB1D206A0A49A9E0 /* HourWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF390241956EDC441B75ECB7 /* Build configuration list for PBXNativeTarget "HourWidget" */;
+			buildPhases = (
+				CC49DEBC3CC93D2578C8E165 /* Sources */,
+				E0666D14DA13871181065AAC /* Frameworks */,
+				0E05972A0C24E7F386FF5371 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HourWidget;
+			productName = HourWidget;
+			productReference = 16030A2646AD3A47212D501F /* HourWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -148,11 +243,19 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				726DBE38BB1D206A0A49A9E0 /* HourWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0E05972A0C24E7F386FF5371 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -180,7 +283,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CC49DEBC3CC93D2578C8E165 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA89513212D04AC53C2132B4 /* HourWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AB2C03CD9EAE3DCE40989034 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = HourWidget;
+			target = 726DBE38BB1D206A0A49A9E0 /* HourWidget */;
+			targetProxy = D0426615F7C7C1FAFC0F9EE6 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -202,6 +322,32 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		42A370A42062FD6635937C68 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = PUXF34ZNNT;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HourWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.6;
+				PRODUCT_BUNDLE_IDENTIFIER = app.thehourbrief.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -359,6 +505,31 @@
 			};
 			name = Release;
 		};
+		C112029A1ABDFF45701EB221 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 7;
+				DEVELOPMENT_TEAM = PUXF34ZNNT;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HourWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.6;
+				PRODUCT_BUNDLE_IDENTIFIER = app.thehourbrief.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -376,6 +547,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF390241956EDC441B75ECB7 /* Build configuration list for PBXNativeTarget "HourWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42A370A42062FD6635937C68 /* Release */,
+				C112029A1ABDFF45701EB221 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

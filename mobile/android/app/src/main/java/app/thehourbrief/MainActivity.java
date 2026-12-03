@@ -193,4 +193,12 @@ public class MainActivity extends BridgeActivity {
             Log.w("HourBrief", "splash: could not release the plugin hold: " + t);
         }
     }
+
+    // The home-screen widget catches up whenever the app is opened (Android alone refreshes it every few hours).
+    @Override
+    public void onResume() {
+        super.onResume();
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> HourWidget.refresh(app)).start();
+    }
 }

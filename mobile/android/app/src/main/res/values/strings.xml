@@ -6,4 +6,5 @@
     <string name="custom_url_scheme">app.thehourbrief</string>
     <!-- the website's Android Chrome can see the app is installed (navigator.getInstalledRelatedApps) and hide "Get the app" -->
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://the-hour-brief.vercel.app\"}}]</string>
+    <string name="hb_widget_desc">Today\'s lead stories in AI, business and markets</string>
 </resources>
