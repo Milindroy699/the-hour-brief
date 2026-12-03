@@ -86,6 +86,11 @@ async function sendToTokens(tokens, { title, body, url, image, label }) {
   let successCount = 0;
   let failureCount = 0;
   const invalid = [];
+  // per platform, per IST day (growth.html › Push notifications): sent = handed to Firebase, ok = accepted for delivery,
+  // fail = refused (expired token, unregistered app…), with the error kinds
+  const iosSet = new Set(((await kv(['SMEMBERS', 'push:tokens:ios']).catch(() => null)) || {}).result || []);
+  const statDay = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), stat = {};
+  const bump = (f, n = 1) => { stat[f] = (stat[f] || 0) + n; };
 
   for (let i = 0; i < tokens.length; i += 500) {
     const chunk = tokens.slice(i, i + 500);
@@ -93,7 +98,11 @@ async function sendToTokens(tokens, { title, body, url, image, label }) {
     successCount += resp.successCount;
     failureCount += resp.failureCount;
     resp.responses.forEach((r, j) => {
-      if (r.success) return;
+      const pf = iosSet.has(chunk[j]) ? 'ios' : 'android';
+      bump(`sent_${pf}`);
+      if (r.success) { bump(`ok_${pf}`); return; }
+      bump(`fail_${pf}`);
+      bump(`err_${pf}_${String((r.error && r.error.code) || 'unknown').replace(/^messaging\//, '')}`);
       const code = r.error && r.error.code;
       const token = chunk[j];
       // tokenTail lets this be cross-referenced against a SMEMBERS push:tokens:ios/android dump
@@ -104,6 +113,11 @@ async function sendToTokens(tokens, { title, body, url, image, label }) {
       }
     });
   }
+
+  try {
+    const cmds = Object.entries(stat).map(([f, n]) => ['HINCRBY', `pushstats:${statDay}`, f, String(n)]);
+    if (cmds.length) { await Promise.all(cmds.map((c) => kv(c))); await kv(['EXPIRE', `pushstats:${statDay}`, String(120 * 86400)]); }
+  } catch (e) { /* stats only */ }
 
   if (invalid.length) {
     await Promise.all(invalid.flatMap((t) => [

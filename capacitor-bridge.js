@@ -715,7 +715,7 @@
     // that never gets a token can be told apart (notifications switched off vs. the APNs/FCM token step failing).
     var pushEvent = function (name) {
       if (!deviceId) return;
-      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: name, deviceId: deviceId }) }).catch(function () {});
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: name, deviceId: deviceId, platform: (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform()) || '' }) }).catch(function () {});
     };
     if (P.PushNotifications.addListener) {
       P.PushNotifications.addListener('registrationError', function () { pushEvent('push_reg_error'); });

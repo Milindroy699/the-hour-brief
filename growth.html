@@ -395,6 +395,23 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
       card('Podcast and posts → app', 'Taps on app links people found outside the site.', table(['Came from', 'App taps'], srcRows.filter(function (r) { return /^(podcast|telegram|whatsapp-channel|whatsapp|whatsapp-forward|whatsapp-status|linkedin|linkedin-page|linkedin-carousel|instagram|instagram-bio|youtube|youtube-shorts|qr|share-page|shared-link)$/.test(r[0]) && r[3]; }).map(function (r) { return [r[0], r[3]]; }), 1)),
       card('Podcast apps and channels opened from the site', 'Taps on the Spotify, Apple Podcasts…, WhatsApp and Telegram links.', table(['Link', 'Taps'], podRows, 1)),
     ]));
+    // Push notifications by platform (api/track.js?action=push; counted from 2026-12-03): sent to Firebase, accepted for delivery,
+    // refused, and tapped open. "Accepted" is as far as Firebase reports; a phone that is off or has notifications off still counts.
+    var pushBox = h('div', {}, [h('p', { class: 'note', text: 'Loading…' })]);
+    main.appendChild(card('Push notifications', 'Per day, by platform: sent → accepted by Apple/Google → tapped open. Counted from 3 Dec 2026; opens by platform from the app builds that report it.', pushBox));
+    fetch('/api/track?action=push&days=14&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (P) {
+      pushBox.innerHTML = '';
+      if (!P) { pushBox.appendChild(h('p', { class: 'note', text: 'Could not load the push numbers.' })); return; }
+      var pct = function (a, b) { return b ? Math.round(a / b * 100) + '%' : '–'; };
+      pushBox.appendChild(h('p', { class: 'note', text: 'Devices that can get pushes now: iPhone ' + P.devices.ios + ' · Android ' + P.devices.android }));
+      pushBox.appendChild(table(['Day', 'iPhone sent', 'accepted', 'failed', 'opened', 'Android sent', 'accepted', 'failed', 'opened', 'All opens'],
+        P.days.map(function (d) { return [d.date.slice(5), d.sent_ios || 0, (d.ok_ios || 0) + ' (' + pct(d.ok_ios || 0, d.sent_ios || 0) + ')', d.fail_ios || 0, d.open_ios || 0,
+          d.sent_android || 0, (d.ok_android || 0) + ' (' + pct(d.ok_android || 0, d.sent_android || 0) + ')', d.fail_android || 0, d.open_android || 0, d.opensAll || 0]; }), 1));
+      var errs = {};
+      P.days.forEach(function (d) { Object.keys(d).forEach(function (k) { if (/^err_/.test(k)) errs[k.slice(4)] = (errs[k.slice(4)] || 0) + d[k]; }); });
+      var ek = Object.keys(errs);
+      if (ek.length) pushBox.appendChild(table(['Why pushes failed (14 days)', 'Count'], ek.map(function (k) { return [k.replace('_', ' · '), errs[k]]; }).sort(function (a, b) { return b[1] - a[1]; }), 1));
+    }).catch(function () { pushBox.innerHTML = ''; pushBox.appendChild(h('p', { class: 'note', text: 'Could not load the push numbers.' })); });
     document.getElementById('sub').textContent = 'Last ' + D.length + ' days · updated ' + new Date(r.generated).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
   }
 
