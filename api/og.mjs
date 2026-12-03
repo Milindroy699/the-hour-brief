@@ -181,14 +181,55 @@ function loadFonts() {
   return fontCache;
 }
 
+
+// Push notification picture (owner, 2026-12-03: "users can't recall the brand"): 1200x600 (2:1, what Android's big-picture
+// style shows and iOS's notification extension crops least). The brand on the left, always: logo, wordmark, the section and
+// the headline in the house serif; on the right the story's own picture (story-art on R2) when there is one, else the
+// brand glow. ?t= headline, ?k= small label (section or kind), ?pic= an https://pub-…r2.dev picture.
+const PW = 1200, PH = 600;
+const R2_HOST = 'pub-1dafea4a948540db8413a044895e083c.r2.dev';
+async function pushPic(q) {
+  const u = q.get('pic');
+  if (!u) return null;
+  try {
+    const url = new URL(u);
+    if (url.protocol !== 'https:' || url.host !== R2_HOST) return null;
+    const r = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return null;
+    return `data:${r.headers.get('content-type') || 'image/jpeg'};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`;
+  } catch (e) { return null; }
+}
+function pushCard(q, pic) {
+  const headline = clip(q.get('t'), 110) || 'Today’s brief is ready';
+  const size = headline.length <= 50 ? 58 : headline.length <= 80 ? 50 : 44;
+  const label = clip(q.get('k'), 28).toUpperCase();
+  const textW = pic ? 690 : 1072;
+  return h({ width: '100%', height: '100%', background: C.bg, backgroundImage: 'radial-gradient(circle at 10% 0%, rgba(94,67,243,0.42), rgba(12,13,21,0) 60%)', fontFamily: 'Inter, InterExt', color: C.ink }, [
+    h({ flexDirection: 'column', width: textW, padding: '44px 0 40px 64px', justifyContent: 'space-between' }, [
+      h({ alignItems: 'center', gap: 16 }, [logo(58), wordmark(34)]),
+      h({ flexDirection: 'column' }, [
+        label ? h({ marginBottom: 16 }, pill(label, C.lav, C.lavBg)) : h({}, undefined),
+        h({ fontFamily: SERIF, fontSize: size, fontWeight: 500, lineHeight: 1.1, letterSpacing: -1, paddingRight: 30 }, headline),
+      ]),
+      h({ fontSize: 24, color: C.soft, fontWeight: 400 }, 'Everything that mattered today, in one sitting'),
+    ]),
+    pic ? h({ position: 'relative', width: PW - textW, height: PH }, [
+      { type: 'img', props: { src: pic, width: PW - textW, height: PH, style: { objectFit: 'cover', width: PW - textW, height: PH } } },
+      h({ position: 'absolute', left: 0, top: 0, width: 140, height: PH, backgroundImage: 'linear-gradient(to right, #0c0d15, rgba(12,13,21,0))' }, undefined),
+    ]) : h({}, undefined),
+    h({ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 10, background: C.bar }, undefined),
+  ]);
+}
+
 export { brandCard, loadFonts };
 
 export default async function handler(req, res) {
   try {
     const q = new URL(req.url, 'http://localhost').searchParams;
     const type = q.get('type');
-    const card = type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
-    const [w, ht] = type === 'status' ? [SW, SH] : [W, H];
+    const pic = type === 'push' ? await pushPic(q) : null;
+    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
+    const [w, ht] = type === 'status' ? [SW, SH] : type === 'push' ? [PW, PH] : [W, H];
     const svg = await satori(card, { width: w, height: ht, fonts: loadFonts() });
     const png = new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().asPng();
     res.setHeader('Content-Type', 'image/png');

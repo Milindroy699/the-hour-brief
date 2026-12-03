@@ -51,17 +51,35 @@ async function lapsedTokens(days) {
   return all.filter((t) => !recentSet.has(t));
 }
 
-async function sendToTokens(tokens, { title, body, url }) {
+// Brand on every push (owner, 2026-12-03: "users can't recall the brand"): the hourglass before the title, and a picture
+// (api/og type=push: logo, wordmark, the headline in the house serif, and the story's own picture when the push opens a
+// story, /s/<date>/<id>). Android shows it at once; iPhone from the app build with the notification extension
+// (mutable-content asks iOS to hand the push to it).
+const SITE = 'https://the-hour-brief.vercel.app';
+const R2 = 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev';
+const LANE_LABEL = { ai: 'AI & Tech', biz: 'Business', mkt: 'Markets' };
+function brandTitle(t) { t = String(t || 'The Hour Brief').trim(); return /^[\u231b\u23f3]/.test(t) ? t : `\u23f3 ${t}`; }
+function pushImage({ title, url, label }) {
+  const q = new URLSearchParams({ type: 'push', t: String(title || '').replace(/^[\u231b\u23f3]\s*/, '') });
+  const m = /\/s\/(\d{4}-\d{2}-\d{2})\/([a-z]{1,8})-(\d{1,3})/.exec(String(url || ''));
+  if (m) { q.set('pic', `${R2}/social/art/${m[1]}/${m[2]}-${m[3]}.jpg`); if (LANE_LABEL[m[2]]) q.set('k', LANE_LABEL[m[2]]); }
+  if (label) q.set('k', label);
+  return `${SITE}/api/og?${q.toString()}`;
+}
+async function sendToTokens(tokens, { title, body, url, image, label }) {
   firebaseApp();
+  const img = image === false ? null : image || pushImage({ title, url, label });
+  title = brandTitle(title);
   const message = {
-    notification: { title, body },
+    notification: { title, body, ...(img ? { image: img } : {}) },
     // apns-priority 10 + interruption-level time-sensitive: without these, iOS can silently defer
     // delivery into Scheduled Summary (bundled, non-immediate) instead of showing the push right away.
     apns: {
       headers: { 'apns-priority': '10', 'apns-push-type': 'alert' },
-      payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } },
+      payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive', ...(img ? { 'mutable-content': 1 } : {}) } },
+      ...(img ? { fcm_options: { image: img } } : {}),
     },
-    android: { priority: 'high', notification: { sound: 'default' } },
+    android: { priority: 'high', notification: { sound: 'default', ...(img ? { image: img } : {}) } },
   };
   if (url) message.data = { url };
 
@@ -188,4 +206,4 @@ async function checkPushHealth() {
   return out;
 }
 
-module.exports = { kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
+module.exports = { pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
