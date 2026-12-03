@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-03",
+  "edition": 107,
+  "lane": "ai",
+  "storyId": "ai-3",
+  "storyTitle": "Decisions on Microsoft’s 60,000-employee buyout offer are due this week",
+  "insight": "Microsoft offered 60,000 people an exit, about 27% of its workforce, and expects fewer than 5% to take it.",
+  "linkedin": "Microsoft offered 60,000 people an exit, expecting almost no takers.\n\nThe voluntary exit offer covers about 27% of its workforce, with decisions due this week and departures effective December 31.\n\nMicrosoft told Fortune it expects uptake below 5%, in line with the 3-5% seen in similar programs.\n\nIf you work in tech, this looks like choice on paper, not a headcount cut.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-03\n\n#Microsoft #AI #FutureOfWork",
+  "status": "Microsoft offered 60,000 people an exit and expects fewer than 5% to take it. Choice on paper, not a cut. Today's brief 👉 https://the-hour-brief.vercel.app/e/2026-12-03",
+  "push": {
+    "title": "Microsoft offers 60,000 an exit. Few will go.",
+    "body": "About 27% of staff can leave, yet it expects under 5% to. Decisions are due this week."
+  },
+  "page": "Today's edition of The Hour Brief leads with Jensen Huang's Senate Banking Committee hearing, a day after more than 11 hours of closed-door House testimony left lawmakers unsatisfied about Nvidia's China ties.\n\nAI & Tech: Microsoft's 60,000-person buyout decisions are due, OpenAI is testing its always-on Dots agent on the $20 Plus tier, and Anthropic launched Claude Platform on AWS.\n\nBusiness: Tata Sons gave in-principle approval to inject more than ₹10,000 crore into Air India after its loss more than doubled to ₹22,238 crore, and India's top IT firms spent a record $7.5 billion on acquisitions.\n\nMarkets: The Sensex and Nifty fell for a second day on crude and rate worries, while FIIs and DIIs both bought, ahead of tomorrow's RBI decision.\n\n#AI #Business #IndianMarkets",
+  "x": "Microsoft offered 60,000 people an exit and expects almost no takers.\n\nThe offer covers 27% of its staff; it expects under 5% to accept.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-03\n\n#Tech",
+  "generatedAt": "2026-12-03T01:46:10Z",
+  "xpack": {
+    "thread": [
+      "Nvidia's CEO faces the Senate. Microsoft offered 60,000 people an exit. Air India's loss more than doubled. The RBI decides tomorrow. Here's what mattered 👇",
+      "Jensen Huang testifies at the Senate Banking Committee today. It follows more than 11 hours of closed-door House testimony this week. Lawmakers said they were still unsatisfied about his ties to a Megaspeed executive.",
+      "Microsoft offered about 60,000 people an exit, roughly 27% of its workforce. It expects fewer than 5% to take it. That looks like a choice on paper, not a real headcount cut.",
+      "Air India's FY26 loss more than doubled to ₹22,238 crore. Tata Sons approved putting in more than ₹10,000 crore. Singapore Airlines hasn't yet committed to its share.",
+      "India's top IT firms spent a record $7.5 billion on acquisitions in 12 months. Growth at home is slowing. So they are buying the AI skills they can't build fast enough.",
+      "The Sensex and Nifty fell for a second day. Yet foreign and domestic institutions both bought, about ₹3,556 crore combined. The selling looks like nerves, not a flight of money.",
+      "The RBI decides tomorrow, and 90% of economists expect a 25bps hike to 5.75%. Today was about institutions bracing for what they can't see yet.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-03"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Air India lost ₹22,238 crore last year, more than double the year before.\n\nTata Sons will still put in more than ₹10,000 crore, while Singapore Airlines hasn't committed its share.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-03/biz-1"
+      },
+      {
+        "time": "18:00",
+        "text": "Almost every economist expects the RBI to hike rates tomorrow.\n\nA Reuters poll puts it at 25bps to 5.75%, after October inflation hit 6.09%, above the 6% ceiling.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-03/mkt-3"
+      }
+    ],
+    "poll": {
+      "question": "What repo rate do economists expect the RBI to set after tomorrow's decision?",
+      "options": [
+        "5.75%",
+        "5.00%",
+        "5.50%",
+        "5.25%"
+      ],
+      "answer": "The answer: 5.75%. A Reuters poll found more than 90% of economists expect the RBI to raise the repo rate by 25bps.\nhttps://the-hour-brief.vercel.app/s/2026-12-03/mkt-3"
+    },
+    "replies": {
+      "facts": [
+        "Microsoft's buyout offer went to about 60,000 people, roughly 27% of its global workforce.",
+        "Microsoft expects fewer than 5% uptake on its exit offer; similar programs see 3-5%.",
+        "Air India's FY26 consolidated loss was ₹22,238 crore, up from ₹10,859 crore a year earlier.",
+        "Tata Sons owns about 73.8% of Air India and Singapore Airlines about 24.7%.",
+        "India's eight biggest listed IT firms spent about $7.5 billion on acquisitions in 12 months, a record.",
+        "Persistent Systems is buying Germany's Nagarro for roughly €1.1 billion, and Coforge bought Encora for $2.35 billion.",
+        "On December 2 the Nifty fell 223 points to 25,670 while FIIs and DIIs together bought about ₹3,556 crore.",
+        "India's October retail inflation was 6.09%, above the RBI's 6% upper tolerance limit."
+      ],
+      "searches": [
+        "Jensen Huang Senate",
+        "Microsoft buyout",
+        "RBI rate hike",
+        "Air India Tata"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "product-2026-11-30",
+    "category": "product",
+    "title": "Coding is 'solved,' so why is Simon Willison sleeping badly?",
+    "post": "98% of Simon Willison's code is now written by AI. He sleeps worse.\n\nHe says agents now run build-test-tweak loops for hours, so typing code is fading while judgement, security and trade-offs remain.\n\nHis proof: he triangulated a beeping smoke detector to within 40 centimetres using five devices as microphones, and calls his own overwork \"AI mania\".\n\nThis is Willison, 27 years in software, on Lenny's Podcast.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=product-2026-11-30\n\n#AI #Product #Engineering"
+  }
+}
