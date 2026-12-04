@@ -330,7 +330,8 @@
 
   function openSignIn(reason) {
     // someone who never had the welcome (a nudge, or You): the whole of it, ending in sign-up (owner, 2026-11-29)
-    if (!/^done:/.test(get(ONB) || '') && !signedIn()) { onboard(); return; }
+    // (the welcome no longer ends in sign-up, 2026-12-04: sign-in opens straight away; the welcome is marked done)
+    if (!/^done:/.test(get(ONB) || '') && !signedIn()) set(ONB, 'done:' + today());
     use('signin_open');
     var l = openLayer('acc-only');
     var top = mk('div', 'onb-top');
@@ -409,6 +410,7 @@
   function onboard(opts) {
     var signedUp = !!(opts && opts.signedUp), tour = !!(opts && opts.tour);
     if (tour) signedUp = true;                      // the same ending: the last screen's button closes it
+    signedUp = true;                                // and for everyone now: the welcome ends on "Start reading" (2026-12-04)
     use('onb_start');
     preloadWelcome();
     var l = openLayer('');
@@ -564,7 +566,9 @@
     s4.appendChild(mini);
     var host = mk('div');
     s4.appendChild(host);
-    if (!signedUp) slides.push(s4);
+    // no sign-in step in the welcome any more (owner, 2026-12-04: someone skipped the app rather than log in): read
+    // first; the sign-in reminders below ask once there is a streak or a saved story to keep
+    // (s4 is kept for reference but never shown)
 
     slides.forEach(function (s, i) { s.hidden = i !== 0; stage.appendChild(s); dots.appendChild(mk('i')); });
     function finish(how) {
@@ -572,6 +576,7 @@
       use(how);
       closeLayer();
       if (wantReminder && bell) setTimeout(function () { bell.click(); }, 450);
+      else setTimeout(function () { document.dispatchEvent(new CustomEvent('hb:engaged')); }, 20000);   // the notification ask, once they're reading
     }
     var LAST = slides.length - 1, NAME_STEP = slides.indexOf(sN);
     if (tour) { s3.querySelectorAll('.onb-remind').forEach(function (r) { r.remove(); }); }
@@ -592,7 +597,7 @@
     }
     nameIn.addEventListener('input', function () { if (step === NAME_STEP) next.textContent = nameIn.value.trim() ? 'Next' : 'Skip'; });
     next.addEventListener('click', function () { if (signedUp && step === LAST) { if (step === NAME_STEP && nameIn.value.trim()) setName(nameIn.value); finish('onb_done'); return; } show(Math.min(LAST, step + 1)); });
-    skip.addEventListener('click', function () { use('onb_skip'); show(LAST); });
+    skip.addEventListener('click', function () { use('onb_skip'); if (step === NAME_STEP && nameIn.value.trim()) setName(nameIn.value); finish('onb_done'); });
     // swipe between the first three
     var x0 = null;
     stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });

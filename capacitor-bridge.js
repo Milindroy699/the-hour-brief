@@ -725,7 +725,13 @@
       var data = action && action.notification && action.notification.data;
       if (data && data.url) { location.assign(destFor(data.url)); }
     });
-    P.PushNotifications.checkPermissions()
+    // Not at the very first launch (owner, 2026-12-04: people left rather than face sign-in and permission screens before
+    // reading anything). Already allowed: register now. Otherwise ask once they're reading: the second launch, 40 seconds
+    // in, after the welcome, or when they turn on the morning reminder (hb:engaged).
+    var asked = false;
+    var askNow = function () {
+      if (asked) return; asked = true;
+      P.PushNotifications.checkPermissions()
       .then(function (res) {
         if (res.receive === 'prompt' || res.receive === 'prompt-with-rationale') {
           return P.PushNotifications.requestPermissions();
@@ -747,6 +753,16 @@
         }
       })
       .catch(function () {});
+    };
+    var launches = 0;
+    try { launches = Number(localStorage.getItem('hb-launches') || 0) + 1; localStorage.setItem('hb-launches', String(launches)); } catch (e) { launches = 2; }
+    P.PushNotifications.checkPermissions().then(function (res) {
+      if (res.receive === 'granted' || res.receive === 'denied' || launches >= 2) askNow();
+      else {
+        document.addEventListener('hb:engaged', askNow);
+        setTimeout(askNow, 40000);
+      }
+    }).catch(function () { askNow(); });
   }
 
   // ---- Android hardware back button ----

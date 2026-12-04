@@ -377,7 +377,7 @@
     if (!art) b.scroll.appendChild(kick);
     if (art) {
       b.card.classList.add('dk-has-art');
-      var im = mk('img', 'dk-art'); im.src = art; im.alt = ''; im.decoding = 'async';
+      var im = mk('img', 'dk-art'); im.loading = 'lazy'; im.src = art;   /* lazy: as you swipe, not all 17 at once (2026-12-04) */ im.alt = ''; im.decoding = 'async';
       im.setAttribute('data-art-for', it.getAttribute('data-story-id'));
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
       // every story's picture fades into the card under it (owner, 2026-11-29: "I like the Anthropic style background

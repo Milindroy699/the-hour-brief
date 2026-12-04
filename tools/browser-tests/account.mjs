@@ -118,9 +118,12 @@ await c.shot(`${OUT}/02-inside.png`);
 await tap('.onb-next'); await c.sleep(450);
 check('how it works: three tips', (await J(`document.querySelectorAll('.onb-slide:not([hidden]) .onb-tip').length`)) === 3);
 await c.shot(`${OUT}/03-how.png`);
-await tap('.onb-next'); await c.sleep(450);
-t = await J(`({ phone: !!document.querySelector('.acc-primary'), skip: [...document.querySelectorAll('.acc-link')].some((b) => /anonymous/.test(b.textContent)), google: !!document.querySelector('.acc-google'), foot: document.querySelector('.onb-foot').hidden })`);
-check('sign-in: phone number, "stay anonymous"; no Google/Apple without native sign-in in the build', t.phone && t.skip && !t.google && t.foot, JSON.stringify(t));
+check('the welcome ends on "Start reading", no sign-in step (2026-12-04)', (await J(`document.querySelector('.onb-next').textContent`)) === 'Start reading' && !(await J(`!!document.querySelector('.hb-onb .acc-panel')`)));
+await tap('.onb-next'); await c.sleep(600);
+check('"Start reading" closes the welcome', await waitFor(`!document.querySelector('.hb-onb')`, 3000));
+await c.ev(`HBAccount.openSignIn(); 1`); await c.sleep(500);
+t = await J(`({ phone: !!document.querySelector('.acc-primary'), google: !!document.querySelector('.acc-google') })`);
+check('sign-in, opened later: phone number; no Google/Apple without native sign-in in the build', t.phone && !t.google, JSON.stringify(t));
 await c.shot(`${OUT}/04-signin.png`);
 
 // ---------- 2. create an account ----------
@@ -139,8 +142,7 @@ check('two different PINs are caught', /match/.test(await text()));
 await c.ev(`document.querySelectorAll('.acc-pin')[1].value = '4821'; 1`); await tap('.acc-panel .acc-primary');
 check('"You\'re signed in"', await waitFor(`/signed in/.test((document.querySelector('.acc-done') || {}).textContent || '')`, 5000), await text());
 await c.shot(`${OUT}/05-done.png`);
-await waitFor(`!document.querySelector('.hb-onb')`, 6000);
-await c.sleep(700);
+await c.sleep(1500);
 check('Home greets them by name', /, Milind\./.test(await J(`(document.querySelector('.hm-greet') || {}).textContent || ''`)), await J(`(document.querySelector('.hm-greet') || {}).textContent`));
 t = await J(`({ acct: JSON.parse(localStorage.getItem('hb-acct-v1') || 'null'), onb: localStorage.getItem('hb-onb-v1') })`);
 check('signed in on this phone, the welcome done', !!(t.acct && t.acct.token && t.acct.account.phone === '•• 10') && /^done:/.test(t.onb), JSON.stringify(t));
@@ -197,10 +199,8 @@ await c.ev(`document.querySelector('.onb-x') && document.querySelector('.onb-x')
 await fresh();
 await waitFor(`!!document.querySelector('.hb-onb')`, 4000);
 await tap('.onb-skip'); await c.sleep(400);
-check('Skip goes straight to sign-in', await J(`!!document.querySelector('.onb-acc:not([hidden])')`));
-await c.ev(`[...document.querySelectorAll('.acc-link')].find((b) => /anonymous/.test(b.textContent)).click(); 1`);
 await waitFor(`!document.querySelector('.hb-onb')`, 3000);
-check('"Stay anonymous" closes it for good', await J(`/^done:/.test(localStorage.getItem('hb-onb-v1')) && !localStorage.getItem('hb-acct-v1')`));
+check('Skip closes the welcome and goes straight to reading, no sign-in (2026-12-04)', await J(`/^done:/.test(localStorage.getItem('hb-onb-v1')) && !localStorage.getItem('hb-acct-v1') && !document.querySelector('.hb-onb')`));
 await c.ev(`localStorage.setItem('hb-quiz-v1', JSON.stringify({ r: { '2026-11-20': { s: 3, t: 5 }, '2026-11-21': { s: 4, t: 5 } }, b: {}, bs: 2 })); 1`);
 await c.goto(B + '/', 3500);
 check('no reminder on someone\'s first day', await J(`!document.querySelector('.hm-scroll .acc-nudge')`));
