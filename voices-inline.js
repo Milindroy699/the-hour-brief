@@ -10,6 +10,21 @@
   // While Voices shows, the page behind it must not move: scrolling past the end of Voices was carrying on into the
   // 15,000px edition page underneath ("I can scroll the Voices section infinitely", owner 2026-12-03).
   try { var st = document.createElement('style'); st.textContent = 'html.hb-vin-open,html.hb-vin-open body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}#hb-vin{touch-action:auto}'; document.head.appendChild(st); } catch (e) { /* unlocked */ }
+  // Android's web view still let a hard scroll at the end of Voices run on into the page behind despite overflow:hidden
+  // (owner, 2026-12-05): the page behind is now pinned in place (position:fixed at its own offset) while Voices shows,
+  // and put back exactly where it was when Voices closes.
+  var pinnedAt = 0;
+  function pin(on) {
+    var b = document.body;
+    if (!b) return;
+    if (on) {
+      pinnedAt = window.scrollY || 0;
+      b.style.position = 'fixed'; b.style.top = (-pinnedAt) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
+    } else {
+      b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
+      window.scrollTo(0, pinnedAt);
+    }
+  }
   function make() {
     if (frame) return frame;
     frame = document.createElement('iframe');
@@ -26,6 +41,7 @@
     shown = true;
     frame.style.visibility = 'visible';
     document.documentElement.classList.add('hb-vin-open');
+    pin(true);
     lightTab();
     try { history.pushState({ hbVin: 1 }, ''); } catch (e) { /* back just leaves */ }
     try { frame.contentWindow.postMessage({ hbVinShown: 1 }, location.origin); } catch (e) { /* not ready */ }
@@ -35,6 +51,7 @@
     shown = false;
     frame.style.visibility = 'hidden';
     document.documentElement.classList.remove('hb-vin-open');
+    pin(false);
     // no history.back() here: it ran after the next screen had added its own history entry and closed that instead
     if (!viaPop && history.state && history.state.hbVin) { try { history.replaceState(null, ''); } catch (e) { /* fine */ } }
   }
