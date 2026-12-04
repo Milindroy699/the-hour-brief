@@ -2105,7 +2105,11 @@
     // so nothing anchored to it moves (tabsMini below).
     var set = function () {
       if (tabsMoving) return;
-      var h = window.innerHeight - bar.getBoundingClientRect().top; if (h > 0) document.documentElement.style.setProperty('--hb-tab-h', Math.ceil(h) + 'px');
+      // a hidden bar (Voices inside the app hides its own; the app's bar stays on top) measures as the whole screen and
+      // left ~a screen of empty space under Voices (owner's Nova, 2026-12-05): then the real bar's height, 0 here
+      var r = bar.getBoundingClientRect();
+      if (EMBED || !r.height) { document.documentElement.style.setProperty('--hb-tab-h', '0px'); return; }
+      var h = window.innerHeight - r.top; if (h > 0) document.documentElement.style.setProperty('--hb-tab-h', Math.ceil(h) + 'px');
     };
     tabsMini(set);
     // The phone bar floats (2026-11-22): when iOS reports the home-indicator space a moment after launch, the bar MOVES up
