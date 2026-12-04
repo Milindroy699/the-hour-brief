@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-04",
+  "edition": 108,
+  "lane": "biz",
+  "storyId": "biz-5",
+  "storyTitle": "Blinkit becomes the first major quick-commerce platform to turn profitable per order; Zepto and Instamart still aren’t",
+  "insight": "Blinkit now earns money on every order. Zepto still loses ₹78.75 on each one, and it is the one heading for an IPO.",
+  "linkedin": "Quick commerce's first profitable platform isn't the one going public.\n\nBlinkit posted positive adjusted EBITDA per order in Q4 FY26, on 916.6 million orders for the year, per Eternal's own disclosures.\n\nZepto still lost ₹78.75 per order in FY26, and analysts estimate Swiggy's Instamart loses about ₹85.\n\nIf you back or work for a quick-commerce name, unit economics now decide who wins.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-04\n\n#QuickCommerce #Startups #India",
+  "status": "Blinkit is now profitable per order. Zepto still loses ₹78.75 on each one, and it's the one heading for an IPO. Today's brief 👉 https://the-hour-brief.vercel.app/e/2026-12-04",
+  "push": {
+    "title": "Blinkit profits per order. Zepto doesn't.",
+    "body": "Zepto lost ₹78.75 per order in FY26 and Instamart about ₹85, while Blinkit turned positive."
+  },
+  "page": "Today's edition of The Hour Brief leads with Jensen Huang's three hours before the Senate Banking Committee, where he conceded Nvidia chips may have reached China through supply-chain gaps and the committee voted to subpoena Commerce Secretary Howard Lutnick.\n\nAI & Tech: Anthropic's research dented confidence in post-quantum encryption standards, Baseten raised $3 billion at a $30 billion valuation, and New Mexico became the third state to sue xAI over Grok.\n\nBusiness: Blinkit became the first major quick-commerce platform profitable per order, Flipkart CEO Kalyan Krishnamurthy leaves today, and Tata Sons' listing push moves on under a court's watch.\n\nMarkets: The Sensex and Nifty fell for a third session ahead of the RBI's decision at 10am, with a 25-point hike to 5.75% expected.\n\n#AI #Business #IndianMarkets",
+  "x": "Quick commerce's first profit isn't at the company going public.\n\nBlinkit is positive per order; Zepto lost ₹78.75 on each one in FY26.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-04\n\n#Startups",
+  "generatedAt": "2026-12-04T01:46:10Z",
+  "xpack": {
+    "thread": [
+      "Nvidia's CEO told the Senate his chips may have reached China. RBI decides on rates this morning. Blinkit turned profitable per order. Here's what mattered 👇",
+      "Jensen Huang testified for about three hours. He said chips could reach China through lower tiers of the supply chain. The committee then voted to subpoena Commerce Secretary Howard Lutnick.",
+      "Anthropic published research on a quantum algorithm that beats known attacks on ML-KEM and ML-DSA. It does not break them today. But eight big tech firms then backed NSA guidance to move faster.",
+      "Baseten raised $3 billion at a $30 billion valuation. In June it was $13 billion. Investors seem to think running models cheaply is a bigger prize than building them.",
+      "Blinkit is the first major quick-commerce platform that makes money per order. Zepto lost ₹78.75 per order in FY26. Analysts say Instamart loses about ₹85. The winner isn't the one filing for an IPO.",
+      "The RBI announces its rate decision at 10am. Most economists expect a 25-point hike to 5.75%. Inflation hit 6.09% in October. The Nifty fell for a third session before the call.",
+      "A day of people being made to explain themselves: Huang under oath, Anthropic doubting its own maths, a central bank facing a hot inflation print.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-04"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Swiggy is down about 54% this year. Eternal is up about 31%.\n\nAccel sold roughly 70 lakh Swiggy shares on Dec 3 and the stock fell as much as 6.6%.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-04/biz-4"
+      },
+      {
+        "time": "18:00",
+        "text": "Three US states have now sued xAI over Grok-made child abuse images in two weeks.\n\nNew Mexico filed on Dec 1. Virginia and Oregon filed on Nov 23.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-04/ai-5"
+      }
+    ],
+    "poll": {
+      "question": "Baseten just raised $3 billion. What valuation did it reach?",
+      "options": [
+        "$13 billion",
+        "$30 billion",
+        "$17.5 billion",
+        "$5 billion"
+      ],
+      "answer": "The answer: $30 billion. Baseten closed a $3 billion Series G at that valuation, more than double its June round.\nhttps://the-hour-brief.vercel.app/s/2026-12-04/ai-3"
+    },
+    "replies": {
+      "facts": [
+        "Blinkit handled 916.6 million orders in FY26 and is the first big quick-commerce player profitable per order.",
+        "Zepto's loss per order narrowed to ₹78.75 in FY26 from ₹136.15 the year before.",
+        "Baseten's valuation went from $13 billion in June to $30 billion now.",
+        "Jensen Huang testified for about three hours at the Senate Banking Committee on Thursday.",
+        "India's October retail inflation was 6.09%, above the RBI's 6% upper band.",
+        "Indian startups raised about $857 million in November, up 26%. Bengaluru took $477 million of it.",
+        "Amazon's Ergo is a 1.1-trillion-parameter open-weight model, released at AWS re:Invent.",
+        "Soket AI's $27 million seed is mostly government compute credits: about $21 million from IndiaAI Mission."
+      ],
+      "searches": [
+        "Nifty RBI",
+        "Blinkit Zepto",
+        "Nvidia Senate",
+        "Baseten"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "finance-2026-11-30",
+    "category": "finance",
+    "title": "The index is up and your small-cap portfolio is down. Here is the money trail",
+    "post": "The Nifty is rising, yet small caps are down. The money just hasn't reached them.\n\nOver three months Kotak Bank is up about 20%, the Nifty about 7%, and the micro-cap index is down 5 to 6%.\n\nA fund manager on SOIC compares liquidity to glacier meltwater, reaching big caps first, with about ₹1.17 lakh crore of November foreign buying stopping there.\n\nVineet Nanda of Sift Capital adds that most DIY investors are under-invested and over-diversified.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=finance-2026-11-30\n\n#IndianMarkets #SmallCaps #Investing"
+  }
+}
