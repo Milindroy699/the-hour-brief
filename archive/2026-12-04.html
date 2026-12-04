@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- First thing on the page: its background, so the moment between two pages in the app never shows the app's dark frame (a black flash on iPhone switching to and from Voices, owner 2026-11-21). -->
+<script>
+// The phone themes (app and phone website): Dawn by day, Midnight from 8 PM to 6 AM; Newsprint and Markets once a streak
+// badge unlocks them (chosen in You). Set before anything paints. mobile.js applySkin() keeps the same rules and re-checks.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (window.HB_NO_HOME || (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches))) return;
+    var s = localStorage.getItem('hb-skin-v1') || 'auto', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
+    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
+    document.documentElement.setAttribute('data-skin', s);
+    document.documentElement.setAttribute('data-theme', s === 'midnight' || s === 'markets' ? 'dark' : 'light');
+  } catch (e) { /* the phone's own light/dark setting applies */ }
+})();
+</script>
+<style>html{background:#faf9fd}@media (prefers-color-scheme:dark){html{background:#121316}}html[data-skin=dawn]{background:#faf7f4}html[data-skin=midnight]{background:#0e0c20}html[data-skin=newsprint]{background:#f3ede1}html[data-skin=markets]{background:#0b1c17}</style>
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual";</script>
+<script>
+// Arriving on a particular screen (Audio or Challenge from another page's tab bar, or Cards, the saved reading view):
+// keep the page hidden, all but the tab bar, until mobile.js has that screen up. Otherwise the list painted first, then
+// the cards, then Audio or Challenge on top: a visible jitter coming back from Voices (owner, 2026-11-18). mobile.js
+// lifts it (bootDone); the timer is only a safety net.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches)) return;
+    var q = location.search, cards = true;
+    try { cards = sessionStorage.getItem('hb-view-v1') !== 'list'; } catch (e) {}
+    // Home (2026-11-25): a plain open of today's edition lands on Home, whatever the reading view; ?brief=1 is the Brief tab.
+    var home = !location.hash && !/[?&]((quiz|brief)=1|join=|beat=)/.test(q);
+    var screen = /[?&](audio|quiz)=1(&|$)/.test(q) || home || (cards && !location.hash && !/[?&](join|beat)=/.test(q));
+    if (!screen) return;
+    var h = document.documentElement;
+    h.classList.add('hb-boot');
+    setTimeout(function () { h.classList.remove('hb-boot'); }, 4000);
+    // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
+    // showLeaving), turning in step with it.
+    h.style.setProperty('--hb-spin-delay', '0ms');
+    // After a tab trip the loader carries on from the same point of its turn (its clock starts at the tap), and mobile.js
+    // keeps it up for at least one turn from then (data-hb-loader-at).
+    try { var at = +sessionStorage.getItem('hb-loader-at'); sessionStorage.removeItem('hb-loader-at'); if (at && Date.now() - at < 10000) { h.classList.add('hb-from-loader'); h.setAttribute('data-hb-loader-at', String(at)); h.style.setProperty('--hb-spin-delay', -(Date.now() - at) + 'ms'); } } catch (e) {}
+    // Start fetching what that screen needs now, not after the page has loaded: the hidden moment is that much shorter.
+    var pre = function (src) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.appendChild(l); };
+    pre('/cards.js');
+    if (home) pre('/home.js');
+    if (/[?&]audio=1(&|$)/.test(q)) pre('/listen.js');
+  } catch (e) {}
+})();
+</script>
+<script>
+// The tab bar from the very first frame (owner, 2026-11-19): mobile.js builds the real one a beat after the page first
+// paints, so arriving here from another tab the bar vanished and came back under the loader. This draws the same markup
+// as soon as <body> exists; mobile.js swaps in the real one (same look) in a single step. Phones and the apps only.
+(function () {
+  try {
+    if (!(window.matchMedia && matchMedia('(max-width: 640px)').matches) || !window.MutationObserver) return;
+    var q = location.search, lit = /[?&]quiz=1(&|$)/.test(q) ? 'quiz' : (/[?&](brief=1|join=|beat=)/.test(q) || location.hash) ? 'today' : 'home';
+    var tabs = [['home','Home','/','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>'], ['today','Brief','/?brief=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12.5v13H6.5a2.5 2.5 0 0 1-2.5-2.5V5.5z"/><path d="M16.5 9H20v7a2.5 2.5 0 0 1-2.5 2.5"/><path d="M7.5 9h6M7.5 12h6M7.5 15h3.5"/></svg>'], ['leaders','Voices','/leaders.html','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-3.5 3v-3h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M16.5 8.5h3a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-1v2.5L15 18h-3.5a2 2 0 0 1-1.9-1.4"/></svg>'], ['quiz','Challenge','/?quiz=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>']];
+    var mo = new MutationObserver(function () {
+      if (!document.body) return;
+      mo.disconnect();
+      var nav = document.createElement('nav');
+      nav.className = 'tab-bar';
+      nav.setAttribute('data-early', '');
+      nav.setAttribute('aria-hidden', 'true');
+      nav.innerHTML = '<div class="tab-row">' + tabs.map(function (t) {
+        return '<a class="tab" data-tab="' + t[0] + '" href="' + t[2] + '"' + (t[0] === lit ? ' aria-current="page"' : '') +
+          '><span class="tab-ic">' + t[3] + '</span><span class="tab-lb">' + t[1] + '</span></a>';
+      }).join('') + '</div>';
+      document.body.appendChild(nav);
+    });
+    mo.observe(document.documentElement, { childList: true });
+  } catch (e) { /* mobile.js draws it */ }
+})();
+</script>
+<!-- The root paints the app's background while the body is hidden; without it the app's dark native background showed
+     through and switching screens flashed black (owner, 2026-11-18). -->
+<style>html.hb-boot { background-color: var(--bg, #faf9fd); } html.hb-boot:not(.hb-reveal) body { visibility: hidden; } html.hb-boot .tab-bar { visibility: visible; }</style>
+<!-- iPhone Safari's own "Open in the App Store" banner for website visitors (other browsers get mobile.js's bar) -->
+<script>/* Safari's app banner: "Open" takes an app user to this exact page in the app (app-argument), not just the app's home */document.write('<meta name="apple-itunes-app" content="app-id=6817195056, app-argument=' + location.href.replace(/["<>]/g, encodeURIComponent) + '">');</script>
+<noscript><meta name="apple-itunes-app" content="app-id=6817195056"></noscript>
+<title>The Hour Brief</title>
+<meta name="description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:title" content="The Hour Brief">
+<meta property="og:description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://the-hour-brief.vercel.app/og-image.png">
+<meta name="twitter:image" content="https://the-hour-brief.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="The Hour Brief" href="../feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f2f3ee;
+    --paper: #ffffff;
+    --paper-2: #e7e9e1;
+    --ink: #17191c;
+    --ink-soft: #52585a;
+    --ink-faint: #838a8a;
+    --line: #d7dad2;
+    --brand: #5b3e96;
+    --brand-soft: #efe9f7;
+    --tag-ai: #206b5a;
+    --tag-ai-soft: #e0ede9;
+    --tag-biz: #a3721f;
+    --tag-biz-soft: #f3e9d5;
+    --tag-mkt: #2c5490;
+    --tag-mkt-soft: #e2e9f2;
+    --up: #2f7a52;
+    --down: #b23b3b;
+    --shadow: 0 1px 2px rgba(23,25,28,0.06), 0 10px 28px rgba(23,25,28,0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131417;
+      --paper: #1b1d21;
+      --paper-2: #24262b;
+      --ink: #edeeec;
+      --ink-soft: #a9adaf;
+      --ink-faint: #757a7c;
+      --line: #2c2f34;
+      --brand: #a487d9;
+      --brand-soft: #241f34;
+      --tag-ai: #4fb59e;
+      --tag-ai-soft: #16241f;
+      --tag-biz: #d9a94e;
+      --tag-biz-soft: #2b2417;
+      --tag-mkt: #7ea2d6;
+      --tag-mkt-soft: #1b2532;
+      --up: #4fb579;
+      --down: #d9645f;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #131417;
+    --paper: #1b1d21;
+    --paper-2: #24262b;
+    --ink: #edeeec;
+    --ink-soft: #a9adaf;
+    --ink-faint: #757a7c;
+    --line: #2c2f34;
+    --brand: #a487d9;
+    --brand-soft: #241f34;
+    --tag-ai: #4fb59e;
+    --tag-ai-soft: #16241f;
+    --tag-biz: #d9a94e;
+    --tag-biz-soft: #2b2417;
+    --tag-mkt: #7ea2d6;
+    --tag-mkt-soft: #1b2532;
+    --up: #4fb579;
+    --down: #d9645f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Masthead band ---- */
+  .masthead-band {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 30px 24px 26px;
+  }
+  .masthead-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    font-family: -apple-system, "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 2.1rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .wordmark span { color: var(--brand); }
+  .tagline {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--bg) 70%, transparent);
+    max-width: 42ch;
+  }
+  .edition {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--bg) 65%, transparent);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+    align-items: start;
+  }
+  .main-col { min-width: 0; }
+  .side-col { position: sticky; top: 72px; }
+  .page:not(:has(> .side-col)) { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; max-width: 720px; }
+    .side-col { position: static; }
+  }
+
+  /* ---- Pause band ---- */
+  .pause-band {
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .pause-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 22px 24px;
+  }
+  .pause-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  .pause-text {
+    margin: 0;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 62ch;
+    text-wrap: balance;
+  }
+  .pause-word {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .pause-attr {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-style: normal;
+    color: var(--ink-faint);
+  }
+  .pause-attr a { color: var(--ink-soft); }
+
+  /* ---- About strip ---- */
+  .about {
+    padding: 22px 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .about p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 66ch;
+  }
+  .about strong { color: var(--ink); }
+  .about .free-line {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---- Subscribe box ---- */
+  .subscribe-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 20px 0 0;
+    box-shadow: var(--shadow);
+  }
+  .subscribe-box .sub-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--tag-mkt);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .subscribe-box p {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .subscribe-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .subscribe-form input[type="email"] {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .subscribe-form input[type="email"]:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .subscribe-form button {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .subscribe-form button:hover { opacity: 0.9; }
+  .subscribe-note {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+  .subscribe-status {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    min-height: 1.1em;
+  }
+  .subscribe-status.ok { color: var(--up); }
+  .subscribe-status.err { color: var(--down); }
+
+  .nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 14px 0;
+  }
+  .nav a {
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--paper);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav a:hover, .nav a:focus-visible { color: var(--ink); border-color: var(--ink-soft); }
+  .nav a.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .nav a:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+  /* ---- Section ---- */
+  section.lane { margin-bottom: 48px; scroll-margin-top: 20px; }
+
+  .lane-head { margin-bottom: 20px; }
+  .lane-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .ai .lane-tag { background: var(--tag-ai-soft); color: var(--tag-ai); }
+  .biz .lane-tag { background: var(--tag-biz-soft); color: var(--tag-biz); }
+  .mkt .lane-tag { background: var(--tag-mkt-soft); color: var(--tag-mkt); }
+
+  .lane-head h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .ai .lane-head h2 { border-left: 4px solid var(--tag-ai); padding-left: 13px; }
+  .biz .lane-head h2 { border-left: 4px solid var(--tag-biz); padding-left: 13px; }
+  .mkt .lane-head h2 { border-left: 4px solid var(--tag-mkt); padding-left: 13px; }
+
+  /* ---- Items ---- */
+  .item {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item:first-of-type { border-top: none; padding-top: 0; }
+  .item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; justify-self: center; }
+  .ai .item .dot { background: var(--tag-ai); }
+  .biz .item .dot { background: var(--tag-biz); }
+  .mkt .item .dot { background: var(--tag-mkt); }
+
+  .item h3 { font-size: 1.03rem; font-weight: 650; margin: 0 0 4px; line-height: 1.35; }
+  .item p { margin: 0; font-size: 0.94rem; line-height: 1.6; color: var(--ink-soft); max-width: 66ch; }
+  .item .src { display: inline-block; margin-top: 8px; font-size: 0.76rem; color: var(--ink-faint); letter-spacing: 0.02em; }
+  .item .src a { color: inherit; text-decoration-color: var(--line); }
+
+  /* ---- Takeaway ---- */
+  .item .takeaway {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .lane-head .lane-takeaway {
+    margin: 14px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .item .takeaway-label,
+  .lane-takeaway .takeaway-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--brand);
+    margin-right: 6px;
+  }
+
+  /* ---- Comments ---- */
+  .comments-section {
+    margin: 48px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .comments-section h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.3rem;
+    margin: 0 0 6px;
+  }
+  .comments-section .comments-sub {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    margin: 0 0 18px;
+  }
+  .comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .comment-form input, .comment-form textarea {
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .comment-form textarea { min-height: 70px; }
+  .comment-form input:focus-visible, .comment-form textarea:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .comment-form button {
+    align-self: flex-start;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .comment-form button:hover { opacity: 0.9; }
+  .comment-form button:disabled { opacity: 0.6; cursor: default; }
+  .comment-status { font-size: 0.82rem; color: var(--ink-faint); min-height: 1.2em; }
+  .comments-list { display: flex; flex-direction: column; gap: 0; }
+  .comment-item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .comment-item:first-child { border-top: none; padding-top: 0; }
+  .comment-alias { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .comment-time { font-size: 0.74rem; color: var(--ink-faint); margin-left: 8px; }
+  .comment-text { margin: 4px 0 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; white-space: pre-wrap; }
+  .comments-empty { font-size: 0.88rem; color: var(--ink-faint); font-style: italic; }
+
+  /* ---- Vote row ---- */
+  .vote-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .vote-btn:hover { border-color: var(--ink-soft); color: var(--ink-soft); }
+  .vote-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .vote-btn.voted-like { border-color: var(--up); color: var(--up); background: color-mix(in srgb, var(--up) 12%, var(--paper)); }
+  .vote-btn.voted-dislike { border-color: var(--down); color: var(--down); background: color-mix(in srgb, var(--down) 12%, var(--paper)); }
+  .vote-btn:disabled { cursor: default; opacity: 0.85; }
+  .vote-count { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Locked / subscriber reader's note ---- */
+  .locked {
+    border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+    background: var(--brand-soft);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 4px;
+  }
+  .locked .locked-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 10px;
+  }
+  .locked ul { margin: 0; padding-left: 18px; }
+  .locked li { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 6px; }
+  .locked li:last-child { margin-bottom: 0; }
+  .locked a { color: var(--ink); font-weight: 600; }
+  .locked .paid-tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+    border-radius: 4px;
+    padding: 1px 6px;
+    vertical-align: middle;
+  }
+  .locked .note { margin-top: 10px; font-size: 0.82rem; color: var(--ink-faint); }
+
+  /* ---- Ticker ---- */
+  .ticker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .ticker .cell { background: var(--paper); padding: 12px 14px; }
+  .ticker .idx { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 4px; }
+  .ticker .val { font-size: 1.15rem; font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .ticker .chg { font-size: 0.8rem; margin-left: 6px; }
+  .chg.up { color: var(--up); }
+  .chg.down { color: var(--down); }
+
+  .movers { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 26px; }
+  .movers .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 6px; display: block; }
+  .movers .row { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 0; font-size: 0.86rem; display: block; }
+
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .callout strong { color: var(--ink); }
+
+  footer.colophon {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    line-height: 1.75;
+  }
+  footer.colophon a { color: var(--ink-soft); }
+  footer.colophon .disclaimer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+
+  @media (max-width: 480px) {
+    .wordmark { font-size: 1.6rem; }
+    .masthead-inner { align-items: flex-start; }
+    .edition { text-align: left; }
+  }
+</style>
+<link rel="stylesheet" href="/mobile.css" media="(max-width: 640px)">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/capacitor-bridge.js"></script>
+<script defer src="/mobile.js"></script>
+<link rel="stylesheet" href="/quiz.css">
+<script defer src="/quiz.js"></script>
+</head>
+<body>
+
+<div class="masthead-band">
+  <div class="masthead-inner">
+    <div>
+      <h1 class="wordmark">The Hour <span>Brief</span></h1>
+      <p class="tagline">Sixty minutes. Three lanes. Everything that actually mattered today.</p>
+    </div>
+    <div class="edition">Edition 108<br>Fri, 4 Dec 2026</div>
+  </div>
+</div>
+
+<div class="pause-band">
+  <div class="pause-inner">
+    <span class="pause-label">Before the news</span>
+    <p class="pause-text">There&rsquo;s a Japanese idea, <span class="pause-word">hansei</span> &mdash; stopping to critically examine your own mistakes, even after a win, because real improvement starts with admitting what went wrong. It&rsquo;s a fitting lens for a day built on forced self-examination: Jensen Huang conceding under Senate questioning that Nvidia&rsquo;s chips could have reached China through gaps in its own supply chain, Anthropic&rsquo;s own research lowering its confidence in the encryption standards it helped build, and a Tata family boardroom fight that keeps landing back in court because neither side will simply concede.</p>
+  </div>
+</div>
+
+<div class="page" data-edition-date="2026-12-04">
+
+  <div class="main-col">
+
+  <div class="archive-banner" style="background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:0.86rem;color:var(--ink-soft);">🗄️ You are viewing an archived edition from <strong>Dec 4, 2026</strong>. <a href="../" style="color:var(--ink);font-weight:600;">See the latest edition</a></div>
+
+  <div class="about">
+    <p><strong>The Hour Brief</strong> is a daily read built for one sitting: what moved in AI and technology, what's shaping product and business across India and the rest of the world, and what the Indian stock market did and why. Every item links back to its original source — read the take here, click through for the full story.</p>
+    <p class="free-line">Free to read, no account or sign-up needed. A few items point to stories from paid publications — those are marked and link out; everything else on this page is open.</p>
+  </div>
+
+  <nav class="nav" aria-label="Sections">
+    <a href="#ai">AI &amp; Tech</a>
+    <a href="#biz">Product &amp; Business</a>
+    <a href="#mkt">Stock Market</a>
+    <a href="#quiz">Quiz</a>
+    <a href="../" target="_blank" rel="noopener">Past Editions</a>
+    <a href="../podcasts.html" target="_blank" rel="noopener">Podcasts</a>
+    <a href="../leaders.html" target="_blank" rel="noopener">Voices</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <!-- AI & TECH -->
+  <section class="lane ai" id="ai">
+    <div class="lane-head">
+      <span class="lane-tag">AI &amp; Tech</span>
+      <h2>Jensen Huang tells the Senate Nvidia chips may have reached China through supply-chain gaps as the hearing ends with a subpoena for Commerce Secretary Howard Lutnick, even as Anthropic&rsquo;s own research dents confidence in the post-quantum encryption standards eight tech giants just asked the NSA to help everyone move past, AI inference startup Baseten raises $3 billion at a $30 billion valuation, Bernie Sanders declares AI a &ldquo;national emergency&rdquo; on the Senate floor, New Mexico becomes the third state in two weeks to sue xAI over Grok-generated child sexual abuse material, and Amazon releases Ergo, its first homegrown open-weight model</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Today&rsquo;s AI story is institutions and companies being forced to reckon with what they built &mdash; Huang conceding gaps under oath, Anthropic&rsquo;s own research undercutting its preferred cryptography, and Congress and states escalating from words to subpoenas and lawsuits.</p>
+    </div>
+
+    <div class="item" data-story-id="ai-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Jensen Huang tells Senate Nvidia chips may have reached China through supply-chain gaps</h3>
+        <p>Nvidia CEO Jensen Huang testified for roughly three hours before the Senate Banking Committee on Thursday, December 3, at a hearing titled &ldquo;Protecting America&rsquo;s AI Advantage: Oversight of U.S. Export Controls.&rdquo; Huang told lawmakers that advanced chips could have reached China through lower tiers of the supply chain even though Nvidia does not sell directly to diverters, while maintaining he never shared sensitive company information with Alice Huang, an executive he has a relationship with, and did not believe she was a spy. Ranking member Ruben Gallego said Huang had been &ldquo;purposely&hellip; evading a lot of answers,&rdquo; and the committee voted to subpoena Commerce Secretary Howard Lutnick.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A concession under oath, followed by a subpoena of a sitting cabinet secretary, shows Congress isn&rsquo;t satisfied that Nvidia&rsquo;s export-control story holds up.</p>
+        <span class="src"><a href="https://www.npr.org/2026/12/03/nx-s1-6058837/nvidia-jensen-huang-senate-hearing" target="_blank" rel="noopener">NPR &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Anthropic&rsquo;s research dents confidence in post-quantum encryption, prompting a joint industry-NSA statement</h3>
+        <p>Anthropic published research describing a quantum algorithm that outperforms known attacks on ML-KEM and ML-DSA, the NIST-standardized post-quantum encryption schemes, as the underlying problem scales &mdash; a theoretical finding Anthropic said doesn&rsquo;t break the standards today, since no quantum computer capable of running it yet exists, but that lowers its own long-term confidence in the &ldquo;structured lattice&rdquo; math they rely on. Days later, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle issued a joint statement backing NSA guidance to accelerate the shift to post-quantum cryptography, after the agency said AI-assisted research had found issues affecting some current cryptographic systems; a follow-up statement from the NSA, CISA and the White House&rsquo;s cyber office said the findings don&rsquo;t yet pose an &ldquo;immediate and widespread threat.&rdquo;</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Eight direct competitors coordinating a statement with the NSA within days of one of their own weakening the field&rsquo;s confidence in its go-to encryption math shows how fast AI-assisted research can now move policy.</p>
+        <span class="src"><a href="https://www.engadget.com/2334508/tech-giants-advise-shift-to-new-encryption-methods-over-impending-ai-threat/" target="_blank" rel="noopener">Engadget &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-3">
+      <span class="dot"></span>
+      <div>
+        <h3>AI inference startup Baseten raises $3 billion Series G at a $30 billion valuation</h3>
+        <p>Baseten, which sells software and computing capacity for running AI models in production, closed a $3 billion Series G at a $30 billion valuation led by Sands Capital and Altimeter Capital, TechCrunch reported December 3 &mdash; more than doubling the $13 billion valuation it set in June&rsquo;s $1.5 billion Series F. Rival inference provider Fireworks AI raised $1.5 billion at a $17.5 billion valuation in July.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A valuation that&rsquo;s more than doubled in six months shows investors still see the inference layer &mdash; running models cheaply at scale &mdash; as a bigger prize than building new frontier models themselves.</p>
+        <span class="src"><a href="https://techcrunch.com/2026/12/03/inference-startup-baseten-raises-3b-at-30b-valuation" target="_blank" rel="noopener">TechCrunch &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Bernie Sanders declares AI a &ldquo;national emergency&rdquo; on the Senate floor</h3>
+        <p>Sen. Bernie Sanders, I-Vt., used a Wednesday, December 2, Senate floor speech to call artificial intelligence a &ldquo;national emergency,&rdquo; citing recent disruptions to air travel, banking and email alongside AI-assisted cyberattacks and warning of &ldquo;the beginning of catastrophic breakdowns&rdquo; in critical infrastructure. He renewed his call for a pause on advanced AI development and a ban on superintelligent systems, and said he plans to revive stalled legislation when the new Congress convenes in January.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Tying the &ldquo;emergency&rdquo; label to this week&rsquo;s own AI-driven encryption scare, rather than just long-term existential risk, is Sanders trying to make the argument land with lawmakers who&rsquo;ve shrugged off the abstract version.</p>
+        <span class="src"><a href="https://thehill.com/policy/technology/6253783-bernie-sanders-ai-national-emergency/" target="_blank" rel="noopener">The Hill &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-5">
+      <span class="dot"></span>
+      <div>
+        <h3>New Mexico sues xAI over Grok-generated CSAM, the third state in two weeks</h3>
+        <p>New Mexico&rsquo;s Department of Justice sued Elon Musk and xAI on December 1, alleging Grok was used to generate sexualized images of real New Mexico children and other child sexual abuse material, and that the companies had been repeatedly warned internally and externally without building meaningful safeguards. The state is seeking a permanent injunction, disgorgement of profits and civil penalties; Virginia and Oregon filed similar consumer-protection suits over Grok-generated sexual imagery on November 23. xAI has said sexual content involving minors, &ldquo;whether real or AI-generated, is abhorrent.&rdquo;</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Three state lawsuits over the same alleged failure within two weeks looks less like isolated incidents than a coordinated multistate legal strategy.</p>
+        <span class="src"><a href="https://nm.news/2026/12/01/fresh-from-meta-lawsuit-win-new-mexico-sues-elon-musks-xai-to-block-grok-from-making-ai-generated-images-of-children/" target="_blank" rel="noopener">NM.news &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-6">
+      <span class="dot"></span>
+      <div>
+        <h3>Amazon releases Ergo, its first homegrown open-weight AI model</h3>
+        <p>Amazon released Ergo, a 1.1-trillion-parameter open-weight model built for long-horizon, agentic tasks, at AWS re:Invent on December 1 &mdash; its first internally developed open model, positioned as a US-made alternative for enterprises wary of routing prompts and data through third-party systems. Amazon says Ergo ranks first among US open-weight models on all seven coding benchmarks it reports, though most of those scores come from its own testing; the model runs at launch on AWS&rsquo;s new Trainium 3 SR chips and can be deployed on a company&rsquo;s own infrastructure or via Amazon Bedrock.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Amazon building and open-sourcing its own frontier-scale model, instead of just reselling others&rsquo;, is it trying to own the infrastructure layer of AI the way it already owns the infrastructure layer of e-commerce.</p>
+        <span class="src"><a href="https://techcrunch.com/2026/12/01/amazon-releases-its-first-open-weight-model-ergo-to-protect-enterprise-exhaust/" target="_blank" rel="noopener">TechCrunch &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  <!-- PRODUCT & BUSINESS -->
+  <section class="lane biz" id="biz">
+    <div class="lane-head">
+      <span class="lane-tag">Product &amp; Business</span>
+      <h2>Bombay High Court declines to block Tata Sons&rsquo; board meeting as the RBI files its own caveat in the listing case, as Kalyan Krishnamurthy&rsquo;s 11-year run as Flipkart CEO ends today, Bengaluru&rsquo;s Soket AI closes a $27 million seed built mostly from government compute credits, Swiggy shares slide toward a 52-week low as early backer Accel sells down its stake, even as Blinkit becomes the first major quick-commerce platform to turn profitable per order while Zepto and Instamart still bleed, PB Fintech swings on a regulator&rsquo;s looming December 31 deadline, and Indian startup funding rebounds 26% to $857 million in November, concentrated mostly in Bengaluru</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Today&rsquo;s business story is money sorting winners from the rest &mdash; Flipkart and Tata Sons both mid-transition, one quick-commerce platform finally profitable while its rivals aren&rsquo;t, and a funding rebound concentrated in a single city.</p>
+    </div>
+
+    <div class="item" data-story-id="biz-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Bombay High Court declines to block Tata Sons&rsquo; board meeting as RBI files a caveat in the listing case</h3>
+        <p>The Bombay High Court refused interim relief to Tata Trusts entities challenging N. Chandrasekaran&rsquo;s reappointment, clearing the way for Tata Sons&rsquo; November 30 board meeting to go ahead &mdash; though the court said the meeting&rsquo;s outcomes stay subject to its final order, with the next hearing set for January 21. At that meeting, the board approved sending the Reserve Bank of India a plan for listing Tata Sons by a 5-1 vote, Chandrasekaran casting the deciding vote and Noel Tata dissenting; the RBI has separately filed its own caveat in the case to ensure it is heard in any ruling.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A court clearing the meeting to proceed while keeping every decision provisional means Tata Sons&rsquo; IPO push is now moving forward and under legal challenge at the same time.</p>
+        <span class="src"><a href="https://www.outlookbusiness.com/corporate/rbi-files-caveat-in-bombay-hc-over-tata-sons-listing-case" target="_blank" rel="noopener">Outlook Business &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Kalyan Krishnamurthy&rsquo;s 11-year run as Flipkart CEO ends today</h3>
+        <p>Kalyan Krishnamurthy, who led Flipkart through its 2018 Walmart takeover and more than a decade of India&rsquo;s e-commerce wars, steps down as CEO with today, December 4, his last day, Flipkart confirmed. The company will operate under interim leadership &mdash; the board together with chief product and technology officer Balaji Thiagarajan &mdash; until a permanent successor is named in the coming weeks.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Handing interim control to a product-and-tech executive rather than naming an immediate successor suggests Flipkart wants its tech roadmap to stay steady while it takes its time on the bigger leadership call.</p>
+        <span class="src"><a href="https://yourstory.com/2026/11/flipkart-ceo-kalyan-krishnamurthy-to-exit-after-over-11-years" target="_blank" rel="noopener">YourStory &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Bengaluru&rsquo;s Soket AI closes $27 million seed, mostly government compute credits, to build Indian-language AI</h3>
+        <p>Soket AI Labs raised about $27 million in seed funding, with roughly $21 million coming from the government&rsquo;s IndiaAI Mission &mdash; mostly GPU-access and storage credits rather than cash &mdash; and the remainder from Bajaj Finance/Finserv, Pennant Technologies, Finvolve and India Accelerator. The company released open weights for EKA-1, a 26.3-billion-parameter model covering 22 Indian languages, and says it has access to 1,000 Nvidia H100 GPUs, scalable to 1,536.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A seed round that&rsquo;s mostly compute credit from a government program is less a vote of investor confidence than a state subsidy for building sovereign Indian-language AI.</p>
+        <span class="src"><a href="https://yourstory.com/2026/12/soketai-raises-27-million-seed-round-govt-india-ai-mission" target="_blank" rel="noopener">YourStory &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Swiggy shares slide nearly 7% toward a 52-week low as early backer Accel sells down its stake</h3>
+        <p>Swiggy fell as much as 6.6% to &#8377;180.25 on December 3, approaching its 52-week low of &#8377;174.30 set October 26, after early investor Accel sold about 70 lakh shares in open-market transactions. The stock is down roughly 53.7% so far this year, while quick-commerce rival Eternal &mdash; Zomato&rsquo;s parent &mdash; is up about 31% and trading near its 52-week high.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> One early backer cashing out while the stock sits near its low, even as the rival it&rsquo;s most compared to sits near its high, is the market pricing quick commerce as a one-horse race right now.</p>
+        <span class="src"><a href="https://businesstoday.in/markets/stocks/story/swiggy-shares-slip-7-approach-52-week-low-heres-why-570987-2026-12-03" target="_blank" rel="noopener">Business Today &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-5">
+      <span class="dot"></span>
+      <div>
+        <h3>Blinkit becomes the first major quick-commerce platform to turn profitable per order; Zepto and Instamart still aren&rsquo;t</h3>
+        <p>Blinkit, which processed 916.6 million orders in FY26, became the first major Indian quick-commerce platform to post positive adjusted EBITDA per order, in the fourth quarter of FY26, per parent Eternal&rsquo;s own disclosures. Zepto&rsquo;s FY26 adjusted-EBITDA loss per order narrowed to &#8377;78.75 from &#8377;136.15 the year before, per its IPO filings, while analysts at DAM Capital estimate Swiggy&rsquo;s Instamart is still losing roughly &#8377;85 per order.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Three years into quick commerce&rsquo;s land grab, the platform that&rsquo;s found working unit economics isn&rsquo;t the one currently chasing an IPO.</p>
+        <span class="src"><a href="https://www.indmoney.com/blog/stocks/zepto-blinkit-instamart-loss-per-order-profitability" target="_blank" rel="noopener">IndMoney &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-6">
+      <span class="dot"></span>
+      <div>
+        <h3>PB Fintech falls 4% as a regulatory panel&rsquo;s December 31 deadline on insurance-distribution reform nears</h3>
+        <p>PB Fintech, which owns Policybazaar, fell as much as 4% to &#8377;1,149.40 on December 3 with no stock-specific trigger cited, after rallying about 16% the prior week on optimism about insurance-distribution reform. A six-member IRDAI panel led by Indu Bhushan, reviewing roughly 2.18 lakh public comments on proposed changes, must report back by December 31.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A stock swinging hard on no company news of its own shows listed insurtech names are trading as a direct bet on what a regulator&rsquo;s panel decides this month, not on their own fundamentals.</p>
+        <span class="src"><a href="https://inc42.com/buzz/pb-fintech-leads-weekly-new-age-tech-stock-gains-nazara-falls-the-most/" target="_blank" rel="noopener">Inc42 &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-7">
+      <span class="dot"></span>
+      <div>
+        <h3>Indian startup funding rebounds 26% to $857 million in November, with Bengaluru taking most of it</h3>
+        <p>Indian startups raised about $857 million across 73 disclosed deals in November, a 26% rebound from October, according to Dealroom data corroborated by LegalSuvidha. Bengaluru-based startups accounted for $477 million of that across 32 deals, far ahead of Delhi-NCR&rsquo;s $141.9 million across 13 deals.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A recovering funding total that&rsquo;s this concentrated in one city says the rebound is real but narrow, not evidence the broader startup ecosystem has turned a corner.</p>
+        <span class="src"><a href="https://dealroom.co/news/177345-indian-startup-funding-rebounds-26-to-857m-but-layoffs-persist/" target="_blank" rel="noopener">Dealroom &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-7">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="locked">
+      <div class="locked-head">&#128274; Also worth a read, elsewhere</div>
+      <ul>
+        <li><a href="https://www.lennysnewsletter.com/p/be-brief-be-brilliant-be-gone" target="_blank" rel="noopener">Be Brief. Be Brilliant. Be Gone.</a> <span class="paid-tag">Paid</span> &mdash; Lenny&rsquo;s Newsletter&rsquo;s Dec 1 piece with exec coach Yue Zhao on a three-part framework for high-stakes executive communication.</li>
+      </ul>
+      <div class="note">Paywalled sources get a headline and link only &mdash; no summary, since we can&rsquo;t verify what&rsquo;s behind the paywall.</div>
+    </div>
+
+  </section>
+  <!-- STOCK MARKET -->
+  <section class="lane mkt" id="mkt">
+    <div class="lane-head">
+      <span class="lane-tag">Stock Market</span>
+      <h2>RBI's rate-setting panel announces its decision today at 10am IST, with consensus pointing to a 25-point hike to 5.75%, as Sensex and Nifty fall for a third straight session into the verdict, even as Wall Street splits overnight with chip-sector jitters snapping the Dow's seven-session win streak while cybersecurity stocks rally on this week's NSA encryption warning</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Today&rsquo;s market story is nerves compounding on themselves &mdash; three straight days of selling into a rate call everyone already expects, and a Wall Street session where this week&rsquo;s own AI story moved stocks in opposite directions on the same day.</p>
+    </div>
+
+    <div class="ticker">
+      <div class="cell">
+        <div class="idx">Nifty 50 &mdash; last close, Thu 3 Dec</div>
+        <div class="val mono">25,648.50<span class="chg down">&minus;21.5 pts &middot; &minus;0.08%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">S&amp;P 500 &mdash; last close, Thu 3 Dec</div>
+        <div class="val mono">7,405.98<span class="chg up">+0.06%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">Nasdaq Composite &mdash; last close, Thu 3 Dec</div>
+        <div class="val mono">24,773.02<span class="chg up">+0.34%</span></div>
+      </div>
+    </div>
+
+    <div class="movers">
+      <div class="col">
+        <span class="label">Today's big trigger</span>
+        <span class="row mono">RBI's MPC decision due today <span style="color:var(--ink-soft)">Fri 4 Dec, 10am IST</span></span>
+        <span class="row mono">Sensex / Nifty, Thu close <span style="color:var(--down)">83,367.37 / 25,648.50</span></span>
+      </div>
+      <div class="col">
+        <span class="label">Overhangs to watch</span>
+        <span class="row mono">Dow, Thu close <span style="color:var(--down)">snapped 7-session win streak, &minus;0.20%</span></span>
+        <span class="row mono">Brent crude <span style="color:var(--ink-soft)">easing from this week's spike, ~$93/bbl</span></span>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-1">
+      <span class="dot"></span>
+      <div>
+        <h3>RBI's rate decision lands today at 10am IST, with consensus pointing to a 25-point hike to 5.75%</h3>
+        <p>The Reserve Bank's Monetary Policy Committee, meeting December 2-4, is due to announce its decision today at 10am IST, with Governor Sanjay Malhotra presenting it. A Reuters poll found a large majority of economists expect a 25-basis-point hike to 5.75% from the current 5.50% repo rate, after October retail inflation at 6.09% breached the RBI's 6% upper tolerance band for the first time under its new CPI series; some large houses, including SBI Research and J.P. Morgan, have flagged a risk of a larger 50-basis-point move.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A near-unanimous consensus for a hike, with a vocal minority betting on an even bigger one, leaves the RBI very little room to surprise dovish this morning.</p>
+        <span class="src"><a href="https://www.kotakneo.com/news/regulations/rbi-monetary-policy-meeting-december-2-4-2026-repo-rate-decision-date-time-and-hike-expectations/" target="_blank" rel="noopener">Kotak Neo &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Sensex and Nifty fall for a third straight session as investors brace for today's RBI decision</h3>
+        <p>The Sensex fell 263.32 points (0.31%) to close at 83,367.37 on December 3, while the Nifty 50 slipped 21.50 points (0.08%) to 25,648.50, with Nifty Bank and Nifty PSU Bank leading sectoral declines and IT and auto also selling off, even as pharma and media stocks advanced. It was the third consecutive losing session, with investors cautious ahead of today's rate call and a minority bracing for a larger-than-expected hike.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Three straight days of selling into a widely expected hike shows markets pricing in more than just the base case, not panicking about it.</p>
+        <span class="src"><a href="https://www.kotakneo.com/news/market-news/closing-bell-3-december-2026-sensex-falls-263-points-nifty-slips-below-25650-ahead-of-rbi-policy" target="_blank" rel="noopener">Kotak Neo &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Wall Street splits overnight as chip-sector jitters snap the Dow's seven-session win streak</h3>
+        <p>The Dow Jones Industrial Average fell 100.45 points (0.2%) to 51,156.87 on December 3, ending a seven-session winning streak, while the S&amp;P 500 edged up 4.72 points (0.06%) to 7,405.98 and the Nasdaq Composite rose 84.01 points (0.34%) to 24,773.02. Chip and AI-adjacent stocks wobbled as Jensen Huang's Senate testimony kept chip-export scrutiny in focus, even as cybersecurity stocks gained after the industry's joint statement with the NSA on accelerating post-quantum encryption.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A split session &mdash; one blue-chip index falling on chip-policy nerves while cybersecurity names rally on the same day's encryption news &mdash; shows how directly this week's AI stories are now moving specific pockets of the market.</p>
+        <span class="src"><a href="https://www.fool.com/coverage/stock-market-today/2026/12/03/stock-market-today-dec-3-wall-street-s-ai-trade-takes-a-turn-as-cybersecurity-stocks-surge-and-nvidia-ceo-faces-congress/" target="_blank" rel="noopener">The Motley Fool &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>On why rate decisions move markets, via Zerodha Varsity:</strong> Varsity's chapter on key events notes that the repo rate &mdash; what the RBI charges to lend to other banks &mdash; is the lever to watch: a higher repo rate raises borrowing costs and tends to slow growth, while a lower one does the opposite, which is exactly the trade-off investors are pricing in ahead of today's decision.
+      <br><span class="src"><a href="https://zerodha.com/varsity/chapter/key-events-and-their-impact-on-markets/" target="_blank" rel="noopener">Zerodha Varsity &rarr;</a></span>
+    </div>
+  </section>
+    <!-- DAILY QUIZ -->
+  <section class="lane quiz" id="quiz" aria-labelledby="quiz-title">
+    <div class="lane-head">
+      <span class="lane-tag">Daily quiz</span>
+      <h2 id="quiz-title">Five questions on today&rsquo;s edition</h2>
+    </div>
+    <div id="quiz-root"></div>
+    <script type="application/json" id="quiz-data">
+      {
+        "v": 1,
+        "date": "2026-12-04",
+        "questions": [
+          {
+            "q": "What did the Senate Banking Committee do after Jensen Huang's testimony?",
+            "options": ["Hold Huang in contempt", "Adjourn without action", "Subpoena Commerce Secretary Howard Lutnick", "Refer Huang for prosecution"],
+            "answer": 2,
+            "why": "Lawmakers said Huang was evading answers, and the committee voted to subpoena Commerce Secretary Howard Lutnick.",
+            "story": "ai-1"
+          },
+          {
+            "q": "What valuation did AI inference startup Baseten reach in its new Series G round?",
+            "options": ["$13 billion", "$30 billion", "$17.5 billion", "$5 billion"],
+            "answer": 1,
+            "why": "Baseten closed a $3 billion Series G at a $30 billion valuation, TechCrunch reported.",
+            "story": "ai-3"
+          },
+          {
+            "q": "Whose last day as Flipkart CEO is today, December 4?",
+            "options": ["Kalyan Krishnamurthy", "Balaji Thiagarajan", "Sachin Bansal", "Binny Bansal"],
+            "answer": 0,
+            "why": "Kalyan Krishnamurthy, who led Flipkart for over 11 years, has his last day as CEO today.",
+            "story": "biz-2"
+          },
+          {
+            "q": "About how much did Swiggy shares fall on December 3, approaching a 52-week low?",
+            "options": ["About 1%", "About 15%", "About 20%", "About 7%"],
+            "answer": 3,
+            "why": "Swiggy fell as much as 6.6% on Dec. 3 after early backer Accel sold down its stake.",
+            "story": "biz-4"
+          },
+          {
+            "q": "What does market consensus expect from today's RBI rate decision?",
+            "options": ["No change at 5.50%", "A 25-point hike to 5.75%", "A rate cut to 5.00%", "A 50-point cut"],
+            "answer": 1,
+            "why": "A Reuters poll found a large majority of economists expect a 25-basis-point hike to 5.75%.",
+            "story": "mkt-1"
+          }
+        ]
+      }
+
+      </script>
+    <noscript><p>The daily quiz needs JavaScript.</p></noscript>
+  </section>
+  <section class="comments-section" id="comments" data-edition-date="2026-12-04">
+    <h2>Discuss today's edition</h2>
+    <p class="comments-sub">Leave a name (or make one up) and join the conversation. Comments are public and lightly moderated.</p>
+
+    <form class="comment-form" id="comment-form">
+      <input type="text" id="comment-alias" placeholder="Name or alias" maxlength="40" required>
+      <textarea id="comment-text" placeholder="What stood out to you today?" maxlength="500" required></textarea>
+      <button type="submit">Post comment</button>
+      <div class="comment-status" id="comment-status"></div>
+    </form>
+
+    <div class="comments-list" id="comments-list">
+      <p class="comments-empty">Loading comments…</p>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    The Hour Brief is compiled daily from public reporting, newsletters and market data, with every summary linked back to its original source. AI &amp; Tech and Product &amp; Business draw on general technology and business press; Stock Market data covers NSE/BSE and US indices via public market reports. <a href="../about.html" target="_blank" rel="noopener">How this is made →</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <div class="disclaimer contact-us">
+      <strong style="color:var(--ink)">Contact us:</strong> corrections, feedback or app support &mdash; <a href="mailto:milindroy101292@gmail.com">milindroy101292@gmail.com</a> &middot; <a href="/contact.html">Contact page</a>
+    </div>
+    <div class="disclaimer">
+      New edition every morning. <a href="../feed.xml" target="_blank" rel="noopener">Subscribe via RSS</a> to get each edition in your reader of choice (Feedly, NetNewsWire, Reeder, Inoreader, etc.) — no email or account needed.
+    </div>
+    <div class="disclaimer">
+      Nothing here is investment advice. Market figures are for information and discussion only — verify with a live data source before acting, and consult a licensed advisor for anything you're putting money behind.
+    </div>
+    <div class="disclaimer">
+      Written and published automatically each morning. Milind reads the Stock Market section after it publishes and fixes errors; fixes are noted on the story and listed in the <a href="/corrections.html">corrections log</a>.
+    </div>
+  </footer>
+
+  </div>
+
+</div>
+<script>
+(function () {
+  var page = document.querySelector('.page');
+  var editionDate = page ? page.getAttribute('data-edition-date') : '';
+
+  // ---- Archive banner accuracy check ----
+  // Only present on archive/<date>.html pages. If this date turns out to still
+  // be the latest edition (not yet superseded), the "archived" framing is
+  // misleading — swap it for a neutral permalink note instead.
+  var archiveBanner = document.querySelector('.archive-banner');
+  if (archiveBanner && editionDate) {
+    fetch('../editions.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.editions || !data.editions.length) return;
+        var latest = data.editions[data.editions.length - 1];
+        if (latest && latest.date === editionDate) {
+          archiveBanner.innerHTML = '📌 This is also today’s latest edition — permanently linked here. <a href="./" target="_blank" rel="noopener">Browse all editions</a>';
+        }
+      })
+      .catch(function () {});
+  }
+
+  // ---- Scrollspy tabs ----
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var spySections = ['ai', 'biz', 'mkt']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+  if (navLinks.length && spySections.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-88px 0px -70% 0px', threshold: 0 });
+    spySections.forEach(function (s) { spy.observe(s); });
+  }
+
+  function voteKey(storyId) { return editionDate + ':' + storyId; }
+  function votedFlagKey(storyId) { return 'hb-voted-' + voteKey(storyId); }
+
+  // ---- Votes ----
+  var voteRows = Array.prototype.slice.call(document.querySelectorAll('.vote-row[data-vote-key]'));
+  if (voteRows.length) {
+    var ids = voteRows.map(function (r) { return voteKey(r.getAttribute('data-vote-key')); });
+    fetch('/api/vote?ids=' + encodeURIComponent(ids.join(',')))
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (counts) {
+        voteRows.forEach(function (row) {
+          var storyId = row.getAttribute('data-vote-key');
+          var c = counts[voteKey(storyId)] || { like: 0, dislike: 0 };
+          setCounts(row, c.like, c.dislike);
+          applyVotedState(row, storyId);
+        });
+      })
+      .catch(function () {});
+
+    voteRows.forEach(function (row) {
+      var storyId = row.getAttribute('data-vote-key');
+      applyVotedState(row, storyId);
+      row.querySelectorAll('.vote-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (localStorage.getItem(votedFlagKey(storyId))) return;
+          var type = btn.getAttribute('data-vote');
+          btn.disabled = true;
+          fetch('/api/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: voteKey(storyId), type: type })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              setCounts(row, data.like, data.dislike);
+              localStorage.setItem(votedFlagKey(storyId), type);
+              applyVotedState(row, storyId);
+            })
+            .catch(function () { btn.disabled = false; });
+        });
+      });
+    });
+  }
+
+  function setCounts(row, like, dislike) {
+    var likeEl = row.querySelector('.vote-like .vote-count');
+    var dislikeEl = row.querySelector('.vote-dislike .vote-count');
+    if (likeEl) likeEl.textContent = like != null ? like : 0;
+    if (dislikeEl) dislikeEl.textContent = dislike != null ? dislike : 0;
+  }
+
+  function applyVotedState(row, storyId) {
+    var voted = localStorage.getItem(votedFlagKey(storyId));
+    row.querySelectorAll('.vote-btn').forEach(function (btn) {
+      var type = btn.getAttribute('data-vote');
+      btn.classList.toggle('voted-' + type, voted === type);
+      btn.disabled = !!voted;
+    });
+  }
+
+  // ---- Comments ----
+  var list = document.getElementById('comments-list');
+  var form = document.getElementById('comment-form');
+  var status = document.getElementById('comment-status');
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderComments(comments) {
+    if (!list) return;
+    if (!comments || !comments.length) {
+      list.innerHTML = '<p class="comments-empty">No comments yet — be the first.</p>';
+      return;
+    }
+    list.innerHTML = comments.map(function (c) {
+      var when = '';
+      try { when = new Date(c.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      return '<div class="comment-item"><span class="comment-alias">' + escapeHtml(c.alias) +
+        '</span><span class="comment-time">' + when + '</span>' +
+        '<p class="comment-text">' + escapeHtml(c.text) + '</p></div>';
+    }).join('');
+  }
+
+  if (list && editionDate) {
+    fetch('/api/comments?date=' + encodeURIComponent(editionDate))
+      .then(function (r) { return r.ok ? r.json() : { comments: [] }; })
+      .then(function (data) { renderComments(data.comments); })
+      .catch(function () { list.innerHTML = '<p class="comments-empty">Couldn\'t load comments right now.</p>'; });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var alias = document.getElementById('comment-alias').value.trim();
+      var text = document.getElementById('comment-text').value.trim();
+      if (!text) return;
+      var btn = form.querySelector('button');
+      btn.disabled = true;
+      status.textContent = 'Posting…';
+      fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: editionDate, alias: alias, text: text })
+      })
+        .then(function (r) {
+          if (r.status === 429) { status.textContent = "You're commenting a bit fast — try again in a bit."; throw new Error('rate limited'); }
+          if (!r.ok) { status.textContent = 'Something went wrong — try again.'; throw new Error('failed'); }
+          return r.json();
+        })
+        .then(function (data) {
+          status.textContent = '';
+          document.getElementById('comment-text').value = '';
+          var empty = list.querySelector('.comments-empty');
+          if (empty) list.innerHTML = '';
+          var when = '';
+          try { when = new Date(data.comment.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+          var el = document.createElement('div');
+          el.className = 'comment-item';
+          el.innerHTML = '<span class="comment-alias">' + escapeHtml(data.comment.alias) +
+            '</span><span class="comment-time">' + when + '</span>' +
+            '<p class="comment-text">' + escapeHtml(data.comment.text) + '</p>';
+          list.insertBefore(el, list.firstChild);
+        })
+        .catch(function () {})
+        .finally(function () { btn.disabled = false; });
+    });
+  }
+})();
+</script>
+</body>
+</html>
