@@ -136,7 +136,7 @@
     var body = mk('span', 'hm-card-b');
     body.appendChild(tag(laneName(l), 'hm-tag-' + laneKey(l)));
     body.appendChild(mk('span', 'hm-card-t', headline(it)));
-    if (big) body.appendChild(mk('span', 'hm-go', 'Read it in the Brief'));
+    if (big) body.appendChild(mk('span', 'hm-go', 'Read it in Today'));
     b.appendChild(body);
     b.addEventListener('click', function () { openStory(it.dataset.storyId); });
     return b;

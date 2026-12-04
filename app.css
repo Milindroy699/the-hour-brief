@@ -1405,6 +1405,14 @@ html.hb-you-open, html.hb-you-open body { overflow: hidden; }
 .you-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 18px 16px calc(36px + env(safe-area-inset-bottom, 0px)); }
 /* one card at the top: who (this phone), then the three numbers */
 .you-hero { padding: 16px; border-radius: 22px; color: #f7f2e8; background: radial-gradient(120% 90% at 100% 0%, rgba(143, 123, 255, 0.45), transparent 60%), linear-gradient(160deg, #2a1f78, #14122b 70%); }
+.you-notif { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, #8f7bff 45%, transparent); background: color-mix(in srgb, #8f7bff 14%, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.you-notif[hidden] { display: none; }
+.you-notif-ic { font-size: 22px; line-height: 1; }
+.you-notif-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.you-notif-t b { font-size: 0.95rem; }
+.you-notif-t span { font-size: 0.8rem; opacity: 0.75; }
+.you-notif-go { flex-shrink: 0; padding: 7px 12px; border-radius: 999px; background: #6a4fe0; color: #fff; font-weight: 700; font-size: 0.82rem; }
+.you-notif-steps { margin: 0 0 12px; line-height: 1.5; }
 .you-hero .you-stats { margin-top: 16px; }
 .you-hero .you-stat { min-height: 84px; border: 0; background: rgba(255, 255, 255, 0.08); color: #fff; }
 .you-hero .you-stat > span:last-child { color: #c9c4e4; }

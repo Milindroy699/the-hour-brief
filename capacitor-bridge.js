@@ -730,8 +730,8 @@
     // in, after the welcome, or when they turn on the morning reminder (hb:engaged).
     var asked = false;
     var askNow = function () {
-      if (asked) return; asked = true;
-      P.PushNotifications.checkPermissions()
+      if (asked) return Promise.resolve(); asked = true;
+      return P.PushNotifications.checkPermissions()
       .then(function (res) {
         if (res.receive === 'prompt' || res.receive === 'prompt-with-rationale') {
           return P.PushNotifications.requestPermissions();
@@ -753,6 +753,11 @@
         }
       })
       .catch(function () {});
+    };
+    // For You's "Notifications are off" hint (mobile.js): the current state, and asking again from a tap
+    window.HBPush = {
+      state: function () { return P.PushNotifications.checkPermissions().then(function (r) { return r && r.receive; }); },
+      ask: function () { asked = false; return askNow(); }
     };
     var launches = 0;
     try { launches = Number(localStorage.getItem('hb-launches') || 0) + 1; localStorage.setItem('hb-launches', String(launches)); } catch (e) { launches = 2; }

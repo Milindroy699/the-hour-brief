@@ -547,9 +547,9 @@
       t.appendChild(a); t.appendChild(tx);
       tips.appendChild(t);
     }
-    tip('onb-t-swipe', '<i></i><i></i><i></i><em>→</em>', 'Swipe through the stories', 'One card per story, in Brief. Tap a headline on Home to jump in.');
+    tip('onb-t-swipe', '<i></i><i></i><i></i><em>→</em>', 'Swipe through the stories', 'One card per story, in Today. Tap a headline on Home to jump in.');
     tip('onb-t-listen', '<span class="onb-pill"><i>▶</i>Listen</span>', 'Press Listen', 'On Home, any time. The player tucks away while you read.');
-    tip('onb-t-tabs', '<span class="onb-tabs"><i class="on"></i><i></i><i></i><i></i></span>', 'Four tabs', 'Home, Brief, Voices and Challenge. Your streak, badges and settings are under your picture.');
+    tip('onb-t-tabs', '<span class="onb-tabs"><i class="on"></i><i></i><i></i><i></i></span>', 'Four tabs', 'Home, Today, Voices and Challenge. Your streak, badges and settings are under your picture.');
     s3.appendChild(tips);
     var bell = document.getElementById('cap-remind');
     if (bell) {

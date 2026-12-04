@@ -1606,7 +1606,7 @@
     var pt = mk('div');
     var yn = window.HBAccount && window.HBAccount.name();
     pt.appendChild(mk('b', '', yn ? 'Hi, ' + yn : 'Your progress'));
-    pt.appendChild(mk('span', '', 'Saved on this phone. Sign-in to keep it everywhere is coming.'));
+    pt.appendChild(mk('span', '', 'Saved on this phone. Sign in to keep it on every device.'));
     pro.appendChild(av);
     pro.appendChild(pt);
     var hero = mk('div', 'you-hero');
@@ -1628,6 +1628,36 @@
     stat('', (q.badgeCount || 0) + '/' + (q.badgeTotal || 10), 'badges', null, openBadges);
     hero.appendChild(st);
     if (window.HBAccount) window.HBAccount.youHero(hero);
+
+    // Notifications switched off (owner, 2026-12-05: many readers have them off without knowing): a line under the hero
+    // with one tap to turn them on. Not asked yet: the phone's own question. Refused before: the phone's Settings on
+    // iPhone (app-settings:), the steps on Android (no way to open them from here without a new build).
+    if (NATIVE && window.HBPush) {
+      var nh = mk('button', 'you-notif');
+      nh.type = 'button';
+      nh.hidden = true;
+      nh.innerHTML = '<span class="you-notif-ic" aria-hidden="true">\uD83D\uDD14</span><span class="you-notif-t"><b>Notifications are off</b><span>Turn them on for the 7:30 AM brief and your streak reminder.</span></span><span class="you-notif-go">Turn on</span>';
+      sc.appendChild(nh);
+      window.HBPush.state().then(function (st) {
+        if (st === 'granted') return;
+        nh.hidden = false;
+        use('notif_hint_seen');
+        nh.addEventListener('click', function () {
+          use('notif_hint_tap');
+          if (st !== 'denied') { window.HBPush.ask().then(function () { setTimeout(drawYou, 400); }); return; }
+          var ios = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
+          var back = function () { if (document.hidden) return; document.removeEventListener('visibilitychange', back); if (youEl && !youEl.hidden) drawYou(); };
+          document.addEventListener('visibilitychange', back);      // back from Settings: hide the line if they turned it on
+          if (ios) { try { location.href = 'app-settings:'; } catch (e) { /* the steps below */ } }
+          openSheet('Turn on notifications', function (body) {
+            body.appendChild(mk('p', 'you-notif-steps', ios
+              ? 'Open your iPhone\u2019s Settings \u2192 The Hour Brief \u2192 Notifications \u2192 turn on Allow Notifications.'
+              : 'Open your phone\u2019s Settings \u2192 Apps \u2192 The Hour Brief \u2192 Notifications \u2192 turn them on.'));
+            body.appendChild(mk('p', 'you-notif-steps', 'Then come back here. You\u2019ll get the brief at 7:30 AM, today\u2019s quiz at 6 PM, and a reminder before your streak ends.'));
+          });
+        });
+      }).catch(function () { /* no hint */ });
+    }
 
     sc.appendChild(mk('h2', 'you-h', 'Theme'));
     var th = mk('div', 'you-themes');
@@ -1743,7 +1773,7 @@
   // Phones and the apps (2026-11-25): Home · Brief · Voices · Challenge. Home (home.js) is where the app opens; Brief is the
   // edition (Cards or List, key 'today' as before); Audio became the Listen bar on Home; the Menu became You (the avatar).
   // The desktop website keeps TABS above. HB_NO_HOME (tests) keeps the old layout everywhere.
-  var HOME_TABS = [['home', 'Home'], ['today', 'Brief'], ['leaders', 'Voices'], ['quiz', 'Challenge']];
+  var HOME_TABS = [['home', 'Home'], ['today', 'Today'], ['leaders', 'Voices'], ['quiz', 'Challenge']];
   function homeMode() { return reader() && (NATIVE || mq.matches) && !window.HB_NO_HOME; }
   function homeHere() { return homeMode() && isFeed() && !pastEdition(); }
   function homeOpen() { return !!(window.HBHome && window.HBHome.isOpen()); }

@@ -70,7 +70,7 @@ await open({ store: { 'hb-quiz-v1': played2 } });
 let t = await state();
 check('a plain open of today\'s edition lands on Home, Home lit, no deck, page shown', t.home && !t.deck && t.lit === 'home' && !t.hidden && t.url === '/', JSON.stringify(t));
 t = await J(`[...document.querySelectorAll('.tab-bar:not([data-early]) .tab')].map((x) => x.dataset.tab + ':' + x.textContent.trim())`);
-check('the tabs are Home · Brief · Voices · Challenge', t.join('|') === 'home:Home|today:Brief|leaders:Voices|quiz:Challenge', t.join('|'));
+check('the tabs are Home · Today · Voices · Challenge', t.join('|') === 'home:Home|today:Today|leaders:Voices|quiz:Challenge', t.join('|'));
 t = await J(`(() => { const s = document.querySelector('.hm-scroll'); return { greet: s.querySelector('.hm-greet').textContent, kick: s.querySelector('.hm-kick').textContent,
   mix: [...s.querySelectorAll('.hm-mix > *')].map((x) => x.className.split(' ').filter((k) => !['hm-bg', 'qz-vid', 'qz-still', 'hm-hasvid'].includes(k)).pop()), tiles: [...s.querySelectorAll('.hm-tile b')].map((x) => x.textContent),
   tops: s.querySelectorAll('.hm-story').length, voices: s.querySelectorAll('.hm-vcard').length, labels: [...s.querySelectorAll('.hm-label')].map((x) => x.textContent),
