@@ -45,8 +45,17 @@ Checked from this Mac (2026-09-29, developer account now active): a real, fully 
 - **Marketing URL:** https://the-hour-brief.vercel.app
 - **Privacy Policy URL:** https://the-hour-brief.vercel.app/privacy.html
 - **Promotional text (161/170, can be changed any time without a new version):** Today’s AI, business and stock market news in one short brief every morning, plus weekly long reads from the best minds. Listen in 7 minutes, then take the quiz.
-- **Keywords (99/100):** `sensex,nifty,share,finance,tech,startup,india,briefing,summary,podcast,quiz,current,affairs,economy`
+- **Keywords (100/100, from 1.1.8, 2026-12-05):** `sensex,nifty,share,finance,startup,india,headlines,summary,current,affairs,quiz,economy,upsc,podcast`
+  _(was `…tech,…briefing,…`: "tech" is weak against the subtitle's "AI", "briefing" is near the name's "Brief"; "headlines" and "upsc" (current affairs readers) added)_
   _(2026-11-21: no word repeats the name or subtitle, since Apple already indexes those and combines words across all three: "share" + "Market" = share market, "current" + "affairs", "news" + "summary"/"podcast". Name, subtitle and keywords only change with a new app version.)_
+- **What's New (1.1.8)** _(2026-12-05; paste this one)_:
+  ```
+  • A home screen widget: today's top story in AI, business and markets, plus one tap to the daily quiz
+  • Story pictures in notifications
+  • Opens faster, and Voices scrolls smoothly
+  • Read first: no sign-in needed to start, and your progress stays put
+  • Share a story with its picture card
+  ```
 - **What's New (1.1.4)** _(2026-11-21; paste this one)_:
   ```
   • Morning notifications that tell you the day's sharpest story, plus an evening quiz teaser
