@@ -79,7 +79,7 @@ async function sendToTokens(tokens, { title, body, url, image, label }) {
       payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive', ...(img ? { 'mutable-content': 1 } : {}) } },
       ...(img ? { fcm_options: { image: img } } : {}),
     },
-    android: { priority: 'high', notification: { sound: 'default', ...(img ? { image: img } : {}) } },
+    android: { priority: 'high', notification: { sound: 'default', color: '#5b3e96', ...(img ? { image: img } : {}) } },
   };
   if (url) message.data = { url };
 
