@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* Android: the lighter Voices (no frosted-glass blur, no 110px glow, no endless pulse). On an AI+ Nova 2 the full look
+   dropped 97% of frames while scrolling (65ms each, 2026-12-05); iPhones keep it. */
+try { if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('hb-lite'); } catch (e) {}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- First thing on the page: its background, so the moment between two pages in the app never shows the app's dark frame (a black flash on iPhone switching to and from Voices, owner 2026-11-21). -->
@@ -223,6 +226,15 @@
   .tl-tile[aria-disabled="true"] .tl-tile-art { filter: grayscale(0.55) brightness(0.72); }
   .tl-tile[aria-disabled="true"] .tl-tile-title { color: #c9c4d8; }
 
+  /* ---- Android: the same look without the costly effects (hb-lite, set in <head>) ---- */
+  html.hb-lite * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html.hb-lite .tl-bloom { filter: none; background: radial-gradient(closest-side, var(--tl-bloom), transparent); opacity: 0.55; }
+  html.hb-lite .tl-eyebrow .tl-dot { animation: none; }
+  html.hb-lite .tl-dot { box-shadow: none; }
+  html.hb-lite .tl-tile, html.hb-lite .tl-hero { box-shadow: none; transition: none; }
+  html.hb-lite .tl-tile-art { transition: none; }
+  html.hb-lite .tl-glass { box-shadow: var(--tl-rim); }
+  html.hb-lite .tl-gpill, html.hb-lite .tl-gicon, html.hb-lite .tl-voicechip { background: rgba(40, 40, 48, 0.92); }
   .tl-hero { height: 250px; border-radius: 24px; box-shadow: 0 20px 40px -15px rgba(10, 10, 18, 0.75), 0 0 28px rgba(124, 92, 255, 0.16); }
   .tl-hero .tl-tile-top, .tl-hero .tl-tile-bottom { padding: 16px; }
   .tl-hero .tl-tile-bottom { gap: 6px; }
@@ -630,7 +642,8 @@
   function tile(c, hero) {
     var briefs = inCat(c.key);
     var n = briefs.length;
-    var art = '<img class="tl-tile-art" src="/brand/leaders/' + c.key + '.jpg" alt="" decoding="async"' + (hero ? '' : ' loading="lazy"') + '>';
+    var lite = document.documentElement.classList.contains('hb-lite');
+    var art = '<img class="tl-tile-art" src="/brand/leaders/' + (lite && !hero ? 'sm/' : '') + c.key + '.jpg" alt="" decoding="async"' + (hero ? '' : ' loading="lazy"') + '>';
     var voice = voiceOf(briefs);
     var open = n ? '<a class="tl-tile' + (hero ? ' tl-hero' : '') + '" href="#c=' + encodeURIComponent(c.key) + '" aria-label="' + esc(c.label + ', ' + plural(n, 'roundup')) + '">'
       : '<div class="tl-tile' + (hero ? ' tl-hero' : '') + '" aria-disabled="true" aria-label="' + esc(c.label + ', coming soon') + '">';

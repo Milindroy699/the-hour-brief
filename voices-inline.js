@@ -9,20 +9,25 @@
   var frame = null, shown = false;
   // While Voices shows, the page behind it must not move: scrolling past the end of Voices was carrying on into the
   // 15,000px edition page underneath ("I can scroll the Voices section infinitely", owner 2026-12-03).
-  try { var st = document.createElement('style'); st.textContent = 'html.hb-vin-open,html.hb-vin-open body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}#hb-vin{touch-action:auto}'; document.head.appendChild(st); } catch (e) { /* unlocked */ }
+  try { var st = document.createElement('style'); st.textContent = 'html.hb-vin-open,html.hb-vin-open body{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none}#hb-vin{touch-action:auto}html.hb-vin-open body>*:not(#hb-vin):not(.tab-bar):not(.hb-tabbar){visibility:hidden}'; document.head.appendChild(st); } catch (e) { /* unlocked */ }
   // Android's web view still let a hard scroll at the end of Voices run on into the page behind despite overflow:hidden
   // (owner, 2026-12-05): the page behind is now pinned in place (position:fixed at its own offset) while Voices shows,
   // and put back exactly where it was when Voices closes.
-  var pinnedAt = 0;
+  var pinnedAt = 0, paused = [];
   function pin(on) {
     var b = document.body;
     if (!b) return;
     if (on) {
+      // the page underneath doesn't show: stop its videos (they kept decoding behind Voices) and don't paint it
+      paused = [];
+      Array.prototype.forEach.call(document.querySelectorAll('video'), function (v) { if (!v.paused) { paused.push(v); v.pause(); } });
       pinnedAt = window.scrollY || 0;
       b.style.position = 'fixed'; b.style.top = (-pinnedAt) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%';
     } else {
       b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.width = '';
       window.scrollTo(0, pinnedAt);
+      paused.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () { /* the still stays */ }); });
+      paused = [];
     }
   }
   function make() {
