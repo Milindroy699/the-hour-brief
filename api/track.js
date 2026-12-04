@@ -45,7 +45,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'challenge_open', 'quiz_start', 'quiz_done', 'quiz_retake_start', 'quiz_retake', 'quiz_share', 'league_create', 'league_join', 'league_invite',
   'badges_view', 'weekly_card', 'weekly_menu', 'menu', 'sections', 'text_size', 'reminder', 'channel_out', 'podcast_out',
   'home', 'home_tap', 'you', 'theme_set', 'quiz_review',
-  'onb_start', 'onb_skip', 'onb_done', 'signin_open', 'signin_skip', 'signin_you', 'signup_phone', 'signin_phone', 'signin_google', 'signin_apple',
+  'onb_start', 'onb_skip', 'state_restored', 'onb_done', 'signin_open', 'signin_skip', 'signin_you', 'signup_phone', 'signin_phone', 'signin_google', 'signin_apple',
   'signout', 'account_delete', 'nudge_home', 'nudge_home_tap', 'nudge_score_tap',
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour']);

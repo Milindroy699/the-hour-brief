@@ -818,5 +818,52 @@
     if (!/^\/(index\.html)?$/.test(location.pathname)) return;     // the welcome only on the edition's own page
     onboard();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin); else begin();
+  // ---- A copy of what this phone keeps, in the app's own files (2026-12-05) ----
+  // A reader was shown the welcome and asked their name again: the web view's storage had been emptied (iPhone deletes a
+  // site's stored data after about 7 days of use without visiting it; Android may clear it when space runs low), and the
+  // sign-in lives there too. The app's own files are not touched by that, so every hb-* key is copied there, and put
+  // back at launch if the web storage comes back empty. Uses the Filesystem plugin every app build already has.
+  var FS = NATIVE && Cap.Plugins && Cap.Plugins.Filesystem, FILE = 'hb-state.json';
+  function snapshot() {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), v = localStorage.getItem(k); if (/^hb-/.test(k) && v != null && v.length < 100000) o[k] = v; } } catch (e) { /* none */ }
+    return o;
+  }
+  var lastSaved = '';
+  function backup() {
+    if (!FS) return;
+    var o = snapshot();
+    if (!o[ONB] && !o[ACCT] && !o['hb-quiz-v1']) return;          // nothing worth keeping yet (never overwrite a good copy with an empty one)
+    var data = JSON.stringify({ at: Date.now(), keys: o });
+    if (data.length > 600000 || data === lastSaved) return;
+    lastSaved = data;
+    FS.writeFile({ path: FILE, data: data, directory: 'DATA', encoding: 'utf8' }).catch(function () { lastSaved = ''; });
+  }
+  function restore() {
+    if (!FS) return Promise.resolve(0);
+    return FS.readFile({ path: FILE, directory: 'DATA', encoding: 'utf8' }).then(function (r) {
+      var keys = (JSON.parse(r.data) || {}).keys || {}, n = 0;
+      if (get(ONB) || get(ACCT)) return 0;                     // the web storage is fine: the live copy wins
+      Object.keys(keys).forEach(function (k) { try { if (localStorage.getItem(k) == null) { localStorage.setItem(k, keys[k]); n++; } } catch (e) { /* full */ } });
+      if (n) use('state_restored');
+      return n;
+    }).catch(function () { return 0; });
+  }
+  function start() {
+    if (!FS) { begin(); return; }
+    var went = false;
+    var go = function (n) {
+      if (went) return; went = true;
+      // other parts of the page read the stored values as they loaded: start again once, with everything back
+      var again = false; try { again = !sessionStorage.getItem('hb-restored'); } catch (e) { /* no */ }
+      if (n && again) { try { sessionStorage.setItem('hb-restored', '1'); } catch (e) { /* once */ } location.reload(); return; }
+      begin();
+      setTimeout(backup, 4000);
+    };
+    restore().then(go, function () { go(0); });
+    setTimeout(function () { go(0); }, 1500);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) backup(); });
+    setInterval(backup, 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

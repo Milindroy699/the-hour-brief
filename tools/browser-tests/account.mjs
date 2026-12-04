@@ -233,6 +233,23 @@ check('saving a story: a small "Sign in to keep it" bar', await waitFor(`!!docum
 await c.ev(`HBChrome.you(); 1`); await c.sleep(300);
 check('opening You clears the avatar dot', await J(`!document.documentElement.classList.contains('hb-you-dot')`));
 
+// ---------- 6b. the web storage emptied (iPhone/Android can clear it): put back from the app's own file ----------
+await c.unpreload(appId);
+// a fake Filesystem plugin, kept in window.name (survives reloads in this tab, like the app's own files)
+appId = await c.preload(APP + `
+  (function () { var fs = function () { try { return JSON.parse(window.name || '{}'); } catch (e) { return {}; } };
+    window.Capacitor.Plugins.Filesystem = {
+      writeFile: function (o) { var f = fs(); f[o.path] = o.data; window.name = JSON.stringify(f); return Promise.resolve({ uri: 'file://' + o.path }); },
+      readFile: function (o) { var f = fs(); return f[o.path] != null ? Promise.resolve({ data: f[o.path] }) : Promise.reject(new Error('none')); } }; })();`);
+await c.ev(`window.name = ''; 1`);
+await fresh('/', { 'hb-onb-v1': 'done:2026-12-01', 'hb-name-v1': 'Asha' }, 6000);
+check('the phone\'s state is copied to the app\'s own file', await J(`/Asha/.test(window.name) && /hb-onb-v1/.test(window.name)`), await J(`window.name.slice(0, 120)`));
+await c.ev(`localStorage.clear(); sessionStorage.clear(); 1`);
+await c.goto(B + '/', 5000);
+check('storage wiped: no welcome again, the name is back', await J(`!document.querySelector('.hb-onb') && localStorage.getItem('hb-name-v1') === 'Asha' && /^done:/.test(localStorage.getItem('hb-onb-v1'))`), await J(`({ onb: localStorage.getItem('hb-onb-v1'), name: localStorage.getItem('hb-name-v1'), welcome: !!document.querySelector('.hb-onb') })`));
+check('Home greets them by name again', /Asha/.test(await J(`(document.querySelector('.hm-greet') || {}).textContent || ''`)));
+await c.ev(`window.name = ''; 1`);
+
 // ---------- 7. the website ----------
 await c.unpreload(appId);
 appId = await c.preload(`window.HB_COUNT_TEST = true; window.HB_ONB_TEST = true; window.HB_NO_SW = true; navigator.sendBeacon = () => true;`);
