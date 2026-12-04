@@ -240,13 +240,13 @@
     var a = mk('button', big ? 'hm-card hm-voice' : 'hm-card hm-vcard');
     a.type = 'button';
     // the small cards: a very light wash of the pillar's own picture (owner, 2026-11-29: "very light but nice backgrounds")
-    if (!big && VOICE_CATS[b.category]) a.style.setProperty('--hm-vbg', 'url(/brand/leaders/' + (b.category === 'tech' || b.category === 'ai' ? 'tech-ai' : b.category) + '.jpg)');
+    if (!big && VOICE_CATS[b.category]) a.style.setProperty('--hm-vbg', 'url(/brand/leaders/sm/' + (b.category === 'tech' || b.category === 'ai' ? 'tech-ai' : b.category) + '.jpg)');
     a.appendChild(tag('Voices · ' + (VOICE_CATS[b.category] || b.category), big ? 'hm-tag-dark' : 'hm-tag-voices'));
     if (big) {
       // the pillar's own picture behind it (the Voices tiles' art), under a deep scrim (owner, 2026-11-29: "many of the cards
       // in Today's mix don't have any backgrounds")
       var key = b.category === 'tech' || b.category === 'ai' ? 'tech-ai' : b.category;
-      if (VOICE_CATS[b.category]) { a.classList.add('hm-bg'); a.style.setProperty('--hm-bg', 'url(/brand/leaders/' + key + '.jpg)'); }
+      if (VOICE_CATS[b.category]) { a.classList.add('hm-bg'); a.style.setProperty('--hm-bg', 'url(/brand/leaders/sm/' + key + '.jpg)'); }
       var qd = mk('span', 'hm-quote'); qd.innerHTML = IC.quote; a.appendChild(qd);
     }
     a.appendChild(mk('span', 'hm-card-t', b.title));
@@ -323,19 +323,21 @@
     var wrap = mk('span', 'hm-vidwrap');
     wrap.setAttribute('aria-hidden', 'true');
     var v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    v.poster = poster; v.src = src;
+    v.poster = poster;
     wrap.appendChild(v);
     card.classList.add('hm-hasvid');
     card.insertBefore(wrap, card.firstChild);
     card.insertBefore(mk('span', 'hm-vidscrim'), wrap.nextSibling);
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {                 // iOS refused (Low Power Mode): the card's still, no play button
+    var refused = function () {                 // iOS refused (Low Power Mode): the card's still, no play button
       v.style.visibility = 'hidden';
       var retry = function () { document.removeEventListener('touchstart', retry, true); var p2 = v.play(); if (p2 && p2.then) p2.then(function () { v.style.visibility = ''; }).catch(function () { /* the still stays */ }); };
       document.addEventListener('touchstart', retry, true);
-    });
+    };
+    // only while on screen (quiz.js HBOnScreen; 2026-12-04, budget Android phones)
+    if (window.HBOnScreen) window.HBOnScreen(v, src, refused);
+    else { v.src = src; var p = v.play(); if (p && p.catch) p.catch(refused); }
   }
 
   // "Before the news", opened (owner, 2026-11-29: "expanded as a card on click ... with a nice aesthetic background and from

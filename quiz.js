@@ -405,7 +405,7 @@
     v.muted = true; v.loop = true; v.playsInline = true;
     v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
     v.poster = '/brand/motion/quiz.jpg';
-    if (!still) { v.autoplay = true; v.preload = 'auto'; v.src = '/brand/motion/quiz.mp4'; }
+    v.preload = 'none';
     host.classList.add('qz-vid');
     // iOS draws a <video> above its siblings inside a rounded, clipped box whatever their z-index (owner's iPhone, 2026-11-29:
     // "there is no text in the quiz card"), so the video sits in its own layer box, the scrim is a real element, and the
@@ -424,8 +424,7 @@
     if (!still) {
       // iOS may refuse to start it (Low Power Mode) and then draws its own play button over it: show the still frame
       // instead, and try again at the first touch anywhere (owner, 2026-11-29)
-      var pr = v.play && v.play();
-      if (pr && pr.catch) pr.catch(function () {
+      onScreen(v, '/brand/motion/quiz.mp4', function () {
         v.classList.add('qz-bgv-off');
         var retry = function () { document.removeEventListener('touchstart', retry, true); var p2 = v.play(); if (p2 && p2.then) p2.then(function () { v.classList.remove('qz-bgv-off'); }).catch(function () { /* the still stays */ }); };
         document.addEventListener('touchstart', retry, true);
@@ -433,6 +432,24 @@
     }
     return host;
   }
+  // A background video loads and plays only while it is on screen, and pauses when it scrolls away or its screen is
+  // hidden. Home had three copies of the quiz loop decoding at once (two of them off screen), which kept a budget
+  // Android phone (AI+ Nova 2) busy for seconds at every launch (2026-12-04). Shared with home.js as HBOnScreen.
+  function onScreen(v, src, refused) {
+    var play = function () {
+      if (!v.getAttribute('src')) v.src = src;
+      var p = v.play && v.play();
+      if (p && p.catch) p.catch(function () { if (refused) { refused(); refused = null; } });
+    };
+    if (!('IntersectionObserver' in window)) { play(); return; }
+    var seen = false;
+    new IntersectionObserver(function (es) {
+      seen = es[es.length - 1].isIntersecting;
+      if (seen && !document.hidden) play(); else if (!v.paused) v.pause();
+    }, { threshold: 0.01 }).observe(v);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (!v.paused) v.pause(); } else if (seen) play(); });
+  }
+  window.HBOnScreen = onScreen;
   window.HBQuizBg = quizBg;
   function buildPlayer() {
     if (play) return;

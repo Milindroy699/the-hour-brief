@@ -75,7 +75,12 @@
     }
   });
   // Load it quietly once today's page has settled, so the first tap is instant too.
-  var warm = function () { setTimeout(make, 2500); };
+  // Not during startup: on a budget Android phone the hidden Voices page loading at 2.5s held up Home (2026-12-04).
+  // Wait a few seconds, then for the phone to be idle.
+  var warm = function () {
+    var go = function () { if (window.requestIdleCallback) requestIdleCallback(make, { timeout: 4000 }); else make(); };
+    setTimeout(go, 6000);
+  };
   if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm);
   window.HBVoicesInline = { open: open, close: close, isOpen: function () { return shown; } };
 })();
