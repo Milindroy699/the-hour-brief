@@ -39,7 +39,7 @@ import java.lang.reflect.Method;
  */
 public class MainActivity extends BridgeActivity {
     private static final long MIN_MS = 1400;   // long enough to take in the name and tagline
-    private static final long MAX_MS = 5000;   // never keep someone waiting on a slow network
+    private static final long MAX_MS = 4000;   // never keep someone waiting on a slow network
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private View splash;
@@ -130,6 +130,13 @@ public class MainActivity extends BridgeActivity {
             public void onPageLoaded(WebView webView) {
                 pageLoaded = true;
                 maybeHide();
+            }
+
+            // The page's first screen is ready to draw: go a moment later instead of waiting for every picture and
+            // video to finish loading (that kept the splash up ~10s on a budget phone, AI+ Nova 2, 2026-12-04).
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                handler.postDelayed(() -> { pageLoaded = true; maybeHide(); }, 700);
             }
         });
         handler.postDelayed(this::maybeHide, MIN_MS);
