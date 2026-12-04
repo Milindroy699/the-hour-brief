@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget card: the splash's night-sky tone with a soft violet edge. -->
+<!-- Home-screen widget card: follows the phone's light/dark setting (hb_widget_colors.xml). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#1a1638" android:endColor="#0f0e22" />
+    <gradient android:angle="270" android:startColor="@color/hbw_top" android:endColor="@color/hbw_bottom" />
     <corners android:radius="22dp" />
-    <stroke android:width="1dp" android:color="#3a2f6b" />
+    <stroke android:width="1dp" android:color="@color/hbw_edge" />
 </shape>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget, day look (the phone in light mode); values-night/ holds the night-sky look. -->
+<resources>
+    <color name="hbw_top">#FBF8F2</color>
+    <color name="hbw_bottom">#F1ECFA</color>
+    <color name="hbw_edge">#DDD3F2</color>
+    <color name="hbw_name">#17191C</color>
+    <color name="hbw_date">#5B3E96</color>
+    <color name="hbw_lane">#6A4FB0</color>
+    <color name="hbw_title">#1F1B2E</color>
+    <color name="hbw_quiz_bg">#E9E1FA</color>
+</resources>

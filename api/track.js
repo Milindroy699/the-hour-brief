@@ -27,7 +27,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
 // app_link_*: visits to the smart app link (/app), by platform it sent them to.
 // push_*: the app's notification permission state and token errors, reported once per launch (diagnostics).
-const ALLOWED_EVENTS = new Set(['listen_play', 'app_link_ios', 'app_link_android', 'app_link_desktop', 'push_perm_granted', 'push_perm_denied', 'push_perm_other', 'push_reg_error', 'push_open', 'quiz_done', 'nav_fail_loaded', 'nav_fail_loading',
+const ALLOWED_EVENTS = new Set(['listen_play', 'app_link_ios', 'app_link_android', 'app_link_desktop', 'push_perm_granted', 'push_perm_denied', 'push_perm_other', 'push_reg_error', 'push_open', 'push_recv', 'quiz_done', 'nav_fail_loaded', 'nav_fail_loading',
   // the website (mobile.js): one visit a day per browser by kind, and the phone "Get the app" bar
   'web_open_ios', 'web_open_android', 'web_open_desktop', 'install_nudge_shown', 'install_nudge_tap',
   // growth: a tap on a podcast-app link (place = which app), and the app prompts' views (place = where)
@@ -467,6 +467,8 @@ module.exports = async (req, res) => {
     }
     jobs.push(kv(['INCR', `event:${event}:${today}`]));
     if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `open_${body.platform}`, '1']));
+    // shown on the phone (iPhone: the notification extension reports each push it receives, app 1.1.8+)
+    if (event === 'push_recv' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `recv_${body.platform}`, '1']));
     if (deviceId) jobs.push(kv(['SADD', `event:${event}:devices:${today}`, deviceId]));
     // growth tallies, by source (and place); unknown values fall back to a bucket rather than being dropped
     const src = slug(body.src, 'unknown'), place = slug(body.place, 'none');

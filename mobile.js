@@ -577,10 +577,33 @@
     var P = (Cap && Cap.Plugins) || {};
     var native = Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform();
     var p;
-    if (native && P.Share) p = P.Share.share(payload);
-    else if (navigator.share) p = navigator.share(payload);
-    else if (navigator.clipboard) p = navigator.clipboard.writeText(payload.text + ' ' + payload.url).then(function () { toast('Link copied'); });
-    if (p && p.catch) p.catch(function () {});
+    var plain = function () {
+      var q;
+      if (native && P.Share) q = P.Share.share(payload);
+      else if (navigator.share) q = navigator.share(payload);
+      else if (navigator.clipboard) q = navigator.clipboard.writeText(payload.text + ' ' + payload.url).then(function () { toast('Link copied'); });
+      if (q && q.catch) q.catch(function () {});
+    };
+    // In the app: the story's picture card goes with the link (the same card a shared link previews), so a WhatsApp or
+    // Instagram share shows the brand, not a bare link (2026-12-04). Plain link if the card takes over 4s or fails.
+    var d = editionDate();
+    if (native && P.Share && P.Filesystem && d && it.id) {
+      var src = location.origin + '/api/og?' + new URLSearchParams({ type: 'story', lane: it.id.split('-')[0], d: d, h: headline, t: take }).toString();
+      var done = false;
+      var late = setTimeout(function () { if (!done) { done = true; plain(); } }, 4000);
+      toast('Preparing the picture\u2026');
+      fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+        return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(',')[1]); }; fr.onerror = no; fr.readAsDataURL(b); });
+      }).then(function (b64) {
+        return P.Filesystem.writeFile({ path: 'hour-brief-' + it.id + '.png', data: b64, directory: 'CACHE' });
+      }).then(function (f) {
+        if (done) return; done = true; clearTimeout(late);
+        var q = P.Share.share({ title: headline, text: payload.text + '\n' + payload.url, files: [f.uri], dialogTitle: 'Share this story' });
+        if (q && q.catch) q.catch(function () {});
+      }).catch(function () { if (!done) { done = true; clearTimeout(late); plain(); } });
+      return;
+    }
+    plain();
   }
   function storyButtons() {
     document.querySelectorAll('.item[data-story-id]').forEach(function (it) {

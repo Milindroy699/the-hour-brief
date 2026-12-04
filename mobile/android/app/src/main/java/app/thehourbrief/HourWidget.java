@@ -101,6 +101,7 @@ public class HourWidget extends AppWidgetProvider {
         if (feed == null) v.setTextViewText(TITLE[0], "Today's brief is loading…");
         v.setTextViewText(R.id.hbw_date, date);
         v.setOnClickPendingIntent(R.id.hbw_root, open(ctx, home, 1));
+        v.setOnClickPendingIntent(R.id.hbw_quiz, open(ctx, SITE + "/?src=widget#quiz", 2));
         mgr.updateAppWidget(ids, v);
     }
 }
