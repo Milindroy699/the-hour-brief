@@ -227,6 +227,15 @@ public class MainActivity extends BridgeActivity {
             try { return mgr().requestPinAppWidget(widget(), null, null); } catch (Exception e) { return false; }
         }
 
+        // the reader's streak and today's score, for the widget's bar (mobile.js pushWidgetState); redraws straight away
+        @android.webkit.JavascriptInterface
+        public void setWidgetState(String json) {
+            if (json == null || json.length() > 2000) return;
+            getApplicationContext().getSharedPreferences("hb_widget", 0).edit().putString("state", json).apply();
+            final android.content.Context app = getApplicationContext();
+            new Thread(() -> HourWidget.redraw(app)).start();
+        }
+
         @android.webkit.JavascriptInterface
         public int widgetCount() {
             try { return mgr().getAppWidgetIds(widget()).length; } catch (Exception e) { return 0; }

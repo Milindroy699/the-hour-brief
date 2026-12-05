@@ -1548,6 +1548,18 @@
     return { played: r[today] || null, streak: streak, best: Math.max(o.bs || 0, streak), badges: o.b || {}, badgeCount: Object.keys(o.b || {}).length, badgeTotal: 10, next: null };
   }
   window.HBQuizInfoAny = quizInfo;
+  // The home-screen widget shows the streak and today's score (Android 1.1.9+: HBNative.setWidgetState). Sent at launch,
+  // after a quiz, and when the app goes to the background; the widget redraws at once.
+  function pushWidgetState() {
+    try {
+      if (!window.HBNative || !window.HBNative.setWidgetState) return;
+      var q = quizInfo(), pl = q.played;
+      window.HBNative.setWidgetState(JSON.stringify({ streak: q.streak || 0, playedDay: pl ? isoDay(Date.now()) : '', score: pl ? (pl.s || 0) : 0, total: pl ? (pl.t || 5) : 5 }));
+    } catch (e) { /* the widget keeps what it had */ }
+  }
+  setTimeout(pushWidgetState, 1500);
+  document.addEventListener('hb:quiz', function () { setTimeout(pushWidgetState, 300); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pushWidgetState(); });
   var youEl = null, youPrev = null;
   function youKey(e) { if (e.key === 'Escape' && !sheetEl) closeYou(); }
   function closeYou() {

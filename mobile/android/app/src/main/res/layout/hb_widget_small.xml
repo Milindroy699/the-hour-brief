@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small (2x2): the featured story over its picture (HourWidget.java picks the layout by size) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/hbw_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/hb_widget_bg" android:clipToOutline="true">
+    <FrameLayout android:id="@+id/hbw_hero" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ImageView android:id="@+id/hbw_pic" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="centerCrop" android:src="@drawable/hb_widget_bg" android:contentDescription="@null" />
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/hbw_scrim"
+            android:scaleType="fitXY" android:contentDescription="@null" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top"
+            android:orientation="horizontal" android:gravity="center_vertical" android:padding="10dp">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@mipmap/ic_launcher_round" android:contentDescription="@null" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="7dp"
+                android:text="THE HOUR BRIEF" android:textColor="#FFFFFF" android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08"
+                android:maxLines="1" android:shadowColor="#99000000" android:shadowRadius="4" />
+            <TextView android:id="@+id/hbw_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="#E6DDFF" android:textSize="11sp" android:shadowColor="#99000000" android:shadowRadius="4" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+            android:orientation="vertical" android:padding="10dp">
+            <TextView android:id="@+id/hbw_lane0" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:background="@drawable/hbw_chip" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="2dp" android:paddingBottom="2dp"
+                android:textColor="#FFFFFF" android:textSize="9sp" android:textStyle="bold" android:letterSpacing="0.08" />
+            <TextView android:id="@+id/hbw_title0" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                android:textColor="#FFFFFF" android:textSize="14sp" android:fontFamily="serif" android:maxLines="4" android:ellipsize="end"
+                android:lineSpacingMultiplier="1.05" android:shadowColor="#AA000000" android:shadowRadius="6" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>
