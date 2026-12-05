@@ -1,7 +1,7 @@
 /* Home (owner, 2026-11-25): where the app opens on phones and in the apps, the first of four tabs (Home · Brief · Voices ·
  * Challenge). It shows the edition at a glance and leads into each part of the app:
  *   a greeting; the streak strip (only when it matters: a streak to keep, a badge close or just earned); Today's mix (the
- *   lead story, the newest Voices piece, the quiz; the week's recap first on Sundays); nudges (what's left to do today);
+ *   lead story, a Voices piece from this week (a different one each day), the quiz; the week's recap first on Sundays); nudges (what's left to do today);
  *   Explore (the edition's sections, Voices, This week, Past editions); Top stories; Most read in Voices (by real views);
  *   the quiz card; and a Listen bar above the tab bar (the Audio tab's old job).
  * A full-screen layer over the edition page, like Audio and Challenge (.hb-hub). mobile.js loads it (withHome), opens it on a
@@ -226,6 +226,23 @@
     }).catch(function () { /* the cached copy stays */ });
   }
   function newest(c) { return c.briefs.slice().sort(function (a, b) { return (b.generatedAt || '').localeCompare(a.generatedAt || ''); }); }
+  // Today's mix: a different piece from this week's Voices each day, the ones not opened from Home first (owner,
+  // 2026-12-05: it showed the same newest piece all week). This week's set = everything from the newest publishing day.
+  var VREAD = 'hb-vread-v1';
+  function voiceRead(id) {
+    try { var r = JSON.parse(localStorage.getItem(VREAD) || '[]'); if (r.indexOf(id) < 0) { r.push(id); localStorage.setItem(VREAD, JSON.stringify(r.slice(-60))); } } catch (e) { /* fine */ }
+  }
+  function todaysVoice(c) {
+    var all = newest(c);
+    if (!all.length) return null;
+    var week = (all[0].generatedAt || '').slice(0, 10);
+    var pool = all.filter(function (b) { return (b.generatedAt || '').slice(0, 10) === week; });
+    var read = []; try { read = JSON.parse(localStorage.getItem(VREAD) || '[]'); } catch (e) { /* none */ }
+    var unread = pool.filter(function (b) { return read.indexOf(b.id) < 0; });
+    var list = unread.length ? unread : pool;
+    var day = Math.floor((Date.now() + 5.5 * 3600000) / 86400000);   // the IST day number: the same piece all day
+    return list[day % list.length];
+  }
   function byViews(c) {
     var st = c.stats || {};
     var v = function (b) { var s = st[b.id] || {}; return (s.views || 0) + 3 * (s.likes || 0); };
@@ -254,7 +271,7 @@
     var who = bySource(b);
     if (who) a.appendChild(mk('span', 'hm-card-m', b.kind === 'essay' ? 'Essay · ' + who : who));
     if (big) a.appendChild(mk('span', 'hm-go', 'Read the summary'));
-    a.addEventListener('click', function () { try { sessionStorage.setItem('hb-voices-from-home', '1'); } catch (e) { /* no arrow then */ } go('/leaders.html#a=' + encodeURIComponent(b.id)); });
+    a.addEventListener('click', function () { voiceRead(b.id); try { sessionStorage.setItem('hb-voices-from-home', '1'); } catch (e) { /* no arrow then */ } go('/leaders.html#a=' + encodeURIComponent(b.id)); });
     return a;
   }
 
@@ -545,7 +562,7 @@
     var lead = L[0] && storiesOf(L[0])[0];
     if (lead) mix.appendChild(storyCard(lead, L[0], true));
     var V = voices();
-    var fresh = V ? newest(V)[0] : null;
+    var fresh = V ? todaysVoice(V) : null;
     if (fresh) mix.appendChild(voiceCard(fresh, true));
     if (quizHere()) mix.appendChild(quizCard(info, true));
     mixS.appendChild(mix);
