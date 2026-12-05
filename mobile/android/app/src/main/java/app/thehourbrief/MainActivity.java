@@ -61,6 +61,9 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Throwable t) { Log.w("HourBrief", "firebase: could not start: " + t); }
         super.onCreate(savedInstanceState);
+        // window.HBNative for the page (home.js's widget card): whether the launcher can pin a widget, pin ours in one tap
+        // (the launcher shows its own "Add to home screen?" confirmation), and how many are on the home screen already.
+        try { bridge.getWebView().addJavascriptInterface(new WidgetBridge(), "HBNative"); } catch (Exception e) { Log.w("HourBrief", "widget bridge: " + e); }
         // the branding videos and backgrounds from inside the app (BundledMedia); everything else as before
         final BundledMedia media = new BundledMedia(getAssets());
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
@@ -207,5 +210,26 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         final android.content.Context app = getApplicationContext();
         new Thread(() -> HourWidget.refresh(app)).start();
+    }
+
+    private class WidgetBridge {
+        private android.appwidget.AppWidgetManager mgr() { return android.appwidget.AppWidgetManager.getInstance(getApplicationContext()); }
+        private android.content.ComponentName widget() { return new android.content.ComponentName(getApplicationContext(), HourWidget.class); }
+
+        @android.webkit.JavascriptInterface
+        public boolean canPinWidget() {
+            return android.os.Build.VERSION.SDK_INT >= 26 && mgr().isRequestPinAppWidgetSupported();
+        }
+
+        @android.webkit.JavascriptInterface
+        public boolean pinWidget() {
+            if (!canPinWidget()) return false;
+            try { return mgr().requestPinAppWidget(widget(), null, null); } catch (Exception e) { return false; }
+        }
+
+        @android.webkit.JavascriptInterface
+        public int widgetCount() {
+            try { return mgr().getAppWidgetIds(widget()).length; } catch (Exception e) { return 0; }
+        }
     }
 }

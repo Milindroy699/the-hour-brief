@@ -1654,6 +1654,8 @@ html.hb-you-dot .ab-you::after { content: ""; position: absolute; top: 3px; righ
   background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.55), transparent 60%), linear-gradient(140deg, #ffe3a3, #ffc773 60%, #f9a94b);
   box-shadow: 0 12px 28px -14px rgba(247, 165, 49, 0.65); transition: opacity .28s ease, transform .28s ease; }
 .hm-rate.out { opacity: 0; transform: translateY(-6px) scale(0.98); }
+.hm-wtip-steps { margin: 4px 0 12px; padding-left: 20px; font-size: 0.86rem; line-height: 1.5; }
+.hm-wtip-steps[hidden] { display: none; }
 .hm-rate-k { font-family: var(--hb-label); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
 .hm-rate-t { margin: 6px 0 6px; font-family: var(--hb-serif); font-size: 1.32rem; font-weight: 600; line-height: 1.25; color: #2b1903; }
 .hm-rate-s { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.5; color: #4a2e08; }

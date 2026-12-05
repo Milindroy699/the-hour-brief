@@ -277,6 +277,76 @@
     return st;
   }
   function native() { var C = window.Capacitor; return !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()); }
+  // ---- "Add the widget" (2026-12-05): once 1.1.8 is on the phone (it brings the home-screen widget), a card on Home
+  // telling people it exists. At most three visits, a day apart, until they add it or say "Got it"; never alongside another
+  // ask. Android builds with the one-tap pin (MainActivity HBNative.pinWidget, 1.1.9+) get "Add to home screen";
+  // everyone else gets the steps for their phone.
+  var WKEY = 'hb-widget-tip-v1', WIDGET_BUILD = { android: 17, ios: 8 };
+  var appBuild = null;
+  try { appBuild = JSON.parse(sessionStorage.getItem('hb-app-build') || 'null'); } catch (e) { /* ask */ }
+  function knowBuild() {
+    var C = window.Capacitor, P = (C && C.Plugins) || {};
+    if (appBuild || !native() || !P.App || !P.App.getInfo) return;
+    P.App.getInfo().then(function (i) {
+      appBuild = { pf: C.getPlatform(), n: Number(i && i.build) || 0 };
+      try { sessionStorage.setItem('hb-app-build', JSON.stringify(appBuild)); } catch (e) { /* this page only */ }
+      if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
+    }).catch(function () { /* no card */ });
+  }
+  function canPin() { try { return !!(window.HBNative && window.HBNative.canPinWidget && window.HBNative.canPinWidget()); } catch (e) { return false; } }
+  var widgetShownThisVisit = null;
+  function widgetCard(busy) {
+    if (!native()) return null;
+    if (!appBuild) { knowBuild(); return null; }
+    if (widgetShownThisVisit !== null) return widgetShownThisVisit || null;
+    widgetShownThisVisit = false;
+    var min = WIDGET_BUILD[appBuild.pf];
+    if (!min || appBuild.n < min || busy) return null;
+    var st = { n: 0, t: 0, done: false };
+    try { st = Object.assign(st, JSON.parse(localStorage.getItem(WKEY) || '{}')); } catch (e) { /* fresh */ }
+    // already on the home screen (Android 1.1.9+ can tell): never ask
+    try { if (window.HBNative && window.HBNative.widgetCount && window.HBNative.widgetCount() > 0) { if (!st.done) { st.done = true; try { localStorage.setItem(WKEY, JSON.stringify(st)); } catch (e) { /* ok */ } if (HC.use) HC.use('widget_pinned'); } return null; } } catch (e) { /* ask */ }
+    if (st.done || st.n >= 3 || Date.now() - st.t < 20 * 3600000) return null;
+    st.n += 1; st.t = Date.now();
+    var save = function () { try { localStorage.setItem(WKEY, JSON.stringify(st)); } catch (e) { /* ok */ } };
+    save();
+    if (HC.use) HC.use('widget_tip_seen');
+    var ios = appBuild.pf === 'ios';
+    var box = mk('section', 'hm-rate hm-wtip');
+    box.appendChild(mk('span', 'hm-rate-k', 'New in the app'));
+    box.appendChild(mk('h2', 'hm-rate-t', 'Today’s brief, right on your home screen'));
+    box.appendChild(mk('p', 'hm-rate-s', 'Add The Hour Brief widget: the top story in AI, business and markets every morning, and one tap to the daily quiz.'));
+    var steps = mk('ol', 'hm-wtip-steps');
+    (ios
+      ? ['Touch and hold an empty spot on your home screen', 'Tap the + (or Edit, then Add Widget) at the top', 'Search for “Hour Brief”, pick a size, tap Add Widget']
+      : ['Touch and hold an empty spot on your home screen', 'Tap Widgets', 'Find The Hour Brief and drag it onto your screen']
+    ).forEach(function (t) { steps.appendChild(mk('li', '', t)); });
+    var pin = !ios && canPin();
+    steps.hidden = pin;
+    box.appendChild(steps);
+    var row = mk('div', 'hm-rate-row');
+    var yes = mk('button', 'hm-rate-yes', pin ? 'Add to home screen' : 'Got it, I’ll add it');
+    yes.type = 'button';
+    var later = mk('button', 'hm-rate-no', 'Not now');
+    later.type = 'button';
+    row.appendChild(yes); row.appendChild(later);
+    box.appendChild(row);
+    function gone(done) { if (done) { st.done = true; save(); } box.classList.add('out'); setTimeout(function () { box.remove(); }, 280); }
+    yes.addEventListener('click', function () {
+      if (pin) {
+        if (HC.use) HC.use('widget_pin_ask');
+        var ok = false; try { ok = window.HBNative.pinWidget(); } catch (e) { ok = false; }
+        if (ok) { gone(true); return; }
+        steps.hidden = false; yes.textContent = 'Got it, I’ll add it'; pin = false;   // the launcher can't pin: the steps
+        return;
+      }
+      if (HC.use) HC.use('widget_tip_ok');
+      gone(true);
+    });
+    later.addEventListener('click', function () { if (HC.use) HC.use('widget_tip_later'); gone(false); });
+    widgetShownThisVisit = box;
+    return box;
+  }
   function rateCard(busy) {
     if (!native()) return null;
     var st = rateSeen();
@@ -447,7 +517,11 @@
     if (!accTried && window.HBAccount) { accTried = true; accCard = window.HBAccount.homeNudge(null); }
     if (accCard && !(window.HBAccount && window.HBAccount.signedIn())) scroller.appendChild(accCard);
     // the rating ask, decided once per visit, never alongside another ask
-    if (!rateTried) { rateTried = true; rateEl = rateCard(!!strip || !!(accCard && !(window.HBAccount && window.HBAccount.signedIn()))); }
+    // the widget tip first (new in 1.1.8), and then the rating ask never on the same visit
+    var otherAsk = !!strip || !!(accCard && !(window.HBAccount && window.HBAccount.signedIn()));
+    var wtip = widgetCard(otherAsk);
+    if (wtip) scroller.appendChild(wtip);
+    if (!rateTried && !wtip) { rateTried = true; rateEl = rateCard(otherAsk); }
     if (rateEl && rateEl.isConnected !== false) scroller.appendChild(rateEl);
 
     // Today's mix: lead story, newest Voices piece, the quiz (the recap first on Sundays)
