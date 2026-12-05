@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-04T02:55:00Z</updated>
+  <updated>2026-12-05T02:55:00Z</updated>
+  <entry>
+    <title>Edition 109 — 5 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-05.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-05.html</id>
+    <updated>2026-12-05T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: OpenAI's revenue running about $20 billion short of target triggers a broad Friday selloff in AI stocks as Nvidia falls nearly 8%, even as Nvidia pitches a $500 billion US manufacturing buildout at GTC Washington with partners naming only about half the jobs claimed, China announces export licenses for advanced legged robots from December 29, Amazon unveils a new inference-split chip at AWS re:Invent, OpenAI countersues Apple alleging trade-secret theft, and Anthropic heads toward Nasdaq-100 inclusion with JPMorgan estimating $12.7 billion of forced index buying. Product &amp; Business: Gurugram's Ambak raises a $15 million Series A to push into construction finance as Bengaluru lender Finnable closes a ₹405 crore round backed by the Kamath brothers and Kris Gopalakrishnan, Namma Yatri parent Moving Tech takes ₹27.25 crore from the Michael &amp; Susan Dell Foundation, satellite-data startup SatSure gets the first close of a ₹200 crore round led by India's government-backed space VC fund, Shadowfax pays about ₹23.3 crore to enter intra-city delivery via WeFast and Borzo, Bengaluru's NeuralGarage raises $3 million to take its AI dubbing tools to global studios, and Lenny's Newsletter crowns Google's Gemini 4 Neon the winner of its latest frontier-model benchmark. Stock Market: RBI delivers a bigger-than-expected 50-point hike to 6.00% as Sensex and Nifty shrug it off to snap a three-day losing streak, with HCL Tech and private banks leading Friday's gainers while rate-sensitive cement and lending names lag, even as Wall Street sells off hard overnight with Nvidia dropping nearly 8% on a 10-Q delay report that deepens an OpenAI-revenue-driven rout, and markets head into the week of December 8-9's Fed meeting still digesting both.</summary>
+  </entry>
   <entry>
     <title>Edition 108 — 4 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-04.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-11-05.html</id>
     <updated>2026-11-05T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: OpenAI reportedly cuts its fundraising target to $20 billion at a $1.25 trillion valuation as Anthropic's amended IPO filing warns its models may be nearing a self-improvement threshold while disclosing nearly $900 billion in compute commitments, even as AMD's results reveal a $2.9 billion chip-startup deal and a $1.07 billion charge tied to OpenAI and Meta warrants, and the Xen Project credits Claude with finding two critical hypervisor flaws. Product &amp; Business: Reliance Industries posts a record ₹25,548 crore Q2 profit in Jio Platforms' first quarter reporting as a separately listed entity as Adani Enterprises' revenue jumps 75% even as its profit slides, while Swiggy's loss narrows and Eternal's profit surges, GIVA reportedly lines up a $100 million private-equity raise, and Democrats' sweep of the US midterms — built partly on a backlash against AI data centers — complicates Big Tech's buildout plans. Stock Market: Sensex and Nifty rally for a fifth straight session as media, metal and FMCG stocks lead and FIIs turn net buyers, even as Wall Street logs its biggest post-midterm rally in 44 years on Democrats' sweep of Congress, crude oil collapses 8%, and Nvidia's stock trades well below its October high on AI-valuation jitters.</summary>
-  </entry>
-  <entry>
-    <title>Edition 078 — 4 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-04.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-04.html</id>
-    <updated>2026-11-04T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Nvidia reportedly tells cloud and data-center clients to cap their China business at 49% as AMD posts a record Q3 with Data Center revenue nearly doubling, even as Arista Networks logs its fastest growth since its IPO on AI-networking demand, Palantir posts its first-ever $2 billion quarter with commercial revenue overtaking government contracts, and a Claude-based tool cuts Enveda's drug-manufacturing document review time by 89%. Product &amp; Business: Larsen &amp; Toubro's Q2 profit jumps 33% to a record order book as Noel Tata prepares to step down from six Tata Group boards on turning 70 amid his unresolved dispute with N. Chandrasekaran, even as Paytm's parent swings to a ₹225 crore profit and Hero MotoCorp's shares fall despite a reported 41% profit jump, while Tech Mahindra pairs a 33% profit rise with a 1:1 bonus issue and SBI Cards and SBI Life round out a busy Q2 earnings week. Stock Market: Sensex and Nifty rally for a fourth straight session as banking and financial stocks lead on FIIs' return to buying, even as Infosys, SBI and Adani Enterprises buck the trend and Wall Street's S&amp;P 500 snaps its own three-day losing streak on a semiconductor rebound that outweighed Apple's drag on the Dow.</summary>
   </entry>
 </feed>
