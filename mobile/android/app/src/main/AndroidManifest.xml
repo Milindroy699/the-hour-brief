@@ -8,6 +8,9 @@
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
 
+    <!-- The activity is portrait-only, which on its own makes Play require a portrait screen and drop 27 devices
+         (Chromebooks, some tablets/TVs; Play Console, 1.1.8 vc16). Not required: those devices keep getting the app. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
