@@ -68,40 +68,44 @@ Internal / closed testing note: `Testing build 1.0.0 — please check that it in
 - **Contact:** milindroy101292@gmail.com · https://the-hour-brief.vercel.app · contact page https://the-hour-brief.vercel.app/contact.html
 - **Privacy policy:** https://the-hour-brief.vercel.app/privacy.html
 
-**Full description**  _(updated 2026-11-21: 2166/4000; adds Voices, college/office leagues; no email sign-up, no reordering, stories show in full, podcast + channels + reviewed market section)_
+**Full description**  _(updated 2026-12-05 for search: daily news, news summary, business news, stock market / share market news, AI news, headlines, current affairs; adds the widget, picture notifications, Today tab)_
 
 ```
-The Hour Brief is your daily news summary for India: what moved in AI and technology, what's shaping business and startups in India and worldwide, and what the stock market did and why. One short brief every morning, built for one sitting.
+The Hour Brief is your daily news summary for India: the top headlines in AI and technology, business and startup news from India and the world, and stock market news on what Sensex and Nifty did and why. One short brief every morning, ready by 7 AM, built for one sitting of about 10 minutes.
 
-Every edition has three sections:
-• AI & Tech: the AI and tech news that actually mattered today
-• Product & Business: business and startup news from India and around the world
-• Stock Market: how Sensex, Nifty and the US markets closed, the day's movers, and why
+Every day's news, in three sections:
+• AI news & tech: the AI and technology stories that actually mattered today
+• Business news: companies, startups, IPOs and the economy, in India and worldwide
+• Stock market news: how Sensex, Nifty and the US markets closed, the day's movers, and why (share market news without the noise)
+
+Read it, listen to it, or both:
+• Swipe through today's news one story at a time in the Today tab
+• Every story has a short summary, a one-line takeaway, and a link to its original source
+• Listen in about 7 minutes: the morning brief read aloud in an AI-generated Indian-English voice, with the screen off. The same episode is a podcast on Spotify, Apple Podcasts and Amazon Music.
+• Choose the sections you want and set your own text size
+
+On your home screen:
+• A home screen widget with today's top headline in AI, business and markets, and one tap to the daily quiz
+• A morning notification with the day's biggest story and its picture
+
+Daily current affairs quiz:
+• Five quick questions on today's news, about a minute
+• Streaks, badges and themes you unlock, and a score you can share
+• Leagues: play against friends, your college class or your office team, and compare scores every day
+• Great practice for current affairs and GK: interviews, MBA and CAT prep, UPSC and banking exams
 
 Voices, for deeper reading:
 • Every week, one long read each on Tech & AI, Business, Product and Finance: the best thinking from the people worth listening to, from the week's podcasts, newsletters and talks
-• Weekend essays on principles for work and life
 • Every piece names who said it and links to the original
 
-Read it, listen to it, or both:
-• Listen in about 7 minutes: each morning's brief is read aloud in an AI-generated Indian-English voice, with chapters, offline playback and the screen off. The same episode is also a podcast on Spotify, Apple Podcasts and Amazon Music.
-• Swipe through one story at a time, or switch to the full list
-• Every story has a short summary, a one-line takeaway, and a link to its original source
-• Hide the sections you don't want
-• A morning reminder, so the brief is waiting when you are
-
-Daily current affairs quiz:
-• Five quick questions on the day's news, about a minute
-• Streaks and badges, and a score you can share
-• Leagues: play against your friends, or start one for your college class or office team (up to 300 players), and compare scores every day. No sign-up.
-
 Also:
-• Past editions archive, light and dark mode, no ads, no account needed
+• Past editions archive, light and dark mode, works offline
 • The brief every morning on WhatsApp and Telegram too
+• Free, no ads, and no sign-up needed to read. Sign in (optional) to keep your streak on every phone.
 
-How it's made: each edition is researched and written with AI from public reporting and market data, and every item links to its source. Voices pieces are written with AI from the podcasts, newsletters and talks they cite. The Stock Market section is reviewed by a person each morning after it publishes, and corrections are noted on the story. Nothing here is investment advice.
+How it's made: each edition is researched and written with AI from public reporting and market data, and every item links to its source. The Stock Market section is reviewed by a person each morning after it publishes, and corrections are noted on the story. Nothing here is investment advice.
 
-Free. No ads. No sign-up.
+Daily news, made short. Free.
 ```
 
 ## App content answers
