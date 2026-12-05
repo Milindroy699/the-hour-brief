@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-05",
+  "edition": 109,
+  "lane": "ai",
+  "storyId": "ai-1",
+  "storyTitle": "OpenAI’s revenue running about $20 billion short of target triggers a broad Friday selloff in AI stocks",
+  "insight": "One report that OpenAI runs $20 billion short of its revenue target knocked 7.8% off Nvidia in a day. Part of the gap is accounting.",
+  "linkedin": "One OpenAI revenue number just moved the whole AI trade.\n\nA report put its run rate near $50 billion, about $20 billion below the $70 billion investors had heard; Nvidia fell 7.8% and Oracle and CoreWeave about 10% and 12%.\n\nOpenAI says part of the gap is accounting: it books partner-cloud sales net, not gross.\n\nIf your portfolio or your roadmap leans on AI, one company's numbers now move everything.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-05\n\n#AI #Markets #Nvidia",
+  "status": "One OpenAI revenue report, about $20B below what investors heard, knocked 7.8% off Nvidia. Part of it is accounting. Today's brief 👉 https://the-hour-brief.vercel.app/e/2026-12-05",
+  "push": {
+    "title": "OpenAI's $20B gap hit Nvidia by 7.8%",
+    "body": "Run rate near $50B vs the $70B investors heard. OpenAI says part of the gap is accounting."
+  },
+  "page": "Today's edition of The Hour Brief leads with the AI selloff: a report that OpenAI's revenue run rate is about $20 billion short of the figure investors expected sent Nvidia down 7.8% and the Nasdaq down 2.37% on Friday.\n\nAI & Tech: Nvidia's 300,000-jobs claim is only half backed by named partner numbers, China will license exports of advanced legged robots from December 29, and Anthropic is on track for the Nasdaq-100.\n\nBusiness: Ambak, Finnable, Moving Tech and SatSure all raised funding, and Shadowfax is entering intra-city delivery for about ₹23.3 crore.\n\nMarkets: the RBI raised the repo rate 50 basis points to 6.00%, more than expected, yet the Sensex and Nifty snapped a three-day losing streak.\n\n#AI #Business #IndianMarkets",
+  "x": "One OpenAI revenue report moved the whole AI trade.\n\nRun rate near $50B, not the $70B investors heard; Nvidia fell 7.8%.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-05\n\n#AI",
+  "generatedAt": "2026-12-05T01:46:11Z",
+  "xpack": {
+    "thread": [
+      "OpenAI's revenue came in about $20 billion short of what investors heard. Nvidia fell 7.8%. The RBI hiked rates by 50 points, more than expected. Here's what mattered 👇",
+      "A report said OpenAI's run rate is near $50 billion, not the $70 billion investors expected. Nvidia fell 7.8%, Oracle about 10%, CoreWeave about 12%. OpenAI says part of the gap is accounting.",
+      "Nvidia said its US buildout could support 300,000 manufacturing jobs. An independent tally found partners named numbers for only about 165,700. The rest is a projection, not a promise.",
+      "Anthropic is on track to join the Nasdaq-100 around December 18-21. JPMorgan thinks index funds must buy about $12.7 billion of its shares. The stock is only three weeks old.",
+      "China will require export licenses for advanced legged robots from December 29. The US limits chips. Now China is using the same playbook on humanoid robots.",
+      "Finnable raised ₹405 crore, backed by the Kamath brothers and Kris Gopalakrishnan. Its AUM has crossed ₹4,600 crore. Money is still finding lenders to salaried Indians that banks overlook.",
+      "The RBI raised the repo rate 50 basis points to 6.00%. Economists expected 25. The Sensex still rose 0.52% and the Nifty closed at 25,698.90. Investors liked a decisive RBI.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-05"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Nvidia says its US buildout means 300,000 jobs. Partners have only put numbers on about 165,700 of them.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-05/ai-2"
+      },
+      {
+        "time": "18:00",
+        "text": "The RBI hiked 50 points when most expected 25. Dalal Street rallied anyway. The Nifty closed at 25,698.90.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-05/mkt-1"
+      }
+    ],
+    "poll": {
+      "question": "By how much did the RBI raise the repo rate on December 4, surprising most economists?",
+      "options": [
+        "50 basis points to 6.00%",
+        "25 basis points to 5.75%",
+        "No change at 5.50%",
+        "75 basis points to 6.25%"
+      ],
+      "answer": "The answer: 50 basis points to 6.00%. The MPC raised the repo rate by 50 bp, bigger than the 25 bp most economists expected.\nhttps://the-hour-brief.vercel.app/s/2026-12-05/mkt-1"
+    },
+    "replies": {
+      "facts": [
+        "OpenAI's run rate is near $50 billion, about $20 billion below the $70 billion figure that circulated among investors.",
+        "Nvidia fell about 7.8% to $138.81 on Friday while the Nasdaq Composite slid 2.37% to 24,186.78.",
+        "Oracle and CoreWeave fell roughly 10% and 12% on Friday as AI infrastructure names sold off.",
+        "Of Nvidia's 300,000-jobs claim, partners named only about 165,700; Micron cited 90,000-plus and Texas Instruments 60,000-plus.",
+        "China's export licenses for legged robots over 80 kg start December 29 under Announcement No. 63.",
+        "JPMorgan estimates index funds must buy about $12.7 billion of Anthropic shares if it joins the Nasdaq-100.",
+        "The RBI's 50-point hike took the repo rate to 6.00% from 5.50%, on a 5-1 vote.",
+        "HCL Tech rose about 4.3% on Friday while UltraTech Cement fell about 2.9% after the RBI hike."
+      ],
+      "searches": [
+        "Nifty",
+        "OpenAI revenue",
+        "Nvidia 10-Q",
+        "RBI repo rate"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "principles-2026-11-30",
+    "category": "principles",
+    "title": "Why the best boards ask CEOs for homework: Bing Gordon on Bezos and the 'institutional no'",
+    "post": "Bezos feared one thing as Amazon grew: the institutional no.\n\nAs layers of people gain the power to say no, only one person can still say yes, so Bezos wanted yes pushed as far down as possible.\n\nHe asked each board member to write a one-page memo about a time they avoided it, and the director who nearly quit wrote the strongest.\n\nBing Gordon, an ex-Amazon board member, shared this on The Knowledge Project with Shane Parrish.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-11-30\n\n#Leadership #Management #Amazon"
+  }
+}
