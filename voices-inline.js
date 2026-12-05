@@ -14,9 +14,12 @@
   // (owner, 2026-12-05): the page behind is now pinned in place (position:fixed at its own offset) while Voices shows,
   // and put back exactly where it was when Voices closes.
   var pinnedAt = 0, paused = [];
+  // Android only: on iPhone, pinning the body shrank the page to its content, so a white strip showed under Voices and the
+  // tab bar rode up (owner's iPhone, 2026-12-06); the overflow lock alone is enough there.
+  var ANDROID = /Android/i.test(navigator.userAgent);
   function pin(on) {
     var b = document.body;
-    if (!b) return;
+    if (!b || !ANDROID) return;
     if (on) {
       // the page underneath doesn't show: stop its videos (they kept decoding behind Voices) and don't paint it
       paused = [];
