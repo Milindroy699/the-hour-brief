@@ -1,0 +1,132 @@
+{
+ "slug": "what-is-sip-and-how-does-it-work-in-india",
+ "type": "finance",
+ "audience": "investor",
+ "keyword": "what is sip and how does it work in india",
+ "tags": [
+  "sip meaning in mutual funds",
+  "sip vs lump sum",
+  "how to start a sip",
+  "sip rupee cost averaging",
+  "is sip safe"
+ ],
+ "title": "What is a SIP and how does it work in India? A 2026 guide",
+ "description": "A SIP invests a fixed sum monthly in a mutual fund. How it works, SIP vs lump sum, and what to check, with the latest AMFI data and today's RBI hike.",
+ "date": "2026-12-05",
+ "answer": "A SIP (systematic investment plan) automatically invests a fixed amount in a mutual fund each month, buying more units when prices are low and fewer when they are high. It starts from about ₹500 a month. India's SIP contributions were about ₹32,160 crore in October 2026. Returns are not guaranteed.",
+ "why": "If you earn a salary and want to invest without timing the market, a SIP is the simplest way to start, and knowing how it works keeps you from quitting at the wrong time.",
+ "sections": [
+  {
+   "h": "What is a SIP, in plain words?",
+   "paras": [
+    "A SIP, or systematic investment plan, is an instruction to your mutual fund to pull a fixed amount from your bank account on a fixed date every month, and use it to buy units of a fund you chose. It is not a product by itself. It is a way of paying into a mutual fund, in instalments, instead of in one lump sum.",
+    "The amount can be small. Many funds accept SIPs starting at ₹500 a month, and you can usually pause or stop without a penalty (check your fund's exit-load rules for units sold early). That low barrier is why SIPs became the default route for salaried Indians to start investing."
+   ]
+  },
+  {
+   "h": "How does a SIP actually work each month?",
+   "paras": [
+    "On the SIP date your bank honours an auto-debit mandate, the money goes to the fund house, and it is converted into units at that day's net asset value (NAV). When the NAV is high you get fewer units; when it is low you get more. Over many months your cost per unit is an average of the NAVs you paid, which is why the idea is called **rupee-cost averaging**.",
+    "It helps to see the steps in order:"
+   ],
+   "list": [
+    "You pick a fund, an amount and a date, and sign a bank mandate.",
+    "Each month the amount is debited and units are allotted at that day's NAV.",
+    "Units pile up in your folio. You see them in the statement and in the fund's app.",
+    "You can raise (step up), pause or stop the SIP, and redeem units whenever the fund allows."
+   ]
+  },
+  {
+   "h": "Why do SIPs suit so many Indian investors?",
+   "paras": [
+    "The biggest benefit is behavioural. A SIP removes the question \"is now a good time?\" and replaces it with a habit tied to salary day. Most people cannot time markets, and a SIP makes it unnecessary to try.",
+    "The scale shows how widely it has caught on. According to AMFI data reported by [Kotak Neo](https://www.kotakneo.com/news/mutual-funds/equity-mutual-fund-inflows-fall-14-percent-october-2026-sip-contributions/), monthly SIP contributions were about ₹32,160 crore in October 2026, slightly below September's record of ₹32,490 crore, with roughly 10 crore contributing SIP accounts. Note that one person can hold several SIP accounts, so this is not 10 crore people.",
+    "The dip from the record is small, and it is worth reading as a sign that investors kept paying through a choppy month, not that they panicked."
+   ]
+  },
+  {
+   "h": "What does today's market mean for a SIP investor?",
+   "paras": [
+    "On December 4 the RBI raised the repo rate by 50 basis points to 6.00%, more than the 25 basis points most economists expected, [Forbes India](https://www.forbesindia.com/business/economy/rbi-mpc-live-repo-rate-inflation-gdp-december-2026-governor-sanjay-malhotra-rate-decision-liveblog/3001352) reported. Even so, the Sensex rose 0.52% to 83,796.94 and the Nifty 50 gained 0.20% to 25,698.90, according to [Kotak Neo](https://www.kotakneo.com/news/market-news/stock-market-rebounds-as-sensex-nifty-break-losing-streak/), ending a three-day losing streak. Read more in the [Sensex and Nifty today](/today/sensex-nifty-today.html) page.",
+    "A SIP does not need you to read any of this. Rate hikes can make debt funds and loans costlier and can weigh on stocks, but a SIP buys through both the dips and the rallies. That said, a SIP is not a guarantee: if the fund you chose is poor, or if the market falls for years, a SIP will show a loss in that period. We explained a related trap in [why your portfolio can be down when Nifty is up](/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html)."
+   ]
+  },
+  {
+   "h": "SIP vs lump sum: which one is better?",
+   "paras": [
+    "There is no universal winner. If you have a large sum now, putting it all in at once has historically done better in steadily rising markets because the money is invested for longer. A SIP does better for most people for a more practical reason: you do not have a lump sum, you have a salary. A SIP also limits the regret of investing everything just before a fall.",
+    "The honest summary is that the right choice depends on where your money comes from and how you would react to a 20% drop. If a fall would make you stop investing, a SIP's gradual entry may be the version you can stick with."
+   ]
+  },
+  {
+   "h": "What should you check before starting a SIP?",
+   "paras": [
+    "These are the questions worth answering before the first debit, and none of this is a recommendation of a specific fund:"
+   ],
+   "list": [
+    "**Goal and time frame.** Equity funds are usually meant for five years or more. Money needed in a year belongs elsewhere.",
+    "**Fund type and risk.** Check the risk-o-meter on the fund's factsheet, and whether it is an index fund or actively managed.",
+    "**Costs.** Compare the expense ratio of direct and regular plans. A small yearly difference compounds over a decade.",
+    "**Taxes.** Each SIP instalment is a separate purchase with its own holding period, so tax is worked out unit by unit. Check the current rules on the income-tax department's site or with a tax adviser.",
+    "**Step-up.** Raising the SIP as your salary grows matters more than a perfect fund choice.",
+    "**Cash buffer.** Keep an emergency fund so you never have to stop a SIP or redeem in a bad month."
+   ]
+  },
+  {
+   "h": "Common SIP mistakes",
+   "paras": [
+    "The most common mistake is stopping when markets fall. A paused SIP skips the cheap units that lower your average cost. The second is chasing last year's best fund, and the third is starting too many SIPs in near-identical funds, which adds clutter and no diversification.",
+    "If you want to keep your sense of the market without checking prices daily, a short daily read helps. The Hour Brief's app and [business news India today](/today/business-news-india-today.html) page give the day's market and economy stories in about ten minutes. This is information, not investment advice."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is a SIP safe?",
+   "a": "A SIP is a method of investing, not a guarantee. Its safety depends on the fund: an equity SIP can lose value in the short run, while a debt fund SIP carries different risks. Check the fund's risk-o-meter."
+  },
+  {
+   "q": "What is the minimum amount for a SIP in India?",
+   "a": "Many funds allow SIPs from ₹500 a month, and some from ₹100. The minimum is set by each fund house, so check the scheme document."
+  },
+  {
+   "q": "Can I stop a SIP anytime?",
+   "a": "Yes, in most open-ended funds you can pause or stop a SIP without penalty. Redeeming units early may attract an exit load, so check the fund's terms."
+  },
+  {
+   "q": "Is SIP better than lump sum investing?",
+   "a": "Neither wins always. A lump sum has more time in the market if you already have the money, while a SIP spreads the entry and suits monthly income."
+  },
+  {
+   "q": "What happens to my SIP when the market falls?",
+   "a": "The monthly amount stays the same but buys more units at the lower NAV, which lowers your average cost. Your portfolio value can still show a loss until the market recovers."
+  }
+ ],
+ "brief": [
+  {
+   "title": "RBI surprises with a 50-point hike to 6.00%",
+   "url": "/archive/2026-12-05.html#mkt-1"
+  },
+  {
+   "title": "Sensex and Nifty snap a three-day losing streak",
+   "url": "/archive/2026-12-05.html#mkt-2"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Equity Mutual Fund Inflows Fall 14% in October 2026; SIP Contributions Decline: AMFI",
+   "url": "https://www.kotakneo.com/news/mutual-funds/equity-mutual-fund-inflows-fall-14-percent-october-2026-sip-contributions/",
+   "publisher": "Kotak Neo"
+  },
+  {
+   "title": "RBI MPC live: repo rate decision, December 2026",
+   "url": "https://www.forbesindia.com/business/economy/rbi-mpc-live-repo-rate-inflation-gdp-december-2026-governor-sanjay-malhotra-rate-decision-liveblog/3001352",
+   "publisher": "Forbes India"
+  },
+  {
+   "title": "Stock market rebounds as Sensex, Nifty break losing streak",
+   "url": "https://www.kotakneo.com/news/market-news/stock-market-rebounds-as-sensex-nifty-break-losing-streak/",
+   "publisher": "Kotak Neo"
+  }
+ ]
+}
