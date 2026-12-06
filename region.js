@@ -1,23 +1,24 @@
 // region.html: the reader's regional pack (regions/<date>/<us|uk|eu>.json, written by the morning routine; 2026-12-06).
 (function () {
-  var R = { us: ['🇺🇸', 'US'], uk: ['🇬🇧', 'UK'], eu: ['🇪🇺', 'Europe'] };
+  var R = { us: ['🇺🇸', 'the US'], eu: ['🇪🇺', 'the UK & Europe'] };
   var q = new URLSearchParams(location.search);
   var mine = ''; try { mine = (JSON.parse(localStorage.getItem('hb-region-v1') || 'null') || {}).r || ''; } catch (e) { /* none */ }
-  var r = R[q.get('r')] ? q.get('r') : R[mine] ? mine : 'us';
+  if (mine === 'uk') mine = 'eu';
+  var r = R[q.get('r')] ? q.get('r') : q.get('r') === 'uk' ? 'eu' : R[mine] ? mine : 'us';
   var day = function (back) { return new Date(Date.now() + 5.5 * 3600000 - back * 86400000).toISOString().slice(0, 10); };
   var d = /^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '') ? q.get('d') : day(0);
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var safe = function (u) { return /^https?:\/\//.test(u || '') ? u : '#'; };
   var src = function (s) { return s && s.url ? '<p class="src"><a href="' + esc(safe(s.url)) + '" target="_blank" rel="noopener">' + esc(s.name || 'Source') + ' →</a></p>' : ''; };
   document.getElementById('pick').innerHTML = Object.keys(R).map(function (k) { return '<a href="?r=' + k + '"' + (k === r ? ' aria-current="page"' : '') + '>' + R[k][0] + ' ' + R[k][1] + '</a>'; }).join('');
-  document.getElementById('kick').textContent = R[r][0] + '  Your markets · ' + R[r][1];
+  document.getElementById('kick').textContent = R[r][0] + '  For you in ' + R[r][1];
   var get = function (dd) { return fetch('/regions/' + dd + '/' + r + '.json', { cache: 'no-store' }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }); };
   get(d).then(function (p) { return p || get(day(1)); }).then(function (p) {
     var body = document.getElementById('body');
-    if (!p) { body.innerHTML = '<p class="note">The ' + R[r][1] + ' stories aren’t out yet today. They arrive with each morning’s edition.</p>'; return; }
-    document.getElementById('title').textContent = R[r][1] + ' today';
+    if (!p) { body.innerHTML = '<p class="note">Today’s stories for ' + R[r][1] + ' aren’t out yet. They arrive with each morning’s edition.</p>'; return; }
+    document.getElementById('title').textContent = 'For you in ' + R[r][1];
     var when = new Date(p.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.getElementById('lede').textContent = when + '. Your market and a few local stories, alongside the global brief.';
+    document.getElementById('lede').textContent = when + '. A couple of local stories, alongside the brief everyone gets.';
     var h = '';
     var m = p.market;
     if (m) {

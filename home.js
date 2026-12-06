@@ -373,11 +373,13 @@
   // ---- Regional editions (2026-12-06): US, UK and the EU get their own pack (the local market and a few local business
   // and tech stories, regions/<date>/<r>.json, written by the "Regional packs" routine) on Home, beside the global brief.
   // The region comes from the visit's country (/api/track?action=geo) unless the reader chose one in You (hb-region-v1).
-  var REGIONS = { us: { name: 'US', flag: '🇺🇸' }, uk: { name: 'UK', flag: '🇬🇧' }, eu: { name: 'Europe', flag: '🇪🇺' } };
+  // Two packs (owner, 2026-12-06): the US, and the UK with the EU together; India and everywhere else get the edition as is.
+  // 1-2 extra local stories each, no separate market section (the edition already covers the US market).
+  var REGIONS = { us: { name: 'the US', flag: '🇺🇸' }, eu: { name: 'the UK & Europe', flag: '🇪🇺' } };
   var EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' ');
   var RKEY2 = 'hb-region-v1', regionPack = null, regionAsked = false;
-  function regionOf(country) { return country === 'US' ? 'us' : country === 'GB' ? 'uk' : EU.indexOf(country) >= 0 ? 'eu' : country === 'IN' ? 'in' : 'other'; }
-  function myRegion() { try { var o = JSON.parse(localStorage.getItem(RKEY2) || 'null'); return o && o.r; } catch (e) { return null; } }
+  function regionOf(country) { return country === 'US' ? 'us' : (country === 'GB' || EU.indexOf(country) >= 0) ? 'eu' : country === 'IN' ? 'in' : 'other'; }
+  function myRegion() { try { var o = JSON.parse(localStorage.getItem(RKEY2) || 'null'); return o && (o.r === 'uk' ? 'eu' : o.r); } catch (e) { return null; } }
   window.HBRegion = {
     get: myRegion,
     set: function (r) { try { localStorage.setItem(RKEY2, JSON.stringify({ r: r, src: 'user', at: Date.now() })); sessionStorage.removeItem('hb-region-pack'); } catch (e) { /* this visit */ } regionPack = null; regionAsked = false; if (HC.use) HC.use('region_set'); if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw(); },
@@ -413,7 +415,7 @@
     knowRegion();
     var p = regionPack, R = p && REGIONS[p.region];
     if (!R || !p.stories) return null;
-    var s = section(R.flag + '  Your markets · ' + R.name, 'See all', function () { if (HC.use) HC.use('region_open'); go('/region.html?r=' + p.region + '&d=' + p.date); });
+    var s = section(R.flag + '  For you in ' + R.name, (p.stories || []).length > 1 ? 'See all' : '', function () { if (HC.use) HC.use('region_open'); go('/region.html?r=' + p.region + '&d=' + p.date); });
     var rl = rail('hm-region');
     var m = p.market;
     if (m) {
