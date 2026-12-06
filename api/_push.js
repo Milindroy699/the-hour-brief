@@ -66,7 +66,7 @@ function pushImage({ title, url, label }) {
   if (label) q.set('k', label);
   return `${SITE}/api/og?${q.toString()}`;
 }
-async function sendToTokens(tokens, { title, body, url, image, label }) {
+async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
   firebaseApp();
   const img = image === false ? null : image || pushImage({ title, url, label });
   title = brandTitle(title);
@@ -81,7 +81,9 @@ async function sendToTokens(tokens, { title, body, url, image, label }) {
     },
     android: { priority: 'high', notification: { sound: 'default', color: '#5b3e96', ...(img ? { image: img } : {}) } },
   };
-  if (url) message.data = { url };
+  // kind: which daily push this is (morning / quiz / streak / comeback / owner), for growth.html's per-push funnel; the
+  // app sends it back with the open
+  if (url || kind) message.data = { ...(url ? { url } : {}), ...(kind ? { kind } : {}) };
 
   let successCount = 0;
   let failureCount = 0;
@@ -90,7 +92,7 @@ async function sendToTokens(tokens, { title, body, url, image, label }) {
   // fail = refused (expired token, unregistered app…), with the error kinds
   const iosSet = new Set(((await kv(['SMEMBERS', 'push:tokens:ios']).catch(() => null)) || {}).result || []);
   const statDay = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), stat = {};
-  const bump = (f, n = 1) => { stat[f] = (stat[f] || 0) + n; };
+  const bump = (f, n = 1) => { stat[f] = (stat[f] || 0) + n; if (kind && !/^err_/.test(f)) stat[`${kind}|${f}`] = (stat[`${kind}|${f}`] || 0) + n; };
 
   for (let i = 0; i < tokens.length; i += 500) {
     const chunk = tokens.slice(i, i + 500);
@@ -152,7 +154,7 @@ async function sendEditionPush(d, { force, payload: custom, dry } = {}) {
     if (claimed.result === null) return { ok: true, skipped: 'already pushed', date: d.date };
   }
   try {
-    const result = await sendToTokens(tokens, payload);
+    const result = await sendToTokens(tokens, { ...payload, kind: 'morning' });
     return { ok: true, date: d.date, ...result };
   } catch (e) {
     if (!force) await kv(['DEL', key]);   // let the retry window send it instead
@@ -180,7 +182,7 @@ async function sendReengagementPush({ force, days = 7 } = {}) {
     if (claimed.result === null) return { ok: true, skipped: 'already sent today', date: today };
   }
   try {
-    const result = await sendToTokens(tokens, payload);
+    const result = await sendToTokens(tokens, { ...payload, kind: 'comeback' });
     return { ok: true, date: today, days, ...result };
   } catch (e) {
     if (!force) await kv(['DEL', key]);

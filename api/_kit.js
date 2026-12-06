@@ -223,7 +223,7 @@ async function toOwnerPush(s, l) {
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
   const tokens = await ownerTokens();
   if (!tokens.length) return { ok: false, skipped: 'owner phone not paired yet' };
-  const out = await sendToTokens(tokens, { title: 'Your post kit is ready', body: s.insight.slice(0, 150), url: l.kit });
+  const out = await sendToTokens(tokens, { kind: 'owner', title: 'Your post kit is ready', body: s.insight.slice(0, 150), url: l.kit });
   return { ok: out.successCount > 0, ...out };
 }
 
@@ -493,7 +493,7 @@ async function sendReviewReminder({ force = false, dry = false } = {}) {
   const key = `kit:review:${date}`;
   if (!(await claim(key, force))) return { ok: true, skipped: 'already sent today' };
   try {
-    const out = await sendToTokens(tokens, payload);
+    const out = await sendToTokens(tokens, { ...payload, kind: 'owner' });
     if (!out.successCount && !force) await release(key);
     return { ok: out.successCount > 0, date, ...out };
   } catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
@@ -570,7 +570,7 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     let successCount = 0, failureCount = 0;
     for (const g of Object.values(groups)) {
       if (!g.tokens.length) continue;
-      const r = await sendToTokens(g.tokens, g.payload);
+      const r = await sendToTokens(g.tokens, { ...g.payload, kind: 'quiz' });
       successCount += r.successCount || 0; failureCount += r.failureCount || 0;
     }
     if (force) await kv(['SET', key, '1', 'EX', DEDUPE_TTL]).catch(() => {});
@@ -607,7 +607,7 @@ async function sendStreakReminder({ date = istToday(), force = false, dry = fals
   if (!(await claim(key, force))) return { ok: true, skipped: 'already sent', date };
   try {
     let sent = 0;
-    for (const p of plan) { const r = await sendToTokens(byStreak[p.streak], p.payload); sent += r.successCount || 0; }
+    for (const p of plan) { const r = await sendToTokens(byStreak[p.streak], { ...p.payload, kind: 'streak' }); sent += r.successCount || 0; }
     await kv(['SET', key, String(sent), 'EX', DEDUPE_TTL]);
     return { ok: true, date, targets, sent };
   } catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
@@ -625,7 +625,7 @@ async function pairOwnerPhone({ withinMs = 3 * 60 * 1000, dry = false } = {}) {
   const [{ device, token }] = withToken;
   if (dry) return { ok: true, dry: true, device };
   await kv(['SADD', 'push:owner', device]);
-  const out = await sendToTokens([token], { title: 'Post kit: this phone is paired', body: 'You’ll get a push here each morning when the day’s post kit is ready.', url: `${CANON}/share-kit.html` });
+  const out = await sendToTokens([token], { kind: 'owner', title: 'Post kit: this phone is paired', body: 'You’ll get a push here each morning when the day’s post kit is ready.', url: `${CANON}/share-kit.html` });
   return { ok: true, device, ...out };
 }
 

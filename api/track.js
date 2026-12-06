@@ -467,6 +467,7 @@ module.exports = async (req, res) => {
     }
     jobs.push(kv(['INCR', `event:${event}:${today}`]));
     if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `open_${body.platform}`, '1']));
+    if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android') && /^(morning|quiz|streak|comeback|owner)$/.test(String(body.kind || ''))) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `${body.kind}|open_${body.platform}`, '1']));
     // shown on the phone (iPhone: the notification extension reports each push it receives, app 1.1.8+)
     if (event === 'push_recv' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `recv_${body.platform}`, '1']));
     if (deviceId) jobs.push(kv(['SADD', `event:${event}:devices:${today}`, deviceId]));

@@ -713,16 +713,16 @@
     });
     // Diagnostics (2026-11-18): report the permission state and any registration error once per launch, so a phone
     // that never gets a token can be told apart (notifications switched off vs. the APNs/FCM token step failing).
-    var pushEvent = function (name) {
+    var pushEvent = function (name, kind) {
       if (!deviceId) return;
-      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: name, deviceId: deviceId, platform: (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform()) || '' }) }).catch(function () {});
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: name, deviceId: deviceId, kind: kind || '', platform: (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform()) || '' }) }).catch(function () {});
     };
     if (P.PushNotifications.addListener) {
       P.PushNotifications.addListener('registrationError', function () { pushEvent('push_reg_error'); });
     }
     P.PushNotifications.addListener('pushNotificationActionPerformed', function (action) {
-      pushEvent('push_open');                     // counted on growth.html › Daily run (do the pushes bring people back?)
       var data = action && action.notification && action.notification.data;
+      pushEvent('push_open', data && data.kind);  // growth.html › Push notifications, per daily push (morning / quiz / streak)
       if (data && data.url) { location.assign(destFor(data.url)); }
     });
     // Not at the very first launch (owner, 2026-12-04: people left rather than face sign-in and permission screens before
