@@ -307,10 +307,68 @@
     var C = window.Capacitor, P = (C && C.Plugins) || {};
     if (appBuild || !native() || !P.App || !P.App.getInfo) return;
     P.App.getInfo().then(function (i) {
-      appBuild = { pf: C.getPlatform(), n: Number(i && i.build) || 0 };
+      appBuild = { pf: C.getPlatform(), n: Number(i && i.build) || 0, v: String((i && i.version) || '') };
       try { sessionStorage.setItem('hb-app-build', JSON.stringify(appBuild)); } catch (e) { /* this page only */ }
       if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
     }).catch(function () { /* no card */ });
+  }
+  // ---- "Update the app" (2026-12-06): when the store has a newer version than this phone runs. iPhone: the App Store's
+  // own listing (itunes lookup, open to the page); Android: /app-version.json, switched on (live) once Play has approved
+  // the release. A card on Home, never alongside another ask; "Later" hides it for 3 days.
+  var UKEY = 'hb-update-v1', latest = null, latestAsked = false;
+  function newer(a, b) {                                   // is version a newer than b? "1.1.10" > "1.1.9"
+    var x = String(a || '').split('.'), y = String(b || '').split('.');
+    for (var k = 0; k < Math.max(x.length, y.length); k++) { var p = +x[k] || 0, q = +y[k] || 0; if (p !== q) return p > q; }
+    return false;
+  }
+  function knowLatest() {
+    if (latestAsked || !appBuild) return;
+    latestAsked = true;
+    try { var c = JSON.parse(sessionStorage.getItem('hb-latest') || 'null'); if (c && Date.now() - c.at < 6 * 3600000) { latest = c; return; } } catch (e) { /* ask */ }
+    var cfg = fetch('/app-version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var apple = appBuild.pf === 'ios'
+      ? fetch('https://itunes.apple.com/lookup?bundleId=app.thehourbrief&country=in').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.results && d.results[0] && d.results[0].version; }).catch(function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([cfg, apple]).then(function (a) {
+      var c = a[0] || {}, mine = c[appBuild.pf] || {};
+      latest = { at: Date.now(), version: a[1] || (mine.live ? mine.version : ''), news: c.news || '' };
+      try { sessionStorage.setItem('hb-latest', JSON.stringify(latest)); } catch (e) { /* this page only */ }
+      if (latest.version && newer(latest.version, appBuild.v) && window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
+    });
+  }
+  var updateShownThisVisit = null;
+  function updateCard(busy) {
+    if (!native() || !appBuild) return null;
+    knowLatest();
+    if (!latest || !latest.version || !appBuild.v || !newer(latest.version, appBuild.v)) return null;
+    if (updateShownThisVisit !== null) return updateShownThisVisit || null;
+    updateShownThisVisit = false;
+    var st = {}; try { st = JSON.parse(localStorage.getItem(UKEY) || '{}'); } catch (e) { /* fresh */ }
+    if (busy || (st.v === latest.version && Date.now() - (st.t || 0) < 3 * 86400000)) return null;
+    if (HC.use) HC.use('update_seen');
+    var ios = appBuild.pf === 'ios';
+    var box = mk('section', 'hm-rate hm-update');
+    box.appendChild(mk('span', 'hm-rate-k', 'Update available'));
+    box.appendChild(mk('h2', 'hm-rate-t', 'A new version of The Hour Brief is here'));
+    box.appendChild(mk('p', 'hm-rate-s', (latest.news ? latest.news + ' ' : '') + 'Version ' + latest.version + ', you have ' + appBuild.v + '.'));
+    var row = mk('div', 'hm-rate-row');
+    var yes = mk('button', 'hm-rate-yes', ios ? 'Update on the App Store' : 'Update on Google Play');
+    yes.type = 'button';
+    var later = mk('button', 'hm-rate-no', 'Later');
+    later.type = 'button';
+    row.appendChild(yes); row.appendChild(later);
+    box.appendChild(row);
+    var gone = function () { try { localStorage.setItem(UKEY, JSON.stringify({ v: latest.version, t: Date.now() })); } catch (e) { /* ok */ } box.classList.add('out'); setTimeout(function () { box.remove(); }, 280); };
+    yes.addEventListener('click', function () {
+      if (HC.use) HC.use('update_tap');
+      var url = ios ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief';
+      var P = (window.Capacitor && window.Capacitor.Plugins) || {};
+      if (P.Browser) P.Browser.open({ url: url }).catch(function () { window.open(url, '_system'); }); else window.open(url, '_system');
+      gone();
+    });
+    later.addEventListener('click', function () { if (HC.use) HC.use('update_later'); gone(); });
+    updateShownThisVisit = box;
+    return box;
   }
   function canPin() { try { return !!(window.HBNative && window.HBNative.canPinWidget && window.HBNative.canPinWidget()); } catch (e) { return false; } }
   var widgetShownThisVisit = null;
@@ -541,9 +599,12 @@
     // the rating ask, decided once per visit, never alongside another ask
     // the widget tip first (new in 1.1.8), and then the rating ask never on the same visit
     var otherAsk = !!strip || !!(accCard && !(window.HBAccount && window.HBAccount.signedIn()));
-    var wtip = widgetCard(otherAsk);
+    if (!appBuild) knowBuild();
+    var upd = updateCard(otherAsk);                       // a newer app version comes first
+    if (upd) scroller.appendChild(upd);
+    var wtip = upd ? null : widgetCard(otherAsk);
     if (wtip) scroller.appendChild(wtip);
-    if (!rateTried && !wtip) { rateTried = true; rateEl = rateCard(otherAsk); }
+    if (!rateTried && !wtip && !upd) { rateTried = true; rateEl = rateCard(otherAsk); }
     if (rateEl && rateEl.isConnected !== false) scroller.appendChild(rateEl);
 
     // Today's mix: lead story, newest Voices piece, the quiz (the recap first on Sundays)

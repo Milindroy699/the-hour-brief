@@ -1,0 +1,6 @@
+{
+  "_note": "The app's update nudge (home.js updateCard). Android: set build/version to the release once Play has approved it and live to true. iPhone reads the App Store's own version (itunes lookup), this is only its fallback.",
+  "android": { "version": "1.1.8", "build": 17, "live": false },
+  "ios": { "version": "1.1.8", "build": 8, "live": true },
+  "news": "A home screen widget, story pictures in notifications, faster loading and smoother scrolling."
+}
