@@ -37,3 +37,4 @@ android/keystore.properties
 
 # built artifacts
 dist/
+android/app/src/preview/google-services.json
