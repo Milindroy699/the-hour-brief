@@ -38,11 +38,16 @@
     }
   } catch (e) {}
   if (deviceId && platform) {
-    fetch('/api/track', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ deviceId: deviceId, platform: platform })
-    }).catch(function () {});
+    // with the app's version (2026-12-06), so "update the app" pushes go only to phones on an older one
+    var ping = function (info) {
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId: deviceId, platform: platform, version: (info && info.version) || '', build: (info && info.build) || '' })
+      }).catch(function () {});
+    };
+    var Pl = (Cap && Cap.Plugins) || {};
+    if (Pl.App && Pl.App.getInfo) Pl.App.getInfo().then(ping, function () { ping(null); }); else ping(null);
   }
 
   // ---- One-time fresh start on the 1.1.2 app-store release ----
@@ -361,7 +366,19 @@
       actions.appendChild(share);
     }
     // The bell's state, and a one-line summary the Menu shows under "Daily reminder" (mobile.js reads data-summary).
+    // the server learns whether this phone has the reminder on, so the "set your morning reminder" push only goes to
+    // phones without one (2026-12-06); sent when it changes, and once a day
+    var told = null;
+    function tellServer(on) {
+      var key = (on ? '1' : '0') + new Date().toISOString().slice(0, 10);
+      if (told === key) return; told = key;
+      try { if (localStorage.getItem('hb-remind-told') === key) return; localStorage.setItem('hb-remind-told', key); } catch (e) { /* send anyway */ }
+      var id = ''; try { id = localStorage.getItem('hb-device-id-v1') || ''; } catch (e) { /* none */ }
+      if (!id) return;
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'reminder_state', deviceId: id, on: !!on }) }).catch(function () { try { localStorage.removeItem('hb-remind-told'); } catch (e) { /* retry next time */ } });
+    }
     function setBell(on, time) {
+      tellServer(on);
       btn.classList.toggle('on', !!on);
       btn.setAttribute('data-summary', on && time ? 'On, every day at ' + fmt(time) : 'Off · a morning nudge on this device');
     }
@@ -447,6 +464,11 @@
     }
 
     btn.addEventListener('click', open);
+    // ?remind=1 (the "set your morning reminder" push): straight to the reminder setup
+    if (/[?&]remind=1(&|$)/.test(location.search)) {
+      try { history.replaceState(history.state, '', location.pathname + location.search.replace(/([?&])remind=1(&|$)/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) { /* fine */ }
+      setTimeout(open, 900);
+    }
     // Re-arm on every launch: Android drops alarms on force-stop, which would leave a reminder that looks on but never fires.
     getState().then(function (s) {
       setBell(s.on, s.time);
@@ -723,7 +745,12 @@
     P.PushNotifications.addListener('pushNotificationActionPerformed', function (action) {
       var data = action && action.notification && action.notification.data;
       pushEvent('push_open', data && data.kind);  // growth.html › Push notifications, per daily push (morning / quiz / streak)
-      if (data && data.url) { location.assign(destFor(data.url)); }
+      if (data && data.url) {
+        // a store or outside link (the "update the app" push): the system opens it (App Store / Play Store), not this page
+        var ext = false; try { ext = new URL(data.url).origin !== location.origin; } catch (e) { ext = false; }
+        if (ext) { if (P.Browser && P.Browser.open) P.Browser.open({ url: data.url }).catch(function () { window.open(data.url, '_system'); }); else window.open(data.url, '_system'); }
+        else location.assign(destFor(data.url));
+      }
     });
     // Not at the very first launch (owner, 2026-12-04: people left rather than face sign-in and permission screens before
     // reading anything). Already allowed: register now. Otherwise ask once they're reading: the second launch, 40 seconds

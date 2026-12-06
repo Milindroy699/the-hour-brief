@@ -32,7 +32,7 @@
 const crypto = require('crypto');
 const { buildDigest } = require('./_digest');
 const { sendEditionPush, sendReengagementPush, checkPushHealth } = require('./_push');
-const { deliverKit, deliverXSlot, snapshotChannels, morningPushPayload, sendStreakReminder, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
+const { deliverKit, deliverXSlot, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
 const li = require('./_linkedin');
 
 // Which job each Vercel Cron slot runs (see "crons" in vercel.json).
@@ -187,7 +187,9 @@ module.exports = async (req, res) => {
       case 'ig-morning': {
         const ig = await startInstagram('morning', { dry });
         let liCarousel; try { liCarousel = await li.postCarousel({ dry, force }); } catch (e) { liCarousel = { ok: false, error: e.message }; }
-        return send({ ...ig, liCarousel });
+        let updateNudge; try { updateNudge = await sendUpdateNudge({ dry, force }); } catch (e) { updateNudge = { ok: false, error: e.message }; }
+        let reminderNudge; try { reminderNudge = await sendReminderNudge({ dry, force, skip: (updateNudge && updateNudge.nudged) || [] }); } catch (e) { reminderNudge = { ok: false, error: e.message }; }
+        return send({ ...ig, liCarousel, updateNudge, reminderNudge });
       }
       case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
@@ -204,6 +206,8 @@ module.exports = async (req, res) => {
       }
       case 'linkedin-member': return send(await morningMember({ dry, force }));
       case 'push-check': return send(await checkPushHealth());
+      case 'update-nudge': return send({ ok: true, push: await sendUpdateNudge({ dry, force }) });
+      case 'reminder-nudge': return send({ ok: true, push: await sendReminderNudge({ dry, force }) });
       case 'linkedin-member-auth': return send(await li.authLink('member'));
       case 'insight': return send({ ok: true, push: await sendInsightPush({ dry, force }) });
       case 'review': return send({ ok: true, review: await sendReviewReminder({ dry, force }) });

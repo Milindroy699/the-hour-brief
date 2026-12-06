@@ -584,6 +584,83 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
 // ---- "Keep your streak" (21:00 IST): only phones that played yesterday's quiz and not today's ----
 // quiz.js reports each phone's last played edition and streak (quiz:last, quiz:done:<date>, via api/track.js); the
 // phone's push token comes from push:device-token. One push per phone, worded with its own streak.
+// "Update the app" push (2026-12-06): to phones whose app (device:version, from the launch ping) is older than the
+// version live in its store. iPhone: the App Store's own listing; Android: app-version.json once Play has approved
+// (live: true). At most twice per release per phone (day 0, then 5 days later), opening the store page. Runs before
+// the reminder nudge in the same morning slot, which then skips the phones nudged here.
+const newerVer = (a, b) => { const x = String(a || '').split('.'), y = String(b || '').split('.'); for (let k = 0; k < Math.max(x.length, y.length); k++) { const p = +x[k] || 0, q = +y[k] || 0; if (p !== q) return p > q; } return false; };
+async function latestVersions() {
+  const out = {};
+  try { const c = await (await fetch(`${CANON}/app-version.json`, { cache: 'no-store' })).json(); if (c.android && c.android.live) out.android = c.android.version; if (c.ios && c.ios.live) out.ios = c.ios.version; } catch (e) { /* none */ }
+  try { const d = await (await fetch('https://itunes.apple.com/lookup?bundleId=app.thehourbrief&country=in')).json(); const v = d && d.results && d.results[0] && d.results[0].version; if (v) out.ios = v; } catch (e) { /* the file's */ }
+  return out;
+}
+async function sendUpdateNudge({ date = istToday(), force = false, dry = false } = {}) {
+  const once = `update:nudge:sent:${date}`;
+  if (!force && !dry && (await kv(['GET', once]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
+  const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  const [latest, ver, pf, tokens, sent] = await Promise.all([latestVersions(), hash('device:version'), hash('device:platform'), hash('push:device-token'), hash('update:nudge')]);
+  const day = (d) => Date.parse(d + 'T00:00:00Z');
+  const due = { ios: [], android: [] };
+  for (const [dev, v] of Object.entries(ver)) {
+    const p = pf[dev], want = latest[p];
+    if (!want || !tokens[dev] || !newerVer(want, v)) continue;
+    const [forVer, n, last] = String(sent[dev] || '').split('|'), count = forVer === want ? (+n || 0) : 0;
+    if (count >= 2) continue;
+    if (count === 1 && (!last || (day(date) - day(last)) / 864e5 < 5)) continue;
+    due[p].push([dev, count, want]);
+  }
+  const total = due.ios.length + due.android.length;
+  if (dry) return { ok: true, dry: true, date, latest, due: { ios: due.ios.length, android: due.android.length }, reported: Object.keys(ver).length };
+  const res = {};
+  for (const p of ['ios', 'android']) {
+    if (!due[p].length) continue;
+    const r = await sendToTokens(due[p].map(([dev]) => tokens[dev]), {
+      kind: 'update',
+      title: 'A new version of The Hour Brief is here',
+      body: p === 'ios' ? `Version ${latest.ios}: a home screen widget, story pictures in notifications, and a faster app. Tap to update.` : `Version ${latest.android}: a home screen widget, story pictures in notifications, and a faster app. Tap to update.`,
+      url: p === 'ios' ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief',
+    });
+    res[p] = { sent: r.successCount, failed: r.failureCount };
+    await Promise.all(due[p].map(([dev, count, want]) => kv(['HSET', 'update:nudge', dev, `${want}|${count + 1}|${date}`]).catch(() => null)));
+  }
+  await kv(['SET', once, String(total), 'EX', String(2 * 86400)]).catch(() => null);
+  return { ok: true, date, latest, ...res, nudged: [...due.ios, ...due.android].map(([dev]) => dev) };
+}
+
+// "Set your morning reminder" push (2026-12-06): only to phones that told us their daily reminder is off
+// (reminder:on, from capacitor-bridge.js); phones that haven't reported are skipped, so nobody who set it is nagged.
+// At most 3 times per phone, spaced day 0, day 4, day 11, and never once it's on. Opens the app on the reminder setup
+// (?remind=1). Runs with the morning Instagram slot (09:45 IST, retried 11:45), once a day.
+const NUDGE_GAPS = [0, 4, 7];             // days since the previous nudge before the next (1st, 2nd, 3rd)
+async function sendReminderNudge({ date = istToday(), force = false, dry = false, skip = [] } = {}) {
+  const once = `reminder:nudge:sent:${date}`;
+  if (!force && !dry && (await kv(['GET', once]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
+  const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  const [state, tokens, sent] = await Promise.all([hash('reminder:on'), hash('push:device-token'), hash('reminder:nudge')]);
+  const day = (d) => Date.parse(d + 'T00:00:00Z');
+  const due = [];
+  for (const [dev, v] of Object.entries(state)) {
+    if (!/^0\|/.test(v) || !tokens[dev] || skip.indexOf(dev) >= 0) continue;   // reminder on, no push token, or nudged to update today
+    const [n, last] = String(sent[dev] || '0|').split('|'), count = +n || 0;
+    if (count >= NUDGE_GAPS.length) continue;
+    if (count > 0 && (!last || (day(date) - day(last)) / 864e5 < NUDGE_GAPS[count])) continue;
+    due.push([dev, count]);
+  }
+  if (!due.length) { if (!dry) await kv(['SET', once, '0', 'EX', String(2 * 86400)]).catch(() => null); return { ok: true, skipped: 'nobody due', date, reported: Object.keys(state).length }; }
+  const payload = {
+    kind: 'reminder',
+    title: 'Get the brief at 7, every morning',
+    body: 'Set a daily reminder and today’s edition will be waiting when you wake up. It takes five seconds.',
+    url: `${CANON}/?remind=1&src=push-reminder`,
+  };
+  if (dry) return { ok: true, dry: true, date, due: due.length, payload };
+  const r = await sendToTokens(due.map(([dev]) => tokens[dev]), payload);
+  await Promise.all(due.map(([dev, count]) => kv(['HSET', 'reminder:nudge', dev, `${count + 1}|${date}`]).catch(() => null)));
+  await kv(['SET', once, String(due.length), 'EX', String(2 * 86400)]).catch(() => null);
+  return { ok: true, date, due: due.length, sent: r.successCount, failed: r.failureCount };
+}
+
 async function sendStreakReminder({ date = istToday(), force = false, dry = false } = {}) {
   const { loadEdition, editionInfo } = require('./_edition');
   if (editionInfo(await loadEdition('latest')).d !== date) return { ok: true, skipped: 'today’s edition is not out' };
@@ -641,4 +718,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { withSrc, voicesLink, sendStreakReminder, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
