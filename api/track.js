@@ -321,9 +321,9 @@ module.exports = async (req, res) => {
     const n = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 60), now = Date.now() + 5.5 * 3600 * 1000, dates = [];
     for (let i = 0; i < n; i++) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
     const rows = await pipeline([...dates.map((d) => ['HGETALL', `pushstats:${d}`]), ...dates.map((d) => ['GET', `event:push_open:${d}`]), ['SCARD', 'push:tokens:ios'], ['SCARD', 'push:tokens:android']]);
-    const obj = (r) => { const a = (r && r.result) || [], o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = Number(a[i + 1]) || 0; return o; };
-    res.status(200).json({ generated: new Date().toISOString(), devices: { ios: Number(rows[2 * n].result) || 0, android: Number(rows[2 * n + 1].result) || 0 },
-      days: dates.map((d, i) => ({ date: d, ...obj(rows[i]), opensAll: Number(rows[n + i].result) || 0 })) });
+    const obj = (a) => pairs(a);                     // pipeline() already returns each command's result
+    res.status(200).json({ generated: new Date().toISOString(), devices: { ios: Number(rows[2 * n]) || 0, android: Number(rows[2 * n + 1]) || 0 },
+      days: dates.map((d, i) => ({ date: d, ...obj(rows[i]), opensAll: Number(rows[n + i]) || 0 })) });
     return;
   }
   if (req.method === 'GET' && req.query && req.query.action === 'learn') {
