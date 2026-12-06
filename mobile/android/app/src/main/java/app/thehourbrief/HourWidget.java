@@ -111,17 +111,17 @@ public class HourWidget extends AppWidgetProvider {
             SharedPreferences p = ctx.getSharedPreferences(PREFS, 0);
             p.edit().putString("feed", feed).apply();
             String date = f.optString("date", "");
-            if (!date.isEmpty() && !date.equals(p.getString("picsDate", ""))) {
+            if (!date.isEmpty() && !date.equals(p.getString("picsDate2", ""))) {
                 String idx = get(ART + date + "/index.json");
                 JSONObject stories = idx == null ? null : new JSONObject(idx).optJSONObject("stories");
                 int got = 0;
                 for (String lane : LANES) {
                     JSONObject s = stories == null ? null : stories.optJSONObject(lane + "-1");
-                    File out = new File(ctx.getFilesDir(), "hbw_" + lane + ".jpg");
+                    File out = new File(ctx.getFilesDir(), "hbw2_" + lane + ".jpg");
                     if (s != null && save(ART + date + "/" + s.optString("f"), out)) got++;
                     else out.delete();
                 }
-                if (got > 0 || stories != null) p.edit().putString("picsDate", date).apply();   // pictures not made yet: try again next time
+                if (got > 0 || stories != null) p.edit().putString("picsDate2", date).apply();   // pictures not made yet: try again next time
             }
             redraw(ctx);
         } catch (Exception e) {
@@ -239,7 +239,7 @@ public class HourWidget extends AppWidgetProvider {
     }
 
     private static Bitmap picture(Context ctx, String lane) {
-        File f = new File(ctx.getFilesDir(), "hbw_" + lane + ".jpg");
+        File f = new File(ctx.getFilesDir(), "hbw2_" + lane + ".jpg");
         return f.exists() ? BitmapFactory.decodeFile(f.getPath()) : null;
     }
 
@@ -273,12 +273,18 @@ public class HourWidget extends AppWidgetProvider {
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(b, 0, b.length, o);
             int sample = 1;
-            while (o.outWidth / (sample * 2) >= 720) sample *= 2;
+            while (o.outWidth / (sample * 2) >= 600 && o.outHeight / (sample * 2) >= 360) sample *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = sample;
             Bitmap bm = BitmapFactory.decodeByteArray(b, 0, b.length, o);
             if (bm == null) return false;
-            if (bm.getWidth() > 720) bm = Bitmap.createScaledBitmap(bm, 720, Math.round(bm.getHeight() * 720f / bm.getWidth()), true);
+            // a landscape crop from the middle, 600x360: the widget shows a wide band, and Android caps a widget's total
+            // picture memory (three sizes x a tall 720px picture went over it: "Can't load widget", 2026-12-06)
+            int W = 600, H = 360;
+            float scale = Math.max(W / (float) bm.getWidth(), H / (float) bm.getHeight());
+            Bitmap scaled = Bitmap.createScaledBitmap(bm, Math.max(W, Math.round(bm.getWidth() * scale)), Math.max(H, Math.round(bm.getHeight() * scale)), true);
+            int x = (scaled.getWidth() - W) / 2, y = Math.max(0, (scaled.getHeight() - H) / 3);   // a little above centre: faces sit high
+            bm = Bitmap.createBitmap(scaled, x, Math.min(y, scaled.getHeight() - H), W, H);
             FileOutputStream fo = new FileOutputStream(out);
             bm.compress(Bitmap.CompressFormat.JPEG, 82, fo);
             fo.close();
