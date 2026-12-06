@@ -321,6 +321,9 @@
     widgetShownThisVisit = false;
     var min = WIDGET_BUILD[appBuild.pf];
     if (!min || appBuild.n < min || busy) return null;
+    // only after the welcome (owner, 2026-12-06: a new reader tapping the widget went through the welcome's screens)
+    var onb = ''; try { onb = localStorage.getItem('hb-onb-v1') || ''; } catch (e) { /* none */ }
+    if (!/^(done|existing|widget):/.test(onb)) return null;
     var st = { n: 0, t: 0, done: false };
     try { st = Object.assign(st, JSON.parse(localStorage.getItem(WKEY) || '{}')); } catch (e) { /* fresh */ }
     // already on the home screen (Android 1.1.9+ can tell): never ask

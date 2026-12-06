@@ -832,6 +832,12 @@
       var url;
       try { url = new URL(data.url); } catch (e) { return; }
       if (url.origin !== location.origin) return;
+      // the hourglass straight away, and the next page keeps it up until its screen has settled (index.html's head reads
+      // hb-loader-at): one clean change instead of this page, then that page building up (owner, 2026-12-06)
+      var h = document.documentElement;
+      h.style.setProperty('--hb-spin-delay', '0ms');
+      h.classList.add('hb-leaving');
+      try { sessionStorage.setItem('hb-loader-at', String(Date.now())); } catch (e) { /* that page just fades in */ }
       location.assign(destFor(data.url));
     });
   }

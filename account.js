@@ -813,6 +813,8 @@
     }
     if (signedIn()) { setTimeout(sync, 1500); return; }
     if (!NATIVE || get(ONB) || (window.HB_COUNT_TEST && !window.HB_ONB_TEST)) return;
+    // opened from the home-screen widget: straight to what was tapped, no welcome in between (2026-12-06)
+    if (/[?&]src=widget(&|$)/.test(location.search)) { set(ONB, 'widget:' + today()); return; }
     try { if (sessionStorage.getItem('hb-onb-later')) return; } catch (e) { /* ignore */ }   // just deleted an account: next launch
     if (!isNew()) { set(ONB, 'existing:' + today()); return; }    // people who used the app before this: no welcome, a sign-in later
     if (!/^\/(index\.html)?$/.test(location.pathname)) return;     // the welcome only on the edition's own page

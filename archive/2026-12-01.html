@@ -34,7 +34,9 @@
     // Home (2026-11-25): a plain open of today's edition lands on Home, whatever the reading view; ?brief=1 is the Brief tab.
     var home = !location.hash && !/[?&]((quiz|brief)=1|join=|beat=)/.test(q);
     var screen = /[?&](audio|quiz)=1(&|$)/.test(q) || home || (cards && !location.hash && !/[?&](join|beat)=/.test(q));
-    if (!screen) return;
+    var fromLoader = false;
+    try { var at0 = +sessionStorage.getItem('hb-loader-at'); fromLoader = app && at0 && Date.now() - at0 < 10000; } catch (e) {}
+    if (!screen && !fromLoader) return;
     var h = document.documentElement;
     h.classList.add('hb-boot');
     setTimeout(function () { h.classList.remove('hb-boot'); }, 4000);
