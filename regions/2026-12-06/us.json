@@ -1,0 +1,51 @@
+{
+  "region": "us",
+  "date": "2026-12-06",
+  "market": {
+    "headline": "Wall Street closed lower on Friday 4 December, led by chip stocks after a report that Nvidia would delay its quarterly filing.",
+    "indices": [
+      {
+        "name": "S&P 500",
+        "close": "7,297.07",
+        "change": "−1.47%"
+      },
+      {
+        "name": "Nasdaq Composite",
+        "close": "24,186.78",
+        "change": "−2.37%"
+      },
+      {
+        "name": "Dow Jones",
+        "close": "50,760.79",
+        "change": "−0.77%"
+      }
+    ],
+    "summary": "Nvidia fell sharply on the filing-delay report, and information technology was the weakest S&P sector. Reports also pointed to concern over OpenAI's revenue targets. US markets are closed at the weekend, so these are the latest closes.",
+    "source": {
+      "name": "Xinhua via The Star",
+      "url": "https://www.thestar.com.my/news/world/2026/12/05/us-stocks-close-lower"
+    }
+  },
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "AI start-ups Cognition and Baseten reported among the week's biggest raises",
+      "summary": "Funding trackers report that Cognition, an AI software-engineering start-up, raised more than $3 billion at a reported $78 billion valuation, and that Baseten, an AI inference company, closed a $3 billion Series G. These figures come from aggregator reports and were not confirmed against company statements.",
+      "takeaway": "Large private rounds for AI infrastructure and tooling continued even as listed chip stocks sold off.",
+      "source": {
+        "name": "Tech Startups",
+        "url": "https://techstartups.com/2026/12/04/startup-funding-news-today-december-4-2026-cognition-baseten-gestala-pangram-panthalassa-more"
+      }
+    },
+    {
+      "lane": "business",
+      "title": "US congressman open to antitrust exemption for major AI companies",
+      "summary": "Rep. Stephen Lynch said he is open to letting the largest AI developers share some safety-related information without breaching competition law, an idea attributed to Anthropic's chief executive. He cautioned that it could effectively protect a handful of dominant firms.",
+      "takeaway": "The debate over how far rivals may cooperate on AI safety is reaching Congress, with competition concerns attached.",
+      "source": {
+        "name": "GBH",
+        "url": "https://wgbh.org/news/local/2026-12-04/an-antitrust-exemption-for-major-ai-companies-rep-lynch-says-hes-open-to-the-idea"
+      }
+    }
+  ]
+}

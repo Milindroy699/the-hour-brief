@@ -1,0 +1,16 @@
+{
+  "region": "eu",
+  "date": "2026-12-06",
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "EU and eight firms back chip and industrial AI projects",
+      "summary": "At a Paris summit earlier this week, European Commission President Ursula von der Leyen endorsed eight projects with companies including ASML, Mistral AI and SAP, aimed at narrowing the gap with the US and China in chips and computing. Few details were published; the companies' own estimate of up to €150 billion a year in added output by the 2030s is unverified.",
+      "takeaway": "Europe is trying to coordinate industry and public backing on AI and chips, but funding and project details remain unclear.",
+      "source": {
+        "name": "N Globe News",
+        "url": "https://nglobenews.com/en/article/eu-chip-industrial-ai-push-eight-companies-2026-12-04"
+      }
+    }
+  ]
+}
