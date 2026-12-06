@@ -47,7 +47,7 @@
   .chart .axis { fill: var(--faint); font-size: 10px; }
   .chart .gl { stroke: var(--grid); stroke-width: 1; }
   .chart .hit { fill: transparent; cursor: default; }
-  .tip { position: absolute; z-index: 2; max-width: 100%; overflow-wrap: anywhere; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.76rem; padding: 6px 9px; border-radius: 8px; white-space: normal; width: max-content; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
+  .tip { position: fixed; z-index: 50; max-width: calc(100vw - 16px); overflow-wrap: anywhere; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.76rem; padding: 6px 9px; border-radius: 8px; white-space: normal; width: max-content; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
   table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
   th { text-align: right; font-weight: 600; color: var(--soft); font-size: 0.76rem; padding: 6px 6px; border-bottom: 1px solid var(--line); }
   td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--grid); }
@@ -315,10 +315,11 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
       var hit = add('rect', { class: 'hit', x: padL + i * bw, y: 0, width: bw, height: H - padB });
       var show = function () {
         tip.textContent = short(r.date) + ': ' + fmt(v) + (extra ? ' · ' + extra(r) : '');
-        tip.style.top = (yy / H * 100) + '%';
-        // kept inside the chart: centred on the bar, but slid in at the edges so the end of the text isn't cut off
-        var cw = box.clientWidth || W, tw = tip.offsetWidth, cx = (padL + i * bw + bw / 2) / W * cw;
-        tip.style.left = Math.min(Math.max(cx, tw / 2), Math.max(tw / 2, cw - tw / 2)) + 'px';
+        // above the whole page (position: fixed on <body>), so no neighbouring card covers it, and kept on screen
+        var br = hit.getBoundingClientRect(), vw = document.documentElement.clientWidth, tw = tip.offsetWidth;
+        var bt = svg.getBoundingClientRect().top + (yy / H) * svg.getBoundingClientRect().height;
+        tip.style.left = Math.min(Math.max(br.left + br.width / 2, tw / 2 + 8), vw - tw / 2 - 8) + 'px';
+        tip.style.top = bt + 'px';
         tip.style.opacity = 1;
       };
       hit.addEventListener('mouseenter', show);
@@ -326,7 +327,8 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
       hit.addEventListener('mouseleave', function () { tip.style.opacity = 0; });
     });
     box.appendChild(svg);
-    box.appendChild(tip);
+    document.body.appendChild(tip);
+    window.addEventListener('scroll', function () { tip.style.opacity = 0; }, { passive: true });
     return box;
   }
 
