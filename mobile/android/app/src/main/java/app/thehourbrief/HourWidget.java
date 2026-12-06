@@ -183,6 +183,7 @@ public class HourWidget extends AppWidgetProvider {
         JSONObject hero = byLane[lead];
         if (hero != null) {
             v.setTextViewText(R.id.hbw_lane0, hero.optString("lane").toUpperCase(Locale.ENGLISH));
+            v.setInt(R.id.hbw_lane0, "setBackgroundResource", lead == 0 ? R.drawable.hbw_chip_ai : lead == 1 ? R.drawable.hbw_chip_biz : R.drawable.hbw_chip_mkt);
             v.setTextViewText(R.id.hbw_title0, hero.optString("title"));
             v.setOnClickPendingIntent(R.id.hbw_hero, open(ctx, story(date, hero), 10));
         } else {
@@ -192,7 +193,7 @@ public class HourWidget extends AppWidgetProvider {
         }
         Bitmap pic = picture(ctx, LANES[lead]);
         if (pic != null) v.setImageViewBitmap(R.id.hbw_pic, pic);
-        else v.setImageViewResource(R.id.hbw_pic, R.drawable.hb_widget_bg);
+        else v.setImageViewResource(R.id.hbw_pic, R.drawable.hbw_sky);   // the brand's night sky until the story pictures arrive
 
         if (layout == R.layout.hb_widget_large) {
             int row = 1;

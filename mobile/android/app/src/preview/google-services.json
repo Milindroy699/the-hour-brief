@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "77888242550",
+    "project_id": "the-hour-brief",
+    "storage_bucket": "the-hour-brief.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77888242550:android:7bfc0abafb33f30a147057",
+        "android_client_info": {
+          "package_name": "app.thehourbrief.preview"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77888242550-j5dv06v2a8b5qbddhiei716o3rat478a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCeWBqc-UG0fY3rwU6Un4dUQ82e7MSZYWc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77888242550-j5dv06v2a8b5qbddhiei716o3rat478a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "77888242550-a8n9dsjg73r189s1vomnbrpsla2ufnjq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.thehourbrief",
+                "app_store_id": "6817195056"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

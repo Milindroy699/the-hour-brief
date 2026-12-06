@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- over the story picture: clear at the top, deep at the bottom where the headline sits -->
+<!-- over the story picture: shaded at the top for the masthead, clear in the middle, deep at the bottom for the headline -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#330B0A1C" android:centerColor="#660B0A1C" android:endColor="#F00B0A1C" />
+    <gradient android:angle="270" android:startColor="#A60C0A1C" android:centerColor="#140C0A1C" android:endColor="#F70C0A1C" />
 </shape>

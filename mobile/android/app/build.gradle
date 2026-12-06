@@ -33,6 +33,14 @@ android {
         }
     }
     buildTypes {
+        // A side-by-side test app ("THB Preview", app.thehourbrief.preview), to try a build on a phone that has the store
+        // app without replacing it (and losing its data). Debug-signed; push and Google sign-in won't work in it.
+        preview {
+            initWith debug
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-preview"
+            matchingFallbacks = ['debug']
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
