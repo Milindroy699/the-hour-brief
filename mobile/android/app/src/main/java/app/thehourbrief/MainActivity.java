@@ -40,11 +40,25 @@ import java.lang.reflect.Method;
 public class MainActivity extends BridgeActivity {
     private static final long MIN_MS = 1400;   // long enough to take in the name and tagline
     private static final long MAX_MS = 4000;   // never keep someone waiting on a slow network
+    private static final long MAX_LINK_MS = 7000;   // started by a link: two pages to load before it's ready
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private View splash;
     private long shownAt;
     private boolean pageLoaded;
+    // Started by a link (a shared story, a quiz challenge, a league invite, the widget): the app loads Home first and
+    // only then goes to the link, so the splash waits for that second page instead of showing Home in between
+    // (owner, 2026-12-06). linkLaunch is false for links that are Home anyway (/, /e/latest).
+    private boolean linkLaunch;
+    private boolean linkReady(String url) {
+        if (!linkLaunch) return true;
+        try {
+            android.net.Uri u = android.net.Uri.parse(url == null ? "" : url);
+            String path = u.getPath() == null ? "" : u.getPath();
+            boolean home = (path.isEmpty() || path.equals("/") || path.equals("/index.html")) && u.getQuery() == null && u.getFragment() == null;
+            return !home;
+        } catch (Exception e) { return true; }
+    }
     private int splashColor;
     private Integer wantedStatusColor, wantedNavColor;      // what the page asked for while the splash was up
     private Boolean wantedLightStatus, wantedLightNav;
@@ -61,6 +75,14 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Throwable t) { Log.w("HourBrief", "firebase: could not start: " + t); }
         super.onCreate(savedInstanceState);
+        try {
+            android.content.Intent in = getIntent();
+            android.net.Uri d = in == null ? null : in.getData();
+            if (d != null && android.content.Intent.ACTION_VIEW.equals(in.getAction()) && "the-hour-brief.vercel.app".equals(d.getHost())) {
+                String p = d.getPath() == null ? "" : d.getPath();
+                linkLaunch = !(p.isEmpty() || p.equals("/") || p.equals("/index.html") || p.equals("/e/latest")) || d.getQuery() != null || d.getFragment() != null;
+            }
+        } catch (Exception e) { linkLaunch = false; }
         // window.HBNative for the page (home.js's widget card): whether the launcher can pin a widget, pin ours in one tap
         // (the launcher shows its own "Add to home screen?" confirmation), and how many are on the home screen already.
         try { bridge.getWebView().addJavascriptInterface(new WidgetBridge(), "HBNative"); } catch (Exception e) { Log.w("HourBrief", "widget bridge: " + e); }
@@ -131,6 +153,7 @@ public class MainActivity extends BridgeActivity {
         bridge.addWebViewListener(new WebViewListener() {
             @Override
             public void onPageLoaded(WebView webView) {
+                if (!linkReady(webView.getUrl())) return;
                 pageLoaded = true;
                 maybeHide();
             }
@@ -139,11 +162,12 @@ public class MainActivity extends BridgeActivity {
             // video to finish loading (that kept the splash up ~10s on a budget phone, AI+ Nova 2, 2026-12-04).
             @Override
             public void onPageCommitVisible(WebView view, String url) {
+                if (!linkReady(url)) return;
                 handler.postDelayed(() -> { pageLoaded = true; maybeHide(); }, 700);
             }
         });
         handler.postDelayed(this::maybeHide, MIN_MS);
-        handler.postDelayed(this::hideSplash, MAX_MS);
+        handler.postDelayed(this::hideSplash, linkLaunch ? MAX_LINK_MS : MAX_MS);
     }
 
     @SuppressWarnings("deprecation")
