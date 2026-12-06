@@ -17,8 +17,8 @@ import crypto from 'node:crypto';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 // What the app opens without the network. Pictures that only some screens show (medals, Voices art) are kept the first time
 // they are seen instead (sw.js), so the first download stays small.
-const PAGES = ['index.html', 'leaders.html', 'week.html', 'archive/index.html', 'about.html', 'privacy.html', 'contact.html', 'corrections.html', 'podcasts.html'];
-const CODE = ['mobile.js', 'cards.js', 'listen.js', 'quiz.js', 'home.js', 'voices-inline.js', 'account.js', 'capacitor-bridge.js', 'mobile.css', 'reader.css', 'app.css', 'quiz.css'];
+const PAGES = ['index.html', 'leaders.html', 'week.html', 'archive/index.html', 'about.html', 'privacy.html', 'contact.html', 'corrections.html', 'podcasts.html', 'region.html'];
+const CODE = ['mobile.js', 'cards.js', 'listen.js', 'quiz.js', 'home.js', 'voices-inline.js', 'account.js', 'capacitor-bridge.js', 'mobile.css', 'reader.css', 'app.css', 'quiz.css', 'region.js'];
 const DIRS = [['webfonts', /\.woff2$/], ['brand/backgrounds', /\.(jpg|png|svg|webp)$/], ['brand/stories', /\.svg$/], ['brand/leaders', /\.(jpg|webp)$/], ['brand/leaders/sm', /\.jpg$/], ['brand/onboarding', /\.jpg$/], ['brand/motion', /\.jpg$/]];   // the welcome's pictures and the loops' stills on the phone from the first launch (videos stay on the network: iPhone plays video by byte ranges, which a stored copy doesn't answer)
 const BRAND = ['brand/logo-128.png', 'brand/logo-256.png', 'brand/icon-192.png', 'brand/favicon-32.png', 'brand/apple-touch-icon.png'];
 const DATA = ['editions.json', 'leaders-data.json'];

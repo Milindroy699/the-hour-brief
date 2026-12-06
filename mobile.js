@@ -1725,6 +1725,22 @@
     var reading = [['textsize', ICON.aa, 'Text size', SIZE_NAMES[getSize()], function (b) { openTextSize(b); }]];
     if (laneList().length) reading.push(['sections', SLIDERS_SVG, 'Sections', 'Show or hide sections', function (b) { openPrefs(b); }]);
     reading.push(['saved', STAR_SVG, 'Saved stories', 'Stories you starred', function (b) { openSaved(b); }]);
+    // Your edition (2026-12-06): which region's market and local stories show on Home, beside the global brief
+    if (window.HBRegion) {
+      var RN = { us: '🇺🇸 United States', uk: '🇬🇧 United Kingdom', eu: '🇪🇺 Europe (EU)' }, cur = window.HBRegion.get();
+      reading.push(['region', ICON.aa, 'Your edition', RN[cur] || 'Global and India only', function (bk) {
+        openSheet('Your edition', function (body) {
+          body.appendChild(mk('p', 'rd-size-label', 'Adds your market and a few local stories to Home, alongside the global brief.'));
+          [['us', RN.us], ['uk', RN.uk], ['eu', RN.eu], ['in', '🌏 Global and India only']].forEach(function (o) {
+            var b = mk('button', 'rd-btn' + ((cur || 'in') === o[0] || (o[0] === 'in' && !RN[cur]) ? ' on' : ''), o[1]);
+            b.type = 'button';
+            b.style.cssText = 'display:block;width:100%;text-align:left;margin:0 0 8px';
+            b.addEventListener('click', function () { window.HBRegion.set(o[0]); toast('Your edition: ' + o[1].replace(/^\S+\s/, '')); closeSheet(); drawYou(); });
+            body.appendChild(b);
+          });
+        }, bk);
+      }]);
+    }
     group('Reading', reading);
     var bell = document.getElementById('cap-remind');
     if (bell) group('Reminder', [['reminder', ICON.bell, 'Daily reminder', bell.getAttribute('data-summary') || 'A morning nudge on this device', function () { closeYou(); bell.click(); }]]);

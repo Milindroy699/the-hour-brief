@@ -48,7 +48,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'onb_start', 'onb_skip', 'state_restored', 'onb_done', 'signin_open', 'signin_skip', 'signin_you', 'signup_phone', 'signin_phone', 'signin_google', 'signin_apple',
   'signout', 'account_delete', 'nudge_home', 'nudge_home_tap', 'nudge_score_tap',
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_set',
-  'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored']);
+  'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
@@ -293,6 +293,13 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
+  // The visitor's country (Vercel's own IP lookup), for the regional editions (US, UK, EU; 2026-12-06). Country only,
+  // nothing stored.
+  if (req.method === 'GET' && req.query && req.query.action === 'geo') {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.status(200).json({ country: String(req.headers['x-vercel-ip-country'] || '').toUpperCase().slice(0, 2) });
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'report') {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');

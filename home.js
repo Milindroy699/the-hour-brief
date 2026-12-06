@@ -370,6 +370,78 @@
     updateShownThisVisit = box;
     return box;
   }
+  // ---- Regional editions (2026-12-06): US, UK and the EU get their own pack (the local market and a few local business
+  // and tech stories, regions/<date>/<r>.json, written by the "Regional packs" routine) on Home, beside the global brief.
+  // The region comes from the visit's country (/api/track?action=geo) unless the reader chose one in You (hb-region-v1).
+  var REGIONS = { us: { name: 'US', flag: '🇺🇸' }, uk: { name: 'UK', flag: '🇬🇧' }, eu: { name: 'Europe', flag: '🇪🇺' } };
+  var EU = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(' ');
+  var RKEY2 = 'hb-region-v1', regionPack = null, regionAsked = false;
+  function regionOf(country) { return country === 'US' ? 'us' : country === 'GB' ? 'uk' : EU.indexOf(country) >= 0 ? 'eu' : country === 'IN' ? 'in' : 'other'; }
+  function myRegion() { try { var o = JSON.parse(localStorage.getItem(RKEY2) || 'null'); return o && o.r; } catch (e) { return null; } }
+  window.HBRegion = {
+    get: myRegion,
+    set: function (r) { try { localStorage.setItem(RKEY2, JSON.stringify({ r: r, src: 'user', at: Date.now() })); sessionStorage.removeItem('hb-region-pack'); } catch (e) { /* this visit */ } regionPack = null; regionAsked = false; if (HC.use) HC.use('region_set'); if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw(); },
+    names: REGIONS
+  };
+  function istDay(back) { return new Date(Date.now() + 5.5 * 3600000 - (back || 0) * 86400000).toISOString().slice(0, 10); }
+  function knowRegion() {
+    if (regionAsked) return;
+    regionAsked = true;
+    var r = myRegion();
+    var withRegion = function (rr) {
+      if (!REGIONS[rr]) return;
+      try { var c = JSON.parse(sessionStorage.getItem('hb-region-pack') || 'null'); if (c && c.region === rr && Date.now() - c.at < 2 * 3600000) { regionPack = c; return; } } catch (e) { /* fetch */ }
+      // today's pack, else yesterday's (the US pack lands in the Indian afternoon)
+      var get = function (back) { return fetch('/regions/' + istDay(back) + '/' + rr + '.json', { cache: 'no-store' }).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }); };
+      get(0).then(function (p) { return p || get(1); }).then(function (p) {
+        if (!p) return;
+        p.region = rr; p.at = Date.now();
+        regionPack = p;
+        try { sessionStorage.setItem('hb-region-pack', JSON.stringify(p)); } catch (e) { /* this page */ }
+        if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
+      });
+    };
+    if (r) { withRegion(r); return; }
+    fetch('/api/track?action=geo', { cache: 'no-store' }).then(function (x) { return x.ok ? x.json() : {}; }).then(function (g) {
+      var rr = regionOf(String((g && g.country) || ''));
+      try { localStorage.setItem(RKEY2, JSON.stringify({ r: rr, src: 'auto', at: Date.now() })); } catch (e) { /* ask again next time */ }
+      if (REGIONS[rr] && HC.use) HC.use('region_auto');
+      withRegion(rr);
+    }).catch(function () { /* no regional pack */ });
+  }
+  function regionSection() {
+    knowRegion();
+    var p = regionPack, R = p && REGIONS[p.region];
+    if (!R || !p.stories) return null;
+    var s = section(R.flag + '  Your markets · ' + R.name, 'See all', function () { if (HC.use) HC.use('region_open'); go('/region.html?r=' + p.region + '&d=' + p.date); });
+    var rl = rail('hm-region');
+    var m = p.market;
+    if (m) {
+      var mc = mk('button', 'hm-card hm-vcard hm-regmkt');
+      mc.type = 'button';
+      var mb = mc;
+      mb.appendChild(tag('Markets', 'hm-tag-mkt'));
+      (m.indices || []).slice(0, 3).forEach(function (ix) {
+        var line = mk('span', 'hm-regix');
+        line.appendChild(mk('b', '', ix.name));
+        line.appendChild(mk('span', /^-|^−/.test(String(ix.change)) ? 'dn' : 'up', ' ' + (ix.close || '') + '  ' + (ix.change || '')));
+        mb.appendChild(line);
+      });
+      mb.appendChild(mk('span', 'hm-card-t hm-regsum', m.headline || ''));
+      mc.addEventListener('click', function () { if (HC.use) HC.use('region_open'); go('/region.html?r=' + p.region + '&d=' + p.date + '#market'); });
+      rl.appendChild(mc);
+    }
+    p.stories.slice(0, 5).forEach(function (st, k) {
+      var b = mk('button', 'hm-card hm-vcard');
+      b.type = 'button';
+      b.appendChild(tag(st.lane === 'tech' ? 'AI & Tech' : 'Business', st.lane === 'tech' ? 'hm-tag-ai' : 'hm-tag-biz'));
+      b.appendChild(mk('span', 'hm-card-t', st.title));
+      b.addEventListener('click', function () { if (HC.use) HC.use('region_open'); go('/region.html?r=' + p.region + '&d=' + p.date + '#s' + (k + 1)); });
+      rl.appendChild(b);
+    });
+    s.appendChild(rl);
+    return s;
+  }
   function canPin() { try { return !!(window.HBNative && window.HBNative.canPinWidget && window.HBNative.canPinWidget()); } catch (e) { return false; } }
   var widgetShownThisVisit = null;
   function widgetCard(busy) {
@@ -633,6 +705,9 @@
     if (quizHere()) mix.appendChild(quizCard(info, true));
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
+    // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
+    var regS = regionSection();
+    if (regS) scroller.appendChild(regS);
 
     // nudges: only what is still worth doing today
     var nud = rail('hm-nudges');
