@@ -46,6 +46,7 @@
         <receiver android:name=".HourWidget" android:exported="false" android:label="Today's brief">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.thehourbrief.WIDGET_REFRESH" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/hb_widget_info" />
         </receiver>

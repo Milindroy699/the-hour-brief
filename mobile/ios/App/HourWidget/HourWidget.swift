@@ -25,6 +25,21 @@ struct Provider: TimelineProvider {
         Story(id: "mkt-1", lane: "Markets", title: "How Sensex and Nifty closed, and why"),
     ])
 
+    // When to look again (owner, 2026-12-06: the widget still showed yesterday the next day). Today's edition already
+    // here: just after 7:10 IST tomorrow, or in 2 hours, whichever comes first. Still yesterday's after 7:10: in 15
+    // minutes. iOS may stretch these, but asking for the morning slot by name is what gets the new edition promptly.
+    static func nextCheck(feed: Feed?) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Kolkata")!
+        let now = Date()
+        let f = DateFormatter(); f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let today = f.string(from: now)
+        var seven = cal.date(bySettingHour: 7, minute: 10, second: 0, of: now)!
+        if (feed?.date ?? "") != today && now >= seven { return now.addingTimeInterval(15 * 60) }
+        if seven <= now { seven = cal.date(byAdding: .day, value: 1, to: seven)! }
+        return min(seven, now.addingTimeInterval(2 * 3600))
+    }
+
     func placeholder(in context: Context) -> BriefEntry { BriefEntry(date: Date(), feed: Provider.sample) }
 
     func getSnapshot(in context: Context, completion: @escaping (BriefEntry) -> Void) {
@@ -41,8 +56,7 @@ struct Provider: TimelineProvider {
                 feed = f
                 UserDefaults.standard.set(data, forKey: cacheKey)
             }
-            // check again in an hour: the edition lands around 7 AM IST, and iOS spaces refreshes out as it sees fit
-            completion(Timeline(entries: [BriefEntry(date: Date(), feed: feed)], policy: .after(Date().addingTimeInterval(3600))))
+            completion(Timeline(entries: [BriefEntry(date: Date(), feed: feed)], policy: .after(Provider.nextCheck(feed: feed))))
         }.resume()
     }
 }

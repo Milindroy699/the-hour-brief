@@ -209,7 +209,7 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         final android.content.Context app = getApplicationContext();
-        new Thread(() -> HourWidget.refresh(app)).start();
+        new Thread(() -> { HourWidget.refresh(app); HourWidget.schedule(app); }).start();
     }
 
     private class WidgetBridge {

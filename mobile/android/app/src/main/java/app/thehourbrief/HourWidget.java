@@ -44,13 +44,57 @@ public class HourWidget extends AppWidgetProvider {
     static final String ART = "https://pub-1dafea4a948540db8413a044895e083c.r2.dev/social/art/";
     private static final String PREFS = "hb_widget";
     private static final String[] LANES = { "ai", "biz", "mkt" };
+    static final String ACTION_REFRESH = "app.thehourbrief.WIDGET_REFRESH";
+
+    // Android only updates widgets every few hours at best, and battery saving can hold that off for a day with no
+    // network when it does run (owner, 2026-12-06: still yesterday's stories the next day). So the widget books its own
+    // wake-up: just after 7:10 IST for the new edition, every 3 hours otherwise, every 20 minutes while today's edition
+    // hasn't arrived. setAndAllowWhileIdle may run even in battery saving, with a short network window.
+    static void schedule(Context ctx) {
+        try {
+            android.app.AlarmManager am = (android.app.AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            int[] ids = AppWidgetManager.getInstance(ctx).getAppWidgetIds(new ComponentName(ctx, HourWidget.class));
+            Intent i = new Intent(ctx, HourWidget.class).setAction(ACTION_REFRESH);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, 7, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            if (ids.length == 0) { am.cancel(pi); return; }
+            Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata"));
+            Calendar seven = (Calendar) now.clone();
+            seven.set(Calendar.HOUR_OF_DAY, 7); seven.set(Calendar.MINUTE, 10); seven.set(Calendar.SECOND, 0);
+            String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US) {{ setTimeZone(TimeZone.getTimeZone("Asia/Kolkata")); }}.format(now.getTime());
+            String have = "";
+            try { have = new JSONObject(ctx.getSharedPreferences(PREFS, 0).getString("feed", "{}")).optString("date", ""); } catch (Exception e) { /* none */ }
+            long t;
+            if (!today.equals(have) && !now.before(seven)) t = now.getTimeInMillis() + 20 * 60000L;
+            else {
+                if (!seven.after(now)) seven.add(Calendar.DAY_OF_MONTH, 1);
+                t = Math.min(seven.getTimeInMillis(), now.getTimeInMillis() + 3 * 3600000L);
+            }
+            am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, t, pi);
+        } catch (Exception e) {
+            Log.w("HourBrief", "widget: schedule failed: " + e);
+        }
+    }
+
+    @Override
+    public void onReceive(Context ctx, Intent intent) {
+        if (ACTION_REFRESH.equals(intent.getAction())) {
+            final PendingResult pending = goAsync();
+            final Context app = ctx.getApplicationContext();
+            new Thread(() -> { try { refresh(app); } finally { schedule(app); pending.finish(); } }).start();
+            return;
+        }
+        super.onReceive(ctx, intent);
+    }
+
+    @Override
+    public void onDisabled(Context ctx) { schedule(ctx); }   // the last one removed: cancels the wake-up
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         redraw(ctx);
         final PendingResult pending = goAsync();
         final Context app = ctx.getApplicationContext();
-        new Thread(() -> { try { refresh(app); } finally { pending.finish(); } }).start();
+        new Thread(() -> { try { refresh(app); } finally { schedule(app); pending.finish(); } }).start();
     }
 
     @Override
