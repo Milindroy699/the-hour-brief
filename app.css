@@ -1654,6 +1654,10 @@ html.hb-you-dot .ab-you::after { content: ""; position: absolute; top: 3px; righ
   background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.55), transparent 60%), linear-gradient(140deg, #ffe3a3, #ffc773 60%, #f9a94b);
   box-shadow: 0 12px 28px -14px rgba(247, 165, 49, 0.65); transition: opacity .28s ease, transform .28s ease; }
 .hm-rate.out { opacity: 0; transform: translateY(-6px) scale(0.98); }
+.hm-hello-streak { margin: 6px 0 0; font-size: 0.86rem; font-weight: 600; color: var(--hb-ink-soft, inherit); opacity: 0.85; }
+.hm-before-sm .hm-before-t { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.hm-more-links { margin: 18px 16px 4px; text-align: center; font-size: 0.86rem; }
+.hm-more-link { background: none; border: 0; padding: 4px 2px; color: var(--hb-primary, #5b3e96); font: inherit; font-weight: 600; cursor: pointer; }
 .hm-regmkt .hm-card-b { gap: 4px; }
 .hm-regix { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
 .hm-regix b { font-weight: 700; }

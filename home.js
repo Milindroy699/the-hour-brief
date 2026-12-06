@@ -187,6 +187,8 @@
     b.appendChild(tag(done ? 'Today’s challenge · done' : 'Today’s challenge', 'hm-tag-on'));
     b.appendChild(mk('span', 'hm-qz-t', done ? 'You scored ' + done.s + ' of ' + done.t + '. See how your league did.' : (info.n || 5) + ' questions on today’s edition. Can you get them all?'));
     var sub = done ? (info.streak >= 2 ? 'Your streak is ' + info.streak + ' days.' : 'Come back tomorrow to start a streak.') : (info.streak >= 1 ? 'Keeps your ' + info.streak + '-day streak going.' : 'Play daily to build a streak.');
+    // the lighter Home has no separate streak card: the next badge goes here
+    if (LITE && !small && info.next && info.next.goal > info.streak && info.streak >= 1) sub += ' ' + (info.next.goal - info.streak) + ' more ' + (info.next.goal - info.streak === 1 ? 'day' : 'days') + ' to ' + info.next.name + '.';
     b.appendChild(mk('span', 'hm-qz-s', sub));
     b.appendChild(mk('span', 'hm-qz-go', done ? 'See the league' : 'Play'));
     if (window.HBQuizBg) window.HBQuizBg(b); else b.classList.add('qz-vid', 'qz-still');   // the Veo quiz loop behind it (quiz.js)
@@ -620,6 +622,11 @@
 
   // ---- drawing ----
   function greeting(hour) { return hour < 5 ? 'Good evening.' : hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'; }
+  // The lighter Home (owner, 2026-12-06: feedback that Home was crowded): one job per section, the quiz in one place, no
+  // repeat shortcuts. A trial on the owner's phone first: ?home2=1 turns it on for this phone, ?home2=0 back off.
+  var LITE = (function () {
+    try { var m = /[?&]home2=(0|1)/.exec(location.search); if (m) localStorage.setItem('hb-home-v2', m[1]); return localStorage.getItem('hb-home-v2') === '1'; } catch (e) { return false; }
+  })();
   function draw(keepScroll) {
     if (!el) return;
     var top = keepScroll && scroller ? scroller.scrollTop : 0;
@@ -646,26 +653,27 @@
     h1.appendChild(document.createTextNode((nm ? greeting(hour).replace('.', ', ' + nm + '.') : greeting(hour)) + ' '));
     h1.appendChild(mk('b', '', all.length + (all.length === 1 ? ' story, ' : ' stories, ') + minutes(all) + ' minutes.'));
     hello.appendChild(h1);
+    if (LITE && quizHere() && info.streak >= 1) hello.appendChild(mk('p', 'hm-hello-streak', '🔥 ' + info.streak + '-day streak' + (info.played ? ' · today’s quiz done' : '')));
     scroller.appendChild(hello);
 
     // "Before the news" (owner, 2026-11-29: moved here from the Brief's first card): the day's reflection, its key word as the
     // title, three lines, tap for the rest
     var pt = document.querySelector('.pause-text');
     if (pt && pt.textContent.trim()) {
-      var bn = mk('button', 'hm-before');
+      var bn = mk('button', 'hm-before' + (LITE ? ' hm-before-sm' : ''));
       bn.type = 'button';
       bn.setAttribute('aria-expanded', 'false');
       bn.appendChild(mk('span', 'hm-before-k', 'Before the news'));
       var pw = pt.querySelector('.pause-word');
       if (pw) bn.appendChild(mk('span', 'hm-before-w', pw.textContent.trim()));
       var wa = window.HBWordArt && window.HBWordArt();
-      if (wa) { var th = mk('img', 'hm-before-img'); th.src = wa.src; th.alt = ''; th.decoding = 'async'; bn.appendChild(th); bn.classList.add('has-img'); }
+      if (wa && !LITE) { var th = mk('img', 'hm-before-img'); th.src = wa.src; th.alt = ''; th.decoding = 'async'; bn.appendChild(th); bn.classList.add('has-img'); }
       bn.appendChild(mk('span', 'hm-before-t', pt.textContent.replace(/\s+/g, ' ').trim()));
       bn.appendChild(mk('span', 'hm-before-more', 'Read more'));
       bn.addEventListener('click', function () { tap(); openBefore(pw ? pw.textContent.trim() : '', pt.textContent.replace(/\s+/g, ' ').trim(), all); });
       scroller.appendChild(bn);
     }
-    var strip = streakStrip(info, hour);
+    var strip = LITE ? null : streakStrip(info, hour);
     if (strip) scroller.appendChild(strip);
     // a quiet sign-in reminder for someone anonymous with something worth keeping (account.js decides; once per visit)
     if (!accTried && window.HBAccount) { accTried = true; accCard = window.HBAccount.homeNudge(null); }
@@ -704,7 +712,7 @@
     var V = voices();
     var fresh = V ? todaysVoice(V) : null;
     if (fresh) mix.appendChild(voiceCard(fresh, true));
-    if (quizHere()) mix.appendChild(quizCard(info, true));
+    if (quizHere() && !LITE) mix.appendChild(quizCard(info, true));
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
@@ -728,7 +736,7 @@
     }
     nudge(IC.listen, 'Listen to today’s brief', function () { listen(); });
     nudge(IC.week, 'This week in one read', function () { go('/week.html?src=app-home'); });
-    scroller.appendChild(nud);
+    if (!LITE) scroller.appendChild(nud);
 
     // Explore
     var exS = section('Explore');
@@ -755,7 +763,7 @@
     tile('hm-t-past', IC.archive, 'Past editions', 'Every edition so far', function () { go('/archive/'); });
     tile('hm-t-listen hm-tile-wide', IC.listen, 'Listen', 'Today’s episode and every past one', function () { listen({ episodes: true }); });
     exS.appendChild(grid);
-    scroller.appendChild(exS);
+    if (!LITE) scroller.appendChild(exS);
 
     // Top stories: the first two of each section, after the lead
     var tops = [];
@@ -769,7 +777,7 @@
     }
 
     // Most read in Voices (real view counts; the newest piece is already in Today's mix)
-    if (V) {
+    if (V && !LITE) {
       var ranked = byViews(V).filter(function (b) { return !fresh || b.id !== fresh.id; }).slice(0, 6);
       if (ranked.length) {
         var vs = section('Most read in Voices', 'All', function () { go('/leaders.html'); });
@@ -781,6 +789,14 @@
     }
 
     if (quizHere()) scroller.appendChild(quizCard(info, false));
+    if (LITE) {
+      var more = mk('p', 'hm-more-links');
+      [['This week in one read', function () { go('/week.html?src=app-home'); }], ['Past editions', function () { go('/archive/'); }], ['Listen to past episodes', function () { listen({ episodes: true }); }]].forEach(function (o, k) {
+        if (k) more.appendChild(document.createTextNode(' · '));
+        var a = mk('button', 'hm-more-link', o[0]); a.type = 'button'; a.addEventListener('click', o[1]); more.appendChild(a);
+      });
+      scroller.appendChild(more);
+    }
     scroller.appendChild(mk('p', 'hm-end', 'That’s today. The next edition lands tomorrow morning.'));
     if (top) scroller.scrollTop = top;
   }
