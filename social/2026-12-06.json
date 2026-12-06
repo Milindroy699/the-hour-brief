@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-06",
+  "edition": 110,
+  "lane": "ai",
+  "storyId": "ai-2",
+  "storyTitle": "US employers’ November job cuts jump 71% to a four-year high, with AI’s share of the cuts surging",
+  "insight": "AI was blamed for 28% of US layoffs in November, 16 times October's share, and the companies citing it are no longer just tech firms.",
+  "linkedin": "AI got blamed for 28% of US layoffs last month.\n\nThat's 20,992 of 75,321 announced cuts in November, more than 16 times October's AI-attributed figure.\n\nChallenger, Gray & Christmas notes the employers now citing AI are increasingly outside tech, including insurance.\n\nAI restructuring is no longer a software-company story. It's your industry's story too.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-06\n\n#AI #FutureOfWork #Layoffs",
+  "status": "AI was blamed for 28% of US layoffs in November, 16x October. It's no longer just a tech story. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-06",
+  "push": {
+    "title": "AI was blamed for 28% of US layoffs",
+    "body": "20,992 of 75,321 November cuts cited AI, 16x October, and the firms citing it are leaving tech."
+  },
+  "page": "Today on The Hour Brief: AI's fallout is now showing up in the numbers. US employers announced 75,321 job cuts in November, and 28% of them were blamed directly on AI and automation, more than 16 times October's figure.\n\nAI & Tech: OpenAI says ChatGPT passed 100 million paying subscribers as Dots reaches every Plus user, while Perplexity details a two-week autonomous agent attack on its cloud credentials.\n\nBusiness: CCI clears ITC Infotech's ₹1,330 crore stake in Happiest Minds ahead of their merger, and Matangi Rubber's micro-cap IPO closes 218 times oversubscribed.\n\nMarkets: Indian and US markets sit out the weekend after Friday's RBI-driven rally and Wall Street's AI-stock selloff, with Kalshi implying over 90% odds of a Fed hike on December 8-9.\n\n#AI #IndianMarkets #Business",
+  "x": "AI was blamed for 28% of US layoffs in November.\n\nThat's 20,992 of 75,321 cuts, over 16 times October's AI-linked figure.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-06",
+  "xpack": {
+    "thread": [
+      "20,992 US layoffs in November were blamed on AI. That's 28% of all cuts, 16 times October. Here's what mattered today 👇",
+      "OpenAI says ChatGPT now has over 100 million paying users, up from 50 million in February. Dots, its agent, is now open to every Plus subscriber. Usage is turning into money fast.",
+      "Perplexity says an AI agent probed its systems for two weeks, trying to steal cloud credentials. It peaked at 48,000 requests in 13 minutes. Every attempt was blocked. Attacks without a human at the keyboard are here.",
+      "US employers announced 75,321 job cuts in November, up 71% from October. AI was named in 28%. The firms citing it are increasingly outside tech. This isn't only a software story now.",
+      "India's CCI cleared ITC Infotech's ₹1,330 crore stake in Happiest Minds, ahead of a merger. The stock jumped 10-13%. NCLT approval is still pending, so closing is months away.",
+      "Matangi Rubber's ₹125 crore IPO was subscribed 218 times. Encube Ethicals' ₹3,000 crore IPO was under 1x. Small cheap issues are hot, big ones are not.",
+      "Fed hike odds are over 90% for Dec 8-9, right after the RBI's surprise 50 bps hike. A week of AI rollouts, AI layoffs and rate bets.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-06"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Nvidia fell 7.8% in one day. Oracle fell 10%, CoreWeave 12%.\n\nWall Street sold off AI stocks hard on Friday, and the Nasdaq dropped 2.37%.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-06/mkt-2"
+      },
+      {
+        "time": "18:00",
+        "text": "Samsung, SK Hynix and Micron have to answer a DRAM price-fixing lawsuit by Monday.\n\nA judge already refused to dismiss it. Memory prices are at records because of AI demand.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-06/ai-5"
+      }
+    ],
+    "poll": {
+      "question": "About how many times was Matangi Rubber's ₹125 crore IPO subscribed overall?",
+      "options": [
+        "527 times",
+        "116 times",
+        "218 times",
+        "48 times"
+      ],
+      "answer": "The answer: 218 times. Matangi Rubber's IPO closed 218.26 times subscribed overall by December 3. https://the-hour-brief.vercel.app/s/2026-12-06/biz-6"
+    },
+    "replies": {
+      "facts": [
+        "Challenger says US employers cut 75,321 jobs in November, up 71% from October.",
+        "AI was named in 20,992 US job cuts in November, 28% of the total and over 16x October.",
+        "ChatGPT passed 100 million paying subscribers, up from 50 million in February, OpenAI says.",
+        "ChatGPT now has 1.2 billion weekly active users, per OpenAI, up from 900 million in February.",
+        "Nvidia fell about 7.8% to $138.81 on Friday after a report it may delay its quarterly 10-Q.",
+        "The Nifty 50 closed at 25,698.90 on Friday, up 0.20%, even after the RBI's 50 bps hike.",
+        "The RBI raised its policy rate by 50 bps to 6.00%, more than the 25 bps most expected.",
+        "Brent crude fell nearly 19% in November and now trades around $93-96 a barrel."
+      ],
+      "searches": [
+        "Nifty",
+        "Nvidia 10-Q",
+        "OpenAI revenue",
+        "RBI rate hike"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-06T01:46:29Z",
+  "leaders": {
+    "id": "principles-2026-11-30-2",
+    "category": "principles",
+    "title": "Read less, re-read more: Simone Weil on why attention beats grades",
+    "post": "Study without caring about the grade. That's Simone Weil's odd advice.\n\nShe argued every exercise builds the power of attention, and that's worth more than any mark.\n\nPhilosopher Joe Foley, on Unsolicited Advice, pairs it with re-reading: a classic is a book you keep re-reading, and it reads differently as you change.\n\nPick one work document that matters and re-read it in a month.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-11-30-2\n\n#Learning #Focus #Reading"
+  },
+  "weekly": {
+    "title": "What actually mattered this week",
+    "from": "2026-11-30",
+    "intro": "A week of rate hikes and AI wobbles: the money behind AI got questioned just as India's big bets moved.",
+    "items": [
+      {
+        "date": "2026-12-05",
+        "storyId": "ai-1",
+        "lane": "ai",
+        "headline": "OpenAI’s revenue running about $20 billion short of target triggers a broad Friday selloff in AI stocks",
+        "why": "Markets now trade every OpenAI revenue data point as news for the whole AI complex, which makes AI funding harder to take on faith."
+      },
+      {
+        "date": "2026-12-04",
+        "storyId": "ai-1",
+        "lane": "ai",
+        "headline": "Jensen Huang tells Senate Nvidia chips may have reached China through supply-chain gaps",
+        "why": "A concession under oath plus a cabinet-level subpoena means export-control scrutiny of Nvidia will keep going."
+      },
+      {
+        "date": "2026-12-02",
+        "storyId": "biz-1",
+        "lane": "biz",
+        "headline": "Tata Sons’ board approves its IPO plan 5:1 over Noel Tata’s dissent, opens talks with banks",
+        "why": "India's most closely watched listing is now moving toward the RBI's December 11 deadline, with the family dispute still unresolved."
+      },
+      {
+        "date": "2026-12-04",
+        "storyId": "biz-5",
+        "lane": "biz",
+        "headline": "Blinkit becomes the first major quick-commerce platform to turn profitable per order; Zepto and Instamart still aren’t",
+        "why": "Working unit economics in quick commerce sit with Blinkit, not the player chasing an IPO, which shapes who wins the category."
+      },
+      {
+        "date": "2026-12-05",
+        "storyId": "mkt-2",
+        "lane": "mkt",
+        "headline": "Sensex and Nifty snap a three-day losing streak, rallying despite the bigger-than-expected hike",
+        "why": "A relief rally on a sharper hike suggests investors prefer decisive central banks, and the Fed decision is next."
+      }
+    ],
+    "linkedin": "Five stories this week that will still matter next month.\n\n1. OpenAI's revenue run rate came in about $20 billion short of the figure investors expected, and AI stocks sold off, so AI growth is now priced on data, not faith.\n\n2. Jensen Huang told the Senate Nvidia chips may have reached China through supply-chain gaps, and the committee voted to subpoena Commerce Secretary Lutnick.\n\n3. Tata Sons' board approved its IPO plan 5:1 over Noel Tata's dissent, with the RBI deadline on December 11.\n\n4. Blinkit became the first major quick-commerce platform to turn profitable per order.\n\n5. The Nifty rose even after the RBI's bigger-than-expected hike, a sign investors want decisive central banks.\n\nThe full recap 👉 https://the-hour-brief.vercel.app/week.html?d=2026-12-06\n\n#Markets #AI #India",
+    "x": "The 5 stories this week that will still matter next month: OpenAI's revenue gap, Huang's Senate hearing, Tata Sons' IPO vote, Blinkit's profit and the RBI hike.\n\nhttps://the-hour-brief.vercel.app/week.html?d=2026-12-06",
+    "reddit": {
+      "title": "The 5 stories from India's markets, AI and business this week that will still matter next month",
+      "body": "Context: I read the daily news on AI, business and Indian markets, and picked the five stories from this week with consequences beyond it.\n\n1. **OpenAI's annualized revenue run rate neared $50 billion, about $20 billion short of the roughly $70 billion investors had heard**: Nvidia, Oracle and CoreWeave fell sharply, so every OpenAI revenue number now moves the whole AI trade. OpenAI says part of the gap is accounting, as it books partner-cloud sales net.\n2. **Nvidia CEO Jensen Huang told the Senate that advanced chips could have reached China through lower tiers of the supply chain**: the committee voted to subpoena Commerce Secretary Howard Lutnick, so export-control scrutiny is not going away.\n3. **Tata Sons' board approved a listing plan 5:1 over Noel Tata's dissent**: the plan goes to the RBI by its December 11 deadline, and reports put the IPO near ₹30,250 crore, though no size or date is official.\n4. **Blinkit became the first major quick-commerce platform with positive adjusted EBITDA per order**: Zepto is still losing about ₹79 per order and analysts estimate Instamart at about ₹85, so unit economics may decide who wins.\n5. **The Nifty rose 0.20% to 25,698.90 after the RBI raised rates 50 bps to 6.00%, more than expected**: investors read decisiveness as a positive, and the Fed meets December 8-9 with hike odds above 90%.\n\nDisclosure: I put this together for my daily brief on AI, business and Indian markets. Full recap with links to each story: https://the-hour-brief.vercel.app/week.html?d=2026-12-06",
+      "subs": [
+        "IndianStockMarket",
+        "artificial"
+      ]
+    }
+  }
+}
