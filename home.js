@@ -298,7 +298,9 @@
   // telling people it exists. At most three visits, a day apart, until they add it or say "Got it"; never alongside another
   // ask. Android builds with the one-tap pin (MainActivity HBNative.pinWidget, 1.1.9+) get "Add to home screen";
   // everyone else gets the steps for their phone.
-  var WKEY = 'hb-widget-tip-v1', WIDGET_BUILD = { android: 17, ios: 8 };
+  // Held back until the redesigned widget ships (owner, 2026-12-06): Android from 1.1.9 (versionCode 18); iPhone off until
+  // its widget gets the same design (set the build number here then).
+  var WKEY = 'hb-widget-tip-v1', WIDGET_BUILD = { android: 18, ios: 0 };
   var appBuild = null;
   try { appBuild = JSON.parse(sessionStorage.getItem('hb-app-build') || 'null'); } catch (e) { /* ask */ }
   function knowBuild() {
