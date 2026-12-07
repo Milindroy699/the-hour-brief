@@ -1,0 +1,20 @@
+{
+  "region": "eu",
+  "date": "2026-12-07",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "UK house price growth stalls to 0.0% annually in November, the weakest reading since January 2024",
+      "summary": "Nationwide's house price index showed annual growth flatlining at 0.0% in November, down from 0.5% in October, with seasonally adjusted prices falling 0.2% on the month — the third straight monthly decline. Nationwide's chief economist linked the slowdown to geopolitical uncertainty, higher energy prices and rising mortgage rates denting buyer demand.",
+      "takeaway": "A third straight monthly fall is a sign UK buyers are pulling back faster than Nationwide's own 2-4% growth forecast for the year anticipated.",
+      "source": { "name": "Nationwide", "url": "https://www.nationwide.co.uk/media/hpi/reports/annual-house-price-growth-stalls-in-november" }
+    },
+    {
+      "lane": "business",
+      "title": "London business confidence falls 12 points to 40% in November",
+      "summary": "A survey reported December 1 found London firms' confidence in their own trading outlook fell 12 percentage points to 46%, while optimism about the wider economy dropped 11 points to 35% — a sharp one-month decline. A separate national survey found UK business leaders' confidence in their own organizations dropping from 19 to 5 over the same period, citing taxation, energy costs and global risks.",
+      "takeaway": "Confidence falling this fast in a single month, in the capital and nationally at once, suggests UK firms are bracing for a rougher stretch rather than reacting to one specific shock.",
+      "source": { "name": "London Loves Business", "url": "https://londonlovesbusiness.com/london-business-confidence-plunges-as-middle-east-tensions-weigh-on-outlook/" }
+    }
+  ]
+}

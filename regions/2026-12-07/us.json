@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-07",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "US manufacturing has added 117,000 jobs since December 2025, outpacing services as AI data-center construction surges",
+      "summary": "The Bureau of Labor Statistics' November jobs report, released December 4, showed manufacturing employment up 117,000 since last December even as the broader economy shed 6,000 jobs for the month, with economists tying the sector's resilience to a boom in AI-linked data-center and factory construction. Private data-center construction spending has been running at a record annualized pace this year.",
+      "takeaway": "Manufacturing holding up while the rest of the job market softens is one of the clearest signs yet that AI capital spending, not consumer demand, is what's currently propping up US factory hiring.",
+      "source": { "name": "Manufacturing Dive", "url": "https://www.manufacturingdive.com/news/bls-manufacturing-employment-situation-november-jolts-october-2026/876348/" }
+    }
+  ]
+}
