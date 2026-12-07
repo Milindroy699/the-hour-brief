@@ -181,8 +181,9 @@
         wrap.appendChild(skip);
       }
       var fine = mk('p', 'acc-fine');
-      fine.appendChild(document.createTextNode('Your number is never shown to anyone or used for anything else. You can delete your account in You at any time. '));
-      var pv = mk('a', '', 'Privacy');
+      // what's kept, in plain words (owner, 2026-12-06: reassure people that logins aren't stored); mirrors privacy.html#account
+      fine.appendChild(document.createTextNode('🔒 We never store your phone number or your Google or Apple email: only a one-way fingerprint and the last two digits of your number. Your PIN is kept one-way too. We never call, text or share. Delete your account in You any time. '));
+      var pv = mk('a', '', 'How your data is kept');
       pv.href = '/privacy.html#account';
       fine.appendChild(pv);
       wrap.appendChild(fine);
@@ -791,8 +792,9 @@
       if (v !== null) { setName(v); use('name_set'); }
     }];
     var tourRow = ['tour', 'How it works', 'Why The Hour Brief, what’s inside, how to use it', function () { use('onb_tour'); onboard({ tour: true }); }];
-    if (!signedIn()) return [nameRow, tourRow];
-    return [nameRow, tourRow, ['signout', 'Sign out', 'Everything stays on this phone', signOut], ['delete', 'Delete account', 'Removes it and starts this phone afresh', deleteAccount]];
+    var privRow = ['privacy', 'Your privacy', 'Your number and email are never stored', function () { use('privacy_open'); if (window.HBChrome && window.HBChrome.leave) window.HBChrome.leave('/privacy.html#account'); else location.href = '/privacy.html#account'; }];
+    if (!signedIn()) return [nameRow, tourRow, privRow];
+    return [nameRow, tourRow, privRow, ['signout', 'Sign out', 'Everything stays on this phone', signOut], ['delete', 'Delete account', 'Removes it and starts this phone afresh', deleteAccount]];
   }
 
   window.HBAccount = {

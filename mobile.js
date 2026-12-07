@@ -1768,7 +1768,7 @@
     });
     group('Share and follow', share);
     var acc = window.HBAccount ? window.HBAccount.youItems() : [];
-    if (acc.length) group('Account', acc.map(function (a) { return [a[0], a[0] === 'delete' ? TRASH_SVG : a[0] === 'tour' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>' : YOU_SVG, a[1], a[2], function () { if (a[0] !== 'name') closeYou(); a[3](); if (a[0] === 'name') drawYou(); }]; }));
+    if (acc.length) group('Account', acc.map(function (a) { return [a[0], a[0] === 'delete' ? TRASH_SVG : a[0] === 'privacy' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : a[0] === 'tour' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>' : YOU_SVG, a[1], a[2], function () { if (a[0] !== 'name') closeYou(); a[3](); if (a[0] === 'name') drawYou(); }]; }));
     var foot = mk('div', 'rd-menu-foot you-foot');
     [['Contact us', '/contact.html'], ['About', '/about.html'], ['Corrections', '/corrections.html'], ['Privacy', '/privacy.html']].forEach(function (l, i) {
       if (i) foot.appendChild(document.createTextNode(' · '));
