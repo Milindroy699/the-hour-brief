@@ -135,13 +135,22 @@
   }
 
   // ---- Voices long reads: the ones published in the 7 days up to the chosen Sunday ----
-  function voices(date) {
+  // By default the NEWEST batch (Voices publish on Mondays, so "the week ending last Sunday" showed the previous week's
+  // posts all week; owner, 2026-12-08). Picking a week in the date box shows that week's instead.
+  function voices(date, picked) {
     var box = document.getElementById('ss-voices');
     box.innerHTML = '<p class="muted">Loading…</p>';
     fetch('/leaders-data.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       box.textContent = '';
-      var end = dt(date).getTime() + 864e5, start = end - 7 * 864e5;
-      var list = (d.briefs || []).filter(function (b) { var t = Date.parse(b.generatedAt || ''); return t >= start && t < end; });
+      var list;
+      if (picked) {
+        var end = dt(date).getTime() + 864e5, start = end - 7 * 864e5;
+        list = (d.briefs || []).filter(function (b) { var t = Date.parse(b.generatedAt || ''); return t >= start && t < end; });
+      } else {
+        var newest = (d.briefs || []).map(function (b) { return String(b.generatedAt || '').slice(0, 10); }).sort().pop() || '';
+        list = (d.briefs || []).filter(function (b) { return String(b.generatedAt || '').slice(0, 10) === newest; });
+        if (list.length) box.appendChild(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'This week’s Voices, published ' + new Date(newest + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '.' }));
+      }
       if (!list.length) list = (d.briefs || []).slice().sort(function (a, b) { return Date.parse(b.generatedAt) - Date.parse(a.generatedAt); }).slice(0, 6);
       list.forEach(function (b) {
         var paras = String(b.body || '').split(/\n\n+/).filter(function (p) { return p.trim(); });
@@ -204,8 +213,9 @@
   var weekIn = document.getElementById('ss-week'), dayIn = document.getElementById('ss-day'), pubIn = document.getElementById('ss-pub');
   weekIn.value = /^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '') ? q.get('d') : lastSunday();
   try { pubIn.value = localStorage.getItem('hb-substack-url') || 'https://thehourbrief.substack.com'; } catch (e) { pubIn.value = 'https://thehourbrief.substack.com'; }
-  function all() { weekly(weekIn.value); voices(weekIn.value); daily(dayIn.value); }
-  weekIn.addEventListener('change', function () { weekly(weekIn.value); voices(weekIn.value); });
+  var weekPicked = /^\d{4}-\d{2}-\d{2}$/.test(q.get('d') || '');
+  function all() { weekly(weekIn.value); voices(weekIn.value, weekPicked); daily(dayIn.value); }
+  weekIn.addEventListener('change', function () { weekPicked = true; weekly(weekIn.value); voices(weekIn.value, true); });
   dayIn.addEventListener('change', function () { daily(dayIn.value); });
   pubIn.addEventListener('change', function () { try { localStorage.setItem('hb-substack-url', pubIn.value.trim()); } catch (e) {} all(); });
   all();
