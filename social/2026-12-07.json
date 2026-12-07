@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-07",
+  "edition": 111,
+  "lane": "mkt",
+  "storyId": "mkt-3",
+  "storyTitle": "Indian markets head toward Monday’s reopen on a rally where gains outran the number of stocks that actually rose",
+  "insight": "Nifty rose 0.2% on Friday, yet 31 of its 50 stocks fell. If your portfolio isn't IT or banks, the rally may have missed you.",
+  "linkedin": "Nifty rose on Friday, but 31 of its 50 stocks fell.\n\nThe index added 0.20% to 25,698.90, led by HCLTech, Axis Bank and a 1.94% jump in Nifty IT.\n\nForeign investors also sold a net ₹1,096 crore in the cash market on Thursday, while domestic institutions kept buying.\n\nA rally this narrow is a weaker signal for the week than the headline number suggests.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-07\n\n#Nifty #IndianMarkets #Investing",
+  "status": "Nifty rose 0.2% Friday, yet 31 of its 50 stocks fell. A narrow rally is a weaker signal. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-07",
+  "push": {
+    "title": "Nifty rose, but 31 of 50 stocks fell",
+    "body": "Friday's 0.2% gain leaned on IT and banks. A narrow rally is a weaker signal going into the new week."
+  },
+  "page": "Today on The Hour Brief: the RBI's 50-basis-point hike turns out to have been a narrow 5-1 vote, triggered by October inflation breaching 6% for the first time in two years. Indian markets reopen on a Friday rally where 31 of the Nifty's 50 stocks actually fell.\n\nAI & Tech: Instagram will stop recommending unlabeled, realistic AI-generated content, and F5 agrees to buy AI-agent security startup Zenity for about $700 million.\n\nBusiness: BYJU'S parent, Manipal Group and GLAS Trust settle their Aakash fight, India's startup funding falls 32% to about $133 million, and Jensen Huang spends roughly 12 hours testifying over Nvidia's China chip sales.\n\nMarkets: US payrolls shrank by 6,000, yet the Fed is still expected to hike at its December 8-9 meeting.\n\n#IndianMarkets #AI #Business",
+  "x": "Nifty rose on Friday. 31 of its 50 stocks fell.\n\nThe index gained 0.20% on HCLTech, Axis Bank and Nifty IT, while foreign investors sold ₹1,096 crore.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-07",
+  "xpack": {
+    "thread": [
+      "US employers lost 6,000 jobs in November. The Fed is still expected to raise rates this week. Here's what mattered today 👇",
+      "India's RBI raised rates by 50 basis points on Dec 4, but the vote was only 5-1. One member wanted a smaller 25-point move. October inflation hit 6.09%, the first breach of its 6% limit in two years.",
+      "F5 will buy AI-agent security startup Zenity for about $700 million in cash. Zenity watches what AI agents are allowed to do and blocks actions outside that. Agent security is now its own product category.",
+      "Encube Ethicals' ₹2,830 crore IPO closes today. It is entirely an offer for sale by the promoter and Quadria Capital. The company gets none of the money. Many big IPOs are really exits for early owners.",
+      "Paytm, Meesho and Lenskart saw ₹5,965 crore of block deals on Dec 2. A SoftBank vehicle was flagged as the likely seller in Paytm. Early investors are cashing out as lock-ins ease.",
+      "Asian banks like DBS, OCBC and UOB are reviewing AI data-center loans after new US chip export rules. Some loans worth billions are delayed. Washington's rules now shape who gets financed.",
+      "Today in one line: central banks keep hiking, early investors keep selling, and AI is getting rules.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-07"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Jensen Huang spent about 12 hours in closed-door testimony over Nvidia's China chip sales. The committee chair said he often answered \"I don't know.\" Members say he admitted some chips were diverted.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-07/biz-5"
+      },
+      {
+        "time": "18:00",
+        "text": "Instagram will stop recommending realistic AI content that isn't labeled. Labeling a post doesn't cut its reach. Repeat offenders can lose recommendations for their whole profile.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-07/ai-1"
+      }
+    ],
+    "poll": {
+      "question": "US jobs fell by 6,000 in November. What are desks still expecting from the Fed at its Dec 8-9 meeting?",
+      "options": [
+        "No change in rates",
+        "An emergency meeting",
+        "A rate cut",
+        "A rate hike"
+      ],
+      "answer": "The answer: A rate hike. Sell-side desks still expect a 25-basis-point hike despite the jobs miss.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-07/mkt-2"
+    },
+    "replies": {
+      "facts": [
+        "Nifty 50 closed Friday at 25,698.90, up 0.20%, but 31 of its 50 stocks fell.",
+        "The RBI raised its repo rate by 50 basis points to 6.00% in a 5-1 vote on December 4.",
+        "India's October retail inflation was 6.09%, with food inflation at 8.94%.",
+        "US payrolls fell by 6,000 in November against an expected gain of about 90,000.",
+        "F5 will pay about $700 million in cash for AI-agent security startup Zenity.",
+        "Paytm, Meesho and Lenskart saw ₹5,965 crore of block deals in one session on December 2.",
+        "Brent crude fell nearly 19% in November as US output hit about 14.09 million barrels a day.",
+        "Indian startups raised about $132.7 million in a week, down 32% from $195.2 million."
+      ],
+      "searches": [
+        "Nifty",
+        "RBI rate hike",
+        "Nvidia Huang testimony",
+        "Fed meeting"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-07T01:46:37.000Z",
+  "leaders": {
+    "id": "business-2026-11-10",
+    "category": "business",
+    "title": "Building the Rails Inside Someone Else's Rules",
+    "post": "The best technology doesn't win infrastructure. Whoever survives the regulators does.\n\nUPI, TCS and Waymo tell the same story: the product was never the scarce thing.\n\nTCS had to sue the government after computers were taxed above 100%, and won a refund in 1980. Waymo cites 68% fewer crashes, yet 71% of adults are uncomfortable in a driverless car.\n\nThis week's Voices roundup draws on Nikhil Kamath, The Ken and Bloomberg's Emily Chang.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=business-2026-11-10\n\n#Business #Infrastructure #Startups"
+  }
+}
