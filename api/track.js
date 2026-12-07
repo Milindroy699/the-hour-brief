@@ -323,6 +323,32 @@ module.exports = async (req, res) => {
     return;
   }
   // Learn (SEO) numbers for growth.html › SEO (owner, 2026-11-29: "analytics tracking for the SEO module")
+  // Accounts for growth.html › Accounts (2026-12-06): counts only (total, phone vs Google/Apple, new per day). No numbers
+  // or emails exist to show: phone numbers are stored only as a keyed hash and Google/Apple as their account id.
+  if (req.method === 'GET' && req.query && req.query.action === 'accounts') {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    try {
+      const keys = [];
+      let cur = '0';
+      do { const r = await kv(['SCAN', cur, 'MATCH', 'acct:*', 'COUNT', '1000']); cur = String((r.result || [])[0] || '0'); keys.push(...(((r.result || [])[1]) || [])); } while (cur !== '0' && keys.length < 100000);
+      const uids = keys.filter((k) => k.split(':').length === 2);
+      const fbKeys = keys.filter((k) => k.startsWith('acct:fb:'));
+      const rows = await pipeline([...uids.map((k) => ['HGET', k, 'created']), ...fbKeys.map((k) => ['GET', k])]);
+      const oauth = new Set(rows.slice(uids.length).map(String));
+      const days = {};
+      uids.forEach((k, i) => {
+        const c = rows[i], t = /^\d+$/.test(String(c)) ? Number(c) : Date.parse(String(c || ''));
+        const d = Number.isFinite(t) ? new Date(t + 5.5 * 3600 * 1000).toISOString().slice(0, 10) : 'unknown';
+        const via = oauth.has(k.slice(5)) ? 'oauth' : 'phone';
+        days[d] = days[d] || { phone: 0, oauth: 0 };
+        days[d][via]++;
+      });
+      const oa = uids.filter((k) => oauth.has(k.slice(5))).length;
+      res.status(200).json({ total: uids.length, phone: uids.length - oa, oauth: oa, days });
+    } catch (e) { res.status(500).json({ error: 'accounts failed', detail: e.message }); }
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'push') {
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     const n = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 60), now = Date.now() + 5.5 * 3600 * 1000, dates = [];

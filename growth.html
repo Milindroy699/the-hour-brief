@@ -401,6 +401,20 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
     ]));
     // Push notifications by platform (api/track.js?action=push; counted from 2026-12-03): sent to Firebase, accepted for delivery,
     // refused, and tapped open. "Accepted" is as far as Firebase reports; a phone that is off or has notifications off still counts.
+    // Accounts (2026-12-06): counts only; numbers and emails aren't stored (see api/track.js action=accounts)
+    var accBox = h('div', {}, [h('p', { class: 'note', text: 'Loading…' })]);
+    main.appendChild(card('Accounts', 'People who signed in, by method. Counts only: phone numbers are never stored, and Google/Apple sign-ins keep only an account id.', accBox));
+    fetch('/api/track?action=accounts&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (A) {
+      accBox.innerHTML = '';
+      if (!A) { accBox.appendChild(h('p', { class: 'note', text: 'Could not load the accounts.' })); return; }
+      accBox.appendChild(h('div', { class: 'tiles' }, [tile('Accounts', String(A.total), 'since sign-in launched, 26 Nov'), tile('Phone + PIN', String(A.phone), A.total ? Math.round(A.phone / A.total * 100) + '%' : ''), tile('Google or Apple', String(A.oauth), A.total ? Math.round(A.oauth / A.total * 100) + '%' : '')]));
+      var ds = Object.keys(A.days || {}).filter(function (d) { return /^\d{4}-/.test(d); }).sort();
+      if (ds.length) {
+        var rows = [], d0 = new Date(ds[0] + 'T12:00:00Z'), end = new Date(Date.now() + 5.5 * 3600000);
+        for (var t = d0; t <= end; t = new Date(t.getTime() + 864e5)) { var k = t.toISOString().slice(0, 10), v = A.days[k] || { phone: 0, oauth: 0 }; rows.push({ date: k, phone: v.phone, oauth: v.oauth }); }
+        accBox.appendChild(bars(rows.slice(-30), function (r) { return r.phone + r.oauth; }, 'New accounts per day', function (r) { return 'phone ' + r.phone + ', Google/Apple ' + r.oauth; }));
+      }
+    });
     var pushBox = h('div', {}, [h('p', { class: 'note', text: 'Loading…' })]);
     main.appendChild(card('Push notifications', 'Per day, by platform: sent → accepted by Apple/Google → received on the iPhone (app 1.1.8+) → tapped open. Counted from 3 Dec 2026; opens by platform from the app builds that report it.', pushBox));
     fetch('/api/track?action=push&days=14&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (P) {
