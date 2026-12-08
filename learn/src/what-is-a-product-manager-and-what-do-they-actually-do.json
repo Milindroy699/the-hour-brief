@@ -1,0 +1,136 @@
+{
+ "slug": "what-is-a-product-manager-and-what-do-they-actually-do",
+ "type": "product",
+ "audience": "pro",
+ "keyword": "what is a product manager and what do they actually do",
+ "tags": [
+  "product manager role and responsibilities",
+  "what does a product manager do day to day",
+  "product manager vs product owner",
+  "how to become a product manager in india",
+  "product management examples"
+ ],
+ "title": "What does a product manager actually do? A 2026 guide",
+ "description": "A product manager decides what gets built and why. The real job, day to day, vs product owner, with live examples from Waymo and DeepMind this week.",
+ "date": "2026-12-08",
+ "answer": "A product manager owns the direction of a product: who it is for, which problems it solves first and how success is measured. They work with engineering, design and the business to turn that into a roadmap, then make the trade-off calls when time, money or trust run short. They rarely write code or manage people; they decide and persuade.",
+ "why": "If you are considering a product career, hiring one, or working alongside one, knowing what the job really is (and is not) saves months of confusion.",
+ "sections": [
+  {
+   "h": "What is a product manager, in plain words?",
+   "paras": [
+    "A product manager (PM) is the person accountable for whether a product succeeds. Not for building it (engineers do that), not for how it looks (designers do that), but for whether the right thing is being built for the right person. Atlassian describes the role as defining the strategy, roadmap and features while balancing business, technology and user needs, and Aha frames it as guiding the product's success and leading the cross-functional team that keeps improving it.",
+    "The practical meaning: the PM is the person who has to say \"not now\" to nine good ideas so the tenth can ship. Most of the job is deciding, and then explaining the decision so that engineers, designers, sales and executives still want to work on it.",
+    "The scope varies a lot by company. At a ten-person startup the PM may also run customer calls, write the launch email and read the numbers. At a large company the same person may own one slice, such as checkout or search ranking, and spend more time aligning stakeholders. Treat any single job description as one company's version of the role."
+   ]
+  },
+  {
+   "h": "What does a PM do all day?",
+   "paras": [
+    "There is no standard day, but the work falls into a handful of repeating activities. Sources such as Atlassian, Shopify and Workable list the same core duties:"
+   ],
+   "list": [
+    "**Understand users and the market:** customer interviews, support tickets, usage data and competitor moves, to find problems worth solving.",
+    "**Set direction:** a clear statement of who the product is for and what it should achieve this quarter and this year.",
+    "**Prioritise:** choose what goes into the roadmap and, more importantly, what stays out.",
+    "**Align people:** keep design, engineering, marketing, legal and leadership pointed the same way, usually by writing and talking.",
+    "**Define success:** pick the metrics, check them after launch and change course when the numbers disagree with the plan.",
+    "**Own the business side:** pricing, positioning and, in some companies, the P&L."
+   ]
+  },
+  {
+   "h": "Product manager vs product owner vs project manager",
+   "paras": [
+    "These titles get mixed up. A **project manager** is mainly responsible for delivering a defined piece of work on time and within budget. A **product owner** is a role in Scrum teams who manages the backlog of work for one team. A **product manager** sits above both questions: why this product, for whom, and what next. Atlassian notes that where a Scrum team has no PM, the product owner often ends up absorbing some of the PM's duties, which is one reason the titles blur in practice.",
+    "A useful test: if the question is \"will this ship on Friday?\" it is project management. If it is \"what should the team do next sprint?\" it is product ownership. If it is \"should we be building this at all?\" it is product management."
+   ]
+  },
+  {
+   "h": "A live example: Waymo's freeway pause",
+   "paras": [
+    "This week's edition has a textbook PM trade-off. California's DMV barred Waymo from operating or testing driverless vehicles on the state's freeways in an order issued on November 11 and made public on November 17, citing recurring incursions into construction and emergency-response zones as an \"imminent hazard to public safety\". Waymo then chose, on its own, to pause freeway rides in its other markets too. [Read the story in today's edition](/archive/2026-12-08.html#ai-4).",
+    "Look at it as a product decision. Freeway rides are a feature riders want: faster trips and airport runs. Pausing it everywhere costs revenue and goodwill. But a single safety incident can cost the trust the entire service depends on. A PM in that seat has to weigh the user benefit, the regulator relationship and the brand risk, set the conditions for resuming (here, demonstrating corrective measures) and explain the call to every team affected. Nobody can run an experiment to settle it; the job is judgement under uncertainty."
+   ]
+  },
+  {
+   "h": "A second example: releasing a model openly",
+   "paras": [
+    "Google DeepMind released CellGemma on December 1 as an open-weight model built on its Gemma 4 architecture and trained on more than 564 million cell states, so academic labs can simulate treatment strategies on cancer cells before testing them in a lab. The company stresses it is early research, not a treatment. [See the item](/archive/2026-12-08.html#ai-5).",
+    "The product questions are classic: who is the user (a research lab, not a patient), what does success look like (adoption and results that hold up outside the company's own benchmarks) and what is the distribution strategy (open weights rather than a paid service). Choosing who gets the product and on what terms is often the biggest product decision of all."
+   ]
+  },
+  {
+   "h": "What skills does a PM need, and how do you start in India?",
+   "paras": [
+    "The recurring skills are judgement, clear writing, comfort with data, enough technical fluency to talk to engineers, and the ability to influence without authority, since PMs rarely manage the people whose work they depend on. No single degree is required. Many PMs come from engineering, design, consulting, analytics or operations.",
+    "For people in India aiming for a first PM role, the common routes are an internal move from engineering, analytics or operations; an associate PM programme; or a startup where the line between founder and PM is thin. Whatever the route, interviewers look for the same proof: that you can pick a user, name the trade-off and commit to a recommendation. Following current product stories closely, and being able to discuss them, is the cheapest practice there is. Our [AI product manager interview questions](/learn/ai-product-manager-interview-questions-with-answers.html) show how to turn a news item into a worked answer.",
+    "Daily context also helps: [business news in India today](/today/business-news-india-today.html) and [AI news today](/today/ai-news-today.html) are updated every morning."
+   ]
+  },
+  {
+   "h": "Is product management a good career, and what are the downsides?",
+   "paras": [
+    "The upside is breadth: you touch strategy, users, technology and money at once, and good PMs are often promoted into leadership. The downsides are real too. Responsibility often exceeds authority, success is shared but blame is not, and the role is vague enough that expectations differ between employers. Ask in any interview what decisions the PM actually owns, which metrics they are held to and how the PM works with engineering and design."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "What is the role of a product manager?",
+   "a": "A product manager owns a product's strategy and roadmap: who it serves, what to build first and how to measure success. They coordinate design, engineering and the business to deliver it."
+  },
+  {
+   "q": "Do product managers need to know how to code?",
+   "a": "No. Most PMs do not write production code, but enough technical understanding to discuss trade-offs and effort with engineers is expected, especially in software and AI products."
+  },
+  {
+   "q": "What is the difference between a product manager and a product owner?",
+   "a": "A product owner is a Scrum role focused on the backlog of one team. A product manager covers the wider question of strategy, market and roadmap. In small teams one person often does both."
+  },
+  {
+   "q": "Is a product manager the boss of the team?",
+   "a": "Usually not. PMs lead through influence, evidence and clear writing, while engineers and designers typically report to their own managers."
+  },
+  {
+   "q": "How do I become a product manager in India?",
+   "a": "Common routes are moving across from engineering, analytics or operations, joining an associate PM programme, or working at a startup. Practise product-sense questions on real, current examples."
+  }
+ ],
+ "brief": [
+  {
+   "title": "California's freeway ban keeps Waymo's robotaxis parked nationwide",
+   "url": "/archive/2026-12-08.html#ai-4"
+  },
+  {
+   "title": "Google DeepMind opens up CellGemma, a cancer-treatment model",
+   "url": "/archive/2026-12-08.html#ai-5"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Product Manager: Role, responsibilities, & best practices for beginners",
+   "url": "https://www.atlassian.com/agile/product-management/product-manager",
+   "publisher": "Atlassian"
+  },
+  {
+   "title": "What is the role of a product manager?",
+   "url": "https://www.aha.io/roadmapping/guide/product-management/what-is-the-role-of-a-product-manager",
+   "publisher": "Aha!"
+  },
+  {
+   "title": "What does a product manager do?",
+   "url": "https://www.shopify.com/blog/what-does-a-product-manager-do",
+   "publisher": "Shopify"
+  },
+  {
+   "title": "California DMV bans Waymo from freeways",
+   "url": "https://sfstandard.com/2026/11/17/california-dmv-bans-waymo-from-freeways/",
+   "publisher": "SF Standard"
+  },
+  {
+   "title": "CellGemma",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/",
+   "publisher": "Google"
+  }
+ ]
+}

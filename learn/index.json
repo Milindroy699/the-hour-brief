@@ -1,5 +1,14 @@
 [
  {
+  "slug": "what-is-a-product-manager-and-what-do-they-actually-do",
+  "type": "product",
+  "title": "What does a product manager actually do? A 2026 guide",
+  "description": "A product manager decides what gets built and why. The real job, day to day, vs product owner, with live examples from Waymo and DeepMind this week.",
+  "keyword": "what is a product manager and what do they actually do",
+  "date": "2026-12-08",
+  "updated": "2026-12-08"
+ },
+ {
   "slug": "block-deals-explained-paytm-meesho-lenskart-lock-in",
   "type": "explainer",
   "title": "What is a block deal? Why Paytm, Meesho, Lenskart saw ₹5,965 cr",
