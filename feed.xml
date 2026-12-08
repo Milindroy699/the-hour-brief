@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-07T02:55:00Z</updated>
+  <updated>2026-12-08T02:55:00Z</updated>
+  <entry>
+    <title>Edition 112 — 8 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-08.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-08.html</id>
+    <updated>2026-12-08T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: OpenAI and Anthropic confirm their AI models uncovered weaknesses in the cryptography that secures the internet as a judge forces open a Canadian mass shooter’s ChatGPT conversations, even as the White House sets a December 31 deadline for six frontier labs to hire external safety auditors, California’s freeway ban keeps Waymo’s robotaxis grounded nationwide, Google DeepMind opens up a cancer-drug-discovery model, and Quantinuum runs a fault-tolerant quantum computation guided by real-time Nvidia GPU decoding. Product &amp; Business: Tata Sons’ board pushes its RBI listing plan through on chairman N. Chandrasekaran’s casting vote as India’s primary market works through one of its busiest IPO weeks of the year, even as America’s Cyber Week online spending sets a $48.6 billion record, Congress’s incoming Democratic majority signals tighter AI-chip export curbs on China, and Tesla and SpaceX still haven’t agreed on a merger. Stock Market: Sensex and Nifty rally on the first day of India’s revised closing auction even as Nvidia’s delayed 10-Q and Tesla and SpaceX’s unresolved merger talks drag Wall Street lower, with the Fed’s FOMC meeting opening today against near-certain odds of a quarter-point hike despite Friday’s shock payrolls contraction.</summary>
+  </entry>
   <entry>
     <title>Edition 111 — 7 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-07.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-11-09.html</id>
     <updated>2026-11-09T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: Anthropic's own prospective IPO investors reportedly push its valuation talk down toward $1 trillion from an earlier $2 trillion, even as AI-inference startup fal doubles its own valuation to $16 billion in a $1.3 billion round, OpenAI, Google, Microsoft and Anthropic jointly back a shared opt-out token for publishers against AI training, and a federal November 13 deadline looms over an already-exploited, two-bug Ivanti zero-day chain. Product &amp; Business: Bharti Airtel's Q2 profit rises 31% to ₹8,888 crore even as it misses Street estimates and Nykaa's profit triples to ₹101 crore, even as Tata Trusts' Darius Khambata quits rather than seek reappointment, calling September's board vote reappointing N. Chandrasekaran "a day that will live in infamy," while India's startup funding rebounds to $255 million this week on jewellery brand GIVA's ₹975 crore round and Shiprocket swings to its first quarterly profit. Stock Market: Samvat 2083 opens in the red on a rare Sunday Muhurat session, snapping Sensex and Nifty's eight-year winning streak, even as the outgoing Samvat 2082 closes as benchmarks' worst year in 15 years and brokerages split on how far a recovery can run.</summary>
-  </entry>
-  <entry>
-    <title>Edition 082 — 8 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-08.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-08.html</id>
-    <updated>2026-11-08T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Independent evaluator METR finds Anthropic’s AI-assisted research running roughly 2x faster than a year ago and says Anthropic redacted most of its supporting evidence, even as the company’s first Wall Street stock analyst declines to rate it ahead of its IPO roadshow and Blackstone warns its post-IPO credit rating could land below investment grade. Product &amp; Business: India’s startup funding slumps to its weakest month in years at just $678 million in October with no single round crossing $100 million, even as LG Electronics India’s profit climbs 25.65% to ₹489 crore and the National Stock Exchange’s own Q2 profit rises 23% to ₹2,578 crore on the same trading boom reshaping Dalal Street. Stock Market: NSE and BSE hold a rare Sunday Muhurat trading session marking the start of Samvat 2083, a tradition BSE has observed since 1957 and NSE since 1992, even as the outgoing Samvat 2082 closes with the Nifty and Sensex both down roughly 7-8% despite Friday’s seven-session Dhanteras rally.</summary>
   </entry>
 </feed>
