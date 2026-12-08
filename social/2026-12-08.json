@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-08",
+  "edition": 112,
+  "lane": "mkt",
+  "storyId": "mkt-2",
+  "storyTitle": "Nvidia delays its 10-Q and discloses internal-control weaknesses amid a board probe",
+  "insight": "Nvidia missed an SEC filing deadline for the first time since 2006. If your index fund leans on AI, this is your risk too.",
+  "linkedin": "Nvidia just missed an SEC filing deadline for the first time since 2006.\n\nIt told the SEC on December 4 that a board probe into \"executive relationships\" and possible export-control violations found material weaknesses in its financial-reporting controls.\n\nThe stock fell 7.81% on Friday to $138.81 and slid further on Monday, with the filing now due Wednesday.\n\nWhen one chipmaker anchors the AI trade, its paperwork becomes everyone's risk.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-08\n\n#Nvidia #AI #Markets",
+  "status": "Nvidia missed an SEC filing deadline for the first time since 2006. The AI trade rests on one company's books. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-08",
+  "push": {
+    "title": "Nvidia just missed a filing deadline",
+    "body": "First time since 2006, over a board probe. The stock fell 7.81% and the AI trade leans on this one company."
+  },
+  "page": "Today on The Hour Brief: Nvidia delayed its 10-Q and disclosed internal-control weaknesses amid a board probe, its first missed SEC deadline since 2006, dragging Wall Street lower alongside Tesla and SpaceX's unresolved merger talks.\n\nAI & Tech: OpenAI and Anthropic say their models found weaknesses in the maths behind internet encryption, and the White House set a December 31 deadline for six labs to hire external safety auditors.\n\nBusiness: Tata Sons' board pushed its RBI listing plan through on N. Chandrasekaran's casting vote, and India's weekly startup funding jumped 49% to about $219 million.\n\nMarkets: The Sensex and Nifty rallied on day one of the shortened closing auction, while the Fed opens a meeting with a hike almost fully priced in.\n\n#AI #Markets #India",
+  "x": "Nvidia missed an SEC filing deadline. First time since 2006.\n\nA board probe found weak financial-reporting controls, and the stock fell 7.81% on Friday.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-08",
+  "xpack": {
+    "thread": [
+      "Nvidia missed an SEC deadline for the first time since 2006, and its stock fell 7.81% in one day. That was one of five stories that mattered today. Here's what mattered 👇",
+      "Nvidia said on December 4 it would file its 10-Q late. A board probe into \"executive relationships\" found weak financial-reporting controls. Why it matters: so much of the AI trade rides on this one company.",
+      "Tata Sons' board sent its RBI listing plan on after chairman N. Chandrasekaran used his casting vote. Noel Tata voted against. Why it matters: the biggest decision at the company was a split vote, not a consensus.",
+      "OpenAI and Anthropic both say their AI models found weaknesses in the maths behind internet encryption. Officials say it's no immediate threat. Why it matters: neither lab has said which algorithms are affected.",
+      "Six AI labs, including OpenAI and Google, agreed to hire outside safety auditors by December 31. There is no penalty for missing it. Why it matters: we now have a date to check who actually did it.",
+      "The Fed meets today and a quarter-point hike is about 96-98% priced in. Last Friday's jobs report showed 6,000 jobs lost. Why it matters: this Fed seems to care more about prices than jobs.",
+      "Today in one line: the AI trade, a Tata boardroom and the Fed all ran on uncertainty. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-08"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Tesla fell about 10% on a merger that hasn't even happened.\n\nIts chair says Tesla and SpaceX \"have not yet reached agreement\" and \"cannot guarantee that we will.\"\n\nhttps://the-hour-brief.vercel.app/s/2026-12-08/biz-5"
+      },
+      {
+        "time": "18:00",
+        "text": "A judge just forced OpenAI to unseal a mass shooter's ChatGPT chats.\n\nOpenAI still faces 41 lawsuits over the case and says it had no duty to warn police.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-08/ai-2"
+      }
+    ],
+    "poll": {
+      "question": "What deadline did the White House AI task force set for six AI labs to hire external safety auditors?",
+      "options": [
+        "November 30, 2026",
+        "December 31, 2026",
+        "January 31, 2027",
+        "December 11, 2026"
+      ],
+      "answer": "The answer: December 31, 2026. The task force and six labs agreed to a nonbinding deadline for safety teams and external auditors. https://the-hour-brief.vercel.app/s/2026-12-08/ai-3"
+    },
+    "replies": {
+      "facts": [
+        "Nvidia stock fell 7.81% on Friday to $138.81 after it said it would miss its 10-Q deadline.",
+        "Tata Sons' RBI listing plan went through on N. Chandrasekaran's casting vote, with Noel Tata against.",
+        "Nifty IT rose about 4.6% on Monday, led by HCLTech, TCS and Infosys.",
+        "The Nifty 50 closed at 25,921.20 on Monday, up 0.87% on day one of the 10-minute closing auction.",
+        "US shoppers spent a record $48.6 billion online over Cyber Week, up 9.9%, per Adobe Analytics.",
+        "India's startups raised about $219 million last week, up 49%, and Astrobase's $75 million round led it.",
+        "Tesla fell roughly 10% on Monday while its merger talks with SpaceX remain unresolved.",
+        "Quantinuum ran 8 logical qubits on 30 physical qubits with Nvidia GPUs decoding errors in real time."
+      ],
+      "searches": [
+        "Nvidia SEC",
+        "Tata Sons listing",
+        "Fed hike",
+        "Nifty"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-08T01:46:09Z",
+  "leaders": {
+    "id": "tech-ai-2026-12-07",
+    "category": "tech-ai",
+    "title": "Black Friday's agentic number is wrong, and so is the encryption panic",
+    "post": "The most-quoted AI numbers this week measure the wrong thing.\n\nBen Thompson argues Black Friday's agentic commerce figure counts only the final click, so his own agent-built carts, like $433.73 of camera monitors planned with Claude, never show up.\n\nMatt Wolfe makes the same point on encryption: the scary claims fail on evidence, yet the real risk is data harvested now and decrypted later.\n\nThe lesson: judge AI by the shift underneath, not the headline metric.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-12-07\n\n#AI #AgenticCommerce #Cybersecurity"
+  }
+}
