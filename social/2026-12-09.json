@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-09",
+  "edition": 113,
+  "lane": "ai",
+  "storyId": "ai-1",
+  "storyTitle": "OpenAI and Anthropic confirm their AI models found weaknesses in the internet’s encryption",
+  "insight": "Two AI labs call their encryption find no immediate threat, yet pulled their own fix forward from years away to early 2027.",
+  "linkedin": "Labs say the encryption flaw is harmless. Their calendar disagrees.\n\nOpenAI and Anthropic say unreleased models found weaknesses in the maths behind internet encryption.\n\nBoth call it no immediate threat, yet each moved its own post-quantum migration from several years out to the first half of 2027.\n\nIf your product or your money rides on encrypted connections, watch what they do, not what they say.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-09\n\n#AI #Cybersecurity #Encryption",
+  "status": "Two AI labs say their encryption find is no threat, yet moved their own fix up to early 2027. What do they know? https://the-hour-brief.vercel.app/e/2026-12-09",
+  "push": {
+    "title": "Labs say harmless. Then rushed the fix.",
+    "body": "OpenAI and Anthropic pulled their encryption migration forward to early 2027 while calling the risk minor."
+  },
+  "page": "Today's edition leads with a quiet alarm bell: OpenAI and Anthropic say their unreleased models found weaknesses in the maths behind internet encryption. Both call it no immediate threat, yet each pulled its own post-quantum migration forward to early 2027.\n\nAI & Tech: Jensen Huang concedes to the Senate that Nvidia chips reached China, and OpenAI's 2026 cash burn runs about 80% over plan.\n\nBusiness: the RBI hikes 50 basis points to 6% while raising its growth forecast, and Tata Sons sends its listing plan to the RBI.\n\nMarkets: Nifty and Sensex hold flat before the Fed, with a hike priced near 95%, and Nvidia's delayed 10-Q keeps chip stocks on edge.\n\n#AI #IndianMarkets #Business",
+  "x": "Labs call the encryption flaw harmless. Their calendar disagrees.\n\nOpenAI and Anthropic pulled their post-quantum migration from years out to early 2027.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-09",
+  "xpack": {
+    "thread": [
+      "OpenAI will burn about $45 billion in cash this year. That's 80% more than it told investors in February. Here's what mattered today 👇",
+      "OpenAI and Anthropic say their AI models found weaknesses in internet encryption. They call it no immediate threat. But both moved their own fix up to early 2027. I'd watch that.",
+      "Nvidia's Jensen Huang told the Senate that systems with Nvidia chips were smuggled into China. That makes it hard to say export controls are holding.",
+      "The RBI raised its repo rate by 50 basis points to 6%. It also raised its growth forecast to 7.5%. Loans stay pricey, and more hikes look likelier than a pause.",
+      "Nvidia filed late and flagged material weaknesses in its controls, tied to a board probe into Jensen Huang. The stock fell 7.81% to $138.81, about 42% below its record.",
+      "US employers announced 75,321 job cuts in November. AI was named in 28% of them. That's the second most common reason after market conditions.",
+      "Today: smart machines, tight money and shaky trust at the top. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-09"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "The RBI just hiked rates by half a point to 6%. And raised its growth forecast in the same meeting.\n\nIt's betting growth can survive tighter money. The Governor hinted more hikes are likelier than a pause.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-09/biz-2"
+      },
+      {
+        "time": "18:00",
+        "text": "Tata Sons' board passed its RBI listing plan on the chairman's casting vote. Noel Tata dissented.\n\nThe RBI says it will enforce listing rules \"as written\". The plan is due December 11.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-09/biz-1"
+      }
+    ],
+    "poll": {
+      "question": "What chance did CME futures give a Fed rate hike at today's meeting (as of Dec 4)?",
+      "options": [
+        "About 50%",
+        "About 95%",
+        "About 10%",
+        "About 75%"
+      ],
+      "answer": "The answer: About 95%. CME futures put the odds of a 25bp hike at 94.6%, a sharp turn from last year's cutting cycle. https://the-hour-brief.vercel.app/s/2026-12-09/mkt-4"
+    },
+    "replies": {
+      "facts": [
+        "OpenAI expects about $45 billion in cash burn in 2026, 80% above the $25 billion it forecast in February.",
+        "OpenAI projects revenue near $105 billion next year, up from about $35 billion this year.",
+        "Jeff Dean's Discovery Loop raised a $1.2 billion seed round with just 43 people on the team.",
+        "Groq has its third CEO in a year after Nvidia's $20 billion licensing deal took its founders.",
+        "DRAM revenue rose 24.5% in Q3 to over $192.6 billion, and Samsung holds a 37.8% share, says TrendForce.",
+        "The RBI hiked 50bps to 6% on December 4, the biggest single move since September 2022.",
+        "InCred's IPO values it near ₹9,475 crore at the top of the ₹123-130 band, and it lists December 16.",
+        "Challenger counted 142,393 US job cuts blamed on AI so far this year, up 160% from 2025."
+      ],
+      "searches": [
+        "Nifty Fed",
+        "Nvidia Jensen Huang",
+        "OpenAI cash burn",
+        "RBI rate hike"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-09T01:46:19Z",
+  "leaders": {
+    "id": "business-2026-12-07",
+    "category": "business",
+    "title": "Can a country be built like a startup? Balaji's case for a thousand Dubais",
+    "post": "Singapore is worth about $3-4 trillion, says Balaji Srinivasan.\n\nHis argument to Nikhil Kamath: WhatsApp has more users than China or India has people, but it is pure cloud that never became land.\n\nHis plan is to build the Network State, one city at a time, maybe a thousand Dubais.\n\nThe useful part for founders is the method: size what your business has not yet made physical. Kamath's pushback stands, since these are forecasts, not proof.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=business-2026-12-07\n\n#Startups #Business #NetworkState"
+  }
+}
