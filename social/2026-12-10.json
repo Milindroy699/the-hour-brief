@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-10",
+  "edition": 114,
+  "lane": "mkt",
+  "storyId": "mkt-3",
+  "storyTitle": "Nvidia discloses it withdrew reliance on three prior disclosures, including its auditor’s report",
+  "insight": "Nvidia told investors to stop relying on its own auditor's internal-controls sign-off. That's a controls crisis, not a late filing.",
+  "linkedin": "Nvidia just disowned its own auditor's sign-off.\n\nIts audit committee says three earlier conclusions on internal controls, including PwC's report, should no longer be relied upon.\n\nNo misstatement has been found, and the CEO probe is still open. But if you hold Nvidia through an index fund, \"controls\" is now the word to watch.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-10\n\n#Nvidia #Markets #Governance",
+  "status": "Nvidia just told investors to stop relying on its own auditor's controls sign-off. If you own it via an index fund, read this: https://the-hour-brief.vercel.app/e/2026-12-10",
+  "push": {
+    "title": "Nvidia disowns its auditor's sign-off",
+    "body": "Its audit committee says three prior disclosures, PwC's controls report included, can't be relied on."
+  },
+  "page": "Today's edition is led by a governance story that matters well beyond one stock: Nvidia's audit committee has withdrawn reliance on three earlier disclosures, including its auditor PwC's internal-controls report, while a shareholder suit accuses its board of reinstating CEO Jensen Huang before the probe finished.\n\nAI & Tech: Cognition and Baseten each raised roughly $3 billion in the same week, and Alibaba open-sourced Qwen4-35B-A3B under Apache 2.0.\n\nBusiness: Tesla and SpaceX called off merger talks over valuation, and the New York Times is paying $330 million for Letterboxd.\n\nMarkets: the Fed hiked a second time to 4.00%-4.25%, stacking on the RBI's 50 basis point move, while the Nifty closed at 25,963.35.\n\n#Nvidia #Markets #AI",
+  "x": "Nvidia disowned its own auditor's sign-off.\n\nIts audit committee says three disclosures, including PwC's controls report, can't be relied on.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-10",
+  "generatedAt": "2026-12-10T01:46:05.000Z",
+  "xpack": {
+    "thread": [
+      "The Fed just hiked again, to 4.00%-4.25%. Nvidia's audit committee disowned its auditor's report. Tesla and SpaceX walked away from a merger. Here's what mattered 👇",
+      "The Fed raised rates a second time in a row, by 0.25 points, and pencilled in two more hikes for 2027. The vote was 12-0. Higher for longer is not a phase. It's the plan.",
+      "The RBI had already raised its repo rate by 0.5 points to 6% on December 4. So Indian stocks now face tight money at home and abroad. The Nifty closed at 25,963.",
+      "Nvidia's audit committee said three earlier conclusions on internal controls, including PwC's report, should no longer be relied on. No misstatement found yet. But that's a big step for a company this size.",
+      "Tesla and SpaceX called off merger talks. They could not agree on what each other is worth. Even one owner can't wave away a valuation gap.",
+      "The New York Times will pay $330 million for Letterboxd, a film-review social app. A legacy paper is buying a young audience instead of building one.",
+      "Money is getting dearer, trust is getting tested, and even AI's $3 billion rounds need a fair price.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-10"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Two Musk companies couldn't agree on a price.\n\nTesla said it and SpaceX ended merger talks, mainly over valuation. Tesla shares fell as much as 12%.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-10/biz-1"
+      },
+      {
+        "time": "18:00",
+        "text": "Micron's stock jumped 11% in a day.\n\nIts $35 billion buyback became usable on December 9, after CHIPS Act limits eased.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-10/ai-5"
+      }
+    ],
+    "poll": {
+      "question": "What target range did the Fed set after its December 9 hike?",
+      "options": [
+        "3.75%-4.00%",
+        "4.25%-4.50%",
+        "4.00%-4.25%",
+        "3.50%-3.75%"
+      ],
+      "answer": "The answer: 4.00%-4.25%. The FOMC raised its target range by 25 basis points on December 9, its second straight increase.\nhttps://the-hour-brief.vercel.app/s/2026-12-10/mkt-1"
+    },
+    "replies": {
+      "facts": [
+        "The Fed's December 9 vote to hike to 4.00%-4.25% was 12-0, and the median dot shows two more hikes in 2027.",
+        "The RBI raised its repo rate 50 basis points to 6% on December 4, its biggest single move since 2022.",
+        "Nvidia's audit committee said PwC's internal-controls report should no longer be relied upon, per its December 3 conclusion.",
+        "Jennis v. Huang, filed December 4, says Nvidia's board reinstated Jensen Huang on November 23 before the probe ended.",
+        "Micron's stock rose 11.13% on December 9 as its $35.16 billion buyback became usable.",
+        "The New York Times is paying $330 million for Letterboxd, which Tiny bought into at a $50-60 million valuation in 2023.",
+        "Cognition reportedly raised over $3 billion at a $78 billion valuation, and Baseten raised about $3 billion, in one week.",
+        "Alibaba's Qwen4-35B-A3B has 3 billion active parameters, a 1-million-token context and an Apache 2.0 licence."
+      ],
+      "searches": [
+        "Nvidia PwC",
+        "Fed hike",
+        "Tesla SpaceX merger",
+        "Nifty RBI"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "product-2026-12-07",
+    "category": "product",
+    "title": "The $3 billion startup that never hired a product manager",
+    "post": "A $3 billion startup has never hired a product manager.\n\nServal's founding forward deployed engineer says the usual chain, customer to sales to PM to engineer, plays a game of telephone where good requests get dropped or drift.\n\nServal puts engineers in front of customers instead. He still says PMs aren't cooked: the function matters more than the title. This is from Lenny's Podcast.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=product-2026-12-07\n\n#Product #Startups #AI"
+  }
+}
