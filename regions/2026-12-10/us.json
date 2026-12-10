@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-10",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "Blue Origin raises its first-ever outside funding round — over $10 billion at a $140 billion-plus valuation",
+      "summary": "Jeff Bezos's space company Blue Origin announced on December 7 that it raised more than $10 billion in its first-ever outside investment round, at a valuation above $140 billion. Coatue co-led the oversubscribed round alongside Bezos himself, with Amazon, Nvidia and OpenAI also participating; Bezos has put roughly $30 billion of his own money into the company since 2000.",
+      "takeaway": "After 26 years funded almost entirely by Bezos himself, Blue Origin going outside for capital signals the space race against SpaceX now needs more than one person's balance sheet.",
+      "source": { "name": "GeekWire", "url": "https://www.geekwire.com/2026/blue-origin-raises-10b-in-its-first-outside-funding-round-with-amazon-among-the-investors/" }
+    }
+  ]
+}
