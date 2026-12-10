@@ -1,0 +1,136 @@
+{
+ "slug": "open-source-vs-closed-ai-models-open-weight-explained-qwen4",
+ "type": "ai",
+ "audience": "pro",
+ "keyword": "open source vs closed ai models difference open weight",
+ "tags": [
+  "what is an open weight model",
+  "qwen4 explained",
+  "apache 2.0 ai model",
+  "should i use open source ai model",
+  "open weights vs open source"
+ ],
+ "title": "Open source vs closed AI models: what 'open weight' really means",
+ "description": "Alibaba just gave away Qwen4 for free commercial use. What open-weight vs closed AI models means, where 'open source' is a stretch, and how to choose.",
+ "date": "2026-12-10",
+ "answer": "A closed AI model is reachable only through its maker's app or API. An open-weight model lets you download the trained parameters and run them yourself. Open source in the strict sense also needs training code and data details, which most 'open' models skip. Alibaba's Qwen4-35B-A3B, released December 4 under Apache 2.0, is open-weight with free commercial use.",
+ "why": "If your team pays per token for an AI API, or you worry about sending data to someone else's servers, this is the choice that decides your cost, control and risk.",
+ "sections": [
+  {
+   "h": "What is the difference between open-weight and closed AI models?",
+   "paras": [
+    "A model is, at its core, a very large file of numbers called weights, produced by training. A **closed** model keeps that file on its maker's servers. You send text in, you get text out, and you pay per use. An **open-weight** model publishes the file, so you can download it, run it on your own hardware or a cloud of your choice, and adjust it for your task.",
+    "That sounds like a small distinction, but it changes who controls three things: the price (you pay for compute, not a per-token margin), the data (prompts need not leave your systems) and the roadmap (the model will not change under you, and cannot be withdrawn after you have downloaded it).",
+    "Closed models still tend to lead on raw capability at the frontier, and they come with the maker's safety filtering, uptime and support. The trade is control for convenience."
+   ]
+  },
+  {
+   "h": "Is 'open-weight' the same as 'open source'?",
+   "paras": [
+    "Not quite, and the difference is worth knowing before you repeat a headline. The [Open Source Initiative's definition of open source AI](https://opensource.org/ai/open-source-ai-definition) asks for more than the weights: it also expects the training code and enough information about the training data for others to study and rebuild the system. Most widely used 'open' models, including those from Meta, DeepSeek and Alibaba, publish the weights but not the full recipe, so researchers generally call them open-weight rather than open source.",
+    "The licence matters separately. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) is a permissive licence that allows commercial use, modification and redistribution, and includes a patent grant. Some model families use custom licences with limits, for example on very large companies or on certain uses. So the practical rule is simple: read the licence file for the exact model you plan to ship, not the blog post about it."
+   ]
+  },
+  {
+   "h": "What did Alibaba just release, and why does it matter?",
+   "paras": [
+    "On December 4, Alibaba's Qwen team released **Qwen4-35B-A3B**, the first open-weight model in its Qwen4 line. According to [TechNode](https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/), it is a multimodal mixture-of-experts model with 35 billion total parameters and 3 billion active at a time, a context window of roughly one million tokens, and an Apache 2.0 licence that allows free commercial use. As today's edition put it, an open, commercially free, million-token-context model from China's biggest cloud player keeps undercutting the pricing power of closed US frontier labs.",
+    "Two of those specs deserve a plain-English translation:"
+   ],
+   "list": [
+    "**Mixture of experts (MoE):** the model is split into specialist sub-networks and only a few activate for each token. With 3 billion of 35 billion parameters active, it should run far cheaper per answer than a dense model of the same size, though it still needs memory to hold all the weights.",
+    "**One-million-token context:** the amount of text it can consider at once, roughly several long books. Long context is useful for contracts, codebases and research packs, but quality at the far end of the window varies, so test it on your own documents."
+   ]
+  },
+  {
+   "h": "When should you pick open-weight, and when closed?",
+   "paras": [
+    "There is no universal winner. A useful way to decide is to ask five questions about your own use case."
+   ],
+   "list": [
+    "**Data sensitivity:** if prompts contain customer data, source code or regulated information, running a model inside your own environment removes one external party from the chain.",
+    "**Volume:** at low volume, an API is cheaper than renting GPUs. At high, steady volume, self-hosting can win because you stop paying a margin on every token.",
+    "**Capability needed:** for the hardest reasoning or coding tasks, closed frontier models have generally been ahead. For summarising, classifying, extracting and routing, a good open model is often enough.",
+    "**Team capacity:** self-hosting needs people who can run inference, monitor quality and apply updates. If you do not have them, an API is the faster path.",
+    "**Lock-in:** open weights let you switch hosts or fine-tune later. A closed API can change prices, limits or behaviour, and you have little say."
+   ]
+  },
+  {
+   "h": "What are the risks of open models people overlook?",
+   "paras": [
+    "Free to download is not free to run. You pay for GPUs, engineering time and evaluation. You also own the safety work: the maker's filters do not follow the weights into your deployment unless you add your own.",
+    "There is also provenance. A model from a Chinese company under Apache 2.0 is legally usable commercially, but some organisations have policies on where models and their training data come from, and that is a governance call for your legal and security teams rather than a technical one. Whatever you choose, keep a benchmark set of your own real tasks, because published leaderboards rarely match your workload.",
+    "The broader pattern in this week's news is that value is shifting around the models. Cognition and Baseten each raised roughly $3 billion, the latter as an inference platform, and DatologyAI became a unicorn selling data curation for training. If models become easier to obtain, the tooling to run, feed and evaluate them is where a lot of the money is going."
+   ]
+  },
+  {
+   "h": "How can you keep track of this as it moves?",
+   "paras": [
+    "Model releases, licences and prices change monthly. A habit that works: each time a new open model lands, check three things (licence file, active parameters and context length, and a quick test on your own task) before reading any benchmark claim. For the daily picture of AI releases and funding, see [AI news today](/today/ai-news-today.html), and for the agent side of the same shift read our explainer on [AI agents vs chatbots](/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html). The Hour Brief's iPhone and Android apps put the day's AI, business and market stories into one ten-minute read, each with the implication spelled out."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "What does open-weight mean in AI?",
+   "a": "It means the trained parameters of the model are published so anyone can download and run them. It does not guarantee that the training data or code is shared, which is why it is not the same as fully open source."
+  },
+  {
+   "q": "Is Qwen4 really open source?",
+   "a": "Qwen4-35B-A3B is released with open weights under the Apache 2.0 licence, which allows free commercial use. Whether it meets the stricter Open Source Initiative definition depends on training code and data disclosure, which open-weight releases usually do not provide."
+  },
+  {
+   "q": "Are open-weight models as good as closed ones?",
+   "a": "For many everyday tasks such as summarising, extraction and classification, often yes. Closed frontier models have generally led on the hardest reasoning and coding tasks, so test both on your own workload."
+  },
+  {
+   "q": "Can I use an open-weight model commercially in India?",
+   "a": "If the licence allows it, as Apache 2.0 does, you can build commercial products on it. Always read the licence of the specific model, since some families add restrictions."
+  },
+  {
+   "q": "Is self-hosting an open model cheaper than using an API?",
+   "a": "Only at enough steady volume to keep your GPUs busy. At low volume an API is usually cheaper once you count hardware and engineering time."
+  }
+ ],
+ "brief": [
+  {
+   "title": "Alibaba open-sources its new Qwen4-35B-A3B model for free commercial use",
+   "url": "/archive/2026-12-10.html#ai-4"
+  },
+  {
+   "title": "Cognition and Baseten each raise roughly $3 billion in the same week",
+   "url": "/archive/2026-12-10.html#ai-3"
+  },
+  {
+   "title": "Anthropic's IPO Starts the Bubble Test, While Cheaper Models Steal the Week",
+   "url": "/leaders.html#a=tech-ai-2026-11-23"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Alibaba opens Qwen4-35B-A3B with multimodal input and million-token context",
+   "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/",
+   "publisher": "TechNode"
+  },
+  {
+   "title": "The Open Source AI Definition",
+   "url": "https://opensource.org/ai/open-source-ai-definition",
+   "publisher": "Open Source Initiative"
+  },
+  {
+   "title": "Apache License, Version 2.0",
+   "url": "https://www.apache.org/licenses/LICENSE-2.0",
+   "publisher": "Apache Software Foundation"
+  },
+  {
+   "title": "What's the difference between closed, open-source and open-weight AI? A researcher explains",
+   "url": "https://www.pbs.org/newshour/science/whats-the-difference-between-closed-open%E2%80%91source-and-open-weight-ai-a-researcher-explains",
+   "publisher": "PBS NewsHour"
+  },
+  {
+   "title": "Startup funding news today, December 4, 2026",
+   "url": "https://techstartups.com/2026/12/04/startup-funding-news-today-december-4-2026-cognition-baseten-gestala-pangram-panthalassa-more",
+   "publisher": "TechStartups"
+  }
+ ]
+}

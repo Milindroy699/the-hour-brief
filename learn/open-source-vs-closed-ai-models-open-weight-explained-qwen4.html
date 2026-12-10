@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Open source vs closed AI models: what 'open weight' really means | The Hour Brief</title>
+<meta name="description" content="Alibaba just gave away Qwen4 for free commercial use. What open-weight vs closed AI models means, where 'open source' is a stretch, and how to choose.">
+<link rel="canonical" href="https://the-hour-brief.vercel.app/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="Open source vs closed AI models: what 'open weight' really means | The Hour Brief">
+<meta property="og:description" content="Alibaba just gave away Qwen4 for free commercial use. What open-weight vs closed AI models means, where 'open source' is a stretch, and how to choose."><meta property="og:url" content="https://the-hour-brief.vercel.app/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html"><meta property="og:image" content="https://the-hour-brief.vercel.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="The Hour Brief" href="/feed.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Open source vs closed AI models: what 'open weight' really means","description":"Alibaba just gave away Qwen4 for free commercial use. What open-weight vs closed AI models means, where 'open source' is a stretch, and how to choose.","datePublished":"2026-12-10","dateModified":"2026-12-10","mainEntityOfPage":"https://the-hour-brief.vercel.app/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html","image":"https://the-hour-brief.vercel.app/og-image.png","keywords":"open source vs closed ai models difference open weight, what is an open weight model, qwen4 explained, apache 2.0 ai model, should i use open source ai model, open weights vs open source","audience":{"@type":"Audience","audienceType":"working professionals"},"articleSection":"AI & technology","author":{"@type":"Organization","name":"The Hour Brief","url":"https://the-hour-brief.vercel.app"},"publisher":{"@type":"Organization","name":"The Hour Brief","logo":{"@type":"ImageObject","url":"https://the-hour-brief.vercel.app/brand/logo-256.png"}},"citation":["https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/","https://opensource.org/ai/open-source-ai-definition","https://www.apache.org/licenses/LICENSE-2.0","https://www.pbs.org/newshour/science/whats-the-difference-between-closed-open%E2%80%91source-and-open-weight-ai-a-researcher-explains","https://techstartups.com/2026/12/04/startup-funding-news-today-december-4-2026-cognition-baseten-gestala-pangram-panthalassa-more"],"speakable":{"@type":"SpeakableSpecification","cssSelector":[".ln-answer"]}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does open-weight mean in AI?","acceptedAnswer":{"@type":"Answer","text":"It means the trained parameters of the model are published so anyone can download and run them. It does not guarantee that the training data or code is shared, which is why it is not the same as fully open source."}},{"@type":"Question","name":"Is Qwen4 really open source?","acceptedAnswer":{"@type":"Answer","text":"Qwen4-35B-A3B is released with open weights under the Apache 2.0 licence, which allows free commercial use. Whether it meets the stricter Open Source Initiative definition depends on training code and data disclosure, which open-weight releases usually do not provide."}},{"@type":"Question","name":"Are open-weight models as good as closed ones?","acceptedAnswer":{"@type":"Answer","text":"For many everyday tasks such as summarising, extraction and classification, often yes. Closed frontier models have generally led on the hardest reasoning and coding tasks, so test both on your own workload."}},{"@type":"Question","name":"Can I use an open-weight model commercially in India?","acceptedAnswer":{"@type":"Answer","text":"If the licence allows it, as Apache 2.0 does, you can build commercial products on it. Always read the licence of the specific model, since some families add restrictions."}},{"@type":"Question","name":"Is self-hosting an open model cheaper than using an API?","acceptedAnswer":{"@type":"Answer","text":"Only at enough steady volume to keep your GPUs busy. At low volume an API is usually cheaper once you count hardware and engineering time."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Hour Brief","item":"https://the-hour-brief.vercel.app/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://the-hour-brief.vercel.app/learn/"},{"@type":"ListItem","position":3,"name":"Open source vs closed AI models: what 'open weight' really means","item":"https://the-hour-brief.vercel.app/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html"}]}</script>
+<style>
+:root { --bg: #f6f5f1; --paper: #fff; --ink: #17191c; --soft: #52585a; --faint: #838a8a; --line: #dedbd2; --brand: #5e43f3; --brand-soft: #efeaff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121317; --paper: #1b1d21; --ink: #edeeec; --soft: #a9adaf; --faint: #7b8082; --line: #2c2f34; --brand: #b1a5ff; --brand-soft: #241f3a; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 -apple-system, "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.ln-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.ln-top img { width: 30px; height: 30px; border-radius: 8px; }
+.ln-top a { color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
+.ln-top a span { color: var(--brand); }
+.ln-top .ln-app { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--brand); }
+main { max-width: 720px; margin: 0 auto; padding: 18px 16px 48px; }
+.ln-crumbs { font-size: 13px; color: var(--faint); }
+.ln-crumbs a { color: var(--soft); }
+.ln-kick { margin: 18px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
+h1 { font-family: Georgia, "Newsreader", serif; font-weight: 500; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.15; letter-spacing: -0.015em; margin: 6px 0 10px; text-wrap: balance; }
+h2 { font-family: Georgia, "Newsreader", serif; font-weight: 600; font-size: 1.45rem; line-height: 1.3; margin: 34px 0 8px; }
+.ln-meta, .ln-lede { color: var(--soft); font-size: 15px; }
+a { color: var(--brand); }
+.ln-answer { margin: 18px 0; padding: 16px 18px; border-radius: 16px; background: var(--brand-soft); border: 1px solid var(--line); }
+.ln-answer b { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+.ln-answer p { margin: 6px 0 0; }
+.ln-why { padding-left: 14px; border-left: 3px solid var(--brand); }
+.ln-box, .ln-cta { margin: 28px 0; padding: 16px 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+.ln-faq details { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ln-faq summary { cursor: pointer; font-weight: 600; }
+.ln-faq p { margin: 8px 0 0; color: var(--soft); }
+.ln-src { font-size: 14px; color: var(--soft); }
+.ln-note { font-size: 13px; color: var(--faint); }
+.ln-cta b { font-size: 1.1rem; }
+.ln-cta p { margin: 6px 0 12px; color: var(--soft); font-size: 15px; }
+.ln-cta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ln-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+.ln-alt { background: transparent; color: var(--brand); border: 1px solid var(--line); }
+main ul { padding-left: 20px; }
+.ln-more ul, .ln-latest ul, main > section > ul { list-style: none; padding: 0; }
+.ln-more li, .ln-latest li, main > section > ul > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
+.ln-more li span, .ln-latest li span, main > section > ul > li span { font-size: 13px; color: var(--faint); }
+</style>
+</head>
+<body>
+<header class="ln-top"><img src="/brand/logo-128.png?v=hourglass" alt="" width="30" height="30"><a href="/">The Hour <span>Brief</span></a><a class="ln-app" href="/app.html">Get the app</a></header>
+<main>
+<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/learn/">Learn</a> › <span>AI &amp; technology</span></nav>
+<article>
+<p class="ln-kick">AI &amp; technology</p>
+<h1>Open source vs closed AI models: what 'open weight' really means</h1>
+<p class="ln-meta">10 December 2026 · 5 min read</p>
+<div class="ln-answer"><b>The short answer</b><p>A closed AI model is reachable only through its maker's app or API. An open-weight model lets you download the trained parameters and run them yourself. Open source in the strict sense also needs training code and data details, which most 'open' models skip. Alibaba's Qwen4-35B-A3B, released December 4 under Apache 2.0, is open-weight with free commercial use.</p></div>
+<p class="ln-why"><b>Why it matters to you:</b> If your team pays per token for an AI API, or you worry about sending data to someone else's servers, this is the choice that decides your cost, control and risk.</p>
+<h2>What is the difference between open-weight and closed AI models?</h2>
+<p>A model is, at its core, a very large file of numbers called weights, produced by training. A <strong>closed</strong> model keeps that file on its maker's servers. You send text in, you get text out, and you pay per use. An <strong>open-weight</strong> model publishes the file, so you can download it, run it on your own hardware or a cloud of your choice, and adjust it for your task.</p>
+<p>That sounds like a small distinction, but it changes who controls three things: the price (you pay for compute, not a per-token margin), the data (prompts need not leave your systems) and the roadmap (the model will not change under you, and cannot be withdrawn after you have downloaded it).</p>
+<p>Closed models still tend to lead on raw capability at the frontier, and they come with the maker's safety filtering, uptime and support. The trade is control for convenience.</p>
+<h2>Is 'open-weight' the same as 'open source'?</h2>
+<p>Not quite, and the difference is worth knowing before you repeat a headline. The <a href="https://opensource.org/ai/open-source-ai-definition" target="_blank" rel="noopener">Open Source Initiative's definition of open source AI</a> asks for more than the weights: it also expects the training code and enough information about the training data for others to study and rebuild the system. Most widely used 'open' models, including those from Meta, DeepSeek and Alibaba, publish the weights but not the full recipe, so researchers generally call them open-weight rather than open source.</p>
+<p>The licence matters separately. <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 2.0</a> is a permissive licence that allows commercial use, modification and redistribution, and includes a patent grant. Some model families use custom licences with limits, for example on very large companies or on certain uses. So the practical rule is simple: read the licence file for the exact model you plan to ship, not the blog post about it.</p>
+<h2>What did Alibaba just release, and why does it matter?</h2>
+<p>On December 4, Alibaba's Qwen team released <strong>Qwen4-35B-A3B</strong>, the first open-weight model in its Qwen4 line. According to <a href="https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/" target="_blank" rel="noopener">TechNode</a>, it is a multimodal mixture-of-experts model with 35 billion total parameters and 3 billion active at a time, a context window of roughly one million tokens, and an Apache 2.0 licence that allows free commercial use. As today's edition put it, an open, commercially free, million-token-context model from China's biggest cloud player keeps undercutting the pricing power of closed US frontier labs.</p>
+<p>Two of those specs deserve a plain-English translation:</p>
+<ul><li><strong>Mixture of experts (MoE):</strong> the model is split into specialist sub-networks and only a few activate for each token. With 3 billion of 35 billion parameters active, it should run far cheaper per answer than a dense model of the same size, though it still needs memory to hold all the weights.</li><li><strong>One-million-token context:</strong> the amount of text it can consider at once, roughly several long books. Long context is useful for contracts, codebases and research packs, but quality at the far end of the window varies, so test it on your own documents.</li></ul>
+<h2>When should you pick open-weight, and when closed?</h2>
+<p>There is no universal winner. A useful way to decide is to ask five questions about your own use case.</p>
+<ul><li><strong>Data sensitivity:</strong> if prompts contain customer data, source code or regulated information, running a model inside your own environment removes one external party from the chain.</li><li><strong>Volume:</strong> at low volume, an API is cheaper than renting GPUs. At high, steady volume, self-hosting can win because you stop paying a margin on every token.</li><li><strong>Capability needed:</strong> for the hardest reasoning or coding tasks, closed frontier models have generally been ahead. For summarising, classifying, extracting and routing, a good open model is often enough.</li><li><strong>Team capacity:</strong> self-hosting needs people who can run inference, monitor quality and apply updates. If you do not have them, an API is the faster path.</li><li><strong>Lock-in:</strong> open weights let you switch hosts or fine-tune later. A closed API can change prices, limits or behaviour, and you have little say.</li></ul>
+<h2>What are the risks of open models people overlook?</h2>
+<p>Free to download is not free to run. You pay for GPUs, engineering time and evaluation. You also own the safety work: the maker's filters do not follow the weights into your deployment unless you add your own.</p>
+<p>There is also provenance. A model from a Chinese company under Apache 2.0 is legally usable commercially, but some organisations have policies on where models and their training data come from, and that is a governance call for your legal and security teams rather than a technical one. Whatever you choose, keep a benchmark set of your own real tasks, because published leaderboards rarely match your workload.</p>
+<p>The broader pattern in this week's news is that value is shifting around the models. Cognition and Baseten each raised roughly $3 billion, the latter as an inference platform, and DatologyAI became a unicorn selling data curation for training. If models become easier to obtain, the tooling to run, feed and evaluate them is where a lot of the money is going.</p>
+<h2>How can you keep track of this as it moves?</h2>
+<p>Model releases, licences and prices change monthly. A habit that works: each time a new open model lands, check three things (licence file, active parameters and context length, and a quick test on your own task) before reading any benchmark claim. For the daily picture of AI releases and funding, see <a href="/today/ai-news-today.html">AI news today</a>, and for the agent side of the same shift read our explainer on <a href="/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html">AI agents vs chatbots</a>. The Hour Brief's iPhone and Android apps put the day's AI, business and market stories into one ten-minute read, each with the implication spelled out.</p>
+<aside class="ln-box"><b>In The Hour Brief</b><ul><li><a href="/archive/2026-12-10.html#ai-4">Alibaba open-sources its new Qwen4-35B-A3B model for free commercial use</a></li><li><a href="/archive/2026-12-10.html#ai-3">Cognition and Baseten each raise roughly $3 billion in the same week</a></li><li><a href="/leaders.html#a=tech-ai-2026-11-23">Anthropic's IPO Starts the Bubble Test, While Cheaper Models Steal the Week</a></li></ul></aside>
+<h2>Frequently asked questions</h2>
+<div class="ln-faq"><details><summary>What does open-weight mean in AI?</summary><p>It means the trained parameters of the model are published so anyone can download and run them. It does not guarantee that the training data or code is shared, which is why it is not the same as fully open source.</p></details>
+<details><summary>Is Qwen4 really open source?</summary><p>Qwen4-35B-A3B is released with open weights under the Apache 2.0 licence, which allows free commercial use. Whether it meets the stricter Open Source Initiative definition depends on training code and data disclosure, which open-weight releases usually do not provide.</p></details>
+<details><summary>Are open-weight models as good as closed ones?</summary><p>For many everyday tasks such as summarising, extraction and classification, often yes. Closed frontier models have generally led on the hardest reasoning and coding tasks, so test both on your own workload.</p></details>
+<details><summary>Can I use an open-weight model commercially in India?</summary><p>If the licence allows it, as Apache 2.0 does, you can build commercial products on it. Always read the licence of the specific model, since some families add restrictions.</p></details>
+<details><summary>Is self-hosting an open model cheaper than using an API?</summary><p>Only at enough steady volume to keep your GPUs busy. At low volume an API is usually cheaper once you count hardware and engineering time.</p></details></div>
+<h2>Sources</h2>
+<ol class="ln-src"><li><a href="https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/" target="_blank" rel="noopener">Alibaba opens Qwen4-35B-A3B with multimodal input and million-token context</a> · TechNode</li><li><a href="https://opensource.org/ai/open-source-ai-definition" target="_blank" rel="noopener">The Open Source AI Definition</a> · Open Source Initiative</li><li><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License, Version 2.0</a> · Apache Software Foundation</li><li><a href="https://www.pbs.org/newshour/science/whats-the-difference-between-closed-open%E2%80%91source-and-open-weight-ai-a-researcher-explains" target="_blank" rel="noopener">What's the difference between closed, open-source and open-weight AI? A researcher explains</a> · PBS NewsHour</li><li><a href="https://techstartups.com/2026/12/04/startup-funding-news-today-december-4-2026-cognition-baseten-gestala-pangram-panthalassa-more" target="_blank" rel="noopener">Startup funding news today, December 4, 2026</a> · TechStartups</li></ol>
+<p class="ln-note">Written by The Hour Brief's AI editor from the sources above and checked against them; not investment advice. Spotted an error? <a href="/contact.html">Tell us</a>.</p>
+</article>
+<section class="ln-cta"><b>Build product sense, ten minutes at a time</b><p>The Hour Brief: the news that mattered with the “so what” spelled out, plus the best long-form thinking from top voices, every morning by 7 AM. Read it or listen on the way to work.</p>
+<div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="https://apps.apple.com/app/id6817195056" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="https://play.google.com/store/apps/details?id=app.thehourbrief" target="_blank" rel="noopener">Android app</a></div></section>
+<section class="ln-more"><h2>Keep learning</h2><ul><li><a href="/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html">What are AI agents? How they differ from chatbots (2026)</a><span>AI &amp; technology</span></li><li><a href="/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html">How a Fed rate hike hits the Sensex and Nifty: what to watch</a><span>Markets &amp; money</span></li><li><a href="/learn/what-is-a-product-manager-and-what-do-they-actually-do.html">What does a product manager actually do? A 2026 guide</a><span>Product &amp; business</span></li><li><a href="/learn/block-deals-explained-paytm-meesho-lenskart-lock-in.html">What is a block deal? Why Paytm, Meesho, Lenskart saw ₹5,965 cr</a><span>News explained</span></li></ul></section>
+</main>
+<script>
+/* Learn analytics (api/track.js learn:<date>): a view (with where the reader came from), reading to the end, and taps on
+   the app and brief links. No cookie, no ID. */
+(function () {
+  var slug = (location.pathname.match(//learn/([a-z0-9-]+).html/) || [])[1] || (//learn/?$/.test(location.pathname) ? 'hub' : '');
+  if (!slug) return;
+  function ref() {
+    var q = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1], r = (q || document.referrer || '').toLowerCase();
+    if (!r) return 'direct';
+    if (/google./.test(r)) return 'google'; if (/bing./.test(r)) return 'bing'; if (/chatgpt|openai/.test(r)) return 'chatgpt';
+    if (/perplexity/.test(r)) return 'perplexity'; if (/gemini/.test(r)) return 'gemini'; if (/copilot/.test(r)) return 'copilot';
+    if (/duckduckgo/.test(r)) return 'duckduckgo'; if (/the-hour-brief/.test(r)) return 'site';
+    if (/t.co|twitter|x.com|linkedin|facebook|instagram|reddit|whatsapp|t.me|youtube/.test(r)) return 'social';
+    return 'other';
+  }
+  function send(ev) {
+    var body = JSON.stringify({ learn: { slug: slug, ev: ev, ref: ev === 'view' ? ref() : undefined } });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }))) return; } catch (e) {}
+    try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }); } catch (e) {}
+  }
+  send('view');
+  var read = false;
+  window.addEventListener('scroll', function () {
+    if (read) return;
+    var faq = document.querySelector('.ln-faq') || document.querySelector('.ln-cta');
+    if (faq && faq.getBoundingClientRect().top < window.innerHeight) { read = true; send('read'); }
+  }, { passive: true });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/apps.apple.com|play.google.com|/app.html/.test(h)) send('store');
+    else if (a.closest('.ln-cta')) send('cta');
+    else if (/^/(archive|leaders|$)|^/$/.test(h) || a.closest('.ln-box')) send('brief');
+  });
+})();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
