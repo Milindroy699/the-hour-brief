@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-11",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "Verizon agrees to buy fiber broadband provider Fidium for about $6.5 billion",
+      "summary": "Verizon announced on December 7 that it will acquire fiber broadband provider Fidium for approximately $6.5 billion, adding about 2.5 million locations passed across states including Maine, New Hampshire, Vermont, Texas and California. The deal, expected to close in early 2028, follows Verizon's earlier Frontier Communications acquisition and supports its goal of reaching 40-50 million fiber passings nationwide.",
+      "takeaway": "Verizon stacking another multibillion-dollar fiber deal on top of its Frontier purchase shows the fiber land grab among US telecoms is still accelerating, not winding down.",
+      "source": { "name": "Lightwave", "url": "https://www.lightwaveonline.com/home/news/55423782/verizons-65b-fidium-acquisition-brings-fiber-availability-to-39-states" }
+    }
+  ]
+}

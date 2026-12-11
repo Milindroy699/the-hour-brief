@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-10T02:55:00Z</updated>
+  <updated>2026-12-11T02:55:00Z</updated>
+  <entry>
+    <title>Edition 115 — 11 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-11.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-11.html</id>
+    <updated>2026-12-11T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: The New York Times sues SpaceX's AI unit over Grok's use of its journalism as Google ships a watermarked, layer-based Nano Banana 3 image editor into Gemini, even as Broadcom's AI chip revenue triples to $22.3 billion, Anthropic bars Claude from developing new cryptographic attacks, cybersecurity startup Aikido Security quadruples its valuation to $4 billion in under a year, and Micron says the memory shortage will outlast 2026 as customers lock in supply contracts past 2031. Product &amp; Business: Tata Sons' board clears a listing plan to meet the RBI's deadline today by overriding Noel Tata's dissent as Canva relaunches its AI assistant as Cora a month after cutting 22% of its staff, even as India's startup funding rises 10% for the week on seed-stage deals including Bengaluru's CLARC AI and Indian-founded Hesper AI's push into the US insurance market, and product veteran Marty Cagan warns AI is widening the gap between shipping speed and real product discovery. Stock Market: Wall Street logs its worst session of the week as the Fed's hawkish hike finally catches up with stocks, sending the S&amp;P 500 down 2.91% and the Nasdaq down 3.03%, even as Sensex and Nifty snap a four-day winning streak to close down 0.80% and 0.94% on Thursday, dragged lower by RIL and a broad risk-off mood that erased the week's earlier gains on both sides of the world.</summary>
+  </entry>
   <entry>
     <title>Edition 114 — 10 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-10.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-11-12.html</id>
     <updated>2026-11-12T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: CoreWeave's Q3 revenue surges 168% and sends Wall Street back into the AI trade, even as Anthropic's IPO book runs several times oversubscribed and Google locks in an option on $10 billion of its stock, OpenAI opens a "Businesses in ChatGPT" hub with sponsored AI sales agents, Jensen Huang lets a congressional-briefing deadline pass without public comment, and Team Group's own numbers show the DDR5 memory shortage still hasn't peaked. Product &amp; Business: Noel Tata steps down from six Tata Group boards on his 70th birthday while holding his ground at Tata Sons, even as Jio Platforms posts its first results as a standalone-listed company, Ather Energy crosses 300,000 scooters sold for the year, Clinics On Cloud and Peppermint Robotics lead a $290 million week for Indian startup funding, Myntra and Flipkart's combined festive fashion share slides to 76.8% from 89%, and UPI crosses ₹1 lakh crore in daily transaction value for the first time. Stock Market: Sensex and Nifty rally to their highest close since February on a PSU-bank and auto-led surge, even as Wall Street logs its best session in weeks after CoreWeave's earnings beat revives the AI trade, and M&amp;M, IndiGo and Trent lead Indian gainers while Adani Ports, ICICI Bank and Tech Mahindra lag.</summary>
-  </entry>
-  <entry>
-    <title>Edition 085 — 11 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-11.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-11.html</id>
-    <updated>2026-11-11T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Anthropic locks in a $70–$78 IPO price range valuing it at up to $1.4 trillion ahead of a November 19 Nasdaq debut, even as Jensen Huang faces a November 11 deadline to even propose an alternate date for a congressional briefing over his alleged Chinese-intelligence contact, Microsoft winds down its 2023 Oracle AI-cloud-rental deal, OpenAI hires the security researchers who once breached it to red-team its own systems, and Qualcomm's soft guidance overshadows an 89% jump in its automotive revenue. Product &amp; Business: PhysicsWallah's headcount shrinks as it credits AI efficiencies for part of the cut, even as MakeMyTrip's India unit reportedly clears SEBI's hurdle for an IPO and buys into ride-pooling startup Quick Ride, EloElo Group raises $80 million to take its microdrama app global, JSW Steel's profit more than triples while Rentomojo's falls 62% despite a 53% revenue jump, and India Inc's Q2 earnings season nears its finish with median profit growth near 24%. Stock Market: Indian markets reopen from the Diwali-Balipratipada break with GIFT Nifty signaling a roughly 300-point gap-up as crude cools and FIIs revive buying, even as Wall Street closes lower for a second day on a hotter-than-expected October inflation print and foreign funds pile a near-record $1.6 billion into Indian equities in a single day as the global AI trade falters.</summary>
   </entry>
 </feed>
