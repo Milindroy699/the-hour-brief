@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-11",
+  "edition": 115,
+  "lane": "mkt",
+  "storyId": "mkt-1",
+  "storyTitle": "Wall Street has its worst session of the week as the S&P 500 drops 2.91%, Nasdaq 3.03%",
+  "insight": "A Fed hike everyone expected still sank 95% of S&P 500 stocks in one session. Expected news is not the same as priced in.",
+  "linkedin": "A Fed hike everyone saw coming still wiped out Wall Street's week.\n\nThe S&P 500 fell 2.91% on Thursday and nearly 95% of its stocks dropped together, with the VIX above 26.\n\nThat is a sentiment problem, not a stock-picking one. If your portfolio looks diversified, check how much of it moves on mood alone.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-11\n\n#Markets #Fed #Investing",
+  "status": "Everyone expected the Fed hike. Nearly 95% of S&P 500 stocks still fell in one day. Expected is not priced in: https://the-hour-brief.vercel.app/e/2026-12-11",
+  "push": {
+    "title": "Expected hike, 95% of stocks fell",
+    "body": "The S&P 500 lost 2.91% on a Fed move markets saw coming. Sentiment, not surprise, did the damage."
+  },
+  "page": "Today's edition leads with a market lesson: the Fed's expected hike still sent the S&P 500 down 2.91% and the Nasdaq down 3.03%, with nearly 95% of S&P stocks falling together, while the Nifty slipped 0.94% to 25,719.45.\n\nAI & Tech: the New York Times sued SpaceX's AI unit over Grok, and Broadcom's AI chip revenue tripled to $22.3 billion.\n\nBusiness: Tata Sons' board cleared its RBI listing plan on the chairman's casting vote, and Canva relaunched its AI assistant as Cora at over 90% lower running cost.\n\nMarkets: Sensex fell 0.80% and every NSE sector closed in the red.\n\n#Markets #AI #Business",
+  "x": "A Fed hike everyone expected still sank the S&P 500 by 2.91%.\n\nNearly 95% of its stocks fell together on Thursday.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-11",
+  "generatedAt": "2026-12-11T01:46:03.000Z",
+  "xpack": {
+    "thread": [
+      "Wall Street had its worst day of the week. The S&P 500 fell 2.91% and nearly 95% of its stocks dropped. Broadcom, the Times and Tata also made news. Here's what mattered 👇",
+      "The Fed's hike was widely expected. Stocks still sold off: the Nasdaq fell 3.03% and the VIX went above 26. I think that tells you mood moves markets as much as news does.",
+      "Broadcom's AI chip revenue hit $22.3 billion, up 245% in a year. It guides to $26.0 billion next quarter. The AI chip boom isn't slowing, even when stocks wobble.",
+      "Tata Sons' board cleared a listing plan for the RBI. The chairman used a casting vote and Noel Tata's dissent was recorded. The two sides are still far apart.",
+      "Canva launched Cora, an AI agent that costs over 90% less to run than its old assistant. It came a month after Canva cut 22% of its staff. AI can get expensive fast.",
+      "Micron says customers are signing memory supply contracts past 2031. When buyers lock in five years out, the AI memory crunch looks like it will last.",
+      "Today in one line: even expected news can shake markets when mood is weak, while AI money keeps flowing. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-11"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "The New York Times is suing SpaceX's AI unit over Grok.\n\nIt says Grok was trained on millions of its articles and can repeat paywalled stories word for word.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-11/ai-1"
+      },
+      {
+        "time": "18:00",
+        "text": "Tata Sons' board backed a listing plan for the RBI by using the chairman's casting vote.\n\nNoel Tata dissented, and his plan to avoid listing was rejected.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-11/biz-1"
+      }
+    ],
+    "poll": {
+      "question": "How much less does Canva say its new Cora AI agent costs to run than the assistant it replaced?",
+      "options": [
+        "Over 50%",
+        "Over 70%",
+        "Over 80%",
+        "Over 90%"
+      ],
+      "answer": "The answer: Over 90%. Canva said Cora costs more than 90% less to run than the Canva AI assistant it replaced. https://the-hour-brief.vercel.app/s/2026-12-11/biz-5"
+    },
+    "replies": {
+      "facts": [
+        "Nearly 95% of S&P 500 stocks fell on Thursday, and the index closed down 2.91% at 7,046.57.",
+        "The Dow fell 1,586.58 points, or 3.1%, on Thursday, its worst day since early November.",
+        "Broadcom's AI semiconductor revenue was $22.3 billion last quarter, up 245% from a year ago.",
+        "Broadcom guided to $26.0 billion in AI chip revenue for its first quarter of fiscal 2027.",
+        "The Nifty 50 fell 243.90 points, or 0.94%, to 25,719.45, ending a four-day winning streak.",
+        "Every sectoral index on the NSE closed lower on Thursday, with Reliance a big drag.",
+        "Aikido Security raised $370 million at a $4 billion valuation, about 4x its valuation 11 months ago.",
+        "Micron says customers are signing memory supply contracts that run past 2031."
+      ],
+      "searches": [
+        "S&P 500 selloff",
+        "Nifty Sensex",
+        "Broadcom AI",
+        "Tata Sons listing"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "finance-2026-12-07",
+    "category": "finance",
+    "title": "Stop adding indicators: the checklist and the reason behind every stock move",
+    "post": "Six or seven checks beat thousands of indicators, says one Indian trader.\n\nVivek Mashrani of Techno Funda Ventures screens for steady earnings growth, a 7% operating margin, 3x interest coverage and real promoter holding, and checks for pledged shares.\n\nHis most useful lesson is the losses he admits: averaging down in two stocks against his own rules.\n\nA breakout only counts if you can name the reason behind it, he says.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=finance-2026-12-07\n\n#Investing #IndianMarkets #StockMarket"
+  }
+}
