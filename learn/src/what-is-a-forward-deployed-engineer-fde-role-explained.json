@@ -1,0 +1,125 @@
+{
+  "slug": "what-is-a-forward-deployed-engineer-fde-role-explained",
+  "type": "voices",
+  "audience": "jobs",
+  "keyword": "what is a forward deployed engineer",
+  "tags": [
+    "forward deployed engineer vs product manager",
+    "forward deployed engineer salary skills",
+    "fde role palantir",
+    "do startups need product managers",
+    "tech careers 2026"
+  ],
+  "title": "What is a forward deployed engineer? The role startups hire for",
+  "description": "A forward deployed engineer is a software engineer embedded with customers. What the job is, how it differs from a PM, and why Serval skipped product managers.",
+  "date": "2026-12-11",
+  "answer": "A forward deployed engineer (FDE) is a software engineer who works at or alongside a customer, close to the problem, and owns the loop from understanding the pain to shipping the fix. Palantir popularised the role; AI startups now hire for it because AI products must be configured and taught to each customer. One FDE says the role also removes the PM-to-engineer game of telephone.",
+  "why": "If you are preparing for product, engineering or consulting interviews, FDE is one of the fastest-growing titles, and knowing what it really means keeps you from applying for the wrong job.",
+  "sections": [
+    {
+      "h": "What does a forward deployed engineer actually do?",
+      "paras": [
+        "The classic version of the job is simple to state and hard to do: a software engineer is embedded at a customer, sometimes with a visitor badge, sits close to the people who have the problem, and owns the whole loop from problem to fix. They do not write a ticket for someone else. They build the thing.",
+        "Palantir says it pioneered the position, embedding engineers directly with customers to tackle their most pressing problems. Its postings describe forward deployed software engineers working with customers to understand their biggest problems and then design and implement solutions that use data against them, in settings that range from hospitals to factory floors. The title has variants: a forward deployed AI engineer who owns generative AI implementation with clients, and an enablement engineer who unblocks the customer's own engineers on the platform.",
+        "Lenny Rachitsky's podcast recently put numbers on the trend. He says forward deployed engineering roles grew 400% in a year, and that most people cannot say what the job is. His guest, the founding FDE at Serval, gave two reasons for the boom."
+      ],
+      "list": [
+        "**Real need:** AI products have to be configured and taught to each customer before they work, which is engineering work done next to the customer.",
+        "**Branding:** solutions engineers and implementation consultants are being relabelled as FDEs, so the title alone proves little. Read the job description, not the label."
+      ]
+    },
+    {
+      "h": "Why would a startup skip product managers?",
+      "paras": [
+        "The guest's core argument is about information loss. In a traditional chain, a customer talks to an account executive, who talks to a sales engineer, who talks to a product manager, who writes a ticket for an engineer. At each hop, strong requests get dropped because someone assumes product will never build them, and the ones that survive drift from what the customer meant. He calls it a game of telephone he has never seen played successfully.",
+        "The cost shows up twice. Features worth building never reach an engineer, and engineers spend time on the wrong thing, such as a large deal that stalls on a feature built to a diluted spec. Engineering hours, he argues, are the scarcest resource a company has, and putting engineers in front of customers protects them by improving decisions at the start.",
+        "The company in question, Serval, is an AI-native challenger to ServiceNow that Lenny describes as having raised a Series C with Sequoia at roughly a $3 billion valuation. It has never hired a product manager. Our [Voices summary of the conversation](/leaders.html#a=product-2026-12-07) covers the full argument."
+      ]
+    },
+    {
+      "h": "How does Serval organise the work?",
+      "paras": [
+        "Serval splits customer-facing engineering into three roles, according to the conversation:"
+      ],
+      "list": [
+        "**Deployment strategists** own the customer relationship through a pilot, which runs four weeks or as a one-week hackathon, to prove a young product can replace an incumbent.",
+        "**Deployed software engineers** are pulled into deals where there is a feature gap.",
+        "**Deployment success engineers** take over after the customer goes live."
+      ]
+    },
+    {
+      "h": "Is a deployment strategist just a renamed PM?",
+      "paras": [
+        "No, says the guest, and the difference is contact. In the old model a PM's access to customers was gated twice, by the account executive and the sales engineer. Here, product-minded people hear raw signal regularly.",
+        "Inside the company, core engineering runs in pods made up only of engineers, with designers overlaid across the product and no product organisation by title. The deployment team reports to the CTO and sits next to core engineering. That demands high product sense from every engineer. Lenny compares it to Netflix: high talent density and high trust.",
+        "He also flags the obvious doubt, that this will be hard to scale. The guest agrees that new processes will come once the team is large, since a thousand people cannot all merge changes into the product."
+      ]
+    },
+    {
+      "h": "How do they say no to customers?",
+      "paras": [
+        "Two details make the model more credible than a manifesto. First, customers escalate rejected requests up their own management, and the relationship, built by hiring people customers actually like, lets Serval hold a position even when end users may not want it. There is even a channel where customers praise individual deployers. Second, the guest does not claim there are no downsides, and Lenny notes there are trade-offs and things they regret shipping."
+      ]
+    },
+    {
+      "h": "Are product managers finished?",
+      "paras": [
+        "Asked directly, the guest says no. Builders with product sense are more leveraged than ever, and the title matters less than the function. If you want a refresher on that function, start with [what a product manager actually does](/learn/what-is-a-product-manager-and-what-do-they-actually-do.html).",
+        "The pragmatic reading for a product leader is not to fire the PMs but to audit the chain. How many people stand between your customer and the person who writes the code? What gets filtered at each step? A PM can become the strategist at the customer; an engineer can become the deployed builder. What cannot survive is a process designed to protect engineering time that quietly destroys the signal engineering needs."
+      ]
+    },
+    {
+      "h": "What should a student or fresher do with this?",
+      "paras": [
+        "If you are aiming at product, consulting or engineering roles, treat FDE as a signal about where AI companies are putting talent: close to the customer, with accountability for outcomes. Three practical moves follow.",
+        "Learn to talk about problems before solutions. Interviewers for these roles care whether you can sit with a messy business problem and define it. Build something small for a real user and be ready to explain what you dropped and why. And check any posting carefully, because, as noted above, some FDE titles are relabelled implementation or solutions roles with a different scope.",
+        "For current examples to use in answers, the [business news from India today](/today/business-news-india-today.html) and the daily edition give you fresh company moves to reason about, and the [AI news today](/today/ai-news-today.html) page tracks the products these roles exist to deploy."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is a forward deployed engineer?",
+      "a": "A forward deployed engineer is a software engineer embedded with or close to a customer who understands the customer's problem and builds the solution, owning the loop from problem to fix. Palantir popularised the title."
+    },
+    {
+      "q": "How is an FDE different from a product manager?",
+      "a": "A PM typically sits between customers and engineers and writes the spec. An FDE hears the customer directly and writes the code. Serval's founding FDE says the difference is contact with raw customer signal, not a renamed title."
+    },
+    {
+      "q": "Why are forward deployed engineer jobs growing?",
+      "a": "Lenny's Podcast cites 400% growth in a year. One reason is that AI products must be configured and taught to customers; another is that solutions engineers and consultants are being relabelled as FDEs."
+    },
+    {
+      "q": "Does Serval really have no product managers?",
+      "a": "According to the Lenny's Podcast conversation, Serval has never hired a product manager, though its guest says PMs should not panic, since the title matters less than the function."
+    },
+    {
+      "q": "Is the FDE model going to scale?",
+      "a": "That is the open question. Lenny raised it, and the guest agreed that new processes will arrive once the team is large, because a thousand people cannot all merge changes into the product."
+    }
+  ],
+  "brief": [
+    {
+      "title": "The $3 billion startup that never hired a product manager",
+      "url": "/leaders.html#a=product-2026-12-07"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Inside tech's fastest-growing role: Why everyone is hiring forward deployed engineers",
+      "url": "https://www.youtube.com/watch?v=Xa6rrKzNTIg",
+      "publisher": "Lenny's Podcast (YouTube)"
+    },
+    {
+      "title": "Forward Deployed Software Engineer",
+      "url": "https://jobs.lever.co/palantir/7ea66860-ae93-4139-9388-b7284cb33f37",
+      "publisher": "Palantir (job posting)"
+    },
+    {
+      "title": "Forward Deployed AI Engineer",
+      "url": "https://jobs.lever.co/palantir/ff1029bd-bb6d-4d78-a03e-5f9744d0b798",
+      "publisher": "Palantir (job posting)"
+    }
+  ]
+}
