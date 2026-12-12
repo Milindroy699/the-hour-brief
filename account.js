@@ -501,7 +501,7 @@
       whyT = setInterval(function () { scene(whyK + 1); }, SCENE_MS);
     }
     reel.addEventListener('click', function () { if (!reel.classList.contains('has-vid')) { clearInterval(whyT); scene(whyK + 1); whyT = setInterval(function () { scene(whyK + 1); }, SCENE_MS); } });
-    slides.push(sW);
+    if (tour) slides.push(sW);      // the welcome is two screens now (owner, 2026-12-12: 30% left part-way); the why is in the tour
     // 1b. their name (optional)
     var sN = mk('div', 'onb-slide onb-name');
     sN.appendChild(mk('h2', 'onb-h', 'What should we call you?'));
@@ -515,7 +515,7 @@
     nameIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') next.click(); });
     nl.appendChild(nameIn);
     sN.appendChild(nl);
-    if (!tour) slides.push(sN);
+    // the name is asked later, once, on a later day (askName below), not before the first story
     // 2. what's inside
     var s2 = mk('div', 'onb-slide');
     s2.appendChild(mk('h2', 'onb-h', 'What’s inside'));
@@ -536,7 +536,7 @@
       list.appendChild(row);
     });
     s2.appendChild(list);
-    slides.push(s2);
+    if (tour) slides.push(s2);
     // 3. how it works (+ the morning reminder)
     var s3 = mk('div', 'onb-slide');
     s3.appendChild(mk('h2', 'onb-h', 'How it works'));
@@ -804,6 +804,35 @@
     signOut: signOut, deleteAccount: deleteAccount, onChange: function (f) { listeners.push(f); }
   };
 
+  // The name, asked once (2026-12-12): no longer in the welcome, so new readers reach the news in two taps. On a later day
+  // than the welcome, on the edition's page, after they have been reading a little while.
+  var NAME_ASK = 'hb-name-ask-v1';
+  function maybeAskName() {
+    try {
+      var o = String(get(ONB) || '');
+      if (get(NAME) || get(NAME_ASK) || o.indexOf(today()) >= 0 || !/^\/(index\.html)?$/.test(location.pathname)) return;
+    } catch (e) { return; }
+    setTimeout(function () { if (!layer && document.visibilityState === 'visible') askName(); }, 25000);
+  }
+  function askName() {
+    set(NAME_ASK, today());
+    var l = openLayer('onb-ask');
+    var st = mk('div', 'onb-stage'), sN = mk('div', 'onb-slide onb-name in');
+    sN.appendChild(mk('h2', 'onb-h', 'What should we call you?'));
+    sN.appendChild(mk('p', 'onb-lead', 'Your first name, for a proper good morning.'));
+    var nl = mk('label', 'acc-field'); nl.appendChild(mk('span', '', 'First name'));
+    var inp = mk('input'); inp.type = 'text'; inp.autocomplete = 'given-name'; inp.maxLength = 30; inp.placeholder = 'Your name';
+    inp.setAttribute('autocapitalize', 'words');
+    nl.appendChild(inp); sN.appendChild(nl); st.appendChild(sN); l.appendChild(st);
+    var foot = mk('div', 'onb-foot'), save = btn('acc-btn acc-primary onb-next', 'Save'), later = btn('onb-skip', 'Not now');
+    foot.appendChild(save); foot.appendChild(later); l.appendChild(foot);
+    function done() { if (inp.value.trim() && setName(inp.value)) use('onb_name'); closeLayer(); }
+    save.addEventListener('click', done);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(); });
+    later.addEventListener('click', function () { use('name_later'); closeLayer(); });
+    setTimeout(function () { try { inp.focus(); } catch (e) { /* ignore */ } }, 380);
+  }
+
   // ---- start: the first run in the app, or a quiet sync ----
   function begin() {
     syncDot();
@@ -813,7 +842,8 @@
       onboard();
       return;
     }
-    if (signedIn()) { setTimeout(sync, 1500); return; }
+    if (signedIn()) { setTimeout(sync, 1500); maybeAskName(); return; }
+    if (NATIVE && get(ONB)) maybeAskName();
     if (!NATIVE || get(ONB) || (window.HB_COUNT_TEST && !window.HB_ONB_TEST)) return;
     // opened from the home-screen widget: straight to what was tapped, no welcome in between (2026-12-06)
     if (/[?&]src=widget(&|$)/.test(location.search)) { set(ONB, 'widget:' + today()); return; }

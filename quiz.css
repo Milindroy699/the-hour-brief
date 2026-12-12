@@ -469,6 +469,12 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 .qz-intro-t { margin: 8px 0 6px; font-family: var(--hb-serif, Georgia, serif); font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
 .qz-intro-s { margin: 0 0 18px; color: var(--ink-soft); line-height: 1.5; }
 .qz-intro-go { width: 100%; min-height: 52px; }
+.qz-intro-q { margin: 4px 0 12px; font-weight: 600; font-size: 1.15rem; line-height: 1.35; position: relative; }
+.qz-intro.qz-vid .qz-intro-q { color: #fff; }
+.qz-intro-opts { display: grid; gap: 8px; position: relative; }
+.qz-intro.qz-vid .quiz-opt { min-height: 52px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; text-align: left; }
+.qz-intro.qz-vid .quiz-opt .quiz-key { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.qz-intro.qz-vid .quiz-opt:active { background: rgba(255, 255, 255, 0.16); }
 
 /* "Back to the quiz" (quiz.js showBack): after "Read the story" from the full-screen quiz, over the card or the list */
 .qz-back { position: fixed; z-index: 9987; top: calc(env(safe-area-inset-top, 0px) + 54px); left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px;

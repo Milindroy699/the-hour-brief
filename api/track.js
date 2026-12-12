@@ -47,7 +47,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'home', 'home_tap', 'you', 'theme_set', 'quiz_review',
   'onb_start', 'onb_skip', 'state_restored', 'onb_done', 'signin_open', 'signin_skip', 'signin_you', 'signup_phone', 'signin_phone', 'signin_google', 'signin_apple',
   'signout', 'account_delete', 'nudge_home', 'nudge_home_tap', 'nudge_score_tap',
-  'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_set',
+  'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_later', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'privacy_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;

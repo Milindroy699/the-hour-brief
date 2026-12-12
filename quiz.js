@@ -519,10 +519,32 @@
     card.appendChild(el('p', 'qz-intro-t', N + ' questions on today’s edition'));
     var mid = picks.length > 0 && picks.length < N;
     card.appendChild(el('p', 'qz-intro-s', mid ? 'You’ve answered ' + picks.length + ' of ' + N + '. Pick up where you left off.' : 'One question at a time, then why the answer is right. About a minute.'));
-    var go = el('button', 'quiz-btn primary qz-intro-go', mid ? 'Continue' : 'Start the quiz');
-    go.type = 'button';
-    go.addEventListener('click', function () { openPlayer(mid ? picks.length : 0); });
-    card.appendChild(go);
+    // Question 1 right on the card (owner, 2026-12-12: of 55 who opened Challenge in two weeks, only 20 started): tapping an
+    // answer opens the player on question 1 with that answer given, so opening Challenge is already playing.
+    if (!mid && !picks.length && questions[0] && !practice) {
+      card.querySelector('.qz-intro-s').textContent = 'Question 1 of ' + N + '. Tap an answer to start.';
+      var q1 = el('p', 'quiz-q qz-intro-q', questions[0].q);
+      card.appendChild(q1);
+      var o1 = el('div', 'quiz-opts qz-intro-opts');
+      questions[0].options.forEach(function (text, idx) {
+        var b = el('button', 'quiz-opt');
+        b.type = 'button';
+        b.appendChild(el('span', 'quiz-key', String.fromCharCode(65 + idx)));
+        b.appendChild(el('span', '', text));
+        b.addEventListener('click', function () {
+          openPlayer(0);
+          var pick = playStage && playStage.querySelectorAll('.quiz-opt')[idx];
+          if (pick) pick.click();
+        });
+        o1.appendChild(b);
+      });
+      card.appendChild(o1);
+    } else {
+      var go = el('button', 'quiz-btn primary qz-intro-go', mid ? 'Continue' : 'Start the quiz');
+      go.type = 'button';
+      go.addEventListener('click', function () { openPlayer(mid ? picks.length : 0); });
+      card.appendChild(go);
+    }
     if (playerMode()) quizBg(card);
     root.appendChild(card);
   }

@@ -507,11 +507,20 @@ async function sendReviewReminder({ force = false, dry = false } = {}) {
 const ANNOUNCE = {
   '2026-11-24': { title: 'A new version of The Hour Brief is here ✨', body: 'Badges and a streak flame that grows, leagues for your office or college, a Sunday recap and a cleaner app. Today’s brief is ready too.' },
 };
+const TEASES = [
+  'What happened, why it matters and what to watch. A 2-minute read, then the rest of today’s brief.',
+  'The story everyone will be talking about today, explained in 2 minutes. Tap to read.',
+  'Here’s what it means for you, in 2 minutes. Plus today’s quiz.',
+];
+function teaseBody(d) { return TEASES[(parseInt(String(d.date || '').slice(-2), 10) || 0) % TEASES.length]; }
 async function morningPushPayload(d) {
   const a = ANNOUNCE[d.date];
   if (a) return { title: a.title, body: a.body, url: d.editionUrl };
   const s = await loadSocial(d.date);
-  if (s && s.push && s.push.title && s.push.body) return { title: s.push.title.slice(0, 65), body: s.push.body.slice(0, 180), url: links(s).story };
+  // Tease, don't tell (owner, 2026-12-12: ~1% of morning pushes were opened). The kit's body gave the whole story away
+  // ("Anthropic moved its risk rating… delayed to January"), so there was nothing left to tap for. The hook stays as the
+  // title (with the story's picture, _push.js); the body now promises what's behind the tap.
+  if (s && s.push && s.push.title && s.push.body) return { title: s.push.title.slice(0, 65), body: teaseBody(d), url: links(s).story };
   const line = String((d.lanes && (d.lanes.mkt || d.lanes.ai)) || '').replace(/^Today’s \w+ story is /, '');
   return { title: 'Today’s brief is out', body: (line.charAt(0).toUpperCase() + line.slice(1)).slice(0, 150).replace(/\s+\S*$/, '…'), url: d.editionUrl };
 }
