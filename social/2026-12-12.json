@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-12",
+  "edition": 116,
+  "lane": "ai",
+  "storyId": "ai-1",
+  "storyTitle": "Anthropic raises its own “automated AI R&D” risk rating from low to uncertain, delays next model’s pretraining to January",
+  "insight": "A top AI lab downgraded its own risk rating to “uncertain” and delayed its next model, because no one can stop weight theft yet.",
+  "linkedin": "A top AI lab just admitted it can't call its own risk “low” anymore.\n\nAnthropic moved its automated AI R&D risk rating from “low” to “uncertain”, not “medium” or “high”, which it says would overstate things.\n\nThe reason: no frontier developer has security strong enough to stop a well-resourced attacker stealing model weights.\n\nSo it delayed its next model's pretraining to January. Admitting what you don't know now costs a launch date.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-12\n\n#AI #AISafety #Tech",
+  "status": "A top AI lab downgraded its own risk rating from “low” to “uncertain” and delayed its next model. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-12",
+  "push": {
+    "title": "A top AI lab just downgraded itself",
+    "body": "Anthropic moved its AI R&D risk from “low” to “uncertain” and delayed its next model to January."
+  },
+  "page": "Today's edition leads with an unusual admission: Anthropic raised its own automated AI R&D risk rating from “low” to “uncertain” and delayed its next frontier model's pretraining to January, because no lab can yet stop a well-resourced attacker stealing model weights.\n\nAI & Tech: Google DeepMind released CellGemma, an open cell-biology model that flagged a new cancer-therapy pathway, and Waymo added 230+ square miles of driverless territory days before Tesla's Miami robotaxi debut.\n\nBusiness: PhonePe posted its first-ever consolidated profit, ₹201 crore, and agreed to buy Flipkart's lending arm for ₹56.7 crore ahead of its IPO.\n\nMarkets: Sensex and Nifty rose 0.91% and 0.79% on Friday, but the bounce was narrow, with Broadcom's 8.7% jump doing much of the lifting on Wall Street.\n\n#AI #IndianStartups #StockMarket",
+  "x": "A top AI lab just downgraded its own risk rating.\n\nAnthropic moved AI R&D risk from “low” to “uncertain” and delayed its next model to January.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-12",
+  "xpack": {
+    "thread": [
+      "A top AI lab downgraded its own safety rating. PhonePe made its first profit. Wall Street had its worst week in a month. Here's what mattered 👇",
+      "Anthropic moved its automated AI R&D risk from “low” to “uncertain”. It says no lab has security strong enough to stop weight theft. So it delayed its next model's pretraining to January.",
+      "PhonePe made its first-ever profit: ₹201 crore in H1 FY27, against a ₹1,249.7 crore loss a year ago. It's filing for an IPO. Fintech growth at any cost looks like it's ending.",
+      "PhonePe also agreed to buy Flipkart's lending arm for ₹56.7 crore. It only distributes loans today. The deal needs RBI approval and gives it an NBFC licence.",
+      "Razorpay now has 2,832 employees, down 11% from a year ago. Its international payments team grew 11%. That shows where it thinks growth comes from.",
+      "Wall Street's S&P 500 fell about 3.2% this week, its worst in a month. Rates, AI financing worries and an oil drop all hit at once. Friday's bounce was narrow.",
+      "Today in one line: even the winners are admitting limits and spending carefully. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-12"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Wall Street's worst week in a month, and Friday's bounce didn't fix it. The S&P 500 fell about 3.2% for the week as the Fed hike, AI-financing worries and an oil plunge stacked up.\nhttps://the-hour-brief.vercel.app/s/2026-12-12/mkt-4"
+      },
+      {
+        "time": "18:00",
+        "text": "Waymo picked its moment. It added 230+ square miles of driverless territory in Texas and Florida two days before Tesla's Miami robotaxi event.\nhttps://the-hour-brief.vercel.app/s/2026-12-12/ai-5"
+      }
+    ],
+    "poll": {
+      "question": "Anthropic updated its Risk Report. What is its new rating for automated AI R&D risk?",
+      "options": [
+        "Medium",
+        "Uncertain",
+        "High",
+        "Very low"
+      ],
+      "answer": "The answer: Uncertain. Anthropic changed it from low to uncertain, not medium or high, which it says would overstate the risk.\nhttps://the-hour-brief.vercel.app/s/2026-12-12/ai-1"
+    },
+    "replies": {
+      "facts": [
+        "Anthropic moved its automated AI R&D risk rating from “low” to “uncertain” and delayed its next model's pretraining to January.",
+        "DatologyAI raised $100 million at a $1 billion valuation to clean AI training data, up from under $200 million before.",
+        "PhonePe reported a first-ever profit of ₹201.2 crore in H1 FY27, versus a ₹1,249.7 crore loss a year earlier.",
+        "PhonePe is buying Flipkart Finance for ₹56.7 crore. The unit holds an NBFC licence and a loan book of about ₹500 crore.",
+        "Razorpay's headcount fell 11% to 2,832, while its international payments team grew 11%.",
+        "Mela Ventures' first close of ₹440 crore is about 1.4 times its entire first fund of ₹320 crore.",
+        "Broadcom jumped 8.7% to $350.80 on Friday and lifted the Nasdaq 1.09%, while the Dow slipped 0.31%.",
+        "Crude oil fell about 6% on Friday to roughly $77 a barrel, one of the steepest one-day drops this year."
+      ],
+      "searches": [
+        "Anthropic risk",
+        "PhonePe IPO",
+        "Sensex Nifty",
+        "Broadcom stock"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-12T01:47:00.000Z",
+  "leaders": {
+    "id": "principles-2026-12-07",
+    "category": "principles",
+    "title": "Why rushing your comeback makes the wilderness last three times longer",
+    "post": "After a public failure, don't write the essay.\n\nA former Gawker editor who lived through the Hulk Hogan trial told Ryan Holiday's Daily Stoic that rushing a comeback doubles or triples the wilderness.\n\nHis fix is to live your life first, then change who you are rather than how you are seen. The wound is big, so don't shoot it with a small bow.\n\nAt work, skip the fix-it memo for a week and do the honest postmortem privately.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-12-07\n\n#Leadership #Stoicism #Careers"
+  }
+}
