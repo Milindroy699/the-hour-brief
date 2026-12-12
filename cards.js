@@ -22,23 +22,7 @@
   // Android (app and browser): a plain side-by-side swipe, no stacking. Android's WebView draws the stacked deck's sticky
   // cards with the scroll-driven animation in the wrong order at times, so the card behind showed through the current
   // one (overlapping text, customer screenshots 2026-11-30), and the swipe stuttered. The plain deck is native scroll-snap.
-  // Vertical cards (owner, 2026-12-12): swipe up for the next card instead of sideways. A trial on the owner's phone
-  // first: ?cardsv=1 turns it on for this phone, ?cardsv=0 back off. Vertical is always the plain deck (no stacking).
-  var VERT = (function () {
-    try { var m = /[?&]cardsv=(0|1)/.exec(location.search); if (m) localStorage.setItem('hb-cards-v', m[1]); return localStorage.getItem('hb-cards-v') === '1'; } catch (e) { return false; }
-  })();
-  var plainDeck = VERT || reduceMotion || /Android/i.test(navigator.userAgent || '');
-  // The track's scroll position and page size along the swipe direction.
-  function tPos() { return VERT ? track.scrollTop : track.scrollLeft; }
-  function tSet(v) { if (VERT) track.scrollTop = v; else track.scrollLeft = v; }
-  // Vertical is one continuous feed (owner, 2026-12-12: paging fought the card's own text scroll): cards are as tall as
-  // their content, no snapping, and the current card is the one crossing a line a third of the way down the screen.
-  function vIdx() {
-    var line = track.scrollTop + track.clientHeight / 3, base = cards[0].el.offsetTop, i = 0;
-    for (var k = 0; k < cards.length; k++) { if (cards[k].el.offsetTop - base <= line) i = k; else break; }
-    return i;
-  }
-  function tSize() { return (VERT ? track.clientHeight : track.clientWidth) || 1; }
+  var plainDeck = reduceMotion || /Android/i.test(navigator.userAgent || '');
   var canInert = 'inert' in HTMLElement.prototype;
 
   var deck = null, track = null, ui = {}, cards = [], idx = 0, shown = false;
@@ -526,7 +510,7 @@
     var HCx = window.HBChrome;
     if (HCx && HCx.homeMode && HCx.homeMode()) document.documentElement.classList.add('hb-cardsonly');   // full screen, no List pill or pager (app.css)
     if (deck) return;
-    deck = mk('section', 'hb-deck' + (VERT ? ' dk-plain dk-vert' : plainDeck ? ' dk-plain' : sda ? ' dk-sda' : ''));
+    deck = mk('section', 'hb-deck' + (plainDeck ? ' dk-plain' : sda ? ' dk-sda' : ''));
     deck.hidden = true;
     deck.setAttribute('role', 'region');
     deck.setAttribute('aria-roledescription', 'carousel');
@@ -618,7 +602,7 @@
       idxAtTouch = null;
       setTimeout(function () { if (started !== null && idx !== started) onSwiped(); }, 500);
     }, { passive: true });
-    if (!VERT) watchSideSwipes();
+    watchSideSwipes();
     deck.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     document.addEventListener('hb:prefs', function () { if (shown) refresh(); });
@@ -703,7 +687,7 @@
     var c = cards[idx];
     if (!shown || swipeHintEl || hasSwiped || !c || c.kind !== 'story' || swipeHintSeen()) return;
     try { localStorage.setItem(SWIPE_HINT_KEY, '1'); } catch (e) { /* shown once is enough either way */ }
-    showSwipeHint(VERT ? 'Swipe up to continue' : 'Swipe to continue', 4000);
+    showSwipeHint('Swipe to continue', 4000);
   }
   function showSwipeHint(text, ms) {
     dismissSwipeHint();
@@ -722,8 +706,8 @@
     if (e.key === 'Escape') { e.preventDefault(); if (fabOpen) setFab(false); else close(); return; }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var k = e.key, i = null;
-    if (k === 'ArrowRight' || (VERT && k === 'ArrowDown')) i = idx + 1;
-    else if (k === 'ArrowLeft' || (VERT && k === 'ArrowUp')) i = idx - 1;
+    if (k === 'ArrowRight') i = idx + 1;
+    else if (k === 'ArrowLeft') i = idx - 1;
     else if (k === 'Home') i = 0;
     else if (k === 'End') i = cards.length - 1;
     else return;
@@ -735,7 +719,7 @@
   function onResize() {
     if (!shown || !track) return;
     if (window.requestAnimationFrame) requestAnimationFrame(function () {
-      if (shown && tSize() !== deckW) { deckW = tSize(); tSet(cardLeft(idx)); }
+      if (shown && track.clientWidth !== deckW) { deckW = track.clientWidth; track.scrollLeft = cardLeft(idx); }
       if (shown) { fadeAll(); positionFab(); stack(); }
     });
   }
@@ -793,12 +777,11 @@
     ui.prev.disabled = idx <= 0;
     ui.next.disabled = idx >= cards.length - 1;
     cards.forEach(function (x, i) {
-      if (VERT) { /* every card in the feed is on screen and usable */ }
-      else if (canInert) x.el.inert = i !== idx;
+      if (canInert) x.el.inert = i !== idx;
       else x.el.setAttribute('aria-hidden', String(i !== idx));
       // The cards waiting behind the current one are held on screen (sticky); only the next two are ever seen, so the
       // rest aren't drawn at all. Card idx+3 is still off-screen when this flips mid-swipe, so it never shows.
-      x.el.classList.toggle('dk-far', !VERT && i > idx + 2);
+      x.el.classList.toggle('dk-far', i > idx + 2);
     });
     syncFab();
     maybeShowSwipeHint();
@@ -830,7 +813,7 @@
   // tilt: a frame of lag in those is invisible, unlike the sideways shift the old version had to keep up with.
   function stack() {
     if (!track || !cards.length || plainDeck || sda) return;
-    var w = tSize(), pos = tPos() / w;
+    var w = track.clientWidth || 1, pos = track.scrollLeft / w;
     var lo = Math.max(0, Math.floor(pos) - 1), hi = Math.min(cards.length - 1, Math.ceil(pos) + 3), now = [];
     for (var i = lo; i <= hi; i++) {
       var c = cards[i], face = c.face || (c.face = c.el.querySelector('.dk-face'));
@@ -866,7 +849,7 @@
     scrollRaf = requestAnimationFrame(function () {
       scrollRaf = 0;
       stack();
-      var w = tSize(), i = VERT ? vIdx() : Math.round(tPos() / w);
+      var w = track.clientWidth || 1, i = Math.round(track.scrollLeft / w);
       i = Math.max(0, Math.min(cards.length - 1, i));
       // While a move we started is still animating, the scroll position is between the old card and the new one: keep the
       // target as the current card (otherwise the header and markers flicker back to the old card for the first half).
@@ -880,23 +863,21 @@
   // Where a card sits in the track (measured, because cards are a fraction of a pixel wider than the screen on some phones).
   // Layout offsets, not getBoundingClientRect: the stacked-deck transforms (stack()) move cards visually, and a measured
   // rect would include that shift and land the track between cards.
-  function cardLeft(i) { return VERT ? cards[i].el.offsetTop - cards[0].el.offsetTop : cards[i].el.offsetLeft - cards[0].el.offsetLeft; }
+  function cardLeft(i) { return cards[i].el.offsetLeft - cards[0].el.offsetLeft; }
   function isDown() { return !!downAt && Date.now() - downAt < 10000; }
   // Chrome on Android sometimes ends a scroll on a snapping track a little past a card, or short of it, and leaves it
   // there. Once scrolling has stopped, sit the track exactly on a card (never while a finger is on it or still moving).
   function align() {
-    if (VERT) return;                                                          // a free-scrolling feed: nothing to sit on
     if (!shown || !track || !cards.length || isDown() || Date.now() - lastScrollAt < 120) return;
     if (goal !== null && Date.now() - goalAt < goalMs) return;                  // a move we started is still expected to be running
-    var w = tSize(), i = Math.max(0, Math.min(cards.length - 1, Math.round(tPos() / w)));
+    var w = track.clientWidth || 1, i = Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / w)));
     var want = cardLeft(i);
-    if (Math.abs(tPos() - want) > 2) tSet(want);
+    if (Math.abs(track.scrollLeft - want) > 2) track.scrollLeft = want;
   }
   function alignTo(i) {
-    if (VERT) return;
     if (!shown || isDown() || Date.now() - lastScrollAt < 150 || Date.now() - lastTouch < 300) return;
     var want = cardLeft(i);
-    if (Math.abs(tPos() - want) > 2) tSet(want);
+    if (Math.abs(track.scrollLeft - want) > 2) track.scrollLeft = want;
   }
 
   // Move to a card (smooth or instant), then make sure it arrived exactly.
@@ -910,8 +891,8 @@
     if (!track || !cards.length) return;
     i = Math.max(0, Math.min(cards.length - 1, i));
     var from = idx, animate = smooth && !reduceMotion && Math.abs(i - from) <= 2;   // a long jump (Home, End, a list item) is instant
-    deckW = tSize();
-    track.scrollTo({ left: VERT ? 0 : cardLeft(i), top: VERT ? cardLeft(i) : 0, behavior: animate ? 'smooth' : 'auto' });
+    deckW = track.clientWidth;
+    track.scrollTo({ left: cardLeft(i), top: 0, behavior: animate ? 'smooth' : 'auto' });
     idx = i;
     paint();
     if (!animate && window.requestAnimationFrame) requestAnimationFrame(stack);   // an instant jump fires no scroll frames
@@ -1138,7 +1119,7 @@
     if (i < 0 && now.live) i = unitIndex(now.cur);
     if (i < 0 && readingId) i = indexOfStory(readingId);
     if (i < 0) i = 0;
-    deckW = tSize();
+    deckW = track.clientWidth;
     goTo(i, false);
     fadeAll();
     lastTouch = 0;
@@ -1194,7 +1175,7 @@
       var hold = cards[idx] && cards[idx].el.querySelector('.dk-hold');
       if (!hold) return;
       if (withPill) {
-        showSwipeHint(VERT ? 'Swipe up for the next card' : 'Swipe to flip through the cards', 4200);
+        showSwipeHint('Swipe to flip through the cards', 4200);
       }
       if (plainDeck) { peek(); return; }
       hold.classList.remove('dk-nudge');
