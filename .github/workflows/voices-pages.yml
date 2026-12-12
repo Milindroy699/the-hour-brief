@@ -1,0 +1,31 @@
+name: Voices pages
+
+# Rebuilds the search pages for Voices (voices/<id>.html, voices/index.html) whenever leaders-data.json changes, and commits
+# them: Vercel only serves files that exist in git. tools/seo/voices.mjs explains why these pages exist (2026-12-12).
+on:
+  push:
+    branches: [main]
+    paths: ['leaders-data.json', 'tools/seo/voices.mjs', 'tools/seo/learn.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/seo/voices.mjs
+      - name: Commit
+        run: |
+          git add -A voices
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git config user.name "hourbrief-bot"
+          git config user.email "hourbrief-bot@users.noreply.github.com"
+          git commit -m "Voices pages: rebuilt from leaders-data.json"
+          git pull --rebase origin main && git push origin HEAD:main

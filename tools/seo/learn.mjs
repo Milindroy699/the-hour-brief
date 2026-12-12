@@ -95,7 +95,7 @@ const CTAS = {
   pro: ['Build product sense, ten minutes at a time', 'The Hour Brief: the news that mattered with the “so what” spelled out, plus the best long-form thinking from top voices, every morning by 7 AM. Read it or listen on the way to work.'],
   investor: ['Know why the market moved, before your coffee', 'The Hour Brief: what moved Sensex and Nifty and why, plus the AI and business stories behind it, in plain words every morning by 7 AM. Not advice, just clarity.'],
 };
-function cta(audience) {
+export function cta(audience) {
   const c = CTAS[audience] || ['Get smarter in ten minutes a day', 'The Hour Brief: the AI, business and Indian market news that actually mattered, every morning by 7 AM. Read it, listen to it, then take the 5-question quiz.'];
   return `<section class="ln-cta"><b>${esc(c[0])}</b><p>${esc(c[1])}</p>
 <div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="${APP.ios}" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="${APP.android}" target="_blank" rel="noopener">Android app</a></div></section>`;
@@ -156,7 +156,7 @@ const TRACK = String.raw`/* Learn analytics (api/track.js learn:<date>): a view 
   });
 })();`;
 
-function shell({ title, description, url, ld, type, main }) {
+export function shell({ title, description, url, ld, type, main }) {
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>

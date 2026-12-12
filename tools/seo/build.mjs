@@ -121,9 +121,9 @@ export function editionHead(ed, { times = {} } = {}) {
   const url = `${CANON}/archive/${ed.date}.html`;
   const lead = ed.lanes[0].stories[0].headline;
   const when = shortDate(ed.date);
-  const title = `${clip(lead, 72)} · ${SITE.name}, ${when}`;
+  const title = `${clip(lead, 58)} | ${when} | ${SITE.name}`;   // ~80 chars max: the headline leads, date for 'news <date>' searches
   const summary = `${ed.number ? `Edition ${ed.number}, ` : ''}${when}. ` + ed.lanes.map((l) => `${l.label}: ${l.stories[0].headline}.`).join(' ');
-  const description = clip(summary, 200);                                    // what a results page shows; the JSON-LD keeps more
+  const description = clip(summary, 158);                                    // what a results page shows; the JSON-LD keeps more
   const params = { type: 'edition', n: String(ed.number || ''), d: ed.date };
   for (const l of ed.lanes) params[l.id] = clip(l.takeaway || l.headline, 140);
   const image = `${CANON}/api/og?${new URLSearchParams(params)}`;
@@ -200,7 +200,7 @@ export function stampHead(html, lines) {
 export const noindex = (html) => /<meta name="robots"/.test(html) ? html : html.replace(/<head>\s*\n?/, (m) => `${m}<meta name="robots" content="noindex, nofollow">\n`);
 
 // ---- site files ----
-export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '' } = {}) {
+export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '', voices = [] } = {}) {
   const twoDays = now.getTime() - 2 * 864e5;
   const newest = editions.length ? published(editions[editions.length - 1].date, times) : now.toISOString();
   const url = (loc, lastmod, extra = '') => `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
@@ -218,6 +218,9 @@ export function sitemap(editions, { times = {}, now = new Date(), learn = [], to
   // Learn: the daily search articles (tools/seo/learn.mjs writes learn/index.json)
   if (learn.length) rows.push(url(`${CANON}/learn/`, learn[0].updated || learn[0].date));
   for (const a of learn) rows.push(url(`${CANON}/learn/${a.slug}.html`, a.updated || a.date));
+  // Voices pages (tools/seo/voices.mjs writes voices/index.json)
+  if (voices.length) rows.push(url(`${CANON}/voices/`, voices[0].date));
+  for (const v of voices) rows.push(url(`${CANON}/voices/${v.id}.html`, v.date));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- rewritten on every deploy by tools/seo/build.mjs (the copy in git is only a starting point) -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
@@ -380,6 +383,8 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   }
   let learn = [];
   try { learn = JSON.parse(read('learn/index.json') || '[]'); } catch (e) { log(`seo: learn/index.json unreadable: ${e.message}`); }
+  let voices = [];
+  try { voices = JSON.parse(read('voices/index.json') || '[]'); } catch (e) { log(`seo: voices/index.json unreadable: ${e.message}`); }
   // topic pages + the weekly current-affairs page (tools/seo/topics.mjs); only pages with a file in git are written
   const topicRows = []; let week = '';
   try {
@@ -399,11 +404,11 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       week = days[0];
     }
   } catch (e) { log(`seo: topic pages not written: ${e.message}`); }
-  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week }));
+  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices }));
   write('robots.txt', robots());
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
   try { write('widget.json', JSON.stringify(widgetFeed(read('index.html')))); } catch (e) { log(`seo: widget.json not written: ${e.message}`); }
-  write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : ''));
+  write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
   return { done, skipped, editions: editions.length };
 }
@@ -416,8 +421,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (i > 0) {
       root = path.resolve(process.argv[i + 1]);
       fs.mkdirSync(path.join(root, 'archive'), { recursive: true });
-      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true }); fs.mkdirSync(path.join(root, 'tools/seo'), { recursive: true });
-      for (const f of ['tools/seo/topics.json', 'index.html', 'feed.xml', 'editions.json', 'learn/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
+      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'voices'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true }); fs.mkdirSync(path.join(root, 'tools/seo'), { recursive: true });
+      for (const f of ['tools/seo/topics.json', 'index.html', 'feed.xml', 'editions.json', 'learn/index.json', 'voices/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
       for (const f of fs.readdirSync(path.join(repo, 'archive'))) fs.copyFileSync(path.join(repo, 'archive', f), path.join(root, 'archive', f));
     } else if (!process.env.VERCEL) {
       console.error('Refusing to edit the repository in place: pass --out DIR (on Vercel, VERCEL=1 edits the deploy copy).');

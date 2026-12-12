@@ -7,7 +7,7 @@ name: IndexNow
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'archive/**', 'learn/**', 'today/**', 'topics/**']
+    paths: ['index.html', 'archive/**', 'learn/**', 'today/**', 'topics/**', 'voices/**']
   workflow_dispatch:
 
 jobs:
@@ -23,9 +23,9 @@ jobs:
       - name: Submit
         run: |
           BASE=https://www.thehourbrief.com
-          URLS="$BASE/ $BASE/learn/ $BASE/today/sensex-nifty-today.html $BASE/today/ai-news-today.html $BASE/today/business-news-india-today.html $BASE/today/news-today-india.html $BASE/today/current-affairs-this-week.html $BASE/topics/"
+          URLS="$BASE/ $BASE/learn/ $BASE/voices/ $BASE/today/sensex-nifty-today.html $BASE/today/ai-news-today.html $BASE/today/business-news-india-today.html $BASE/today/news-today-india.html $BASE/today/current-affairs-this-week.html $BASE/topics/"
           for t in $(node -e "for (const t of require('./tools/seo/topics.json')) console.log(t.slug)"); do URLS="$URLS $BASE/topics/$t.html"; done
-          for f in $(git diff --name-only HEAD~1 HEAD -- archive learn | grep -E '\.html$'); do URLS="$URLS $BASE/$f"; done
+          for f in $(git diff --name-only HEAD~1 HEAD -- archive learn voices | grep -E '\.html$'); do URLS="$URLS $BASE/$f"; done
           LIST=$(printf '%s\n' $URLS | sort -u | sed 's/.*/"&"/' | paste -sd, -)
           BODY="{\"host\":\"www.thehourbrief.com\",\"key\":\"24fafff619291280cbefeb48d84486fe\",\"keyLocation\":\"$BASE/24fafff619291280cbefeb48d84486fe.txt\",\"urlList\":[$LIST]}"
           echo "$BODY"
