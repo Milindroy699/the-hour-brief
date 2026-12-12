@@ -760,6 +760,10 @@ html.hb-deck-open #mob-progress, html.hb-deck-open #mob-top { display: none; }
 .dk-take .takeaway-label { margin-right: 6px; }
 .dk-src { margin: 14px 0 0; font-size: 0.9rem; }
 .dk-src a { color: var(--ink-soft); }
+.dk-appcta { display: block; margin: 16px 0 4px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #2a1f78, #14122b); color: #fff; text-decoration: none; }
+.dk-appcta b { display: block; font-size: 0.95rem; }
+.dk-appcta b::after { content: ' →'; }
+.dk-appcta span { display: block; margin-top: 3px; font-size: 0.82rem; color: #dcd2ff; line-height: 1.4; }
 .dk-startbar { justify-content: center; }
 .dk-hint { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto; margin: 0; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--hb-lav); color: var(--hb-primary-2); font-family: var(--hb-label); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dk-hint:active { transform: scale(0.97); }

@@ -415,9 +415,20 @@
       row.appendChild(a);
       b.scroll.appendChild(row);
     }
+    // Phone website readers (5x the app's daily use, 2026-12-12): after the 2nd story and every 3rd one after it, one line
+    // into the app. Counted by /app (src=story-card). Not in the app, not on desktop.
+    storyN++;
+    var G = window.HBGrowth;
+    if (G && !G.native && /iPhone|iPad|iPod|Android/.test(navigator.userAgent || '') && storyN % 3 === 2) {
+      var cta = mk('a', 'dk-appcta');
+      cta.href = G.appLink('story-card');
+      cta.innerHTML = '<b>Continue in the app</b><span>The brief at 7 AM, Listen with the screen off, and your quiz streak. Free.</span>';
+      b.scroll.appendChild(cta);
+    }
     b.face.appendChild(actionButtons(c, it));
     return b.card;
   }
+  var storyN = 0;
 
   // The closing card: always the last one in the deck now (see collect()), so it is where the Listen and quiz tiles
   // live, not up on the cover — the cover is just "before the news" now, this is the "now that you've read it" card.
@@ -757,6 +768,7 @@
 
   function render() {
     cards = collect();
+    storyN = 0;
     track.textContent = '';
     cards.forEach(function (c, i) {
       c.el = c.kind === 'week' ? buildWeek(c) : c.kind === 'cover' ? buildCover(c) : c.kind === 'intro' ? buildIntro(c) : c.kind === 'story' ? buildStory(c) : c.kind === 'more' ? buildMore(c) : buildEnd(c);
