@@ -1300,6 +1300,19 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
 .hm-lead .hm-card-b { margin-top: -34px; position: relative; }
 .hm-story { width: 250px; }
 .hm-story .hm-art { height: 118px; }
+/* The lighter Home (trial, ?home2=1; owner, 2026-12-12: "vertical scroll instead of horizontal"): every row stacks top to
+   bottom. Today's mix as full-width cards; Top stories as a compact list (small picture left, headline right). */
+.hm-lite .hm-rail { flex-direction: column; overflow: visible; scroll-snap-type: none; padding: 2px 16px 8px; gap: 12px; }
+.hm-lite .hm-rail > * { width: 100% !important; max-width: none; }
+.hm-lite .hm-mix .hm-card { min-height: 0; }
+.hm-lite .hm-mix .hm-weekcard { min-height: 220px; }
+.hm-lite .hm-mix .hm-lead .hm-art { height: 200px; }
+.hm-lite .hm-story { flex-direction: row; align-items: stretch; min-height: 96px; }
+.hm-lite .hm-story .hm-art { width: 104px; height: auto; min-height: 96px; flex: none; -webkit-mask-image: none; mask-image: none; }
+.hm-lite .hm-story .hm-card-b { margin-top: 0; padding: 12px 14px; gap: 6px; }
+.hm-lite .hm-story .hm-card-t { font-size: 0.98rem; -webkit-line-clamp: 3; }
+.hm-lite .hm-story .hm-art-credit { display: none; }
+.hm-lite .hm-vcard { min-height: 0; }
 .hm-card-b { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
 .hm-card-t { font-family: var(--hb-serif); font-size: 1.22rem; font-weight: 600; line-height: 1.25; color: inherit;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

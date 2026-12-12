@@ -633,6 +633,7 @@
     var hour = new Date().getHours(), info = q(), L = lanes(), all = [];
     L.forEach(function (l) { all = all.concat(storiesOf(l)); });
     scroller.textContent = '';
+    el.classList.toggle('hm-lite', LITE);           // the lighter Home: rows stack vertically (app.css .hm-lite)
     var deco = mk('div', 'hm-deco');
     deco.appendChild(mk('span', 'hm-shoot'));
     for (var k = 1; k <= 6; k++) deco.appendChild(mk('span', 'hm-star hm-star-' + k));   // Midnight: stars that twinkle one by one
