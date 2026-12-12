@@ -856,6 +856,7 @@ html.hb-deck-open #mob-progress, html.hb-deck-open #mob-top { display: none; }
 /* Vertical cards (cards.js VERT, trial): one card per screen, swipe up for the next. */
 .dk-vert .dk-track { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-x: auto; overscroll-behavior-y: contain; padding-top: 0 !important; }
 .dk-vert .dk-card { flex: 0 0 100%; margin-left: 0; width: 100%; }
+.dk-vert .dk-scroll { overscroll-behavior-y: auto; }   /* at the end of a long card, the next swipe up moves to the next card */
 .dk-vert .dk-hold { flex: 1 1 auto; padding-top: 6px; }
 .dk-vert .dk-snap { width: 100%; scroll-snap-align: start; }
 .dk-vert .dk-track.dk-peek .dk-hold, .dk-vert .dk-hold.dk-nudge { animation: none; }
