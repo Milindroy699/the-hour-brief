@@ -1,5 +1,5 @@
 // Builds the daily channel post (Telegram + WhatsApp) from the latest published edition.
-const { CANON, esc, loadEdition, editionInfo } = require('./_edition');
+const { CANON, SITE_URL, esc, loadEdition, editionInfo } = require('./_edition');
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -35,7 +35,7 @@ async function buildDigest() {
   // the newest Learn article (owner 2026-11-30: one Learn link a day sends real readers, and real readers help it rank)
   let learn = null;
   try { const r = await fetch(`${CANON}/learn/index.json`); if (r.ok) { const a = await r.json(); learn = Array.isArray(a) && a[0] && a[0].slug ? a[0] : null; } } catch (e) { /* no Learn line */ }
-  const learnUrl = (src) => learn ? `${CANON}/learn/${learn.slug}.html?utm_source=${src}&utm_medium=channel` : '';
+  const learnUrl = (src) => learn ? `${SITE_URL}/learn/${learn.slug}.html?utm_source=${src}&utm_medium=channel` : '';
   const quizLine = n ? `Today’s ${n}-question quiz — about a minute` : '';
 
   const telegram = [

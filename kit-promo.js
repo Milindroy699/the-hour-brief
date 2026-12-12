@@ -58,7 +58,7 @@
     'bright, airy and optimistic, high-key light, crisp detail',
   ];
   var CAMERAS = ['slow push-in toward the person', 'gentle handheld follow at shoulder height', 'slow orbit around the person', 'static close-up, then a slow pull-back', 'low angle slowly rising to eye level'];
-  var SITE = 'https://the-hour-brief.vercel.app';
+  var SITE = 'https://www.thehourbrief.com';
   var APP = SITE + '/app?src=promo-video';
 
   function dayIndex(date) { return Math.floor(Date.parse(date + 'T00:00:00Z') / 864e5); }

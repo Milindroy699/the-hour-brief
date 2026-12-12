@@ -13,7 +13,7 @@
     root.innerHTML = HTML;
 
   'use strict';
-  var SITE = 'https://the-hour-brief.vercel.app';
+  var SITE = 'https://www.thehourbrief.com';
   var APP = SITE + '/app?src=substack', WA = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L', TG = 'https://t.me/thehourbrief';
   var SPOTIFY = 'https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr', APPLE = 'https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304';
   var LANE = { ai: 'AI & Tech', biz: 'Product & Business', mkt: 'Stock Market' };
@@ -37,7 +37,7 @@
       '<ul><li><a href="' + APP + '">Get the free app</a> (iPhone and Android): the brief at 8 am, read aloud, with the daily quiz and leagues</li>' +
       '<li>Listen on <a href="' + SPOTIFY + '">Spotify</a> or <a href="' + APPLE + '">Apple Podcasts</a></li>' +
       '<li>Follow on <a href="' + WA + '">WhatsApp</a> or <a href="' + TG + '">Telegram</a></li>' +
-      '<li>Read today’s edition at <a href="' + SITE + '/?src=substack">the-hour-brief.vercel.app</a></li></ul>';
+      '<li>Read today’s edition at <a href="' + SITE + '/?src=substack">thehourbrief.com</a></li></ul>';
   }
 
   // ---- copy as formatted text (Substack keeps headings, links and lists), with a plain-text fallback ----
@@ -78,7 +78,7 @@
       words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (g.measureText(t).width > W - 220 && line) { lines.push(line); line = w; } else line = t; });
       if (line) lines.push(line);
       lines.slice(0, 5).forEach(function (l, i) { g.fillText(l, 110, 470 + i * size * 1.18); });
-      g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = '500 30px system-ui'; g.fillText('the-hour-brief.vercel.app', 110, H - 110);
+      g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = '500 30px system-ui'; g.fillText('thehourbrief.com', 110, H - 110);
       c.toBlob(function (b) { var a = el('a'); a.href = URL.createObjectURL(b); a.download = file + '.png'; document.body.appendChild(a); a.click(); a.remove(); flash(btn, 'Downloaded ✓'); }, 'image/png');
     });
   }

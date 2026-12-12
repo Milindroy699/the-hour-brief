@@ -216,14 +216,14 @@ Here you get the brief every morning. The app adds:
 🔔 A morning reminder, so the brief is waiting when you wake up
 
 Free on iPhone and Android, no sign-up 👇
-https://the-hour-brief.vercel.app/app?src=telegram-pinned</pre>
+https://www.thehourbrief.com/app?src=telegram-pinned</pre>
       <h3 class="rbh">X profile (pin to profile)</h3>
       <pre class="pin">I built The Hour Brief: every morning, the AI, business and Indian stock market news that matters, in a 7-minute read or a 6-minute listen, plus a 1-minute quiz.
 
 Free on the web, iPhone and Android:
-https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
+https://www.thehourbrief.com/app?src=x-pinned</pre>
       <ul>
-        <li>X profile Website field: <code>https://the-hour-brief.vercel.app/?src=x</code> · Instagram bio link: <code>https://the-hour-brief.vercel.app/app?src=instagram</code></li>
+        <li>X profile Website field: <code>https://www.thehourbrief.com/?src=x</code> · Instagram bio link: <code>https://www.thehourbrief.com/app?src=instagram</code></li>
         <li>WhatsApp channels can’t pin posts: the daily WhatsApp status already carries the channel and app links.</li>
       </ul>
     </section>
@@ -370,19 +370,21 @@ https://the-hour-brief.vercel.app/app?src=x-pinned</pre>
       }
     });
     var V = sum(visits), N = sum(function (d) { var s = 0; for (var f in d.tally) if (f[0] === 'n') s += d.tally[f]; return s; });
+    var NEWD = sum(function (d) { return d.tally['h|new'] || 0; });   // visits on www.thehourbrief.com (counted from 2026-12-12)
     var T = sum(taps), I = sum(inst), Ii = sum(function (d) { return d.installs.ios; }), Ia = sum(function (d) { return d.installs.android; });
     var last = D[D.length - 1];
     main.textContent = '';
     main.appendChild(h('div', { class: 'tiles' }, [
       tile('Website visitors', fmt(V), 'browser-days, ' + D.length + ' days'),
       tile('New visitors', N ? fmt(N) : '–', N ? pct(N, V) + ' of visitors' : 'from 21 Nov'),
+      tile('On thehourbrief.com', fmt(NEWD), pct(NEWD, V) + ' of visitors, from 12 Dec'),
       tile('“Get the app” taps', fmt(T), pct(T, V) + ' of visitors'),
       tile('App installs', fmt(I), 'iPhone ' + fmt(Ii) + ' · Android ' + fmt(Ia)),
       tile('Installs per tap', T ? pct(I, T) : '–', 'all installs ÷ store taps'),
       tile('App users today', fmt(last.active), 'opened the app on ' + short(last.date)),
     ]));
     main.appendChild(h('div', { class: 'grid2' }, [
-      card('Website visitors per day', null, bars(D, visits, 'Website visitors per day', function (d) { return 'iPhone ' + d.web.ios + ', Android ' + d.web.android + ', desktop ' + d.web.desktop; })),
+      card('Website visitors per day', null, bars(D, visits, 'Website visitors per day', function (d) { return 'iPhone ' + d.web.ios + ', Android ' + d.web.android + ', desktop ' + d.web.desktop + (d.tally['h|new'] ? ', on thehourbrief.com ' + d.tally['h|new'] : ''); })),
       card('App installs per day', null, bars(D, inst, 'App installs per day', function (d) { return 'iPhone ' + d.installs.ios + ', Android ' + d.installs.android; })),
     ]));
     var srcRows = Object.keys(src).map(function (k) { var s = src[k]; return [k, s.v, s.n, s.c, pct(s.c, s.v)]; })

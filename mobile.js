@@ -1230,7 +1230,7 @@
       if (localStorage.getItem('hb-web-day') === day) return;
       localStorage.setItem('hb-web-day', day);
     } catch (e) { return; }
-    track('web_open_' + (mobileOS() || 'desktop'), { new: GROWTH_SRC.isNew ? 1 : 0 });
+    track('web_open_' + (mobileOS() || 'desktop'), { new: GROWTH_SRC.isNew ? 1 : 0, host: /thehourbrief\.com$/.test(location.hostname) ? 'new' : 'old' });   // which address (2026-12-12: www.thehourbrief.com)
   }
   function maybeSuggestInstall() {
     if (EMBED) return;                                // Voices inside the app's own page: never 'Get the app'

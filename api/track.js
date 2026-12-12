@@ -513,7 +513,7 @@ module.exports = async (req, res) => {
     const g = `g:${today}`;
     let field = null, field2 = null;
     const web = /^web_open_(ios|android|desktop)$/.exec(event), link = /^app_link_(ios|android|desktop)$/.exec(event);
-    if (web) { field = `v|${web[1]}|${src}`; if (body.new === 1 || body.new === '1') field2 = `n|${web[1]}|${src}`; }
+    if (web) { field = `v|${web[1]}|${src}`; if (body.new === 1 || body.new === '1') field2 = `n|${web[1]}|${src}`; if (body.host === 'new' || body.host === 'old') jobs.push(kv(['HINCRBY', g, `h|${body.host}`, '1'])); }
     else if (link) field = `c|${link[1]}|${src}|${place}`;
     else if (event === 'podcast_out') field = `p|${place}|${src}`;
     else if (event === 'channel_out') field = `j|${place}|${src}`;

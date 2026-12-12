@@ -26,5 +26,5 @@ const fresh = [...n].filter(([, c]) => c >= 4).sort((a, b) => b[1] - a[1]).slice
 console.log(fresh.length ? `new topics: ${fresh.map((t) => t.name).join(', ')}` : 'no new topics');
 if (fresh.length && !process.argv.includes('--dry')) {
   fs.writeFileSync(path.join(root, 'tools/seo/topics.json'), JSON.stringify([...topics, ...fresh], null, 2) + '\n');
-  for (const t of fresh) fs.writeFileSync(path.join(root, `topics/${t.slug}.html`), `<!DOCTYPE html><html lang="en-IN"><head><meta charset="UTF-8"><title>${t.name} news | The Hour Brief</title><link rel="canonical" href="https://the-hour-brief.vercel.app/topics/${t.slug}.html"></head><body><p>${t.name} news: rebuilt on every deploy.</p></body></html>\n`);
+  for (const t of fresh) fs.writeFileSync(path.join(root, `topics/${t.slug}.html`), `<!DOCTYPE html><html lang="en-IN"><head><meta charset="UTF-8"><title>${t.name} news | The Hour Brief</title><link rel="canonical" href="https://www.thehourbrief.com/topics/${t.slug}.html"></head><body><p>${t.name} news: rebuilt on every deploy.</p></body></html>\n`);
 }
