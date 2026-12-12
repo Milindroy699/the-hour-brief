@@ -20,4 +20,4 @@ Disallow: /s/
 Disallow: /q/
 Disallow: /l/
 
-Sitemap: https://the-hour-brief.vercel.app/sitemap.xml
+Sitemap: https://www.thehourbrief.com/sitemap.xml

@@ -15,7 +15,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const SRC = path.join(ROOT, 'learn/src'), OUT = path.join(ROOT, 'learn');
-const CANON = 'https://the-hour-brief.vercel.app';
+const CANON = 'https://www.thehourbrief.com';   // search-facing address (api/_edition.js SITE_URL)
 const APP = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
 export const TOPICS = {
   explainer: 'News explained', interview: 'Interview & exam prep', markets: 'Markets & money', finance: 'Personal finance', ai: 'AI & technology',

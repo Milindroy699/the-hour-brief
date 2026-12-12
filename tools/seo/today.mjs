@@ -3,7 +3,7 @@
 // is what "sensex today", "share market news today", "AI news today" searchers and AI answer engines want.
 //   today/sensex-nifty-today.html, today/ai-news-today.html, today/business-news-india-today.html, today/news-today-india.html
 // The files also exist in git (a stub until the first deploy writes them): Vercel serves only files it listed before the build.
-const CANON = 'https://the-hour-brief.vercel.app';
+const CANON = 'https://www.thehourbrief.com';   // search-facing address (api/_edition.js SITE_URL)
 const APP = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
 export const TODAY = [
   { slug: 'sensex-nifty-today', lanes: ['mkt'], name: 'Sensex & Nifty today',

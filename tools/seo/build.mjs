@@ -22,7 +22,7 @@ import { TODAY, todayPage, footerLinks, FOOTER_MARK } from './today.mjs';
 import { loadTopics, allStories, mentions, topicPage, topicsHub, weekPage, MIN_INDEX } from './topics.mjs';
 
 const require = createRequire(import.meta.url);
-const { CANON, text, clip, laneSection } = require('../../api/_edition.js');
+const { SITE_URL: CANON, text, clip, laneSection } = require('../../api/_edition.js');   // search-facing address
 
 export const SITE = {
   name: 'The Hour Brief',

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { storyText } from './today.mjs';
 
-const CANON = 'https://the-hour-brief.vercel.app';
+const CANON = 'https://www.thehourbrief.com';   // search-facing address (api/_edition.js SITE_URL)
 const APP = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pretty = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

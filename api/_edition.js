@@ -1,5 +1,8 @@
 // Shared helpers for reading published editions (used by the share landing pages and the daily post).
 const CANON = 'https://the-hour-brief.vercel.app';
+// The public address for search engines (2026-12-12): canonical tags, sitemap, structured data. Links that should open the
+// apps (pushes, widget, share links) stay on CANON: the installed apps only claim the vercel.app address.
+const SITE_URL = 'https://www.thehourbrief.com';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_RE = /^[a-z]{1,8}-\d{1,3}$/;
 const CODE_RE = /^[A-Z0-9]{4,10}$/;
@@ -69,4 +72,4 @@ function storyInfo(html, id) {
   return { headline: text(h3 && h3[1]), takeaway: text(tk && tk[1]) };
 }
 
-module.exports = { CANON, DATE_RE, ID_RE, CODE_RE, LANE_LABEL, text, esc, clip, loadEdition, laneSection, editionInfo, storyInfo };
+module.exports = { CANON, SITE_URL, DATE_RE, ID_RE, CODE_RE, LANE_LABEL, text, esc, clip, loadEdition, laneSection, editionInfo, storyInfo };

@@ -28,7 +28,7 @@ test('reads date, number, the three sections and each story with its source', ()
 test('an edition gets exactly one title, description, canonical and social card, and valid NewsArticle JSON-LD', () => {
   const out = headOf(stampHead(latestHtml, editionHead(readEdition(latestHtml))));
   for (const tag of ['<title>', 'name="description"', 'rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"']) assert.equal(count(out, tag), 1, tag);
-  assert.match(out, new RegExp(`rel="canonical" href="https://the-hour-brief.vercel.app/archive/${latestFile}"`));
+  assert.match(out, new RegExp(`rel="canonical" href="https://www.thehourbrief.com/archive/${latestFile}"`));
   const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(out)[1]);
   const art = ld['@graph'].find((n) => n['@type'] === 'NewsArticle');
   assert.ok(art.headline.length <= 110 && art.datePublished && art.citation.length > 0);
@@ -42,7 +42,7 @@ test('stamping twice gives the same page (an edition copied from a stamped templ
   const home = stampHead(once, homeHead());                     // the routine copies a stamped page and it gets the other role
   assert.equal(count(headOf(home), '<title>'), 1);
   assert.equal(count(headOf(home), 'rel="canonical"'), 1);
-  assert.match(home, /rel="canonical" href="https:\/\/the-hour-brief.vercel.app\/"/);
+  assert.match(home, /rel="canonical" href="https:\/\/www.thehourbrief.com\/"/);
 });
 
 test('publication times come from feed.xml, falling back to 09:00 in India', () => {
@@ -64,7 +64,7 @@ test('the whole site: every edition stamped with a unique title; sitemap, robots
     const titles = new Set(eds.map((f) => /<title>(.*?)<\/title>/.exec(fs.readFileSync(path.join(dir, 'archive', f), 'utf8'))[1]));
     assert.equal(titles.size, eds.length, 'every edition has its own title');
     assert.equal(count(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), '<url>'), eds.length + 2 + 8 + 4 + 1 + count(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), '/topics/') + learnUrls(dir));   // + week page + topic pages   // + the four today pages
-    assert.match(fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/the-hour-brief.vercel.app\/sitemap.xml/);
+    assert.match(fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/www.thehourbrief.com\/sitemap.xml/);
     assert.match(fs.readFileSync(path.join(dir, 'llms.txt'), 'utf8'), /^# The Hour Brief\n/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
