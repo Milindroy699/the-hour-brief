@@ -853,12 +853,14 @@ html.hb-deck-open #mob-progress, html.hb-deck-open #mob-top { display: none; }
 .dk-plain .dk-face { animation: none !important; transform: none !important; opacity: 1 !important; will-change: auto; }
 .dk-plain .dk-card { z-index: auto !important; }
 .dk-plain .dk-track.dk-peek .dk-hold { animation: dk-peek 1.5s cubic-bezier(0.45, 0, 0.25, 1); }
-/* Vertical cards (cards.js VERT, trial): one card per screen, swipe up for the next. */
-.dk-vert .dk-track { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-x: auto; overscroll-behavior-y: contain; padding-top: 0 !important; }
-.dk-vert .dk-card { flex: 0 0 100%; margin-left: 0; width: 100%; }
-.dk-vert .dk-scroll { overscroll-behavior-y: auto; }   /* at the end of a long card, the next swipe up moves to the next card */
-.dk-vert .dk-hold { flex: 1 1 auto; padding-top: 6px; }
-.dk-vert .dk-snap { width: 100%; scroll-snap-align: start; }
+/* Vertical cards (cards.js VERT, trial): one continuous feed. Each card is as tall as its content and nothing scrolls
+   inside a card, so a swipe up only ever moves the feed (owner, 2026-12-12). */
+.dk-vert .dk-track { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; overscroll-behavior-x: auto; overscroll-behavior-y: contain; padding-top: 0 !important; padding-bottom: 24px; }
+.dk-vert .dk-card { flex: 0 0 auto; height: auto; margin-left: 0; width: 100%; }
+.dk-vert .dk-hold { flex: 1 1 auto; height: auto; padding-top: 6px; }
+.dk-vert .dk-face { flex: 1 1 auto; min-height: 0; }
+.dk-vert .dk-scroll { flex: 0 0 auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.dk-vert .dk-snap { display: none; }
 .dk-vert .dk-track.dk-peek .dk-hold, .dk-vert .dk-hold.dk-nudge { animation: none; }
 .dk-vert .dk-nav svg, .dk-vert .dk-swipehint-ic { transform: rotate(90deg); }
 @keyframes dk-peek { 0%, 100% { transform: none; } 35% { transform: translate3d(-20%, 0, 0); } 65% { transform: none; } 80% { transform: translate3d(-6%, 0, 0); } }

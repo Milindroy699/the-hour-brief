@@ -31,6 +31,13 @@
   // The track's scroll position and page size along the swipe direction.
   function tPos() { return VERT ? track.scrollTop : track.scrollLeft; }
   function tSet(v) { if (VERT) track.scrollTop = v; else track.scrollLeft = v; }
+  // Vertical is one continuous feed (owner, 2026-12-12: paging fought the card's own text scroll): cards are as tall as
+  // their content, no snapping, and the current card is the one crossing a line a third of the way down the screen.
+  function vIdx() {
+    var line = track.scrollTop + track.clientHeight / 3, base = cards[0].el.offsetTop, i = 0;
+    for (var k = 0; k < cards.length; k++) { if (cards[k].el.offsetTop - base <= line) i = k; else break; }
+    return i;
+  }
   function tSize() { return (VERT ? track.clientHeight : track.clientWidth) || 1; }
   var canInert = 'inert' in HTMLElement.prototype;
 
@@ -786,11 +793,12 @@
     ui.prev.disabled = idx <= 0;
     ui.next.disabled = idx >= cards.length - 1;
     cards.forEach(function (x, i) {
-      if (canInert) x.el.inert = i !== idx;
+      if (VERT) { /* every card in the feed is on screen and usable */ }
+      else if (canInert) x.el.inert = i !== idx;
       else x.el.setAttribute('aria-hidden', String(i !== idx));
       // The cards waiting behind the current one are held on screen (sticky); only the next two are ever seen, so the
       // rest aren't drawn at all. Card idx+3 is still off-screen when this flips mid-swipe, so it never shows.
-      x.el.classList.toggle('dk-far', i > idx + 2);
+      x.el.classList.toggle('dk-far', !VERT && i > idx + 2);
     });
     syncFab();
     maybeShowSwipeHint();
@@ -858,7 +866,7 @@
     scrollRaf = requestAnimationFrame(function () {
       scrollRaf = 0;
       stack();
-      var w = tSize(), i = Math.round(tPos() / w);
+      var w = tSize(), i = VERT ? vIdx() : Math.round(tPos() / w);
       i = Math.max(0, Math.min(cards.length - 1, i));
       // While a move we started is still animating, the scroll position is between the old card and the new one: keep the
       // target as the current card (otherwise the header and markers flicker back to the old card for the first half).
@@ -877,6 +885,7 @@
   // Chrome on Android sometimes ends a scroll on a snapping track a little past a card, or short of it, and leaves it
   // there. Once scrolling has stopped, sit the track exactly on a card (never while a finger is on it or still moving).
   function align() {
+    if (VERT) return;                                                          // a free-scrolling feed: nothing to sit on
     if (!shown || !track || !cards.length || isDown() || Date.now() - lastScrollAt < 120) return;
     if (goal !== null && Date.now() - goalAt < goalMs) return;                  // a move we started is still expected to be running
     var w = tSize(), i = Math.max(0, Math.min(cards.length - 1, Math.round(tPos() / w)));
@@ -884,6 +893,7 @@
     if (Math.abs(tPos() - want) > 2) tSet(want);
   }
   function alignTo(i) {
+    if (VERT) return;
     if (!shown || isDown() || Date.now() - lastScrollAt < 150 || Date.now() - lastTouch < 300) return;
     var want = cardLeft(i);
     if (Math.abs(tPos() - want) > 2) tSet(want);
