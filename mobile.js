@@ -108,7 +108,7 @@
   function cleanSrc(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40); }
   function refSource(host) {
     host = String(host || '').toLowerCase().replace(/^www\./, '');
-    if (!host || host === location.hostname || /(^|\.)the-hour-brief\.vercel\.app$/.test(host)) return '';
+    if (!host || host === location.hostname.replace(/^www\./, '') || /(^|\.)(the-hour-brief\.vercel\.app|thehourbrief\.com)$/.test(host)) return '';   // our own pages, either address
     for (var i = 0; i < REFS.length; i++) if (REFS[i][0].test(host)) return REFS[i][1];
     return cleanSrc(host.split('.').slice(-2).join('.'));                         // any other site, by its domain
   }

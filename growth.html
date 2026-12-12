@@ -370,6 +370,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       }
     });
     var V = sum(visits), N = sum(function (d) { var s = 0; for (var f in d.tally) if (f[0] === 'n') s += d.tally[f]; return s; });
+    var AIV = 0; D.forEach(function (d) { for (var f in d.tally) { var q = f.split('|'); if (q[0] === 'v' && /^(chatgpt|perplexity|gemini|claude|copilot)$/.test(q[2])) AIV += d.tally[f]; } });   // visits referred by AI assistants
     var NEWD = sum(function (d) { return d.tally['h|new'] || 0; });   // visits on www.thehourbrief.com (counted from 2026-12-12)
     var T = sum(taps), I = sum(inst), Ii = sum(function (d) { return d.installs.ios; }), Ia = sum(function (d) { return d.installs.android; });
     var last = D[D.length - 1];
@@ -377,6 +378,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     main.appendChild(h('div', { class: 'tiles' }, [
       tile('Website visitors', fmt(V), 'browser-days, ' + D.length + ' days'),
       tile('New visitors', N ? fmt(N) : '–', N ? pct(N, V) + ' of visitors' : 'from 21 Nov'),
+      tile('From AI assistants', fmt(AIV), 'ChatGPT, Perplexity, Gemini, Claude, Copilot'),
       tile('On thehourbrief.com', fmt(NEWD), pct(NEWD, V) + ' of visitors, from 12 Dec'),
       tile('“Get the app” taps', fmt(T), pct(T, V) + ' of visitors'),
       tile('App installs', fmt(I), 'iPhone ' + fmt(Ii) + ' · Android ' + fmt(Ia)),

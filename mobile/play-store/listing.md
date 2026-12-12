@@ -49,6 +49,10 @@ Welcome to The Hour Brief for Android.
 
 Internal / closed testing note: `Testing build 1.0.0 — please check that it installs, opens today's edition, links open in your browser, and Share works.`
 
+## Release notes 1.1.9 (vc18, 2026-12-13)
+
+A redesigned home-screen widget: today's lead story with its picture, plus Listen and the daily quiz in one tap. Add it straight from the app. Links now open the right story, the widget picks up the new edition each morning, and there's a new notification icon.
+
 ## Release notes 1.1.8 (vc16, 2026-12-05)
 
 ```
@@ -65,7 +69,7 @@ Internal / closed testing note: `Testing build 1.0.0 — please check that it in
 - **Short description (75/80, 2026-12-05):** Daily news summary: AI, business & stock market headlines in 7 min + a quiz
   _(was: AI, business & stock market news daily. Read or listen in 7 min, then the quiz.)_
 - **Category:** News & Magazines · **Free** · **No ads**
-- **Contact:** milindroy101292@gmail.com · https://the-hour-brief.vercel.app · contact page https://the-hour-brief.vercel.app/contact.html
+- **Contact:** milindroy101292@gmail.com · website https://www.thehourbrief.com (from 2026-12-13) · contact page https://the-hour-brief.vercel.app/contact.html
 - **Privacy policy:** https://the-hour-brief.vercel.app/privacy.html
 
 **Full description**  _(updated 2026-12-05 for search: daily news, news summary, business news, stock market / share market news, AI news, headlines, current affairs; adds the widget, picture notifications, Today tab)_

@@ -73,3 +73,11 @@ Choosing the query (you cannot see search volumes, so use judgement):
 - Every fact comes from a source you list (the editions' own linked sources, Voices sources, or official pages). No invented numbers or quotes. Not investment advice: never tell readers to buy or sell.
 - Write for a smart reader in a hurry, not for a crawler: a real point of view, concrete examples and Indian context (₹, Indian companies) where relevant. No keyword stuffing, no filler intros.
 - Follow the voice rules in `social/README.md`: titles and the first line create intrigue and say why it matters to the reader.
+
+## Written to be quoted by AI assistants (from 2026-12-14; `node tools/seo/learn.mjs --check` enforces the first two)
+ChatGPT, Perplexity, Gemini and Copilot answer questions by lifting a clear sentence and crediting its page. Make that easy:
+- **At least 2 section headings are questions people actually type** ("How is the P/E ratio calculated?"), and the first sentence under each answers it in full on its own.
+- **Date every number**: "As of 12 December 2026, the repo rate is 5.75%", not "currently". The `answer` must contain at least one figure or date.
+- One-sentence definitions for each key term ("A block deal is a single trade of at least ₹10 crore…"), so the sentence still makes sense when quoted alone.
+- Where something is compared (two options, before and after, two companies), a short `list` with the same points for each side.
+- Name the entities in full at first mention (Reserve Bank of India (RBI), Securities and Exchange Board of India (SEBI)).

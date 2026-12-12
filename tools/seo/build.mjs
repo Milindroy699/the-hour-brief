@@ -229,6 +229,28 @@ export function sitemap(editions, { times = {}, now = new Date(), learn = [], to
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- rewritten on every deploy by tools/seo/build.mjs (the copy in git is only a starting point) -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${rows.join('\n')}\n</urlset>\n`;
 }
 
+// llms-full.txt (2026-12-13, AI engine optimisation): the full text of every Learn article and Voices piece in one plain-text
+// file, so AI crawlers and assistants can read and cite them without parsing pages. Newest first, each with its URL.
+export function llmsFull(read) {
+  const out = [`# The Hour Brief: full text of Learn and Voices\n\n> Long-form explainers (Learn) and syntheses of top podcasts and newsletters (Voices) from The Hour Brief, ${CANON}/. Each piece links to its sources on its page. Not investment advice. Daily news editions: ${CANON}/archive/.\n`];
+  let learn = [];
+  try { learn = JSON.parse(read('learn/index.json') || '[]'); } catch (e) { learn = []; }
+  for (const a of learn) {
+    let src = null;
+    try { src = JSON.parse(read(`learn/src/${a.slug}.json`)); } catch (e) { src = null; }
+    if (!src) continue;
+    const secs = (src.sections || []).map((x) => `### ${x.h}\n\n${(x.paras || []).join('\n\n')}${x.list && x.list.length ? '\n\n' + x.list.map((l) => `- ${l}`).join('\n') : ''}`).join('\n\n');
+    const faq = (src.faq || []).map((f) => `**${f.q}**\n${f.a}`).join('\n\n');
+    out.push(`## ${src.title}\n\nURL: ${CANON}/learn/${src.slug}.html\nPublished: ${src.date}${src.updated ? ` · Updated: ${src.updated}` : ''}\n\n${src.answer}\n\n${secs}${faq ? `\n\n### Frequently asked questions\n\n${faq}` : ''}${(src.sources || []).length ? `\n\nSources: ${src.sources.map((x) => x.url).join(' ')}` : ''}\n`);
+  }
+  let briefs = [];
+  try { briefs = JSON.parse(read('leaders-data.json') || '{}').briefs || []; } catch (e) { briefs = []; }
+  briefs = briefs.filter((b) => b && /^[a-z0-9-]+$/.test(b.id || '') && b.title && String(b.body || '').split(/\s+/).length >= 250)
+    .sort((x, y) => String(y.generatedAt).localeCompare(String(x.generatedAt)));
+  for (const b of briefs) out.push(`## Voices: ${b.title}\n\nURL: ${CANON}/voices/${b.id}.html\nPublished: ${String(b.generatedAt || '').slice(0, 10)}\n\n${String(b.body || '').trim()}\n`);
+  return out.join('\n---\n\n');
+}
+
 export function robots() {
   return `# Rewritten on every deploy by tools/seo/build.mjs; the copy in git is only a starting point.
 # The Hour Brief. Search engines and AI assistants (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and
@@ -413,7 +435,8 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   write('robots.txt', robots());
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
   try { write('widget.json', JSON.stringify(widgetFeed(read('index.html')))); } catch (e) { log(`seo: widget.json not written: ${e.message}`); }
-  write('llms.txt', llms(editions, latest) + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
+  write('llms-full.txt', llmsFull(read));
+  write('llms.txt', llms(editions, latest) + `\n## Full text\n\n- [Every Learn and Voices piece in one file](${CANON}/llms-full.txt)\n` + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
   return { done, skipped, editions: editions.length };
 }

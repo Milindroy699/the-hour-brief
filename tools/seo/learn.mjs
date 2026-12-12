@@ -44,6 +44,10 @@ export function check(a, file = '') {
   need('faq', Array.isArray(a.faq) && a.faq.length >= 3 && a.faq.length <= 8, 'needs 3-8 questions');
   need('sources', Array.isArray(a.sources) && a.sources.length >= 2 && a.sources.every((s) => /^https?:\/\//.test(s.url || '')), 'needs 2+ sources with http(s) urls');
   need('length', words(a) >= 700, `is ${words(a)} words; write at least 700`);
+  if ((a.date || '') >= '2026-12-14') {                       // written to be quoted by AI assistants (learn/README.md)
+    need('sections', (a.sections || []).filter((s) => /\?\s*$/.test(s.h || '')).length >= 2, 'need at least 2 headings phrased as questions');
+    need('answer', /\d/.test(a.answer || ''), 'must contain at least one figure or date');
+  }
   return bad;
 }
 
