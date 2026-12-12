@@ -30,7 +30,11 @@ export const SITE = {
   homeDescription: 'A free daily news brief: what moved in AI and technology, product and business in India and worldwide, and the Indian stock market (Sensex, Nifty). Every story links to its original source. New edition every morning.',
   logo: '/brand/logo-256.png',
   ogImage: '/og-image.png',
-  sameAs: ['https://apps.apple.com/app/id6817195056', 'https://play.google.com/store/apps/details?id=app.thehourbrief',
+  // The publisher's own profiles (owner, 2026-12-13): search engines and AI assistants use these to recognise The Hour Brief
+  // as one entity. X and LinkedIn are run from the founder's personal accounts, so they sit on `founder`, not here.
+  founder: { '@type': 'Person', name: 'Milind Roy', sameAs: ['https://x.com/mRoyisRoyal', 'https://www.linkedin.com/in/milind-roy/'] },
+  sameAs: ['https://www.instagram.com/thehourbrief/', 'https://www.youtube.com/@TheHourBrief-h3r', 'https://substack.com/@thehourbrief', 'https://www.linkedin.com/company/145471487',
+    'https://apps.apple.com/app/id6817195056', 'https://play.google.com/store/apps/details?id=app.thehourbrief',
     'https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr', 'https://music.amazon.com/podcasts/191ea61e-41ab-4d99-aa47-012a56027de9/the-hour-brief', 'https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304', 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L', 'https://t.me/thehourbrief'],
   // Search engine ownership checks, on the homepage only. Removing one un-verifies the site in that tool.
   verification: [['google-site-verification', 'xUFqUiPuQjWuYKQam9SfDEwj2WOcp-dV7PgYg48kr8A']],
@@ -111,6 +115,7 @@ export function organization() {
     '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: SITE.name, url: CANON + '/',
     logo: { '@type': 'ImageObject', url: CANON + SITE.logo, width: 256, height: 256 },
     sameAs: SITE.sameAs,
+    founder: SITE.founder,
     publishingPrinciples: CANON + '/about.html', actionableFeedbackPolicy: CANON + '/contact.html',
     correctionsPolicy: CANON + '/corrections.html',
   };
