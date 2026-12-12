@@ -818,7 +818,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       h('thead', {}, [h('tr', {}, ['Article', 'Views', 'Read', 'Brief', 'App'].map(function (c) { return h('th', { text: c }); }))]),
       h('tbody', {}, arts.map(function (x) {
         var m = titles[x.slug] || {};
-        return h('tr', {}, [h('td', {}, [h('a', { href: '/learn/' + x.slug + '.html', target: '_blank', text: m.title || x.slug }), h('div', { class: 'muted', text: (m.date || '') + (m.keyword ? ' · “' + m.keyword + '”' : '') })]),
+        return h('tr', {}, [h('td', {}, [h('a', { href: /^voices-/.test(x.slug) ? (x.slug === 'voices-hub' ? '/voices/' : '/voices/' + x.slug.slice(7) + '.html') : '/learn/' + x.slug + '.html', target: '_blank', text: m.title || (/^voices-/.test(x.slug) ? 'Voices: ' + x.slug.slice(7) : x.slug) }), h('div', { class: 'muted', text: (m.date || '') + (m.keyword ? ' · “' + m.keyword + '”' : '') })]),
           h('td', { text: String(x.view) }), h('td', { text: pct(x.read, x.view) }), h('td', { text: String(x.brief) }), h('td', { text: String(x.cta + x.store) })]);
       }))
     ]));
