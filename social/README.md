@@ -29,7 +29,7 @@ edition: the intrigue comes from the real facts, never from exaggeration.
   "x": "X post on the insight, <=260 characters counting the edition link as 23 (posted by hand: Telegram/kit link opens X filled in)",
   "leaders": { "id": "tech-ai-2026-11-17", "category": "tech-ai", "title": "the article's title",
                "post": "weekdays only: short, punchy LinkedIn post on ONE Thought Leaders article (40-80 words),
-                        hook + 2-3 lines + CTA to https://the-hour-brief.vercel.app/leaders.html#a=<id> + hashtags" },
+                        hook + 2-3 lines + CTA to https://www.thehourbrief.com/voices/<id>.html + hashtags" },
   "weekly": { "Sundays only: What actually mattered this week",
     "title": "What actually mattered this week", "from": "<that week's Monday>", "intro": "one sentence, <=160 chars",
     "items": [ { "date": "YYYY-MM-DD", "storyId": "ai-2", "lane": "ai|biz|mkt", "headline": "as published", "why": "<=200 chars" } ],

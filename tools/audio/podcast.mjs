@@ -17,8 +17,8 @@ import { editionMeta } from './script.mjs';
 
 export const SHOW = {
   title: 'The Hour Brief',
-  site: 'https://the-hour-brief.vercel.app',
-  description: 'A daily news brief, read aloud in about seven minutes: what moved in AI and technology, product and business in India and around the world, and what the Indian stock market did and why. Every story links back to its original source at the-hour-brief.vercel.app. Get the free app for iPhone and Android (the brief at 8am, the daily quiz and your streak): https://the-hour-brief.vercel.app/app?src=podcast . The brief every morning on WhatsApp (https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L) and Telegram (https://t.me/thehourbrief). Narrated by an AI-generated voice.',
+  site: 'https://www.thehourbrief.com',   // the show's website link (2026-12-12); the feed URL and episode guids are unchanged
+  description: 'A daily news brief, read aloud in about seven minutes: what moved in AI and technology, product and business in India and around the world, and what the Indian stock market did and why. Every story links back to its original source at thehourbrief.com. Get the free app for iPhone and Android (the brief at 7am, the daily quiz and your streak): https://www.thehourbrief.com/app?src=podcast . The brief every morning on WhatsApp (https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L) and Telegram (https://t.me/thehourbrief). Narrated by an AI-generated voice.',
   subtitle: 'Your daily brief on AI, business and the markets, read aloud.',
   language: 'en-IN',
   author: 'The Hour Brief',
@@ -26,6 +26,7 @@ export const SHOW = {
   ownerEmail: 'milindroy101292@gmail.com',
   categories: [['News', 'Daily News'], ['Technology']],
   cover: '/brand/podcast-cover.jpg',
+  coverBase: 'https://the-hour-brief.vercel.app',   // keep the artwork URL the platforms already have
 };
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -106,7 +107,7 @@ export function buildEpisodeList(episodes) {
 
 export function buildFeed(episodes, { feedUrl, show = SHOW } = {}) {
   const eps = [...episodes].sort((a, b) => (a.date < b.date ? 1 : -1));       // newest first
-  const cover = show.site + show.cover;
+  const cover = (show.coverBase || show.site) + show.cover;
   const last = eps.length ? eps[0].pubDate : new Date(0).toUTCString();
   const cats = show.categories.map(([main, sub]) => sub
     ? `    <itunes:category text="${esc(main)}"><itunes:category text="${esc(sub)}"/></itunes:category>`

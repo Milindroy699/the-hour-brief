@@ -61,7 +61,7 @@ test('the description carries the day\'s takeaways, the source link and the AI-v
   assert.match(e.description, /^Your brief for Thursday, 24 September 2026, read aloud in about \d+ minutes?\./);
   assert.match(e.description, /AI & Tech: .{40,}/);
   assert.match(e.description, /Stock Market: .{40,}/);
-  assert.match(e.description, /https:\/\/the-hour-brief\.vercel\.app\/archive\/2026-09-24\.html/);
+  assert.match(e.description, /https:\/\/www\.thehourbrief\.com\/archive\/2026-09-24\.html/);
   assert.match(e.description, /Narrated by Neha, an AI-generated voice\.$/);
 });
 
@@ -186,7 +186,7 @@ test('the cover art is a 2048px RGB JPEG under 512 KB, where the feed says it is
   assert.ok(buf.length < 512 * 1024, `cover is ${buf.length} bytes`);
   const out = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', '-g', 'space', f]).toString();
   assert.match(out, /pixelWidth: 2048/); assert.match(out, /pixelHeight: 2048/); assert.match(out, /space: RGB/);
-  assert.equal(SHOW.site + SHOW.cover, 'https://the-hour-brief.vercel.app/brand/podcast-cover.jpg');
+  assert.equal(SHOW.coverBase + SHOW.cover, 'https://the-hour-brief.vercel.app/brand/podcast-cover.jpg');   // the artwork URL the platforms already have
 });
 
 // ---- publish-feed.sh end to end: a fake `aws` (a folder standing in for the bucket) and a local host standing in for r2.dev ----

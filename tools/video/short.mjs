@@ -21,7 +21,7 @@ import { buildUnits, editionMeta } from '../audio/script.mjs';
 import { synthesize } from '../audio/sarvam.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
-const SITE = 'https://the-hour-brief.vercel.app';
+const SITE = 'https://www.thehourbrief.com';
 const AUDIO_BASE_DEFAULT = 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev';
 const WHATSAPP = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
 const TELEGRAM = 'https://t.me/thehourbrief';
@@ -194,7 +194,7 @@ export function outroFrame({ when, kind, also = [] }) {
     el('div', { flexGrow: 0.6 }),
     el('div', { justifyContent: 'center' }, [img(logo(), 170)]),
     el('div', { fontFamily: SERIF, fontSize: 92, lineHeight: 1.06, marginTop: 46, fontWeight: 500, flexDirection: 'column', alignItems: 'center' }, [el('div', {}, 'Search'), el('div', {}, '“The Hour Brief”')]),
-    el('div', { fontSize: 40, color: C.soft, marginTop: 24, justifyContent: 'center' }, 'the-hour-brief.vercel.app'),
+    el('div', { fontSize: 40, color: C.soft, marginTop: 24, justifyContent: 'center' }, 'thehourbrief.com'),
     el('div', { justifyContent: 'center', marginTop: 46 }, [el('div', { fontFamily: LABEL, fontSize: 40, letterSpacing: 2, backgroundColor: C.violetDeep, padding: '18px 40px', borderRadius: 999 }, 'LINK IN BIO')]),
     el('div', { fontSize: 36, color: C.faint, marginTop: 40, justifyContent: 'center' }, 'See you tomorrow'),
     el('div', { flexGrow: 0.4 }),

@@ -14,7 +14,7 @@ import { kv, toYouTube } from '../video/publish.mjs';
 
 const PUBLIC = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
 const FF = process.env.FFMPEG || 'ffmpeg';
-const APP = 'https://the-hour-brief.vercel.app/app?src=youtube';
+const APP = 'https://www.thehourbrief.com/app?src=youtube';
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const dry = process.argv.includes('--dry'), force = process.argv.includes('--force');
 const get = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status} ${u}`); return Buffer.from(await r.arrayBuffer()); };

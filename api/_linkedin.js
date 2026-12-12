@@ -20,7 +20,7 @@
 // Env: LINKEDIN_MEMBER_CLIENT_ID, LINKEDIN_MEMBER_CLIENT_SECRET (an app with "Share on LinkedIn" and "Sign In with
 //      LinkedIn using OpenID Connect"; its redirect URL must include /linkedin/callback).
 const crypto = require('crypto');
-const { CANON } = require('./_edition');
+const { CANON, SITE_URL } = require('./_edition');
 const { kv } = require('./_push');
 const { buildDigest } = require('./_digest');
 const { istToday, loadSocial, withApp, beforeTags, primaryPost } = require('./_kit');
@@ -321,7 +321,7 @@ async function pickLeader(date = istToday()) {
 // built from the article's highlight.
 function leaderPost(b, punchy) {
   const label = PILLAR_LABEL[b.category] || 'Voices';
-  const link = `${CANON}/leaders.html?src=linkedin-page#a=${encodeURIComponent(b.id)}`;
+  const link = `${SITE_URL}/voices/${encodeURIComponent(b.id)}.html?src=linkedin-page`;
   const from = (b.sources || []).map((s) => s.creator).filter(Boolean);
   return {
     text: punchy ? withApp(punchy, 'linkedin-page') : withApp([
@@ -369,7 +369,7 @@ const R2_PUBLIC = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db841
 async function carouselPost(date) {
   const meta = await fetch(`${R2_PUBLIC}/social/ig/${date}/meta.json`, { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!meta || !Array.isArray(meta.slides) || meta.slides.length < 2) return null;
-  const link = `${CANON}/archive/${date}.html?src=linkedin-carousel`;
+  const link = `${SITE_URL}/archive/${date}.html?src=linkedin-carousel`;
   const cap = String(meta.caption || `The day in 5 · ${date}`)
     .replace(/\n*Which one surprised you\?[^\n]*/i, '\n\nWhich one surprised you? Tell us in the comments.')
     .replace(/[^\n]*link in bio\.?[^\n]*/i, `The full brief, the audio and a 1-minute quiz: ${link}`)

@@ -23,8 +23,8 @@ async function buildDigest() {
   const info = editionInfo(html, 300);
   if (!info.d) return null;
   const n = quizCount(html);
-  const editionUrl = `${CANON}/e/${info.d}`;
-  const quizUrl = `${CANON}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
+  const editionUrl = `${SITE_URL}/e/${info.d}`;
+  const quizUrl = `${SITE_URL}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
   const head = `The Hour Brief · Edition ${info.n}`;
   const when = prettyDate(info.d);
   const lanes = [
@@ -46,7 +46,7 @@ async function buildDigest() {
     ...(n ? [`🧠 <b>${esc(quizLine)}</b>`, `<a href="${esc(quizUrl)}">Play the quiz</a>`, ''] : []),
     `📖 <a href="${esc(editionUrl + '?src=telegram')}">Read the full edition</a>`,
     ...(learn ? [`🎓 Learn: <a href="${esc(learnUrl('telegram'))}">${esc(learn.title)}</a>`] : []),
-    `📱 <a href="${esc(CANON + '/app?src=telegram')}">Get the free app</a>: the brief at 8am, audio and the daily quiz`,
+    `📱 <a href="${esc(SITE_URL + '/app?src=telegram')}">Get the free app</a>: the brief at 8am, audio and the daily quiz`,
     `📝 <a href="https://substack.com/@thehourbrief">Read us on Substack</a>`,
   ].join('\n');
 
@@ -58,7 +58,7 @@ async function buildDigest() {
     ...(n ? [`🧠 ${quizLine}: ${src ? quizUrl.replace('utm_source=digest', `utm_source=${src}`) : quizUrl}`, ''] : []),
     `📖 Full edition: ${editionUrl}${src ? `?src=${src}` : ''}`,
     ...(learn ? [`🎓 Learn: ${learn.title}: ${learnUrl(src || 'digest')}`] : []),
-    ...(src ? ['', `📱 Get the free app (iPhone & Android): ${CANON}/app?src=${src}`, '📝 Read us on Substack: https://substack.com/@thehourbrief'] : []),
+    ...(src ? ['', `📱 Get the free app (iPhone & Android): ${SITE_URL}/app?src=${src}`, '📝 Read us on Substack: https://substack.com/@thehourbrief'] : []),
     // channel posts get forwarded: whoever receives one can follow from it
     ...(src === 'whatsapp-channel' ? [`🟢 Forwarded to you? Follow for the brief every morning: https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L`] : []),
   ].join('\n');

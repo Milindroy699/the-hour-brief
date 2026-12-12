@@ -11,7 +11,7 @@
 // Env (each optional; a channel without its env is reported as "not set up" and skipped):
 //   TELEGRAM_BOT_TOKEN (+ the owner's chat id in Redis kit:telegram-chat or TELEGRAM_OWNER_CHAT_ID),
 //   FIREBASE_* (push, shared with _push.js).
-const { CANON } = require('./_edition');
+const { CANON, SITE_URL, toPublic } = require('./_edition');
 const { kv, allTokens, sendToTokens } = require('./_push');
 
 const DEDUPE_TTL = String(8 * 86400);   // 8 days: growth.html's Daily run board reads these as the week's record
@@ -25,8 +25,8 @@ function withSrc(u, src) {
   const i = u.indexOf('#'), base = i < 0 ? u : u.slice(0, i), hash = i < 0 ? '' : u.slice(i);
   return `${base}${base.includes('?') ? '&' : '?'}src=${encodeURIComponent(src)}${hash}`;
 }
-const voicesLink = (id, src) => withSrc(`${CANON}/leaders.html#a=${encodeURIComponent(id)}`, src);
-const appLink = (src) => `${CANON}/app${src ? `?src=${encodeURIComponent(src)}` : ''}`;
+const voicesLink = (id, src) => withSrc(`${SITE_URL}/voices/${encodeURIComponent(id)}.html`, src);   // its own page (2026-12-12)
+const appLink = (src) => `${SITE_URL}/app${src ? `?src=${encodeURIComponent(src)}` : ''}`;
 const appBlock = (src) => `📱 Get the free app (iPhone & Android): ${appLink(src)}`;
 // Insert a block just above a post's closing hashtags (whether on their own line or ending the last sentence), or at
 // the end if it has none.
@@ -39,11 +39,11 @@ function beforeTags(text, block) {
 // The Substack (owner, 2026-12-03): offered with the app links on every post draft and post, LinkedIn and WhatsApp alike.
 const SUBSTACK_PROFILE = 'https://substack.com/@thehourbrief';
 const substackLine = `📝 Read us on Substack: ${SUBSTACK_PROFILE}`;
-const withApp = (text, src) => beforeTags(text, `${appBlock(src)}\n${substackLine}`);
+const withApp = (text, src) => beforeTags(toPublic(text), `${appBlock(src)}\n${substackLine}`);
 // The WhatsApp channel, offered on everything posted to WhatsApp (status and chat messages), above the app links.
 const WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
 const channelLine = '🟢 Follow on WhatsApp for the brief every morning: ' + WA_CHANNEL;
-const withWhatsApp = (text, src) => beforeTags(text, `${channelLine}\n${appBlock(src)}\n${substackLine}`);
+const withWhatsApp = (text, src) => beforeTags(toPublic(text), `${channelLine}\n${appBlock(src)}\n${substackLine}`);
 // Deep links: the day's post is about one story (s.storyId), so its link should open that story, not the top of the edition.
 // The routine writes the texts with an edition link (/e/<date>); this turns it into the story's link (/s/<date>/<id>, which
 // the app opens directly when installed, and the website scrolls to) and tags it with the channel (?src=) for the growth report.
@@ -54,7 +54,8 @@ function deepLinks(text, s, src) {
   return String(text || '')
     .replace(/https:\/\/the-hour-brief\.vercel\.app\/e\/(\d{4}-\d{2}-\d{2})(\?[^\s#]*)?/g, (m, date) =>
       tag(id && s.date === date ? `${CANON}/s/${date}/${id}` : `${CANON}/e/${date}`))
-    .replace(/https:\/\/the-hour-brief\.vercel\.app\/s\/\d{4}-\d{2}-\d{2}\/[a-z]{1,8}-\d{1,3}(\?[^\s#]*)?/g, (m) => tag(m));
+    .replace(/https:\/\/the-hour-brief\.vercel\.app\/s\/\d{4}-\d{2}-\d{2}\/[a-z]{1,8}-\d{1,3}(\?[^\s#]*)?/g, (m) => tag(m))
+    .replace(/https:\/\/the-hour-brief\.vercel\.app/g, SITE_URL);   // posts show the new address (2026-12-12)
 }
 
 function istToday() {
@@ -73,12 +74,12 @@ async function loadSocial(date) {
 }
 
 // The weekly recap ("What actually mattered this week", Sundays): its page, and its links tagged by channel.
-const weekLink = (s, src) => `${CANON}/week.html?d=${s.date}${src ? `&src=${encodeURIComponent(src)}` : ''}`;
+const weekLink = (s, src) => `${SITE_URL}/week.html?d=${s.date}${src ? `&src=${encodeURIComponent(src)}` : ''}`;
 const weekLinks = (text, s, src) => String(text || '').replace(/https:\/\/the-hour-brief\.vercel\.app\/week\.html\?d=\d{4}-\d{2}-\d{2}(&src=[\w.-]+)?/g, () => weekLink(s, src));
 const hasWeekly = (s) => !!(s && s.weekly && s.weekly.linkedin && Array.isArray(s.weekly.items) && s.weekly.items.length);
 // Post-to-X and post-to-Reddit links that open the app (or site) with the text filled in. Posting stays a human tap.
-const xIntent = (text) => `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
-const redditSubmit = (sub, title, body) => `https://www.reddit.com/r/${encodeURIComponent(sub)}/submit?type=TEXT&title=${encodeURIComponent(title)}&text=${encodeURIComponent(body)}`;
+const xIntent = (text) => `https://x.com/intent/post?text=${encodeURIComponent(toPublic(text))}`;
+const redditSubmit = (sub, title, body) => `https://www.reddit.com/r/${encodeURIComponent(sub)}/submit?type=TEXT&title=${encodeURIComponent(toPublic(title))}&text=${encodeURIComponent(toPublic(body))}`;
 
 // The day's LinkedIn post: on Sundays the weekly recap, on weekdays the punchy Thought Leaders pick, otherwise the edition
 // insight's post.
@@ -113,8 +114,8 @@ function leadersWhatsApp(s) {
 function links(s) {
   const lane = ['ai', 'biz', 'mkt'].includes(s.lane) ? s.lane : '';
   return {
-    edition: `${CANON}/e/${s.date}`,
-    story: s.storyId ? `${CANON}/s/${s.date}/${encodeURIComponent(s.storyId)}` : `${CANON}/e/${s.date}`,
+    edition: `${SITE_URL}/e/${s.date}`,
+    story: s.storyId ? `${SITE_URL}/s/${s.date}/${encodeURIComponent(s.storyId)}` : `${SITE_URL}/e/${s.date}`,   // pushes turn these back (_push.js)
     kit: `${CANON}/share-kit.html`,
     image: `${CANON}/api/og?${new URLSearchParams({ type: 'status', i: s.insight, d: s.date, n: String(s.edition || ''), lane }).toString()}`,
   };
@@ -289,7 +290,7 @@ const PLAN_START = '2026-11-22';
 function planWeek(date) { return Math.max(1, Math.floor((Date.parse(date) - Date.parse(PLAN_START)) / (7 * 864e5)) + 1); }
 const replyTarget = (date) => [25, 25, 40, 50][Math.min(planWeek(date), 4) - 1] || 60;
 // Tag the site links in a post with where it was posted (no deep-link rewriting: each post already links its own story).
-const tagLinks = (text, src) => String(text || '').replace(/https:\/\/the-hour-brief\.vercel\.app\/[^\s]*/g, (u) => withSrc(u, src));
+const tagLinks = (text, src) => toPublic(text).replace(/https:\/\/www\.thehourbrief\.com\/[^\s]*/g, (u) => withSrc(u, src));
 const xSearch = (q) => `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
 const hasXPack = (s) => !!(s && s.xpack && Array.isArray(s.xpack.thread) && s.xpack.thread.length);
 

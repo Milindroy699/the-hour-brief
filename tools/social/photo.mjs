@@ -4,7 +4,7 @@
 // people. No free photo: the story keeps its illustration.
 //   entityFor(story)   the main person or company in a story (the Workers AI model), as a Wikipedia article title
 //   freePhoto(title)   { url, buf, credit, license, page } or null
-const UA = 'TheHourBrief/1.0 (https://the-hour-brief.vercel.app/contact.html)';
+const UA = 'TheHourBrief/1.0 (https://www.thehourbrief.com/contact.html)';
 const FREE = /^(cc0|cc[ -]by(-sa)?([ -][\d.]+)?|public domain|pd\b|pd-|godl)/i;   // GODL-India: India's open government licence
 
 async function getJson(url) {

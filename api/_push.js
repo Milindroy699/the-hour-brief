@@ -67,6 +67,7 @@ function pushImage({ title, url, label }) {
   return `${SITE}/api/og?${q.toString()}`;
 }
 async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
+  url = require('./_edition').toApp(url);   // a push must open the app: only the vercel.app address is claimed by the apps
   firebaseApp();
   const img = image === false ? null : image || pushImage({ title, url, label });
   title = brandTitle(title);

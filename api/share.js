@@ -1,6 +1,6 @@
 // Share landing pages: /e/<date> (edition), /s/<date>/<id> (story), /q/<date>/<score> (quiz challenge),
 // /l/<code> (league invite). Crawlers read the Open Graph tags; people are redirected straight on.
-const { CANON, DATE_RE, ID_RE, CODE_RE, LANE_LABEL, esc, clip, loadEdition, editionInfo, storyInfo } = require('./_edition');
+const { CANON, SITE_URL, DATE_RE, ID_RE, CODE_RE, LANE_LABEL, esc, clip, loadEdition, editionInfo, storyInfo } = require('./_edition');
 
 function page({ title, description, image, alt, landing, dest, note = '', src = 'share-page', hold = false }) {
   return `<!doctype html>
@@ -9,7 +9,7 @@ function page({ title, description, image, alt, landing, dest, note = '', src = 
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${esc(CANON + dest.split('#')[0].split('?')[0])}">
+<link rel="canonical" href="${esc(SITE_URL + dest.split('#')[0].split('?')[0])}">
 <meta property="og:site_name" content="The Hour Brief">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
@@ -87,7 +87,7 @@ module.exports = async (req, res) => {
       description: clip(desc || 'A free daily digest of AI & tech, product & business, and the Indian stock market.', 200),
       image: img(params),
       alt: 'The Hour Brief daily edition',
-      landing: `${CANON}/e/${date}`,
+      landing: `${SITE_URL}/e/${date}`,
       dest: date === 'latest' ? '/' : `/archive/${date}.html`,
     };
   } else if (t === 's' && DATE_RE.test(date) && ID_RE.test(String(q.id || ''))) {
@@ -99,7 +99,7 @@ module.exports = async (req, res) => {
       description: clip(s.takeaway ? `Takeaway: ${s.takeaway}` : 'Read the full story in The Hour Brief.', 200),
       image: img({ type: 'story', lane, d: date, h: s.headline, t: s.takeaway }),
       alt: s.headline || 'The Hour Brief story',
-      landing: `${CANON}/s/${date}/${id}`,
+      landing: `${SITE_URL}/s/${date}/${id}`,
       dest: `/archive/${date}.html?utm_source=share&utm_medium=story#${id}`,
     };
   } else if (t === 'q' && DATE_RE.test(date) && /^\d{1,2}$/.test(String(q.score || ''))) {
@@ -111,7 +111,7 @@ module.exports = async (req, res) => {
       description: 'Five quick questions on the day’s news. Free, no sign-up.',
       image: img({ type: 'quiz', d: date, score, total, sq }),
       alt: `Quiz score ${score} out of ${total}`,
-      landing: `${CANON}/q/${date}/${score}`,
+      landing: `${SITE_URL}/q/${date}/${score}`,
       dest: `/archive/${date}.html?utm_source=share&utm_medium=quiz&beat=${score}#quiz`,
     };
   } else if (t === 'l' && CODE_RE.test(String(q.code || '').toUpperCase())) {
@@ -122,7 +122,7 @@ module.exports = async (req, res) => {
       description: 'Play the daily 5-question news quiz and compete with friends. Free, no sign-up.',
       image: img({ type: 'league', name }),
       alt: 'Join a friends league on The Hour Brief',
-      landing: `${CANON}/l/${code}`,
+      landing: `${SITE_URL}/l/${code}`,
       dest: `/?join=${code}#quiz`,
       // Installing the app loses this link, so the code is spelled out for typing in.
       note: `League code <b style="letter-spacing:.12em">${esc(code)}</b>. In the app, open <b>Challenge</b> and enter it to join.`,

@@ -273,20 +273,23 @@
     return fetch('/social/' + istDate(daysAgo) + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); });
   }
   // App install links, added the same way the server adds them (api/_kit.js withApp): above the closing hashtags.
-  function appBlock(src) { return '📱 Get the free app (iPhone & Android): ' + location.origin + '/app?src=' + src; }
+  // Posts show the public address (2026-12-12), wherever this kit is opened from.
+  var PUB = 'https://www.thehourbrief.com';
+  function pub(t) { return String(t == null ? '' : t).replace(/https:\/\/the-hour-brief\.vercel\.app/g, PUB); }
+  function appBlock(src) { return '📱 Get the free app (iPhone & Android): ' + PUB + '/app?src=' + src; }
   // Everything posted to WhatsApp also offers the channel (same as api/_kit.js withWhatsApp).
   var CHANNEL_LINE = '🟢 Follow on WhatsApp for the brief every morning: https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
   var SUBSTACK_LINE = '📝 Read us on Substack: https://substack.com/@thehourbrief';   // same as api/_kit.js substackLine
   function waBlock(src) { return CHANNEL_LINE + '\n' + appBlock(src) + '\n' + SUBSTACK_LINE; }
   function withWhatsApp(text, src) {
-    var t = String(text || '').replace(/\s+$/, '');
+    var t = pub(text).replace(/\s+$/, '');
     var m = /^([\s\S]*?)\s*((?:#[A-Za-z]\w*\s*)+)$/.exec(t);
     if (m && m[1].trim()) return m[1].replace(/\s+$/, '') + '\n\n' + waBlock(src) + '\n\n' + m[2].trim();
     return t + '\n\n' + waBlock(src);
   }
   function withApp(text, src) {
     var block = appBlock(src) + '\n' + SUBSTACK_LINE;
-    var t = String(text || '').replace(/\s+$/, '');
+    var t = pub(text).replace(/\s+$/, '');
     var m = /^([\s\S]*?)\s*((?:#[A-Za-z]\w*\s*)+)$/.exec(t);
     if (m && m[1].trim()) return m[1].replace(/\s+$/, '') + '\n\n' + block + '\n\n' + m[2].trim();
     return t + '\n\n' + block;
@@ -297,9 +300,10 @@
     var tag = function (u) { return src && !/[?&]src=/.test(u) ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'src=' + encodeURIComponent(src) : u; };
     return String(text || '')
       .replace(/https:\/\/the-hour-brief\.vercel\.app\/e\/(\d{4}-\d{2}-\d{2})(\?[^\s#]*)?/g, function (m, date) {
-        return tag(id && s.date === date ? location.origin + '/s/' + date + '/' + id : location.origin + '/e/' + date);
+        return tag(id && s.date === date ? PUB + '/s/' + date + '/' + id : PUB + '/e/' + date);
       })
-      .replace(/https:\/\/the-hour-brief\.vercel\.app\/s\/\d{4}-\d{2}-\d{2}\/[a-z]{1,8}-\d{1,3}(\?[^\s#]*)?/g, function (m) { return tag(m); });
+      .replace(/https:\/\/the-hour-brief\.vercel\.app\/s\/\d{4}-\d{2}-\d{2}\/[a-z]{1,8}-\d{1,3}(\?[^\s#]*)?/g, function (m) { return tag(pub(m)); })
+      .replace(/https:\/\/the-hour-brief\.vercel\.app/g, PUB);
   }
   loadSocial(0).catch(function () { return loadSocial(1); }).then(function (s) {
     kitSocial = { date: s.date, insight: s.insight };
@@ -317,7 +321,7 @@
       var lines = String(pick.post).split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
       var hook = lines[0];
       var points = lines.slice(1).filter(function (x) { return !/^#/.test(x) && !/^Read the full breakdown/i.test(x); });
-      var link = location.origin + '/leaders.html#a=' + encodeURIComponent(pick.id);
+      var link = PUB + '/voices/' + encodeURIComponent(pick.id) + '.html';
       var laneOf = { 'tech-ai': 'ai', business: 'biz', product: 'biz', finance: 'mkt' };
       var wlImg = '/api/og?' + new URLSearchParams({ type: 'status', k: 'Voices', i: hook, d: s.date, lane: laneOf[pick.category] || '' }).toString();
       var wlMsg = ['*' + hook + '*'].concat(points, ['Read the full breakdown 👉 ' + link, waBlock('whatsapp')]).join('\n\n');
@@ -359,7 +363,7 @@
     // Sundays: the weekly recap (same as api/_kit.js toTelegramWeekly). Its LinkedIn post is the main post above.
     var w = s.weekly && s.weekly.items && s.weekly.items.length && s.weekly.linkedin ? s.weekly : null;
     if (w) {
-      var wl = function (t, src) { return String(t || '').replace(/https:\/\/the-hour-brief\.vercel\.app\/week\.html\?d=\d{4}-\d{2}-\d{2}(&src=[\w.-]+)?/g, location.origin + '/week.html?d=' + s.date + '&src=' + src); };
+      var wl = function (t, src) { return String(t || '').replace(/https:\/\/the-hour-brief\.vercel\.app\/week\.html\?d=\d{4}-\d{2}-\d{2}(&src=[\w.-]+)?/g, PUB + '/week.html?d=' + s.date + '&src=' + src); };
       post = withApp(wl(w.linkedin, 'linkedin'), 'linkedin');
       $('li').value = post;
       $('li-label').textContent = 'Weekly recap: What actually mattered';
