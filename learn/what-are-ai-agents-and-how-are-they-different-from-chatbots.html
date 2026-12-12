@@ -103,15 +103,15 @@ main ul { padding-left: 20px; }
 /* Learn analytics (api/track.js learn:<date>): a view (with where the reader came from), reading to the end, and taps on
    the app and brief links. No cookie, no ID. */
 (function () {
-  var slug = (location.pathname.match(//learn/([a-z0-9-]+).html/) || [])[1] || (//learn/?$/.test(location.pathname) ? 'hub' : '');
+  var slug = (location.pathname.match(/\/learn\/([a-z0-9-]+)\.html/) || [])[1] || (/\/learn\/?$/.test(location.pathname) ? 'hub' : '');
   if (!slug) return;
   function ref() {
     var q = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1], r = (q || document.referrer || '').toLowerCase();
     if (!r) return 'direct';
-    if (/google./.test(r)) return 'google'; if (/bing./.test(r)) return 'bing'; if (/chatgpt|openai/.test(r)) return 'chatgpt';
+    if (/google\./.test(r)) return 'google'; if (/bing\./.test(r)) return 'bing'; if (/chatgpt|openai/.test(r)) return 'chatgpt';
     if (/perplexity/.test(r)) return 'perplexity'; if (/gemini/.test(r)) return 'gemini'; if (/copilot/.test(r)) return 'copilot';
     if (/duckduckgo/.test(r)) return 'duckduckgo'; if (/the-hour-brief/.test(r)) return 'site';
-    if (/t.co|twitter|x.com|linkedin|facebook|instagram|reddit|whatsapp|t.me|youtube/.test(r)) return 'social';
+    if (/t\.co|twitter|x\.com|linkedin|facebook|instagram|reddit|whatsapp|t\.me|youtube/.test(r)) return 'social';
     return 'other';
   }
   function send(ev) {
@@ -130,9 +130,9 @@ main ul { padding-left: 20px; }
     var a = e.target.closest && e.target.closest('a');
     if (!a) return;
     var h = a.getAttribute('href') || '';
-    if (/apps.apple.com|play.google.com|/app.html/.test(h)) send('store');
+    if (/apps\.apple\.com|play\.google\.com|\/app\.html/.test(h)) send('store');
     else if (a.closest('.ln-cta')) send('cta');
-    else if (/^/(archive|leaders|$)|^/$/.test(h) || a.closest('.ln-box')) send('brief');
+    else if (/^\/(archive|leaders|$)|^\/$/.test(h) || a.closest('.ln-box')) send('brief');
   });
 })();
 </script>
