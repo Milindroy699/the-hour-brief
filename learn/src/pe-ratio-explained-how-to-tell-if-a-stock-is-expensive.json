@@ -1,0 +1,134 @@
+{
+ "slug": "pe-ratio-explained-how-to-tell-if-a-stock-is-expensive",
+ "type": "finance",
+ "audience": "investor",
+ "keyword": "pe ratio explained how to tell if a stock is expensive",
+ "tags": [
+  "what is pe ratio in stocks",
+  "nifty pe ratio today",
+  "good pe ratio for a stock",
+  "high pe vs low pe",
+  "trailing vs forward pe"
+ ],
+ "title": "P/E ratio explained: is a stock expensive? A 2026 India guide",
+ "description": "The P/E ratio shows what you pay per ₹1 of profit. How to calculate it, read a good or high P/E, and what the Nifty's P/E near 21 says today.",
+ "date": "2026-12-12",
+ "answer": "The P/E ratio is a stock's share price divided by its earnings per share over the last year. It shows how many rupees you pay for each ₹1 of yearly profit. A high P/E is not automatically expensive: compare it with the company's history, its sector and its growth. The Nifty 50's P/E was about 21 in early December 2026.",
+ "why": "Before you buy a stock or judge a fund, the P/E is the fastest way to see how much you are paying for each rupee of profit, and where it can mislead you.",
+ "sections": [
+  {
+   "h": "What is the P/E ratio, in plain words?",
+   "paras": [
+    "The price-to-earnings ratio, or P/E, is a company's share price divided by its earnings per share over the last twelve months. If a stock trades at ₹500 and the company earned ₹25 per share in the past year, the P/E is 20. Put differently, you are paying ₹20 today for every ₹1 of yearly profit the company currently makes.",
+    "That is why the P/E is the most quoted valuation number in India. It turns two things that are hard to compare, a share price and a profit figure, into one ratio you can set beside another company, a sector, or the market as a whole. A ₹5,000 share is not 'expensive' next to a ₹50 share until you know what each earns.",
+    "The same idea works for a whole index. The Nifty 50's P/E is the combined free-float market value of its 50 companies divided by their combined earnings. It is not a simple average of 50 individual P/Es, so a few very large companies move it far more than the small ones do."
+   ]
+  },
+  {
+   "h": "How do you calculate the P/E ratio?",
+   "paras": [
+    "There are two equivalent ways. Share price divided by earnings per share (EPS), or total market capitalisation divided by total net profit. Both give the same answer for the same company.",
+    "Most Indian websites show the **trailing P/E**, which uses the past four quarters of reported profit. A **forward P/E** instead uses analysts' estimates of the next twelve months. Forward numbers look friendlier when profits are expected to grow, but they rest on forecasts that can be wrong, so always check which one you are reading.",
+    "One more detail: [NSE has used consolidated rather than standalone earnings](https://www.bajajamc.com/knowledge-centre/what-is-nifty-50-pe-ratio) for its index P/E since April 2021, so comparing today's reading with very old history needs care. The same company can also show two different P/Es on two websites, depending on whether the site uses consolidated or standalone profit."
+   ]
+  },
+  {
+   "h": "What is a good P/E ratio? Is a high P/E expensive?",
+   "paras": [
+    "There is no single good number. A P/E only means something against a benchmark. Three comparisons are useful:"
+   ],
+   "list": [
+    "**Against the company's own history:** a stock that usually trades at 25 times earnings and now trades at 35 has become richer, whatever the reason.",
+    "**Against its sector:** banks, IT services, FMCG and auto companies carry very different typical P/Es because their growth and risk differ. Comparing an FMCG P/E with a bank P/E tells you little.",
+    "**Against its growth:** investors often pay a higher P/E for a company expected to grow profits faster. A high P/E can be reasonable if growth arrives, and a low P/E can be a trap if profits are about to fall."
+   ]
+  },
+  {
+   "h": "Why do some stocks have a high P/E and others a low one?",
+   "paras": [
+    "The P/E reflects what the market expects, not just what has happened. A high P/E usually means investors expect profits to rise quickly, or see the earnings as unusually safe. A low P/E can mean the market expects slow growth, sees cyclical earnings near a peak, or doubts the quality of the profit.",
+    "This is why a low P/E is not automatically a bargain. Commodity and metal companies often look cheap on P/E at the top of a cycle, exactly when profits are about to turn. And a company with falling earnings can show a sudden low P/E simply because the denominator is shrinking.",
+    "Loss-making companies have no meaningful P/E at all, because earnings are negative. Many new-age listed businesses fall in this group, so investors use other measures such as price-to-sales for them."
+   ]
+  },
+  {
+   "h": "What is the Nifty P/E telling us right now?",
+   "paras": [
+    "The index-level P/E gives a rough sense of how richly the whole market is priced. As of 7 December 2026, [Univest, citing NSE Indices, reported the Nifty 50 P/E at about 21](https://univest.in/blogs/nifty-pe-ratio), and another tracker showed roughly 21 as of 10 December. Sources differ by small amounts because they capture different dates, and the figure changes daily, so check the NSE Indices historical data page for the newest value.",
+    "Context matters here. On Friday, 11 December, the Sensex rose 765.42 points to 84,605.19 and the Nifty rose 202.35 points to 25,921.80, recovering part of Thursday's selloff after the Fed's rate hike. A bounce like that moves the P/E only slightly, because price changes a little each day while earnings update only when results arrive each quarter.",
+    "That is a useful habit: when the market moves a lot in a week, the P/E changes mainly because the price changed. When it moves a lot after results season, it is mainly the earnings that changed. Our [Sensex and Nifty today page](/today/sensex-nifty-today.html) tracks the daily moves, and the earlier explainer on [why your portfolio can fall when the Nifty rises](/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html) shows why index numbers and your own holdings can differ."
+   ]
+  },
+  {
+   "h": "What are the limits of the P/E ratio?",
+   "paras": [
+    "The P/E is a starting point, never a verdict. Its main blind spots:"
+   ],
+   "list": [
+    "**One-off profits and losses:** a land sale or a write-off can distort a single year's EPS and with it the P/E.",
+    "**Debt:** two companies with the same P/E can carry very different debt. Enterprise-value measures capture this better, especially for capital-heavy businesses.",
+    "**Cyclicality:** earnings that swing with the economic cycle make the P/E misleading at both peaks and troughs.",
+    "**Accounting differences:** companies and sectors report profit differently, so cross-sector comparisons are shaky.",
+    "**Being one number:** valuation guides, such as the P/B ratio and dividend yield, should be read together with P/E rather than alone."
+   ]
+  },
+  {
+   "h": "How should an ordinary investor use the P/E?",
+   "paras": [
+    "Use it as a question-raiser. If a stock's P/E is far above its sector, ask what growth justifies it. If it is far below, ask what the market is worried about. Then read the company's results and commentary to answer, rather than treating the ratio as a buy or sell signal.",
+    "For mutual fund investors, the same logic applies at fund level: many fund factsheets show the portfolio P/E, which tells you how richly priced the fund's holdings are compared with its benchmark. A higher number is not good or bad in itself. It tells you what style of risk you hold.",
+    "This article is educational and is not investment advice. Check numbers against official exchange data, and consider speaking to a SEBI-registered adviser before acting. If you want the day's market story in plain words each morning, [The Hour Brief](/today/business-news-india-today.html) covers the Sensex, Nifty and the stories behind the moves in about ten minutes."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "What does a P/E ratio of 20 mean?",
+   "a": "It means the share price is 20 times the company's earnings per share, so you pay ₹20 for every ₹1 of yearly profit. Whether that is high or low depends on the sector, growth and the company's own history."
+  },
+  {
+   "q": "Is a low P/E ratio good?",
+   "a": "Not always. A low P/E can mean a bargain, but it can also mean the market expects profits to fall or sees the earnings as low quality. Cyclical companies often look cheapest just before their profits turn down."
+  },
+  {
+   "q": "What is the difference between trailing and forward P/E?",
+   "a": "Trailing P/E uses the past four quarters of reported profit. Forward P/E uses analysts' estimates of the next twelve months, so it depends on forecasts that may prove wrong."
+  },
+  {
+   "q": "How is the Nifty 50 P/E calculated?",
+   "a": "It is the combined free-float market capitalisation of the 50 companies divided by their combined earnings, not a simple average of 50 individual P/Es. NSE has used consolidated earnings since April 2021."
+  },
+  {
+   "q": "Where can I find the latest Nifty P/E?",
+   "a": "NSE Indices publishes the P/E, P/B and dividend yield for the Nifty 50 and other indices on its historical data page. The value changes daily, so third-party sites may show slightly different dates."
+  }
+ ],
+ "brief": [
+  {
+   "title": "Sensex and Nifty snap Thursday's slide, rising 0.91% and 0.79% on Friday as auto and bank stocks lead",
+   "url": "/archive/2026-12-12.html#mkt-1"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Nifty 50 PE Ratio: Meaning, Formula, History & Analysis",
+   "url": "https://www.bajajamc.com/knowledge-centre/what-is-nifty-50-pe-ratio",
+   "publisher": "Bajaj AMC"
+  },
+  {
+   "title": "Nifty PE Ratio Today: Meaning, Latest Value and Good Range",
+   "url": "https://univest.in/blogs/nifty-pe-ratio",
+   "publisher": "Univest"
+  },
+  {
+   "title": "What is Nifty 50 PE Ratio and How To Calculate Nifty PE Ratio",
+   "url": "https://www.icicidirect.com/ilearn/stocks/articles/what-is-nifty-pe-ratio",
+   "publisher": "ICICI Direct"
+  },
+  {
+   "title": "Stock market live December 11: Sensex, Nifty",
+   "url": "https://www.business-standard.com/markets/news/stock-market-live-december-11-nse-bse-sensex-today-nifty50-gift-nifty-rupee-today-126121100095_1.html",
+   "publisher": "Business Standard"
+  }
+ ]
+}
