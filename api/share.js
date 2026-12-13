@@ -69,7 +69,8 @@ ${hold ? `<br><a id="hb-land-web" href="${esc(dest)}" style="display:inline-bloc
   // Everything else moves on at once (owner 2026-12-13: phones sat 2.5 s on a white "has an app" page). Android with the
   // app installed opens it on this page (intent:// to the app address); without it, or when Chrome won't hand over, the
   // website follows. iPhones with the app already went straight into it (these paths are universal links on the app address).
-  if (android && location.hostname !== 'the-hour-brief.vercel.app') {
+  var realBrowser = /Chrome[/]|SamsungBrowser/.test(ua) && !/; wv[)]|FBAN|FBAV|FB_IAB|Instagram|Line[/]|LinkedInApp|Snapchat|Twitter/.test(ua);
+  if (android && realBrowser && location.hostname !== 'the-hour-brief.vercel.app') {
     var u = new URL(dest, location.href);
     try { location.href = 'intent://the-hour-brief.vercel.app' + u.pathname + u.search + '#Intent;scheme=https;package=app.thehourbrief;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end'; } catch (e) {}
     setTimeout(function () { if (!document.hidden) location.replace(dest); }, 900);

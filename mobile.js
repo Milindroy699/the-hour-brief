@@ -156,7 +156,9 @@
   //   if installed; if not, that page loads with ?getapp= and sends the visitor on to the App Store (below).
   var APP_HOST = 'the-hour-brief.vercel.app';
   function openApp(place) {
-    var ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = !ios && /Android/.test(ua);
+    var ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1),
+      // intent:// only in real Chrome / Samsung Internet: in-app browsers and WebViews can show an error page instead of falling back
+      android = !ios && /Android/.test(ua) && /Chrome\/|SamsungBrowser/.test(ua) && !/; wv\)|FBAN|FBAV|FB_IAB|Instagram|Line\/|LinkedInApp|Snapchat|Twitter/.test(ua);
     var path = /^\/(index\.html)?$|^\/archive\/|^\/e\//.test(location.pathname) ? location.pathname : '/';
     var tag = encodeURIComponent(cleanSrc(place) || 'web');
     if (android) return 'intent://' + APP_HOST + path + '?src=' + tag + '#Intent;scheme=https;package=app.thehourbrief;S.browser_fallback_url=' + encodeURIComponent(location.origin + appLink(place, 'android')) + ';end';

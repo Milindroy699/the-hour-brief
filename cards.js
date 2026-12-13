@@ -574,7 +574,7 @@
       secs.setAttribute('aria-label', 'Sections');
       [['/index.html', 'Today’s brief', 1], ['/voices/', 'Voices'], ['/learn/', 'Learn'], ['/topics/', 'Topics'], ['/?landing=1', 'About the app']].forEach(function (x) { var a = mk('a', x[2] ? 'on' : '', x[1]); a.href = x[0]; secs.appendChild(a); });
       head.appendChild(secs);
-      var ga = mk('a', 'ab-getapp', 'Get the app'); ga.href = window.HBGrowth.openApp ? window.HBGrowth.openApp('brief-cards') : '/app?src=brief-cards'; acts.appendChild(ga);
+      var ga = mk('a', 'ab-getapp', 'Get the app'); ga.href = window.HBGrowth && window.HBGrowth.openApp ? window.HBGrowth.openApp('brief-cards') : '/app?src=brief-cards'; acts.appendChild(ga);
     }
     deck.appendChild(head);
     if (window.ResizeObserver) new ResizeObserver(syncHeadH).observe(head);

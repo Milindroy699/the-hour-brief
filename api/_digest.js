@@ -25,8 +25,9 @@ async function buildDigest() {
   const n = quizCount(html);
   // edition + quiz links in the channels use the app address (owner 2026-12-13: a WhatsApp tap on www opened Safari and
   // the App Store banner; the installed apps only claim the vercel.app address until 1.2.0). Learn stays on www (search).
-  const editionUrl = `${CANON}/e/${info.d}`;
-  const quizUrl = `${CANON}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
+  const editionUrl = `${SITE_URL}/e/${info.d}`;
+  const quizUrl = `${SITE_URL}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
+  const chEdition = editionUrl.replace(SITE_URL, CANON), chQuiz = quizUrl.replace(SITE_URL, CANON);   // WhatsApp/Telegram text only
   const head = `The Hour Brief · Edition ${info.n}`;
   const when = prettyDate(info.d);
   const lanes = [
@@ -45,8 +46,8 @@ async function buildDigest() {
     `<i>${esc(when)}</i>`,
     '',
     ...lanes.flatMap(([icon, name, t]) => [`${icon} <b>${esc(name)}</b>`, esc(t), '']),
-    ...(n ? [`🧠 <b>${esc(quizLine)}</b>`, `<a href="${esc(quizUrl)}">Play the quiz</a>`, ''] : []),
-    `📖 <a href="${esc(editionUrl + '?src=telegram')}">Read the full edition</a>`,
+    ...(n ? [`🧠 <b>${esc(quizLine)}</b>`, `<a href="${esc(chQuiz)}">Play the quiz</a>`, ''] : []),
+    `📖 <a href="${esc(chEdition + '?src=telegram')}">Read the full edition</a>`,
     ...(learn ? [`🎓 Learn: <a href="${esc(learnUrl('telegram'))}">${esc(learn.title)}</a>`] : []),
     `📱 <a href="${esc(SITE_URL + '/app?src=telegram')}">Get the free app</a>: the brief at 8am, audio and the daily quiz`,
     `📝 <a href="https://substack.com/@thehourbrief">Read us on Substack</a>`,
@@ -57,8 +58,8 @@ async function buildDigest() {
     `📰 ${bold(head)} · ${when}`,
     '',
     ...lanes.flatMap(([icon, name, t]) => [`${icon} ${bold(name)}`, t, '']),
-    ...(n ? [`🧠 ${quizLine}: ${src ? quizUrl.replace('utm_source=digest', `utm_source=${src}`) : quizUrl}`, ''] : []),
-    `📖 Full edition: ${editionUrl}${src ? `?src=${src}` : ''}`,
+    ...(n ? [`🧠 ${quizLine}: ${src ? chQuiz.replace('utm_source=digest', `utm_source=${src}`) : chQuiz}`, ''] : []),
+    `📖 Full edition: ${chEdition}${src ? `?src=${src}` : ''}`,
     ...(learn ? [`🎓 Learn: ${learn.title}: ${learnUrl(src || 'digest')}`] : []),
     ...(src ? ['', `📱 Get the free app (iPhone & Android): ${SITE_URL}/app?src=${src}`, '📝 Read us on Substack: https://substack.com/@thehourbrief'] : []),
     // channel posts get forwarded: whoever receives one can follow from it
