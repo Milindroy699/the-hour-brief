@@ -73,7 +73,9 @@ async function createDraft(req, res) {
 
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  const { subject, html } = body || {};
+  const { subject } = body || {};
+  // The subscriber email shows the public address (2026-12-13): the edition routine writes its links on the vercel.app address.
+  const html = body && body.html ? require('./_edition').toPublic(body.html) : '';
   if (!subject || !html) {
     res.status(400).json({ error: 'subject and html are required' });
     return;
