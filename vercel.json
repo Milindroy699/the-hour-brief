@@ -218,5 +218,67 @@
       "path": "/api/post-digest",
       "schedule": "30 2 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/x",
+      "destination": "https://www.thehourbrief.com/?src=x",
+      "permanent": false
+    },
+    {
+      "source": "/linkedin",
+      "destination": "https://www.thehourbrief.com/?src=linkedin",
+      "permanent": false
+    },
+    {
+      "source": "/instagram",
+      "destination": "https://www.thehourbrief.com/?src=instagram",
+      "permanent": false
+    },
+    {
+      "source": "/youtube",
+      "destination": "https://www.thehourbrief.com/?src=youtube",
+      "permanent": false
+    },
+    {
+      "source": "/substack",
+      "destination": "https://www.thehourbrief.com/?src=substack",
+      "permanent": false
+    },
+    {
+      "source": "/reddit",
+      "destination": "https://www.thehourbrief.com/?src=reddit",
+      "permanent": false
+    },
+    {
+      "source": "/whatsapp",
+      "destination": "https://www.thehourbrief.com/?src=whatsapp",
+      "permanent": false
+    },
+    {
+      "source": "/telegram",
+      "destination": "https://www.thehourbrief.com/?src=telegram",
+      "permanent": false
+    },
+    {
+      "source": "/threads",
+      "destination": "https://www.thehourbrief.com/?src=threads",
+      "permanent": false
+    },
+    {
+      "source": "/facebook",
+      "destination": "https://www.thehourbrief.com/?src=facebook",
+      "permanent": false
+    },
+    {
+      "source": "/quora",
+      "destination": "https://www.thehourbrief.com/?src=quora",
+      "permanent": false
+    },
+    {
+      "source": "/qr",
+      "destination": "https://www.thehourbrief.com/?src=qr",
+      "permanent": false
+    }
   ]
 }

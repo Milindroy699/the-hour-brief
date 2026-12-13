@@ -1823,3 +1823,30 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 html.hb-native .ab-sections { display: none; }
 .dk-head { flex-wrap: wrap; }
 .dk-head .dk-sections { flex-basis: 100%; order: 9; margin: 6px 0 0; }
+
+/* One header across the website (owner, 2026-12-13): today's brief gets the same dark bar as Voices, Learn, Topics and the
+   landing page: brand left, the sections menu inline (own row on phones), Get the app right. Website only (html.hb-web). */
+html.hb-web .masthead-band, html.hb-web .dk-head { background: rgba(9, 8, 28, 0.94); color: #f2efff; border-bottom: 1px solid rgba(190, 175, 255, 0.16); box-shadow: none; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+html.hb-web .masthead-band .wordmark, html.hb-web .dk-head .wordmark { color: #f2efff; }
+html.hb-web .masthead-band .wordmark span, html.hb-web .dk-head .wordmark span { color: #b4a2ff; }
+html.hb-web .masthead-band .ab-btn, html.hb-web .dk-head .ab-btn { color: #f2efff; }
+html.hb-web .masthead-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+html.hb-web .masthead-inner .ab-sections { margin: 0; max-width: none; flex: 1 1 auto; }
+html.hb-web .ab-sections a { color: #c3bde6; }
+html.hb-web .ab-sections a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+html.hb-web .ab-sections a.on { color: #fff; background: rgba(124, 92, 255, 0.32); }
+.ab-getapp { display: none; }
+html.hb-web .ab-getapp { display: inline-flex; align-items: center; margin-left: 6px; padding: 9px 15px; border-radius: 999px; background: linear-gradient(135deg, #8b6bff, #5b3ee6); color: #fff; text-decoration: none; font: 600 0.84rem/1 -apple-system, "Inter", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 6px 18px rgba(124, 92, 255, 0.4); }
+@media (max-width: 899px) { html.hb-web .masthead-inner .ab-sections { order: 9; flex-basis: 100%; } }
+html.hb-web .masthead-inner { max-width: 1120px; margin: 0 auto; flex-wrap: wrap; }
+html.hb-web .masthead-inner .ab-sections { flex: 1 1 0; min-width: 0; }
+html.hb-web .ab-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+html.hb-web .dk-head { flex-wrap: wrap; }
+html.hb-web .dk-head .ab-actions { margin-left: auto; }
+@media (max-width: 899px) {
+  html.hb-web .ab-getapp { padding: 8px 12px; font-size: 0.78rem; margin-left: 2px; }
+  html.hb-web .masthead-band .wordmark, html.hb-web .dk-head .wordmark { font-size: 1.08rem; white-space: nowrap; }
+  html.hb-web .masthead-inner .ab-sections { flex: 0 0 100%; }
+}
+html.hb-web .masthead-inner .ab-brand, html.hb-web .dk-head .ab-brand { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 440px) { html.hb-web .dk-head .reader-saved, html.hb-web .masthead-band .reader-saved { display: none; } }

@@ -66,7 +66,7 @@
   var CLASSIC = /[?&]classic=1(&|$)/.test(location.search);
   window.HB_CLASSIC = CLASSIC;
   if (NATIVE) document.documentElement.classList.add('hb-native');
-  else { try { var vt = document.createElement('style'); vt.textContent = '@view-transition { navigation: auto; }'; document.head.appendChild(vt); } catch (e) { /* plain navigation */ } }
+  else { document.documentElement.classList.add('hb-web'); try { var vt = document.createElement('style'); vt.textContent = '@view-transition { navigation: auto; }'; document.head.appendChild(vt); } catch (e) { /* plain navigation */ } }
 
   // Google Analytics (GA4), website visitors only. The apps get their own Firebase Analytics
   // instrumentation instead — skipping it here keeps in-app WebView sessions from double-counting
@@ -255,7 +255,15 @@
     l.rel = 'stylesheet';
     l.href = '/mobile.css';                      // imports reader.css and app.css; the page only links it for phone widths
     l.setAttribute('data-reader-css', '');
+    l.onload = l.onerror = function () { l.setAttribute('data-ready', ''); revealPage(); };
     document.head.appendChild(l);
+  }
+  // No flash of the old layout (owner, 2026-12-13): the deploy step (tools/seo/build.mjs) hides edition pages with html.hb-pre
+  // until the reading layout's stylesheet is in; this shows the page then (and the head script shows it after 1.5 s anyway).
+  function revealPage() {
+    var l = document.querySelector('link[data-reader-css]');
+    if (l && !l.hasAttribute('data-ready')) return;
+    document.documentElement.classList.remove('hb-pre');
   }
 
   // Every story shows in full, no "Read more" toggle — the .story-body wrapper stays (cards.js reads it to build
@@ -1401,7 +1409,10 @@
       secs.setAttribute('aria-label', 'Sections');
       [['/index.html', 'Today’s brief', /^\/(index\.html)?$|^\/archive\//.test(location.pathname)], ['/voices/', 'Voices', false], ['/learn/', 'Learn', false], ['/topics/', 'Topics', false], ['/?landing=1', 'About the app', false]]
         .forEach(function (x) { var a = mk('a', x[2] ? 'on' : '', x[1]); a.href = x[0]; if (x[2]) a.setAttribute('aria-current', 'page'); secs.appendChild(a); });
-      band.appendChild(secs);
+      inner.insertBefore(secs, bar);                  // inline on desktop, its own row on phones (app.css), like the other pages
+      var ga = mk('a', 'ab-getapp', 'Get the app');
+      ga.href = '/app?src=brief-top';
+      bar.appendChild(ga);
     }
     var on = reader();
     [inner.querySelector('.ab-logo'), inner.querySelector('.ab-back'), bar].forEach(function (el) { if (el) el.hidden = !on; });
@@ -2317,6 +2328,7 @@
     readerTools();
     pauseCard();
     appBar();
+    revealPage();
     navChips();
     laneCounts();
     tabBar();

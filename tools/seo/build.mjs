@@ -384,7 +384,10 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   const withHtml = [];
   // older editions carry a 4 s cap on the phone loading screen; every deployed copy gets today's 2.5 s (speed audit, 2026-12-13)
   const bootCap = (h) => h.replace("setTimeout(function () { h.classList.remove('hb-boot'); }, 4000);", "setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);");
-  const withLinks = (h) => bootCap(h.includes(FOOTER_MARK) || !h.includes('</footer>') ? h : h.replace('</footer>', footerLinks() + '\n</footer>'));
+  // hidden until mobile.js has the reading layout's stylesheet in (no flash of the old layout); 1.5 s at most
+  const PRE = '<style>html.hb-pre body{opacity:0}</style><script>document.documentElement.classList.add("hb-pre");setTimeout(function(){document.documentElement.classList.remove("hb-pre")},1500)</script>';
+  const noFlash = (h) => (h.includes('hb-pre') ? h : h.replace(/<head>/, '<head>' + PRE));
+  const withLinks = (h) => noFlash(bootCap(h.includes(FOOTER_MARK) || !h.includes('</footer>') ? h : h.replace('</footer>', footerLinks() + '\n</footer>')));
 
   const files = fs.readdirSync(path.join(root, 'archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f)).sort();
   for (const f of files) {

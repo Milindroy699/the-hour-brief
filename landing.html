@@ -244,6 +244,7 @@ footer.f a:hover { color: #fff; }
 
 /* 3D + parallax (2026-12-13) */
 .stage { transform-style: preserve-3d; }
+@media (max-width: 980px) { .stage, .phone { transform-style: flat; } .phone::after { display: none; } }
 .p3d { perspective: 1200px; }
 .t3d { transform-style: preserve-3d; transition: transform .25s ease-out; will-change: transform; }
 .lift { rotate: x var(--rx, 0deg); translate: 0 var(--ty, 0px); transform-origin: 50% 100%; }
@@ -520,7 +521,9 @@ footer.f a:hover { color: #fff; }
       if (aur) aur.style.transform = 'translate3d(0,' + (y * 0.35).toFixed(1) + 'px,0)';
       if (heroH) { heroH.style.transform = 'translate3d(0,' + (y * 0.15).toFixed(1) + 'px,0)'; heroH.style.opacity = String(Math.max(0.15, 1 - k * 0.8)); }
       var small = window.innerWidth < 980;
-      fan.forEach(function (f) { if (!f[0]) return; var s = f[1]; f[0].style.translate = (s * k * (small ? 30 : 70)).toFixed(1) + 'px ' + (small ? 0 : -y * (s ? 0.12 : 0.22)).toFixed(1) + 'px'; f[0].style.rotate = 'y ' + (s * k * 22).toFixed(2) + 'deg'; });
+      // phones: a 3D fan on wide screens only. On phones the rotated images cut through each other (owner screenshot,
+      // 2026-12-13), so there they only drift apart flat.
+      fan.forEach(function (f) { if (!f[0]) return; var s = f[1]; f[0].style.translate = (s * k * (small ? 18 : 70)).toFixed(1) + 'px ' + (small ? -y * 0.06 * (s ? 1 : 2) : -y * (s ? 0.12 : 0.22)).toFixed(1) + 'px'; f[0].style.rotate = small ? '' : 'y ' + (s * k * 22).toFixed(2) + 'deg'; });
       var lifts = document.querySelectorAll(LIFT);
       for (var i = 0; i < lifts.length; i++) {
         lifts[i].classList.add('lift');
