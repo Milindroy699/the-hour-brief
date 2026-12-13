@@ -308,10 +308,15 @@
   try { if (/[?&]widget=1(&|$)/.test(location.search)) { WFORCE = true; sessionStorage.setItem('hb-widget-force', '1'); } else WFORCE = sessionStorage.getItem('hb-widget-force') === '1'; } catch (e) { /* this page only */ }
   var appBuild = null;
   try { appBuild = JSON.parse(sessionStorage.getItem('hb-app-build') || 'null'); } catch (e) { /* ask */ }
+  // The cached copy can outlive an app update (owner 2026-12-14: 1.1.9 installed, still told to update), so every launch asks
+  // the phone once; the update card waits for that answer (buildFresh).
+  var buildAsked = false, buildFresh = false;
   function knowBuild() {
     var C = window.Capacitor, P = (C && C.Plugins) || {};
-    if (appBuild || !native() || !P.App || !P.App.getInfo) return;
+    if (buildAsked || !native() || !P.App || !P.App.getInfo) return;
+    buildAsked = true;
     P.App.getInfo().then(function (i) {
+      buildFresh = true;
       appBuild = { pf: C.getPlatform(), n: Number(i && i.build) || 0, v: String((i && i.version) || '') };
       try { sessionStorage.setItem('hb-app-build', JSON.stringify(appBuild)); } catch (e) { /* this page only */ }
       if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw();
@@ -343,7 +348,7 @@
   }
   var updateShownThisVisit = null;
   function updateCard(busy) {
-    if (!native() || !appBuild) return null;
+    if (!native() || !appBuild || !buildFresh) { knowBuild(); return null; }
     knowLatest();
     if (!latest || !latest.version || !appBuild.v || !newer(latest.version, appBuild.v)) return null;
     if (updateShownThisVisit !== null) return updateShownThisVisit || null;
