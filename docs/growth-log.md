@@ -8,6 +8,24 @@ repeated.
 
 ## 13 December 2026
 
+### Free SEO audit (Claude, in place of Semrush until its limits reset in January)
+- **Crawl of all 220 sitemap pages:** no errors, no redirects, no duplicate titles, every canonical correct, no broken internal links.
+- **Fixed:**
+  - titles longer than 70 characters on 179 pages (the brand is now added only when it fits);
+  - descriptions over 160 characters on 141 pages;
+  - two main headings on 8 static pages (the logo text was an h1).
+- **Lighthouse (phone):**
+  - SEO 100 on every page type;
+  - the landing page went from 59 to 99–100 for speed (hero visible at first paint, stars start after load);
+  - Learn and Voices pages score 100.
+- **Still to do:**
+  - edition pages: speed 66 (LCP 6.9 s, from the app shell's code);
+  - Learn and Voices accessibility 93 (some muted text needs more contrast).
+
+### Reddit drafts in the content plan
+- `social/reddit-queue.json` holds 5 drafts, sent at 11:00 IST to the owner's Telegram on 15–19 Dec. Each comes with "Find a thread" buttons and the text to copy, and the owner posts by hand.
+- The landing page shows 6 real store reviews from `testimonials.json`. They're quoted word for word, and the founder's own review is left out.
+
 ### Off-site work (owner, with Claude in Chrome)
 The goal was **entity consistency**: the same name, description, founder, year, website and app IDs everywhere, tied together by Wikidata.
 
