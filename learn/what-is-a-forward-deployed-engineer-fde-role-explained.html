@@ -82,6 +82,18 @@ main ul { padding-left: 20px; }
 .hcard { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c, #7c5cff) 26%, transparent), rgba(255,255,255,0.02) 60%); transition: transform .3s, border-color .3s; isolation: isolate; }
 .hcard:hover { transform: translateY(-4px); border-color: rgba(190,175,255,0.4); }
 .hcard[hidden] { display: none; }
+.wk { margin: 26px 0 6px; }
+.wk-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.wk-head h2 { margin: 0; font-size: 1.5rem; }
+.wk-nav { display: flex; gap: 8px; }
+.wk-b { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.wk-b:hover { background: rgba(124,92,255,0.25); }
+.wk-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.wk-rail::-webkit-scrollbar { display: none; }
+.wk-rail .hcard { flex: 0 0 min(300px, 82vw); min-height: 240px; scroll-snap-align: start; }
+.wk-rail .hcard .new { position: absolute; top: 18px; right: 18px; font: 700 0.62rem/1 var(--label); letter-spacing: 0.12em; padding: 5px 8px; border-radius: 999px; background: var(--gold); color: #1a1230; }
+.chip[hidden] { display: none; }
+@media (pointer: coarse) { .wk-nav { display: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .hcard.img::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg-img) center/cover; opacity: 0.55; transition: transform .8s; }
 .hcard.img:hover::before { transform: scale(1.06); }
@@ -154,7 +166,7 @@ footer a { color: var(--soft); margin: 0 8px; text-decoration: none; }
 </article>
 <section class="ln-cta"><b>Bring real, current examples to your interviews</b><p>Interviewers love candidates who know what’s happening. The Hour Brief: the AI, product, business and market stories that mattered, every morning by 7 AM, with a 5-question quiz to keep you sharp.</p>
 <div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="https://apps.apple.com/app/id6817195056" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="https://play.google.com/store/apps/details?id=app.thehourbrief" target="_blank" rel="noopener">Android app</a></div></section>
-<section class="ln-more"><h2>Keep learning</h2><div class="grid"><a class="hcard" data-cat="voices" href="/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html" style="--c:#d9577b"><span class="tag">Big ideas</span><h3>Why is my portfolio down when Nifty is up? Follow the money</h3><p>Nifty rose about 7% in three months while micro-caps fell 5-6%. Three Indian investors explain the liquidity trail and what to check in your own portfolio.</p><small>4 December 2026</small></a><a class="hcard" data-cat="weekly" href="/learn/this-week-in-india-business-and-tech-dec-7-13-2026.html" style="--c:#b9822e"><span class="tag">The week in review</span><h3>This week in India business and tech: Dec 7-13, 2026</h3><p>RBI at 6%, a second Fed hike, an AI lab downgrading its own risk rating, Micron's 2031 supply deals and Tata Sons' listing deadline: what each means for you.</p><small>13 December 2026</small></a><a class="hcard" data-cat="finance" href="/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html" style="--c:#26a65b"><span class="tag">Personal finance</span><h3>P/E ratio explained: is a stock expensive? A 2026 India guide</h3><p>The P/E ratio shows what you pay per ₹1 of profit. How to calculate it, read a good or high P/E, and what the Nifty's P/E near 21 says today.</p><small>12 December 2026</small></a><a class="hcard" data-cat="ai" href="/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html" style="--c:#a14bd8"><span class="tag">AI &amp; technology</span><h3>Open source vs closed AI models: what 'open weight' really means</h3><p>Alibaba just gave away Qwen4 for free commercial use. What open-weight vs closed AI models means, where 'open source' is a stretch, and how to choose.</p><small>10 December 2026</small></a></div></section>
+<section class="ln-more"><h2>Keep learning</h2><div class="grid"><a class="hcard" data-cat="voices" data-d="2026-12-04" href="/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html" style="--c:#d9577b"><span class="tag">Big ideas</span><h3>Why is my portfolio down when Nifty is up? Follow the money</h3><p>Nifty rose about 7% in three months while micro-caps fell 5-6%. Three Indian investors explain the liquidity trail and what to check in your own portfolio.</p><small>4 December 2026</small></a><a class="hcard" data-cat="weekly" data-d="2026-12-13" href="/learn/this-week-in-india-business-and-tech-dec-7-13-2026.html" style="--c:#b9822e"><span class="tag">The week in review</span><h3>This week in India business and tech: Dec 7-13, 2026</h3><p>RBI at 6%, a second Fed hike, an AI lab downgrading its own risk rating, Micron's 2031 supply deals and Tata Sons' listing deadline: what each means for you.</p><small>13 December 2026</small></a><a class="hcard" data-cat="finance" data-d="2026-12-12" href="/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html" style="--c:#26a65b"><span class="tag">Personal finance</span><h3>P/E ratio explained: is a stock expensive? A 2026 India guide</h3><p>The P/E ratio shows what you pay per ₹1 of profit. How to calculate it, read a good or high P/E, and what the Nifty's P/E near 21 says today.</p><small>12 December 2026</small></a><a class="hcard" data-cat="ai" data-d="2026-12-10" href="/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html" style="--c:#a14bd8"><span class="tag">AI &amp; technology</span><h3>Open source vs closed AI models: what 'open weight' really means</h3><p>Alibaba just gave away Qwen4 for free commercial use. What open-weight vs closed AI models means, where 'open source' is a stretch, and how to choose.</p><small>10 December 2026</small></a></div></section>
 </main>
 <footer><a href="/?landing=1">About the app</a><a href="/index.html?src=learn-footer">Today’s brief</a><a href="/voices/">Voices</a><a href="/learn/">Learn</a><a href="/topics/">Topics</a><a href="/archive/">Past editions</a></footer>
 <script>
@@ -201,10 +213,22 @@ footer a { color: var(--soft); margin: 0 8px; text-decoration: none; }
   if (art) addEventListener('scroll', function () { var r = art.getBoundingClientRect(), h = r.height - innerHeight; prog.style.transform = 'scaleX(' + Math.max(0, Math.min(1, -r.top / (h > 0 ? h : 1))) + ')'; }, { passive: true });
   var chips = document.querySelectorAll('.chip'), cards = document.querySelectorAll('.grid.hub .hcard'), box = document.getElementById('q'), empty = document.querySelector('.empty');
   if (!cards.length) return;
+  // "This week": published in the last 7 days (the reader's own date), as a carousel up top and a chip filter
+  var weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  var fresh = [].filter.call(cards, function (c) { return (c.dataset.d || '') >= weekAgo; });
+  var wk = document.getElementById('wk'), rail = document.getElementById('wk-rail'), wchip = document.querySelector('.chip[data-f="week"]');
+  var pick = fresh.length ? fresh : [].slice.call(cards, 0, 6);
+  if (wk && rail && pick.length) {
+    document.getElementById('wk-h').textContent = fresh.length ? 'New this week · ' + fresh.length : 'Latest';
+    pick.forEach(function (c) { var k = c.cloneNode(true); k.classList.remove('lead'); k.removeAttribute('hidden'); if (fresh.length) { var n = document.createElement('span'); n.className = 'new'; n.textContent = 'NEW'; k.appendChild(n); } rail.appendChild(k); });
+    wk.hidden = false;
+    wk.querySelectorAll('.wk-b').forEach(function (b) { b.addEventListener('click', function () { rail.scrollBy({ left: +b.dataset.dir * rail.clientWidth * 0.85, behavior: 'smooth' }); }); });
+  }
+  if (wchip && fresh.length) { wchip.hidden = false; wchip.querySelector('i').textContent = fresh.length; }
   var cat = (new URLSearchParams(location.search).get('f') || location.hash.slice(1) || 'all');
   function apply() {
     var q = (box && box.value || '').trim().toLowerCase(), shown = 0;
-    cards.forEach(function (c) { var ok = (cat === 'all' || c.dataset.cat === cat) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
+    cards.forEach(function (c) { var ok = (cat === 'all' || (cat === 'week' ? (c.dataset.d || '') >= weekAgo : c.dataset.cat === cat)) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
     chips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === cat)); });
     if (empty) empty.style.display = shown ? 'none' : 'block';
   }

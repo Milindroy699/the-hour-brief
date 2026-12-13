@@ -81,6 +81,18 @@ main ul { padding-left: 20px; }
 .hcard { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c, #7c5cff) 26%, transparent), rgba(255,255,255,0.02) 60%); transition: transform .3s, border-color .3s; isolation: isolate; }
 .hcard:hover { transform: translateY(-4px); border-color: rgba(190,175,255,0.4); }
 .hcard[hidden] { display: none; }
+.wk { margin: 26px 0 6px; }
+.wk-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.wk-head h2 { margin: 0; font-size: 1.5rem; }
+.wk-nav { display: flex; gap: 8px; }
+.wk-b { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.wk-b:hover { background: rgba(124,92,255,0.25); }
+.wk-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.wk-rail::-webkit-scrollbar { display: none; }
+.wk-rail .hcard { flex: 0 0 min(300px, 82vw); min-height: 240px; scroll-snap-align: start; }
+.wk-rail .hcard .new { position: absolute; top: 18px; right: 18px; font: 700 0.62rem/1 var(--label); letter-spacing: 0.12em; padding: 5px 8px; border-radius: 999px; background: var(--gold); color: #1a1230; }
+.chip[hidden] { display: none; }
+@media (pointer: coarse) { .wk-nav { display: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .hcard.img::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg-img) center/cover; opacity: 0.55; transition: transform .8s; }
 .hcard.img:hover::before { transform: scale(1.06); }
@@ -127,7 +139,7 @@ footer a { color: var(--soft); margin: 0 8px; text-decoration: none; }
 </article>
 <section class="ln-cta"><b>Build product sense, ten minutes at a time</b><p>The Hour Brief: the news that mattered with the “so what” spelled out, plus the best long-form thinking from top voices, every morning by 7 AM. Read it or listen on the way to work.</p>
 <div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="https://apps.apple.com/app/id6817195056" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="https://play.google.com/store/apps/details?id=app.thehourbrief" target="_blank" rel="noopener">Android app</a></div></section>
-<section class="ln-more"><h2>More from Voices</h2><div class="grid"><a class="hcard img" data-cat="product" href="/voices/product-2026-12-07.html" style="--c:#3d7bfd;--bg-img:url(/brand/leaders/product.jpg)"><span class="tag">Product</span><h3>The $3 billion startup that never hired a product manager</h3><p>If your product process is a chain of handoffs, this shows what one fast-growing company replaced it with.</p><small>7 December 2026</small></a><a class="hcard img" data-cat="product" href="/voices/product-2026-11-23.html" style="--c:#3d7bfd;--bg-img:url(/brand/leaders/product.jpg)"><span class="tag">Product</span><h3>Throughput Is Cheap Now. Direction Is the Scarce Thing.</h3><small>23 November 2026</small></a><a class="hcard img" data-cat="product" href="/voices/product-2026-11-17.html" style="--c:#3d7bfd;--bg-img:url(/brand/leaders/product.jpg)"><span class="tag">Product</span><h3>&quot;Trust Is a Must&quot;: How Meta Built Muse by Launching Late</h3><small>17 November 2026</small></a><a class="hcard img" data-cat="tech-ai" href="/voices/tech-ai-2026-12-07.html" style="--c:#a14bd8;--bg-img:url(/brand/leaders/tech-ai.jpg)"><span class="tag">AI &amp; technology</span><h3>Black Friday's agentic number is wrong, and so is the encryption panic</h3><p>Two loud AI headlines this week mislead in opposite ways; read this before you move budget or bet on either.</p><small>7 December 2026</small></a></div></section>
+<section class="ln-more"><h2>More from Voices</h2><div class="grid"><a class="hcard img" data-cat="product" data-d="2026-12-07" href="/voices/product-2026-12-07.html" style="--c:#3d7bfd;--bg-img:url(/brand/leaders/product.jpg)"><span class="tag">Product</span><h3>The $3 billion startup that never hired a product manager</h3><p>If your product process is a chain of handoffs, this shows what one fast-growing company replaced it with.</p><small>7 December 2026</small></a><a class="hcard img" data-cat="product" data-d="2026-11-23" href="/voices/product-2026-11-23.html" style="--c:#3d7bfd;--bg-img:url(/brand/leaders/product.jpg)"><span class="tag">Product</span><h3>Throughput Is Cheap Now. Direction Is the Scarce Thing.</h3><small>23 November 2026</small></a><a class="hcard img" data-cat="product" data-d="2026-11-17" href="/voices/product-2026-11-17.html" style="--c:#3d7bfd;--bg-img:url(/brand/leaders/product.jpg)"><span class="tag">Product</span><h3>&quot;Trust Is a Must&quot;: How Meta Built Muse by Launching Late</h3><small>17 November 2026</small></a><a class="hcard img" data-cat="tech-ai" data-d="2026-12-07" href="/voices/tech-ai-2026-12-07.html" style="--c:#a14bd8;--bg-img:url(/brand/leaders/tech-ai.jpg)"><span class="tag">AI &amp; technology</span><h3>Black Friday's agentic number is wrong, and so is the encryption panic</h3><p>Two loud AI headlines this week mislead in opposite ways; read this before you move budget or bet on either.</p><small>7 December 2026</small></a></div></section>
 </main>
 <footer><a href="/?landing=1">About the app</a><a href="/index.html?src=voices-footer">Today’s brief</a><a href="/voices/">Voices</a><a href="/learn/">Learn</a><a href="/topics/">Topics</a><a href="/archive/">Past editions</a></footer>
 <script>
@@ -174,10 +186,22 @@ footer a { color: var(--soft); margin: 0 8px; text-decoration: none; }
   if (art) addEventListener('scroll', function () { var r = art.getBoundingClientRect(), h = r.height - innerHeight; prog.style.transform = 'scaleX(' + Math.max(0, Math.min(1, -r.top / (h > 0 ? h : 1))) + ')'; }, { passive: true });
   var chips = document.querySelectorAll('.chip'), cards = document.querySelectorAll('.grid.hub .hcard'), box = document.getElementById('q'), empty = document.querySelector('.empty');
   if (!cards.length) return;
+  // "This week": published in the last 7 days (the reader's own date), as a carousel up top and a chip filter
+  var weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  var fresh = [].filter.call(cards, function (c) { return (c.dataset.d || '') >= weekAgo; });
+  var wk = document.getElementById('wk'), rail = document.getElementById('wk-rail'), wchip = document.querySelector('.chip[data-f="week"]');
+  var pick = fresh.length ? fresh : [].slice.call(cards, 0, 6);
+  if (wk && rail && pick.length) {
+    document.getElementById('wk-h').textContent = fresh.length ? 'New this week · ' + fresh.length : 'Latest';
+    pick.forEach(function (c) { var k = c.cloneNode(true); k.classList.remove('lead'); k.removeAttribute('hidden'); if (fresh.length) { var n = document.createElement('span'); n.className = 'new'; n.textContent = 'NEW'; k.appendChild(n); } rail.appendChild(k); });
+    wk.hidden = false;
+    wk.querySelectorAll('.wk-b').forEach(function (b) { b.addEventListener('click', function () { rail.scrollBy({ left: +b.dataset.dir * rail.clientWidth * 0.85, behavior: 'smooth' }); }); });
+  }
+  if (wchip && fresh.length) { wchip.hidden = false; wchip.querySelector('i').textContent = fresh.length; }
   var cat = (new URLSearchParams(location.search).get('f') || location.hash.slice(1) || 'all');
   function apply() {
     var q = (box && box.value || '').trim().toLowerCase(), shown = 0;
-    cards.forEach(function (c) { var ok = (cat === 'all' || c.dataset.cat === cat) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
+    cards.forEach(function (c) { var ok = (cat === 'all' || (cat === 'week' ? (c.dataset.d || '') >= weekAgo : c.dataset.cat === cat)) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
     chips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === cat)); });
     if (empty) empty.style.display = shown ? 'none' : 'block';
   }

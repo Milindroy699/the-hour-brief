@@ -106,7 +106,7 @@ export function cta(audience) {
 }
 
 const TCOL = { explainer: '#7c5cff', interview: '#e0902a', markets: '#12a38a', finance: '#26a65b', ai: '#a14bd8', product: '#3d7bfd', voices: '#d9577b', weekly: '#b9822e' };
-const card = (a, lead) => `<a class="hcard${lead ? ' lead' : ''}" data-cat="${a.type}" href="/learn/${a.slug}.html" style="--c:${TCOL[a.type] || '#7c5cff'}"><span class="tag">${esc(TOPICS[a.type] || 'Learn')}</span><h3>${esc(a.title)}</h3>${a.description ? `<p>${esc(a.description)}</p>` : ''}<small>${fmt(a.date)}</small></a>`;
+const card = (a, lead) => `<a class="hcard${lead ? ' lead' : ''}" data-cat="${a.type}" data-d="${a.date}" href="/learn/${a.slug}.html" style="--c:${TCOL[a.type] || '#7c5cff'}"><span class="tag">${esc(TOPICS[a.type] || 'Learn')}</span><h3>${esc(a.title)}</h3>${a.description ? `<p>${esc(a.description)}</p>` : ''}<small>${fmt(a.date)}</small></a>`;
 function hub(all) {
   const url = `${CANON}/learn/`;
   const used = Object.keys(TOPICS).filter((k) => all.some((a) => a.type === k));
@@ -119,8 +119,9 @@ function hub(all) {
 <p class="ln-kick">Learn</p>
 <h1>The news, explained.</h1>
 <p class="ln-lede">AI and technology, product and business, markets and your money. A new explainer every day, each with a short answer first.</p>
+<section class="wk" id="wk" hidden><div class="wk-head"><h2 id="wk-h">New this week</h2><div class="wk-nav"><button type="button" class="wk-b" data-dir="-1" aria-label="Previous">‹</button><button type="button" class="wk-b" data-dir="1" aria-label="Next">›</button></div></div><div class="wk-rail" id="wk-rail"></div></section>
 <div class="find"><input id="q" type="search" placeholder="Search ${all.length} explainers…" aria-label="Search Learn"></div>
-<div class="chips" role="toolbar" aria-label="Filter by topic"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(TOPICS[k])}<i>${all.filter((a) => a.type === k).length}</i></button>`).join('')}</div>
+<div class="chips" role="toolbar" aria-label="Filter by topic"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button><button class="chip" data-f="week" aria-pressed="false" hidden>✦ This week<i></i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(TOPICS[k])}<i>${all.filter((a) => a.type === k).length}</i></button>`).join('')}</div>
 ${all.length ? `<h2 class="sr">All explainers</h2><div class="grid hub">${all.map((a, n) => card(a, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or topic.</p>` : '<p>The first articles are on their way.</p>'}
 ${cta()}`,
   });
@@ -252,6 +253,18 @@ main ul { padding-left: 20px; }
 .hcard { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c, #7c5cff) 26%, transparent), rgba(255,255,255,0.02) 60%); transition: transform .3s, border-color .3s; isolation: isolate; }
 .hcard:hover { transform: translateY(-4px); border-color: rgba(190,175,255,0.4); }
 .hcard[hidden] { display: none; }
+.wk { margin: 26px 0 6px; }
+.wk-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.wk-head h2 { margin: 0; font-size: 1.5rem; }
+.wk-nav { display: flex; gap: 8px; }
+.wk-b { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.wk-b:hover { background: rgba(124,92,255,0.25); }
+.wk-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.wk-rail::-webkit-scrollbar { display: none; }
+.wk-rail .hcard { flex: 0 0 min(300px, 82vw); min-height: 240px; scroll-snap-align: start; }
+.wk-rail .hcard .new { position: absolute; top: 18px; right: 18px; font: 700 0.62rem/1 var(--label); letter-spacing: 0.12em; padding: 5px 8px; border-radius: 999px; background: var(--gold); color: #1a1230; }
+.chip[hidden] { display: none; }
+@media (pointer: coarse) { .wk-nav { display: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .hcard.img::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg-img) center/cover; opacity: 0.55; transition: transform .8s; }
 .hcard.img:hover::before { transform: scale(1.06); }
@@ -291,10 +304,22 @@ ${TRACK}
   if (art) addEventListener('scroll', function () { var r = art.getBoundingClientRect(), h = r.height - innerHeight; prog.style.transform = 'scaleX(' + Math.max(0, Math.min(1, -r.top / (h > 0 ? h : 1))) + ')'; }, { passive: true });
   var chips = document.querySelectorAll('.chip'), cards = document.querySelectorAll('.grid.hub .hcard'), box = document.getElementById('q'), empty = document.querySelector('.empty');
   if (!cards.length) return;
+  // "This week": published in the last 7 days (the reader's own date), as a carousel up top and a chip filter
+  var weekAgo = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  var fresh = [].filter.call(cards, function (c) { return (c.dataset.d || '') >= weekAgo; });
+  var wk = document.getElementById('wk'), rail = document.getElementById('wk-rail'), wchip = document.querySelector('.chip[data-f="week"]');
+  var pick = fresh.length ? fresh : [].slice.call(cards, 0, 6);
+  if (wk && rail && pick.length) {
+    document.getElementById('wk-h').textContent = fresh.length ? 'New this week · ' + fresh.length : 'Latest';
+    pick.forEach(function (c) { var k = c.cloneNode(true); k.classList.remove('lead'); k.removeAttribute('hidden'); if (fresh.length) { var n = document.createElement('span'); n.className = 'new'; n.textContent = 'NEW'; k.appendChild(n); } rail.appendChild(k); });
+    wk.hidden = false;
+    wk.querySelectorAll('.wk-b').forEach(function (b) { b.addEventListener('click', function () { rail.scrollBy({ left: +b.dataset.dir * rail.clientWidth * 0.85, behavior: 'smooth' }); }); });
+  }
+  if (wchip && fresh.length) { wchip.hidden = false; wchip.querySelector('i').textContent = fresh.length; }
   var cat = (new URLSearchParams(location.search).get('f') || location.hash.slice(1) || 'all');
   function apply() {
     var q = (box && box.value || '').trim().toLowerCase(), shown = 0;
-    cards.forEach(function (c) { var ok = (cat === 'all' || c.dataset.cat === cat) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
+    cards.forEach(function (c) { var ok = (cat === 'all' || (cat === 'week' ? (c.dataset.d || '') >= weekAgo : c.dataset.cat === cat)) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
     chips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === cat)); });
     if (empty) empty.style.display = shown ? 'none' : 'block';
   }
