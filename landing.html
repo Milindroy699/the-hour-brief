@@ -122,13 +122,13 @@ main, header, footer { position: relative; z-index: 1; }
 .clock b { font: 700 1.25rem/1 var(--label); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 
 /* phones */
-.stage { position: relative; height: min(680px, 78vh); perspective: 1400px; }
-.phone { position: absolute; width: min(300px, 42vw); aspect-ratio: 540 / 1045; border-radius: 38px; padding: 9px; background: linear-gradient(160deg, #2c2858, #0e0c24 60%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 90px rgba(0, 0, 0, 0.6), 0 0 80px rgba(124, 92, 255, 0.25); transform-style: preserve-3d; transition: transform .25s ease-out; will-change: transform; }
+.stage { position: relative; height: min(680px, 78vh); }
+.phone { position: absolute; width: min(300px, 42vw); aspect-ratio: 540 / 1045; border-radius: 38px; padding: 9px; background: linear-gradient(160deg, #2c2858, #0e0c24 60%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 90px rgba(0, 0, 0, 0.6), 0 0 80px rgba(124, 92, 255, 0.25); transition: transform .25s ease-out; will-change: transform; }
 .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 30px; }
 .phone::after { content: ""; position: absolute; inset: 9px; border-radius: 30px; background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, transparent 32%); pointer-events: none; }
-.p1 { left: 50%; top: 2%; z-index: 3; margin-left: -150px; }
-.p2 { left: 4%; top: 14%; z-index: 2; opacity: 0.92; }
-.p3 { right: 0; top: 18%; z-index: 1; opacity: 0.85; }
+.p1 { left: 50%; top: 4%; z-index: 3; margin-left: -150px; box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 50px 100px rgba(0,0,0,0.7), 0 0 90px rgba(124,92,255,0.3); }
+.p2 { left: -6%; top: 16%; z-index: 1; opacity: 0.8; scale: 0.82; filter: saturate(0.85) brightness(0.8); }
+.p3 { right: -6%; top: 20%; z-index: 1; opacity: 0.8; scale: 0.82; filter: saturate(0.85) brightness(0.8); }
 .float { animation: float 7s ease-in-out infinite; }
 .p2.float { animation-delay: -2s; } .p3.float { animation-delay: -4s; }
 @keyframes float { 50% { translate: 0 -14px; } }
@@ -243,10 +243,10 @@ footer.f a:hover { color: #fff; }
 .dock .btn { flex: 1; padding: 14px 10px; }
 
 /* 3D + parallax (2026-12-13) */
-.stage { transform-style: preserve-3d; }
-@media (max-width: 980px) { .stage, .phone { transform-style: flat; } .phone::after { display: none; } }
+/* phones are composed flat (each tilts on its own): in a shared 3D space they cut through each other (owner, 2026-12-13) */
+.stage, .phone { transform-style: flat; }
 .p3d { perspective: 1200px; }
-.t3d { transform-style: preserve-3d; transition: transform .25s ease-out; will-change: transform; }
+.t3d { transition: transform .25s ease-out; will-change: transform; }
 .lift { rotate: x var(--rx, 0deg); translate: 0 var(--ty, 0px); transform-origin: 50% 100%; }
 .aurora { will-change: transform; }
 .hero-glow { position: absolute; left: 50%; top: 40%; width: 60vw; height: 60vw; max-width: 760px; max-height: 760px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(124,92,255,0.28), transparent 62%); pointer-events: none; z-index: 0; }
@@ -505,7 +505,7 @@ footer.f a:hover { color: #fff; }
   if (!reduce && matchMedia('(pointer: fine)').matches) {
     window.addEventListener('pointermove', function (e) {
       var x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5;
-      phones.forEach(function (p) { var d = +p.dataset.depth; p.style.transform = 'rotateY(' + (x * 16 * d).toFixed(2) + 'deg) rotateX(' + (-y * 12 * d).toFixed(2) + 'deg) translate3d(' + (x * 18 * d).toFixed(1) + 'px,' + (y * 14 * d).toFixed(1) + 'px,0)'; });
+      phones.forEach(function (p) { var d = +p.dataset.depth; p.style.transform = 'perspective(1200px) rotateY(' + (x * 8 * d).toFixed(2) + 'deg) rotateX(' + (-y * 6 * d).toFixed(2) + 'deg) translate3d(' + (x * 22 * d).toFixed(1) + 'px,' + (y * 16 * d).toFixed(1) + 'px,0)'; });
     }, { passive: true });
   }
 
@@ -523,7 +523,7 @@ footer.f a:hover { color: #fff; }
       var small = window.innerWidth < 980;
       // phones: a 3D fan on wide screens only. On phones the rotated images cut through each other (owner screenshot,
       // 2026-12-13), so there they only drift apart flat.
-      fan.forEach(function (f) { if (!f[0]) return; var s = f[1]; f[0].style.translate = (s * k * (small ? 18 : 70)).toFixed(1) + 'px ' + (small ? -y * 0.06 * (s ? 1 : 2) : -y * (s ? 0.12 : 0.22)).toFixed(1) + 'px'; f[0].style.rotate = small ? '' : 'y ' + (s * k * 22).toFixed(2) + 'deg'; });
+      fan.forEach(function (f) { if (!f[0]) return; var s = f[1]; f[0].style.translate = (s * k * (small ? 18 : 70)).toFixed(1) + 'px ' + (small ? -y * 0.06 * (s ? 1 : 2) : -y * (s ? 0.12 : 0.22)).toFixed(1) + 'px'; f[0].style.rotate = small || !s ? '' : 'y ' + (s * k * 14).toFixed(2) + 'deg'; });
       var lifts = document.querySelectorAll(LIFT);
       for (var i = 0; i < lifts.length; i++) {
         lifts[i].classList.add('lift');
