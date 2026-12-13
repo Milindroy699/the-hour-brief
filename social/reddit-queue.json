@@ -1,0 +1,58 @@
+{
+ "_note": "Reddit answer drafts (owner's Google Doc, 2026-12-13), one a day at 11:00 IST in the owner's Telegram (api/_kit.js sendRedditDraft). The owner picks the thread and posts by hand; Claude never posts. Drop the last line where a subreddit forbids links.",
+ "items": [
+  {
+   "date": "2026-12-15",
+   "title": "RBI repo rate hike: what happens to my home loan EMI?",
+   "where": "r/IndiaInvestments or r/personalfinanceindia",
+   "check": "r/IndiaInvestments is strict about self-promotion: expect to drop the link there.",
+   "find": [
+    "https://www.reddit.com/r/IndiaInvestments/search/?q=repo+rate+EMI&sort=new&t=month",
+    "https://www.reddit.com/r/personalfinanceindia/search/?q=repo+rate&sort=new&t=month"
+   ],
+   "text": "Quick version: the RBI took the repo rate from 5.50% to 6.00% on 4 December, after a 25 bps hike in October, so it's up 75 bps in two meetings. If your home loan is floating and linked to the repo rate (most loans since 2019 are), your rate goes up at the next reset, usually within a quarter.\n\nWhat most people miss: by default, many banks keep your EMI the same and quietly extend the tenure. That feels painless, but a small rate increase on a 20-year loan can add years of payments and a lot of total interest. So check your bank's letter or app to see whether they changed the EMI or the tenure. If it's the tenure, ask whether you can raise the EMI instead, or make a small prepayment.\n\nFixed-rate loans aren't affected. On the savings side, FD rates usually follow with a lag, and existing FDs keep their booked rate. The next MPC meeting is 3–5 February, and the minutes come out on 18 December if you want to see the committee's reasoning.\n\nI'm the founder of The Hour Brief, and I wrote a longer explainer on this policy here: https://www.thehourbrief.com/learn/rbi-policy-december-2026-repo-rate-hike-emi-impact.html?src=reddit"
+  },
+  {
+   "date": "2026-12-16",
+   "title": "How do I know if a P/E is \"high\"? Is P/E 60 too expensive?",
+   "where": "r/IndianStockMarket (or r/IndianStreetBets beginner threads)",
+   "check": "",
+   "find": [
+    "https://www.reddit.com/r/IndianStockMarket/search/?q=PE+ratio&sort=new&t=month"
+   ],
+   "text": "There's no single \"good\" P/E. It's only meaningful compared with something. Three comparisons that actually help:\n\n1. Against the stock's own history. Is it trading above or below its own 5–10 year median P/E?\n2. Against close peers. Compare it with companies in the same sector, not with the Nifty overall.\n3. Against growth. Use PEG (P/E divided by expected earnings growth). Around 1 is broadly \"price matches growth\"; well above 2 means the price assumes a lot.\n\nTwo traps: cyclicals (metals, sugar, cement) often look cheapest on P/E right at the peak of the cycle, when earnings are temporarily high. And one-off gains can shrink the \"E\" in P/E for a year. Also remember P/E reflects where earnings are expected to go, so a stock re-rating from 95x to 55x can still be expensive if growth is slowing.\n\nUse P/E as a filter to decide what to look at, not as a buy signal on its own.\n\nI'm the founder of The Hour Brief, and I wrote a longer India-focused explainer here: https://www.thehourbrief.com/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html?src=reddit"
+  },
+  {
+   "date": "2026-12-17",
+   "title": "How to prepare for AI PM interviews? What do they ask now?",
+   "where": "r/ProductManagement_IN, r/MBA or r/ProductManagement",
+   "check": "",
+   "find": [
+    "https://www.reddit.com/r/MBA/search/?q=product+manager+interview&sort=new&t=month",
+    "https://www.reddit.com/r/ProductManagement/search/?q=AI+PM+interview&sort=new&t=month"
+   ],
+   "text": "(I'm a PM with ~10 years across e-commerce, gaming and fintech.) The biggest change: interviewers are moving away from \"walk me through CIRCLES\" and towards \"here's a real AI story from this month, reason about it.\" Expect things like pricing an AI API, designing an agent that can make purchases, or estimating what an AI feature costs to run.\n\nA structure that works for almost all of them: clarify the user and the goal → list 2–3 options → pick one and say why → one primary metric plus one guardrail → what would change your mind.\n\nTwo things that set candidates apart:\n\n- Cost thinking. Be able to do a rough token-cost estimate out loud, and say the number you'd track is cost per resolved task, not cost per token.\n- Trust design. For agents, talk about permissions, confirmation and recovery, and pair the success metric with a dispute or undo rate.\n\nPractice: take one AI or business news story a day, turn it into \"what was the decision, who's the user, what would you measure?\", and answer it out loud in two minutes.\n\nI'm the founder of The Hour Brief, and I wrote up five worked examples here: https://www.thehourbrief.com/learn/ai-product-manager-interview-questions-with-answers.html?src=reddit"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "What's a forward deployed engineer, and is it a good career move from SDE?",
+   "where": "r/developersIndia",
+   "check": "r/developersIndia doesn't allow self-promotion in regular posts: post without the link unless the rules say otherwise.",
+   "find": [
+    "https://www.reddit.com/r/developersIndia/search/?q=forward+deployed+engineer&sort=new&t=month"
+   ],
+   "text": "FDE = a software engineer who works inside a customer's environment to make the product actually work for them: integrations, custom workflows, data plumbing, quick prototypes, and a lot of talking to the customer. Palantir started it; AI companies adopted it because getting a model into a real business is mostly messy integration work.\n\nIn India, the listings I've seen are mostly at Bangalore/Hyderabad offices of platforms like Databricks, MongoDB and HackerRank, plus AI startups and global companies hiring remote. Entry-level FDE roles are still rare. Most want a few years of solid backend or data experience.\n\nCompared with an SDE role: you'll write less \"clean product\" code and more glue code, travel or context-switch more, and spend real time in customer calls. In return you learn very fast how products are used, and the role sits close to solutions architect and PM, which opens doors later. If you like customers and ambiguity, it's a good move. If you want deep systems work, maybe not.\n\nI'm the founder of The Hour Brief, and I wrote a longer explainer on the role here: https://www.thehourbrief.com/learn/what-is-a-forward-deployed-engineer-fde-role-explained.html?src=reddit"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "\"Open source\" vs \"open weight\" models: what's the actual difference?",
+   "where": "r/artificial (or r/LocalLLaMA)",
+   "check": "r/LocalLLaMA dislikes blog links: consider posting it there without the link.",
+   "find": [
+    "https://www.reddit.com/r/artificial/search/?q=open+weight&sort=new&t=month",
+    "https://www.reddit.com/r/LocalLLaMA/search/?q=open+weight+vs+open+source&sort=new&t=month"
+   ],
+   "text": "Short version: open weight means you get the trained model file; open source (in the strict sense) means you also get what you'd need to rebuild it.\n\n- Open weight: the parameters are published, so you can download, run locally and fine-tune. Training data and the full training pipeline usually aren't released, and the licence may restrict commercial use or very large deployments. Most popular \"open\" models, including Llama and the big Chinese releases, are in this bucket.\n- Open source (OSI definition): weights plus enough information about the data, code and training recipe for others to study and reproduce the model, under a licence without use restrictions. Much rarer, and mostly from research groups.\n\nPractically: for building products, open weight gives you most of what you want (cost control, privacy, customisation). For research, auditing or regulation, missing training data matters, because you can't check what the model learned or reproduce it.\n\nI'm the founder of The Hour Brief, and I wrote a longer explainer here: https://www.thehourbrief.com/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html?src=reddit"
+  }
+ ]
+}

@@ -309,7 +309,26 @@ async function xScore(date) {
   return { visits, fresh, taps, installs, plan: p };
 }
 
+// Reddit answer drafts (owner, 2026-12-13): social/reddit-queue.json, one a day, sent with the 11:00 'replies' slot. The owner
+// picks a thread with the search buttons and posts by hand (never posted from here). Sent once per date.
+async function sendRedditDraft(date, { force = false, dry = false } = {}) {
+  let q = null;
+  try { q = await (await fetch(`${CANON}/social/reddit-queue.json`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json(); } catch (e) { return { ok: false, error: 'queue unreadable' }; }
+  const it = ((q && q.items) || []).find((x) => x.date === date);
+  if (!it) return { ok: true, skipped: 'no Reddit draft today' };
+  if (dry) return { ok: true, dry: true, title: it.title };
+  const chat = await telegramChat();
+  if (!chat) return { ok: false, skipped: 'telegram not paired yet' };
+  if (!(await claim(`kit:reddit:${date}`, force))) return { ok: true, skipped: 'already sent' };
+  const head = `🟠 Reddit answer for today\n${it.title}\nWhere: ${it.where}${it.check ? `\n⚠️ ${it.check}` : ''}\n\n1) Tap a search button, pick a thread from the last 2 weeks that asks this.\n2) Tweak the first line to fit it, then post the text below yourself. Reply to follow-ups.`;
+  await tgWithButtons(chat, head, (it.find || []).slice(0, 3).map((u, i) => ({ text: `🔎 Find a thread${it.find.length > 1 ? ` ${i + 1}` : ''}`, url: u })));
+  await tg('sendMessage', { chat_id: chat, text: String(it.text).slice(0, 4096), link_preview_options: { is_disabled: true } });
+  return { ok: true, sent: it.title };
+}
+
 async function deliverXSlot({ slot, date = istToday(), force = false, dry = false } = {}) {
+  let reddit = null;
+  if (slot === 'replies') { try { reddit = await sendRedditDraft(date, { force, dry }); } catch (e) { reddit = { ok: false, error: e.message }; } }
   const s = await loadSocial(date);
   if (slot !== 'score' && !hasXPack(s)) return { ok: true, skipped: 'no X pack today yet' };
   if (!process.env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'telegram bot not set up' };
@@ -728,4 +747,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
