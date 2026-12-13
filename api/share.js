@@ -23,8 +23,11 @@ function page({ title, description, image, alt, landing, dest, note = '', src = 
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
-${hold ? '' : `<meta http-equiv="refresh" content="3;url=${esc(dest)}">`}
-</head><body style="font:16px/1.5 system-ui,sans-serif;padding:24px;max-width:420px;margin:0 auto;text-align:center">
+${hold ? '' : `<meta http-equiv="refresh" content="2;url=${esc(dest)}">`}
+<meta name="theme-color" content="#0b0a1c">
+<style>html{background:#0b0a1c;color-scheme:dark}body{font:16px/1.5 -apple-system,system-ui,sans-serif;color:#e9e5ff;padding:24px;max-width:420px;margin:0 auto;text-align:center;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center}a{color:#b4a2ff}.hb-l{width:64px;height:64px;border-radius:16px;margin-bottom:18px;animation:hbp 1.4s ease-in-out infinite}@keyframes hbp{50%{transform:scale(.94);opacity:.8}}</style>
+</head><body>
+<img class="hb-l" src="/brand/logo-256.png" alt="" width="64" height="64">
 <p id="hb-land-msg">Opening <a href="${esc(dest)}">The Hour Brief</a>…</p>
 ${note ? `<p style="margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#f1eefe;color:#2b2160">${note}</p>` : ''}
 <p id="hb-land-store" hidden style="margin-top:14px">
@@ -56,14 +59,23 @@ ${hold ? `<br><a id="hb-land-web" href="${esc(dest)}" style="display:inline-bloc
       dest = base + (base.indexOf('?') < 0 ? '?' : '&') + add.join('&') + hash;
     }
   } catch (e) {}
-  if (ios || android) {
+  // A league invite on a phone waits for a choice (the code above has to be readable).
+  if (${hold ? 'true' : 'false'} && (ios || android)) {
     document.getElementById('hb-land-store').hidden = false;
     document.getElementById(ios ? 'hb-land-ios' : 'hb-land-android').style.display = 'inline-block';
     document.getElementById('hb-land-msg').textContent = 'The Hour Brief has an app.';
+    var w = document.getElementById('hb-land-web'); if (w) w.href = dest; return;
   }
-  // A league invite on a phone waits for a choice (the code above has to be readable); anything else moves on by itself.
-  if (${hold ? 'true' : 'false'} && (ios || android)) { var w = document.getElementById('hb-land-web'); if (w) w.href = dest; return; }
-  setTimeout(function () { location.replace(dest); }, ios || android ? 2500 : 0);
+  // Everything else moves on at once (owner 2026-12-13: phones sat 2.5 s on a white "has an app" page). Android with the
+  // app installed opens it on this page (intent:// to the app address); without it, or when Chrome won't hand over, the
+  // website follows. iPhones with the app already went straight into it (these paths are universal links on the app address).
+  if (android && location.hostname !== 'the-hour-brief.vercel.app') {
+    var u = new URL(dest, location.href);
+    try { location.href = 'intent://the-hour-brief.vercel.app' + u.pathname + u.search + '#Intent;scheme=https;package=app.thehourbrief;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end'; } catch (e) {}
+    setTimeout(function () { if (!document.hidden) location.replace(dest); }, 900);
+    return;
+  }
+  location.replace(dest);
 })();
 </script>
 </body></html>`;

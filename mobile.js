@@ -149,8 +149,26 @@
   function appLink(place, to) {
     return '/app?src=' + encodeURIComponent(cleanSrc(place) || 'web') + (to ? '&to=' + to : '');
   }
+  // "Open in the app" (owner 2026-12-13: a reader with the app, tapping through from the website, should land in the app,
+  // and one without it in the store). The apps claim only the-hour-brief.vercel.app (www from 1.2.0), so:
+  //   Android: an intent:// link: the app opens on this page if installed, else Chrome falls back to /app (Play).
+  //   iPhone on www: a link to the same page on the app address: a tap across domains is a universal link, so the app opens
+  //   if installed; if not, that page loads with ?getapp= and sends the visitor on to the App Store (below).
+  var APP_HOST = 'the-hour-brief.vercel.app';
+  function openApp(place) {
+    var ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = !ios && /Android/.test(ua);
+    var path = /^\/(index\.html)?$|^\/archive\/|^\/e\//.test(location.pathname) ? location.pathname : '/';
+    var tag = encodeURIComponent(cleanSrc(place) || 'web');
+    if (android) return 'intent://' + APP_HOST + path + '?src=' + tag + '#Intent;scheme=https;package=app.thehourbrief;S.browser_fallback_url=' + encodeURIComponent(location.origin + appLink(place, 'android')) + ';end';
+    if (ios && location.hostname !== APP_HOST) return 'https://' + APP_HOST + path + '?getapp=' + tag + location.hash;
+    return appLink(place);
+  }
+  try {
+    var ga0 = /[?&]getapp=([a-z0-9._-]+)/i.exec(location.search);
+    if (ga0 && !NATIVE) location.replace(appLink(ga0[1], 'ios'));      // no app on this iPhone: on to the App Store
+  } catch (e) { /* stay */ }
   window.HBGrowth = {
-    native: NATIVE, source: GROWTH_SRC, stores: STORES, podcasts: PODCASTS, appLink: appLink,
+    native: NATIVE, source: GROWTH_SRC, stores: STORES, podcasts: PODCASTS, appLink: appLink, openApp: openApp,
     track: function (event, extra) { track(event, extra); }
   };
   countWebVisit();                                   // every page with this script, not just editions: a visit from Google can land on Voices
@@ -1411,7 +1429,7 @@
         .forEach(function (x) { var a = mk('a', x[2] ? 'on' : '', x[1]); a.href = x[0]; if (x[2]) a.setAttribute('aria-current', 'page'); secs.appendChild(a); });
       inner.insertBefore(secs, bar);                  // inline on desktop, its own row on phones (app.css), like the other pages
       var ga = mk('a', 'ab-getapp', 'Get the app');
-      ga.href = '/app?src=brief-top';
+      ga.href = openApp('brief-top');
       bar.appendChild(ga);
     }
     var on = reader();
