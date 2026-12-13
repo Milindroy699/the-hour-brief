@@ -272,6 +272,8 @@ Disallow: /growth.html
 Disallow: /app-analytics.html
 Disallow: /substack.html
 Disallow: /DEPLOY.md
+Disallow: /docs/
+Disallow: /landing.html
 Disallow: /e/
 Disallow: /s/
 Disallow: /q/
