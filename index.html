@@ -41,7 +41,7 @@
     if (!screen && !fromLoader) return;
     var h = document.documentElement;
     h.classList.add('hb-boot');
-    setTimeout(function () { h.classList.remove('hb-boot'); }, 4000);
+    setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);   // never hide the page longer (speed audit, 2026-12-13: was 4 s)
     // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
     // showLeaving), turning in step with it.
     h.style.setProperty('--hb-spin-delay', '0ms');

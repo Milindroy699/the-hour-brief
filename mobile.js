@@ -75,18 +75,17 @@
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
     window.gtag('config', 'G-X3GD72ENSN');
-    var gaScript = document.createElement('script');
-    gaScript.async = true;
-    gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-X3GD72ENSN';
-    document.head.appendChild(gaScript);
-
     // Microsoft Clarity (heatmaps and session recordings), website only like GA: the store privacy labels for the apps do
     // not declare session recording. Clarity masks typed input (email, comments) by default. Disclosed on privacy.html.
-    (function (c, l, a, r, i, t, y) {
-      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i + '?ref=bwt';
-      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-    })(window, document, 'clarity', 'script', 'zgqdsavwa8');
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    // Both load after the page has drawn (speed audit, 2026-12-13: 185 KB of GA + Clarity competed with the first screen on
+    // phones). Calls made before then are queued (dataLayer / clarity.q) and sent when the scripts arrive.
+    var loadTags = function () {
+      var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=G-X3GD72ENSN'; document.head.appendChild(g);
+      var c = document.createElement('script'); c.async = true; c.src = 'https://www.clarity.ms/tag/zgqdsavwa8?ref=bwt'; document.head.appendChild(c);
+    };
+    var later = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(loadTags, { timeout: 4000 }); };
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
   }
 
   // ---- Growth: where a visitor came from, the app store links, and the podcast links (website only) ----
@@ -2491,7 +2490,7 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) applySkin(); });
     document.addEventListener('hb:quiz', applySkin);  // a streak badge may have just unlocked a theme
     if ((cardsOk() && getView() === 'cards' && deckTarget()) || homeTarget()) pendingOn();
-    setTimeout(bootDone, 3000);                       // never leave the page hidden for long, whatever goes wrong below
+    setTimeout(bootDone, 2500);                       // never leave the page hidden for long, whatever goes wrong below
     apply(); openFromHash(); loadListen();
     restoreView(function () {
       maybeSuggest();

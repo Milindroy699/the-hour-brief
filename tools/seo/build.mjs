@@ -382,7 +382,9 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   const editions = [], full = [];
   let latest = null, latestHtml = '', done = 0, skipped = 0;
   const withHtml = [];
-  const withLinks = (h) => (h.includes(FOOTER_MARK) || !h.includes('</footer>') ? h : h.replace('</footer>', footerLinks() + '\n</footer>'));
+  // older editions carry a 4 s cap on the phone loading screen; every deployed copy gets today's 2.5 s (speed audit, 2026-12-13)
+  const bootCap = (h) => h.replace("setTimeout(function () { h.classList.remove('hb-boot'); }, 4000);", "setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);");
+  const withLinks = (h) => bootCap(h.includes(FOOTER_MARK) || !h.includes('</footer>') ? h : h.replace('</footer>', footerLinks() + '\n</footer>'));
 
   const files = fs.readdirSync(path.join(root, 'archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f)).sort();
   for (const f of files) {
