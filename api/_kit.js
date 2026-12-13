@@ -646,8 +646,8 @@ async function sendUpdateNudge({ date = istToday(), force = false, dry = false }
     if (!due[p].length) continue;
     const r = await sendToTokens(due[p].map(([dev]) => tokens[dev]), {
       kind: 'update',
-      title: 'A new version of The Hour Brief is here',
-      body: p === 'ios' ? `Version ${latest.ios}: a home screen widget, story pictures in notifications, and a faster app. Tap to update.` : `Version ${latest.android}: a home screen widget, story pictures in notifications, and a faster app. Tap to update.`,
+      title: 'The new widget is here',
+      body: `Version ${latest[p]} brings the new home screen widget: the top story, Listen and the quiz, without opening the app. Tap to update.`,
       url: p === 'ios' ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief',
     });
     res[p] = { sent: r.successCount, failed: r.failureCount };
@@ -655,6 +655,24 @@ async function sendUpdateNudge({ date = istToday(), force = false, dry = false }
   }
   await kv(['SET', once, String(total), 'EX', String(2 * 86400)]).catch(() => null);
   return { ok: true, date, latest, ...res, nudged: [...due.ios, ...due.android].map(([dev]) => dev) };
+}
+
+// "The new widget is live" push (2026-12-13): once, to phones already on the widget version (1.1.9+), opening Home on the
+// widget card (/?widget=1). Phones still on an older app get the update push instead (it leads with the widget).
+const WIDGET_VER = '1.1.9';
+async function sendWidgetNudge({ date = istToday(), force = false, dry = false, skip = [] } = {}) {
+  const once = `widget:nudge:sent:${date}`;
+  if (!force && !dry && (await kv(['GET', once]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
+  const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  const [ver, tokens, sent] = await Promise.all([hash('device:version'), hash('push:device-token'), hash('widget:nudge')]);
+  const due = Object.entries(ver).filter(([dev, v]) => tokens[dev] && !sent[dev] && skip.indexOf(dev) < 0 && !newerVer(WIDGET_VER, v)).map(([dev]) => dev);
+  const payload = { kind: 'widget', title: 'The new widget is live', body: 'Put today’s top story, Listen and the quiz on your home screen. Tap to set it up in seconds.', url: `${CANON}/?widget=1&src=push-widget` };
+  if (dry) return { ok: true, dry: true, date, due: due.length, payload };
+  if (!due.length) return { ok: true, skipped: 'nobody due', date, nudged: [] };
+  const r = await sendToTokens(due.map((dev) => tokens[dev]), payload);
+  await Promise.all(due.map((dev) => kv(['HSET', 'widget:nudge', dev, date]).catch(() => null)));
+  await kv(['SET', once, String(due.length), 'EX', String(2 * 86400)]).catch(() => null);
+  return { ok: true, date, due: due.length, sent: r.successCount, failed: r.failureCount, nudged: due };
 }
 
 // "Set your morning reminder" push (2026-12-06): only to phones that told us their daily reminder is off
@@ -747,4 +765,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

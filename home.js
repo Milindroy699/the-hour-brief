@@ -302,7 +302,10 @@
   // everyone else gets the steps for their phone.
   // Held back until the redesigned widget ships (owner, 2026-12-06): Android from 1.1.9 (versionCode 18); iPhone off until
   // its widget gets the same design (set the build number here then).
-  var WKEY = 'hb-widget-tip-v1', WIDGET_BUILD = { android: 18, ios: 0 };
+  var WKEY = 'hb-widget-tip-v1', WIDGET_BUILD = { android: 18, ios: 10 };   // iPhone on from 1.1.9 build 10 (2026-12-13)
+  // ?widget=1 (the "new widget is live" push): show the card this visit whatever the spacing, unless it's already added
+  var WFORCE = false;
+  try { if (/[?&]widget=1(&|$)/.test(location.search)) { WFORCE = true; sessionStorage.setItem('hb-widget-force', '1'); } else WFORCE = sessionStorage.getItem('hb-widget-force') === '1'; } catch (e) { /* this page only */ }
   var appBuild = null;
   try { appBuild = JSON.parse(sessionStorage.getItem('hb-app-build') || 'null'); } catch (e) { /* ask */ }
   function knowBuild() {
@@ -454,7 +457,7 @@
     if (widgetShownThisVisit !== null) return widgetShownThisVisit || null;
     widgetShownThisVisit = false;
     var min = WIDGET_BUILD[appBuild.pf];
-    if (!min || appBuild.n < min || busy) return null;
+    if (!min || appBuild.n < min || (busy && !WFORCE)) return null;
     // only after the welcome (owner, 2026-12-06: a new reader tapping the widget went through the welcome's screens)
     var onb = ''; try { onb = localStorage.getItem('hb-onb-v1') || ''; } catch (e) { /* none */ }
     if (!/^(done|existing|widget):/.test(onb)) return null;
@@ -462,14 +465,15 @@
     try { st = Object.assign(st, JSON.parse(localStorage.getItem(WKEY) || '{}')); } catch (e) { /* fresh */ }
     // already on the home screen (Android 1.1.9+ can tell): never ask
     try { if (window.HBNative && window.HBNative.widgetCount && window.HBNative.widgetCount() > 0) { if (!st.done) { st.done = true; try { localStorage.setItem(WKEY, JSON.stringify(st)); } catch (e) { /* ok */ } if (HC.use) HC.use('widget_pinned'); } return null; } } catch (e) { /* ask */ }
-    if (st.done || st.n >= 3 || Date.now() - st.t < 20 * 3600000) return null;
+    if (!WFORCE && (st.done || st.n >= 3 || Date.now() - st.t < 20 * 3600000)) return null;
+    if (WFORCE) { WFORCE = false; try { sessionStorage.removeItem('hb-widget-force'); } catch (e) { /* ok */ } }
     st.n += 1; st.t = Date.now();
     var save = function () { try { localStorage.setItem(WKEY, JSON.stringify(st)); } catch (e) { /* ok */ } };
     save();
     if (HC.use) HC.use('widget_tip_seen');
     var ios = appBuild.pf === 'ios';
     var box = mk('section', 'hm-rate hm-wtip');
-    box.appendChild(mk('span', 'hm-rate-k', 'New in the app'));
+    box.appendChild(mk('span', 'hm-rate-k', 'New · the widget is live'));
     box.appendChild(mk('h2', 'hm-rate-t', 'Today’s brief, right on your home screen'));
     box.appendChild(mk('p', 'hm-rate-s', 'Add The Hour Brief widget: the top story in AI, business and markets every morning, and one tap to the daily quiz.'));
     var steps = mk('ol', 'hm-wtip-steps');
