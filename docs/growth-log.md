@@ -8,6 +8,18 @@ repeated.
 
 ## 13 December 2026
 
+### Redesign and speed (Claude, after the audit)
+- **Learn and Voices** now use the landing page's night theme:
+  - one top menu across Today's brief, Voices, Learn and Topics;
+  - search plus instant category chips on the hubs;
+  - card grids, with Voices cards on their theme artwork;
+  - a reading-progress bar and related-article cards on article pages.
+
+  Lighthouse: SEO 100, accessibility 94–95, speed 90–100.
+- **Landing hero:** cut to the headline and two buttons, with parallax (the sky and text move at different speeds, phones fan out in 3D on scroll) and 3D rise and tilt on cards.
+- **Every daily brief's footer** links to the landing page ("Get The Hour Brief app").
+- **Edition speed went from 66 to 73–80** (main content in about 4.8 s, was 6.9 s). Google Analytics and Clarity now load after the page draws, and the phone loading screen is capped at 2.5 s, including past editions at deploy. Going further needs a rework of how Home builds itself.
+
 ### Free SEO audit (Claude, in place of Semrush until its limits reset in January)
 - **Crawl of all 220 sitemap pages:** no errors, no redirects, no duplicate titles, every canonical correct, no broken internal links.
 - **Fixed:**
