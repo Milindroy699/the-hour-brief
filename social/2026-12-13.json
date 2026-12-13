@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-13",
+  "edition": 117,
+  "lane": "ai",
+  "storyId": "ai-5",
+  "storyTitle": "Samsung agrees to pay $14.5 billion for AI data-centre cooling maker Modexus, its largest-ever outbound deal",
+  "insight": "Samsung is paying $14.5 billion for a cooling maker, nearly double its Harman deal: AI's bottleneck now includes keeping chips cold.",
+  "linkedin": "Samsung just paid $14.5 billion to keep AI chips cold.\n\nIt is buying Modexus, a data-centre cooling and HVAC maker with 29 factories in 10 countries, all in cash.\n\nThat is nearly double its 2017 Harman deal and the largest foreign acquisition ever by a South Korean company.\n\nWatching chips? Watch the plumbing: the AI buildout's bottleneck is shifting to keeping them cold.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-13\n\n#AI #DataCenters #Tech",
+  "status": "Samsung is paying $14.5 billion for a cooling company, nearly double its Harman deal. AI's bottleneck now includes keeping chips cold. https://the-hour-brief.vercel.app/e/2026-12-13",
+  "push": {
+    "title": "Samsung's $14.5B bet on cold chips",
+    "body": "It's paying nearly double its Harman price for a data-centre cooling maker. The AI bottleneck is shifting."
+  },
+  "page": "Today's edition opens with the AI buildout's hidden bottleneck: Samsung agreed to pay about $14.5 billion for data-centre cooling maker Modexus, its largest outbound deal ever.\n\nAI & Tech: Nvidia, Microsoft, OpenAI and Notion formed a coalition for interoperable AI agents without Anthropic or Google, and Microsoft's Brad Smith asked Congress for a law that could halt dangerous model releases.\n\nBusiness: slice's valuation rose to about $570 million in the second tranche of its $100 million raise, while InCred's IPO drew 2.19 times institutional demand but only 0.13 times from retail.\n\nMarkets: Sensex and Nifty ended the week up about 1%, and Monday's November CPI print is the next test after October's above-6% reading.\n\n#AI #IndianStartups #StockMarket",
+  "x": "Samsung is paying $14.5 billion to keep AI chips cold.\n\nThat is nearly double its 2017 Harman deal, for a maker of data-centre cooling gear.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-13",
+  "xpack": {
+    "thread": [
+      "Today's AI news: a $14.5 billion bet on keeping chips cold, and AI-assisted attacks that took unemployment systems offline in at least 17 US states. Here's what mattered 👇",
+      "Samsung will pay about $14.5 billion for Modexus, which makes cooling gear for AI data centres. It's the biggest foreign deal ever by a South Korean company. Chips get the headlines, but keeping them cold is the next bottleneck.",
+      "Unemployment systems in at least 17 US states have gone offline since December 4, including Maryland's. Officials call the attacks AI-assisted and a criminal probe is open. That scale is hard to explain without automation.",
+      "Microsoft's Brad Smith asked Congress for a law that lets an agency halt dangerous AI model releases. He wants it in the first half of 2027. A company that would lose from a slowdown asking for one is a strong signal.",
+      "InCred's IPO closed Friday. Through day two, big institutions had bid 2.19 times what was offered. Retail investors bid just 0.13 times. That gap says a lot about how people see the price.",
+      "Sensex rose 765 points to 84,605 on Friday and Nifty closed at 25,921.80. Both ended the week up about 1%. Monday's November inflation number comes after October's 6%+ print made the RBI hike.",
+      "The AI boom is building its cooling, its rules and its plumbing all at once, while markets wait on one inflation number. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-13"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Four AI giants just started a club. Two big names aren't in it.\n\nNvidia, Microsoft, OpenAI and Notion want AI agents to work across tools, building on standards like Anthropic's MCP. Anthropic and Google didn't sign.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-13/ai-3"
+      },
+      {
+        "time": "18:00",
+        "text": "One number could move Monday's market.\n\nIndia's November CPI lands after October's above-6% print, which led the RBI to hike. Analysts see the Nifty in a 25,600-26,150 range.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-13/mkt-3"
+      }
+    ],
+    "poll": {
+      "question": "How many countries can now use Claude Duet with no waitlist after Anthropic's December 10 update?",
+      "options": [
+        "Fewer than 50",
+        "About 100",
+        "More than 150",
+        "Only the US"
+      ],
+      "answer": "The answer: More than 150. Anthropic dropped the waitlist and opened Duet in 150+ countries on Pro, Max, Ultra and Team plans.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-13/ai-1"
+    },
+    "replies": {
+      "facts": [
+        "Samsung is paying about $14.5 billion for cooling maker Modexus, nearly double what it paid for Harman in 2017.",
+        "Apple's iOS 27.3 beta cuts Siri's daily AI requests from 320 to 20 per device, a drop of roughly 94%.",
+        "Nvidia, Microsoft, OpenAI and Notion formed an AI agent coalition. Anthropic and Google haven't signed.",
+        "Microsoft's Brad Smith wants Congress to pass a law in early 2027 letting an agency halt dangerous AI model releases.",
+        "slice's valuation rose from about $450 million to $570 million between two tranches of the same $100 million raise.",
+        "Indian startups raised about $390 million across 28 deals this week, up from $208.81 million the week before. Bengaluru had 12.",
+        "InCred's IPO was 2.19 times subscribed by institutions but only 0.13 times by retail investors through day two.",
+        "Broadcom's 8.7% jump lifted Wall Street on Friday, yet the S&P 500 still fell about 3.2% for the week."
+      ],
+      "searches": [
+        "Nifty CPI",
+        "Samsung Modexus",
+        "InCred IPO",
+        "Microsoft AI law"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "principles-2026-12-07-2",
+    "category": "principles",
+    "title": "The lie that makes you easy to insult: Dostoevsky's test for self-deception",
+    "post": "Dostoevsky said people who lie to themselves take offence easily.\n\nIn The Brothers Karamazov, Elder Zosima says self-deception erodes respect for others, and that it can be pleasant to feel insulted, so we invent the insult.\n\nJoe Folly of the Unsolicited Advice channel walks through the chain in his chapter-by-chapter video.\n\nAt work, treat irritation as an audit: what story about me is being threatened?\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-12-07-2\n\n#Leadership #Psychology #Philosophy"
+  },
+  "weekly": {
+    "title": "What actually mattered this week",
+    "from": "2026-12-07",
+    "intro": "Central banks tightened, an AI lab admitted what it can't control, and the AI memory crunch got a five-year timeline.",
+    "items": [
+      {
+        "date": "2026-12-09",
+        "storyId": "biz-2",
+        "lane": "biz",
+        "headline": "RBI delivers a surprise 50bps repo rate hike to 6%, its biggest single move since 2022",
+        "why": "The RBI raised rates 50bps to 6% while lifting its growth forecast to 7.5%, and signalled more tightening ahead, so borrowing costs are likelier to rise than fall."
+      },
+      {
+        "date": "2026-12-10",
+        "storyId": "mkt-1",
+        "lane": "mkt",
+        "headline": "The Fed delivers a second straight quarter-point hike to 4.00%-4.25%, pencils in two more for 2027",
+        "why": "A 12-0 Fed vote lifted rates to 4.00%-4.25% with two more hikes pencilled in for 2027, so 'higher for longer' now stretches into next year."
+      },
+      {
+        "date": "2026-12-12",
+        "storyId": "ai-1",
+        "lane": "ai",
+        "headline": "Anthropic raises its own “automated AI R&D” risk rating from low to uncertain, delays next model’s pretraining to January",
+        "why": "A lab cut its own risk rating from low to uncertain and delayed its next model to January, because no frontier developer can yet stop weight theft."
+      },
+      {
+        "date": "2026-12-11",
+        "storyId": "ai-6",
+        "lane": "ai",
+        "headline": "Micron says the memory shortage will outlast 2026, with customers locking in supply past 2031",
+        "why": "Customers are signing memory supply contracts past 2031, so the AI memory crunch looks structural rather than a one-quarter squeeze."
+      },
+      {
+        "date": "2026-12-09",
+        "storyId": "biz-1",
+        "lane": "biz",
+        "headline": "Tata Sons’ board clears its listing plan, sets up a 2027 IPO taskforce as the RBI deadline bites",
+        "why": "The RBI says it will enforce listing norms as written, and a court challenge over the casting vote could still slip Tata Sons' June-August 2027 window."
+      }
+    ],
+    "linkedin": "Central banks tightened and an AI lab admitted its limits this week.\n\n1. The RBI raised its repo rate 50bps to 6% and signalled more tightening, even as it lifted its growth forecast to 7.5%.\n\n2. The Fed hiked a second time to 4.00%-4.25% and pencilled in two more for 2027.\n\n3. Anthropic cut its own AI R&D risk rating from low to uncertain and delayed its next model to January.\n\n4. Micron says customers are locking in memory supply past 2031, so the AI memory crunch is not going away soon.\n\n5. The RBI will enforce listing norms as written, putting Tata Sons' 2027 listing plan under a deadline and a court challenge.\n\nThe full recap 👉 https://the-hour-brief.vercel.app/week.html?d=2026-12-13\n\n#Markets #AI #India",
+    "x": "5 stories that will still matter next month: the RBI's 50bps hike, the Fed's second hike with two more pencilled in, and an AI lab downgrading its own risk rating.\n\nhttps://the-hour-brief.vercel.app/week.html?d=2026-12-13",
+    "reddit": {
+      "title": "The 5 stories from India's markets, AI and business this week that will still matter next month",
+      "body": "Five stories from December 7-13 that I think will still matter in a month, picked for lasting consequences rather than loud headlines.\n\n1. **The RBI raised the repo rate 50 bps to 6%**: it also lifted its FY27 growth forecast to 7.5% and signalled more tightening is likelier than a pause, so borrowing costs are more likely to rise than fall.\n2. **The Fed hiked to 4.00%-4.25% on a 12-0 vote**: its dot plot points to two more quarter-point hikes in 2027, so higher for longer now stretches into next year.\n3. **Anthropic cut its own AI R&D risk rating from low to uncertain**: it cited that no frontier developer can stop a well-resourced attacker stealing model weights, and delayed its next model's pretraining to January.\n4. **Micron says memory supply is locked in past 2031**: DRAM contract prices rose in the high-teens percent last quarter and NAND about 30%, which suggests the AI memory crunch is structural.\n5. **Tata Sons' listing plan faces the RBI's deadline**: the governor said norms will be enforced as written, and a Bombay High Court challenge over the casting vote could still slip the June-August 2027 window.\n\nThe thread through the week: tighter money in India and the US, and AI players admitting limits they can't yet fix.\n\nDisclosure: I put this together for my daily brief on AI, business and Indian markets. Full recap with links to each story: https://the-hour-brief.vercel.app/week.html?d=2026-12-13",
+      "subs": [
+        "IndianStockMarket",
+        "IndiaInvestments"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-13T01:47:44Z"
+}
