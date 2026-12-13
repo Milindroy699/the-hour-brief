@@ -664,8 +664,10 @@ async function sendWidgetNudge({ date = istToday(), force = false, dry = false, 
   const once = `widget:nudge:sent:${date}`;
   if (!force && !dry && (await kv(['GET', once]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
   const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
-  const [ver, tokens, sent] = await Promise.all([hash('device:version'), hash('push:device-token'), hash('widget:nudge')]);
-  const due = Object.entries(ver).filter(([dev, v]) => tokens[dev] && !sent[dev] && skip.indexOf(dev) < 0 && !newerVer(WIDGET_VER, v)).map(([dev]) => dev);
+  const [ver, tokens, sent, pf, latest] = await Promise.all([hash('device:version'), hash('push:device-token'), hash('widget:nudge'), hash('device:platform'), latestVersions()]);
+  // a platform starts only once its store has the widget version live (iPhone: the App Store listing; Android: app-version.json)
+  const open = (p) => !!latest[p] && !newerVer(WIDGET_VER, latest[p]);
+  const due = Object.entries(ver).filter(([dev, v]) => tokens[dev] && !sent[dev] && skip.indexOf(dev) < 0 && open(pf[dev]) && !newerVer(WIDGET_VER, v)).map(([dev]) => dev);
   const payload = { kind: 'widget', title: 'The new widget is live', body: 'Put today’s top story, Listen and the quiz on your home screen. Tap to set it up in seconds.', url: `${CANON}/?widget=1&src=push-widget` };
   if (dry) return { ok: true, dry: true, date, due: due.length, payload };
   if (!due.length) return { ok: true, skipped: 'nobody due', date, nudged: [] };
