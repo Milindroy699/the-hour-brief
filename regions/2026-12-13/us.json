@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-13",
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "ChatGPT tops Apple's US iPhone free app chart for a second straight year, Gemini climbs to second",
+      "summary": "Apple's year-end rankings, published December 9, name ChatGPT the most downloaded free iPhone app in the US for 2026 — its second consecutive year at number one. Google Gemini moved up to second place and TikTok came third; Anthropic's Claude placed 13th among free apps. The ranking measures download volume, not usage time or retention.",
+      "takeaway": "A repeat win on downloads alone doesn't say who people actually keep using, but it does show which chatbot new phone owners reach for first.",
+      "source": { "name": "MacRumors", "url": "https://www.macrumors.com/2026/12/09/most-downloaded-iphone-apps-2026" }
+    }
+  ]
+}
