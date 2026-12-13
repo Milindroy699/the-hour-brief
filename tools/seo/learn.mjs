@@ -70,9 +70,9 @@ function page(a, all) {
   const brief = (a.brief || []).map((b) => `<li><a href="${esc(b.url)}">${esc(b.title)}</a></li>`).join('');
   return shell({
     title: a.title.length + 17 <= 65 ? `${a.title} | The Hour Brief` : a.title, description: a.description, url, ld, type: 'article',
-    main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/learn/">Learn</a> › <span>${esc(TOPICS[a.type])}</span></nav>
+    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <a href="/learn/">Learn</a> › <a href="/learn/#${a.type}">${esc(TOPICS[a.type])}</a></nav>
 <article>
-<p class="ln-kick">${esc(TOPICS[a.type])}</p>
+<p class="ln-kick"><a href="/learn/#${a.type}">${esc(TOPICS[a.type])}</a></p>
 <h1>${esc(a.title)}</h1>
 <p class="ln-meta">${fmt(a.date)}${updated !== a.date ? ` · updated ${fmt(updated)}` : ''} · ${mins} min read</p>
 <div class="ln-answer"><b>The short answer</b><p>${inline(a.answer)}</p></div>
@@ -86,7 +86,7 @@ ${brief ? `<aside class="ln-box"><b>In The Hour Brief</b><ul>${brief}</ul></asid
 <p class="ln-note">Written by The Hour Brief's AI editor from the sources above and checked against them; not investment advice. Spotted an error? <a href="/contact.html">Tell us</a>.</p>
 </article>
 ${cta(a.audience)}
-${related.length ? `<section class="ln-more"><h2>Keep learning</h2><ul>${related.map((r) => `<li><a href="/learn/${r.slug}.html">${esc(r.title)}</a><span>${esc(TOPICS[r.type])}</span></li>`).join('')}</ul></section>` : ''}`,
+${related.length ? `<section class="ln-more"><h2>Keep learning</h2><div class="grid">${related.map((r) => card(r)).join('')}</div></section>` : ''}`,
   });
 }
 
@@ -105,19 +105,23 @@ export function cta(audience) {
 <div class="ln-cta-row"><a class="ln-btn" href="/">Read today’s brief</a><a class="ln-btn ln-alt" href="${APP.ios}" target="_blank" rel="noopener">iPhone app</a><a class="ln-btn ln-alt" href="${APP.android}" target="_blank" rel="noopener">Android app</a></div></section>`;
 }
 
+const TCOL = { explainer: '#7c5cff', interview: '#e0902a', markets: '#12a38a', finance: '#26a65b', ai: '#a14bd8', product: '#3d7bfd', voices: '#d9577b', weekly: '#b9822e' };
+const card = (a, lead) => `<a class="hcard${lead ? ' lead' : ''}" data-cat="${a.type}" href="/learn/${a.slug}.html" style="--c:${TCOL[a.type] || '#7c5cff'}"><span class="tag">${esc(TOPICS[a.type] || 'Learn')}</span><h3>${esc(a.title)}</h3>${a.description ? `<p>${esc(a.description)}</p>` : ''}<small>${fmt(a.date)}</small></a>`;
 function hub(all) {
   const url = `${CANON}/learn/`;
-  const groups = Object.entries(TOPICS).map(([k, name]) => [name, all.filter((a) => a.type === k)]).filter(([, l]) => l.length);
+  const used = Object.keys(TOPICS).filter((k) => all.some((a) => a.type === k));
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Learn · The Hour Brief', url, hasPart: all.slice(0, 50).map((a) => ({ '@type': 'Article', headline: a.title, url: `${CANON}/learn/${a.slug}.html`, datePublished: a.date })) }];
   return shell({
     title: 'Learn: news explained, AI, business and money guides',
     description: 'Clear explainers on the news that matters in India and the world, plus guides to AI, product management, business and personal finance. From The Hour Brief.',
-    url, ld, type: 'website',
-    main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <span>Learn</span></nav>
-<h1>Learn</h1>
-<p class="ln-lede">The news, explained, and the ideas behind it: AI and technology, product and business, markets and your money. New every day.</p>
-${all.length ? `<section class="ln-latest"><h2>Latest</h2><ul>${all.slice(0, 6).map((a) => `<li><a href="/learn/${a.slug}.html">${esc(a.title)}</a><span>${esc(TOPICS[a.type])} · ${fmt(a.date)}</span></li>`).join('')}</ul></section>` : '<p>The first articles are on their way.</p>'}
-${groups.map(([name, l]) => `<section><h2>${esc(name)}</h2><ul>${l.map((a) => `<li><a href="/learn/${a.slug}.html">${esc(a.title)}</a><span>${fmt(a.date)}</span></li>`).join('')}</ul></section>`).join('\n')}
+    url, ld, type: 'website', section: 'learn', chips: true, search: true,
+    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <span>Learn</span></nav>
+<p class="ln-kick">Learn</p>
+<h1>The news, explained.</h1>
+<p class="ln-lede">AI and technology, product and business, markets and your money. A new explainer every day, each with a short answer first.</p>
+<div class="find"><input id="q" type="search" placeholder="Search ${all.length} explainers…" aria-label="Search Learn"></div>
+<div class="chips" role="toolbar" aria-label="Filter by topic"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(TOPICS[k])}<i>${all.filter((a) => a.type === k).length}</i></button>`).join('')}</div>
+${all.length ? `<div class="grid hub">${all.map((a, n) => card(a, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or topic.</p>` : '<p>The first articles are on their way.</p>'}
 ${cta()}`,
   });
 }
@@ -161,7 +165,11 @@ const TRACK = String.raw`/* Learn analytics (api/track.js learn:<date>): a view 
   });
 })();`;
 
-export function shell({ title, description, url, ld, type, main }) {
+// The page shell for Learn and Voices (2026-12-13 redesign: the landing page's night theme, one top menu across the site's
+// reading sections, category chips that filter instantly, a search box on hubs, card grids, a reading-progress bar).
+//   section: 'learn' | 'voices' (highlights the menu)   chips: [[key, label]] category filters (hub pages)
+export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false }) {
+  const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics']];
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -170,59 +178,130 @@ export function shell({ title, description, url, ld, type, main }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
+<meta name="theme-color" content="#0b0a1a">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${CANON}/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Thehourbrief">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="The Hour Brief" href="/feed.xml">
+<link rel="preload" href="/fonts/newsreader-latin-500-normal.woff" as="font" type="font/woff" crossorigin>
 ${ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
 <style>
-:root { --bg: #f6f5f1; --paper: #fff; --ink: #17191c; --soft: #52585a; --faint: #838a8a; --line: #dedbd2; --brand: #5e43f3; --brand-soft: #efeaff; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121317; --paper: #1b1d21; --ink: #edeeec; --soft: #a9adaf; --faint: #7b8082; --line: #2c2f34; --brand: #b1a5ff; --brand-soft: #241f3a; } }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-500-normal.woff") format("woff"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-latin-400-normal.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-400-normal.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-700-normal.woff") format("woff"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-latin-700-normal.woff") format("woff"); font-weight: 700; font-display: swap; }
+:root { --bg: #07061a; --ink: #f2efff; --soft: #c3bde6; --faint: #a49dcc; --line: rgba(190,175,255,0.16); --glass: rgba(255,255,255,0.045); --brand: #b4a2ff; --violet: #7c5cff; --gold: #f2b84b;
+  --serif: "Newsreader", Georgia, serif; --sans: "Inter", -apple-system, system-ui, sans-serif; --label: "Space Grotesk", "Inter", system-ui, sans-serif; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.7 -apple-system, "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-.ln-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
-.ln-top img { width: 30px; height: 30px; border-radius: 8px; }
-.ln-top a { color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
-.ln-top a span { color: var(--brand); }
-.ln-top .ln-app { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--brand); }
-main { max-width: 720px; margin: 0 auto; padding: 18px 16px 48px; }
-.ln-crumbs { font-size: 13px; color: var(--faint); }
-.ln-crumbs a { color: var(--soft); }
-.ln-kick { margin: 18px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
-h1 { font-family: Georgia, "Newsreader", serif; font-weight: 500; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.15; letter-spacing: -0.015em; margin: 6px 0 10px; text-wrap: balance; }
-h2 { font-family: Georgia, "Newsreader", serif; font-weight: 600; font-size: 1.45rem; line-height: 1.3; margin: 34px 0 8px; }
-.ln-meta, .ln-lede { color: var(--soft); font-size: 15px; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); font: 400 17px/1.75 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background: radial-gradient(900px 520px at 85% -10%, rgba(124,92,255,0.32), transparent 60%), radial-gradient(700px 420px at -10% 30%, rgba(161,75,216,0.18), transparent 60%), var(--bg); background-attachment: fixed; }
 a { color: var(--brand); }
-.ln-answer { margin: 18px 0; padding: 16px 18px; border-radius: 16px; background: var(--brand-soft); border: 1px solid var(--line); }
-.ln-answer b { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
-.ln-answer p { margin: 6px 0 0; }
-.ln-why { padding-left: 14px; border-left: 3px solid var(--brand); }
-.ln-box, .ln-cta { margin: 28px 0; padding: 16px 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
-.ln-faq details { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 20; background: rgba(9,8,28,0.78); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font: 700 0.95rem/1 var(--label); letter-spacing: 0.02em; white-space: nowrap; }
+.brand img { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 4px 16px rgba(124,92,255,0.45); }
+.brand b { color: var(--brand); }
+.menu { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.menu::-webkit-scrollbar { display: none; }
+.menu a { color: var(--soft); text-decoration: none; font-size: 0.9rem; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
+.menu a:hover { color: #fff; background: var(--glass); }
+.menu a.on { color: #fff; background: rgba(124,92,255,0.28); }
+.getapp { margin-left: auto; color: #fff; text-decoration: none; font: 600 0.86rem/1 var(--sans); padding: 10px 16px; border-radius: 999px; background: linear-gradient(135deg,#8b6bff,#5b3ee6); box-shadow: 0 8px 24px rgba(124,92,255,0.45); white-space: nowrap; }
+.prog { position: fixed; top: 0; left: 0; height: 3px; width: 100%; z-index: 30; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--violet), var(--gold)); }
+main { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+main.wide { max-width: 1120px; }
+.ln-crumbs { font-size: 13px; color: var(--faint); }
+.ln-crumbs a { color: var(--soft); text-decoration: none; }
+.ln-kick { margin: 20px 0 4px; font: 700 0.72rem/1.3 var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); }
+.ln-kick a { color: inherit; text-decoration: none; }
+h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.08; letter-spacing: -0.015em; margin: 6px 0 12px; text-wrap: balance; }
+h2 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height: 1.25; margin: 40px 0 10px; }
+.ln-meta, .ln-lede { color: var(--soft); font-size: 15px; }
+.ln-lede { font-size: 1.08rem; max-width: 62ch; }
+article p, article li { color: #e6e1fb; }
+.ln-answer { margin: 22px 0; padding: 18px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(124,92,255,0.06)); border: 1px solid rgba(180,162,255,0.3); }
+.ln-answer b { font: 700 0.72rem/1 var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.ln-answer p { margin: 8px 0 0; font-size: 1.05rem; }
+.ln-why { padding-left: 14px; border-left: 3px solid var(--gold); }
+.ln-box, .ln-cta { margin: 32px 0; padding: 20px 22px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }
+.ln-cta { background: radial-gradient(500px 200px at 100% 0%, rgba(124,92,255,0.35), transparent 70%), rgba(255,255,255,0.04); }
+.ln-faq details { padding: 14px 0; border-bottom: 1px solid var(--line); }
 .ln-faq summary { cursor: pointer; font-weight: 600; }
 .ln-faq p { margin: 8px 0 0; color: var(--soft); }
-.ln-src { font-size: 14px; color: var(--soft); }
-.ln-note { font-size: 13px; color: var(--faint); }
-.ln-cta b { font-size: 1.1rem; }
-.ln-cta p { margin: 6px 0 12px; color: var(--soft); font-size: 15px; }
-.ln-cta-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.ln-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
-.ln-alt { background: transparent; color: var(--brand); border: 1px solid var(--line); }
+.ln-src, .ln-note { font-size: 14px; color: var(--soft); }
+.ln-cta b { font-family: var(--serif); font-size: 1.35rem; font-weight: 500; }
+.ln-cta p { margin: 6px 0 14px; color: var(--soft); font-size: 15px; }
+.ln-cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.ln-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; background: linear-gradient(135deg,#8b6bff,#5b3ee6); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+.ln-alt { background: var(--glass); color: var(--ink); border: 1px solid var(--line); }
 main ul { padding-left: 20px; }
-.ln-more ul, .ln-latest ul, main > section > ul { list-style: none; padding: 0; }
-.ln-more li, .ln-latest li, main > section > ul > li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; }
-.ln-more li span, .ln-latest li span, main > section > ul > li span { font-size: 13px; color: var(--faint); }
+/* hub: search, category chips, card grid */
+.find { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 22px 0 6px; }
+.find input { flex: 1 1 240px; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--ink); font: inherit; font-size: 15px; padding: 0 16px; }
+.find input::placeholder { color: var(--faint); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--glass); color: var(--soft); font: 600 0.85rem/1 var(--sans); padding: 10px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.chip[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg,#7c5cff,#5b3ee6); border-color: transparent; }
+.chip i { font-style: normal; opacity: 0.7; margin-left: 6px; font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 18px; }
+.hcard { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c, #7c5cff) 26%, transparent), rgba(255,255,255,0.02) 60%); transition: transform .3s, border-color .3s; isolation: isolate; }
+.hcard:hover { transform: translateY(-4px); border-color: rgba(190,175,255,0.4); }
+.hcard[hidden] { display: none; }
+.hcard.img::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg-img) center/cover; opacity: 0.55; transition: transform .8s; }
+.hcard.img:hover::before { transform: scale(1.06); }
+.hcard.img::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7,6,26,0.15), rgba(7,6,26,0.92) 70%); }
+.hcard .tag { align-self: flex-start; font: 700 0.66rem/1 var(--label); letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 9px; border-radius: 8px; background: color-mix(in srgb, var(--c, #7c5cff) 80%, #000); color: #fff; }
+.hcard h3 { font: 500 1.28rem/1.25 var(--serif); margin: auto 0 8px; padding-top: 22px; }
+.hcard p { margin: 0 0 10px; color: var(--soft); font-size: 0.92rem; line-height: 1.5; }
+.hcard small { color: var(--faint); font-size: 0.8rem; }
+.hcard.lead { grid-column: 1 / -1; min-height: 280px; }
+.hcard.lead h3 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); max-width: 26ch; }
+.empty { color: var(--faint); padding: 30px 0; display: none; }
+.ln-more .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.ln-more .hcard { min-height: 160px; }
+footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 30px 16px calc(30px + env(safe-area-inset-bottom)); text-align: center; color: var(--faint); font-size: 14px; }
+footer a { color: var(--soft); margin: 0 8px; text-decoration: none; }
+@media (max-width: 640px) { .top .in { gap: 10px; flex-wrap: wrap; } .menu { order: 3; width: 100%; } .getapp { padding: 9px 13px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
 </style>
 </head>
 <body>
-<header class="ln-top"><img src="/brand/logo-128.png?v=hourglass" alt="" width="30" height="30"><a href="/">The Hour <span>Brief</span></a><a class="ln-app" href="/app.html">Get the app</a></header>
-<main>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<header class="top"><div class="in">
+<a class="brand" href="/?landing=1"><img src="/brand/logo-128.png?v=hourglass" alt="" width="30" height="30">THE HOUR <b>BRIEF</b></a>
+<nav class="menu" aria-label="Sections">${nav.map(([h, t, k]) => `<a href="${h}"${k === section ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+<a class="getapp" href="/app?src=${section}-top">Get the app</a>
+</div></header>
+<main${chips || search ? ' class="wide"' : ''}>
 ${main}
 </main>
+<footer><a href="/?landing=1">About the app</a><a href="/index.html?src=${section}-footer">Today’s brief</a><a href="/voices/">Voices</a><a href="/learn/">Learn</a><a href="/topics/">Topics</a><a href="/archive/">Past editions</a></footer>
 <script>
 ${TRACK}
+</script>
+<script>
+(function () {
+  var prog = document.getElementById('prog'), art = document.querySelector('article');
+  if (art) addEventListener('scroll', function () { var r = art.getBoundingClientRect(), h = r.height - innerHeight; prog.style.transform = 'scaleX(' + Math.max(0, Math.min(1, -r.top / (h > 0 ? h : 1))) + ')'; }, { passive: true });
+  var chips = document.querySelectorAll('.chip'), cards = document.querySelectorAll('.grid.hub .hcard'), box = document.getElementById('q'), empty = document.querySelector('.empty');
+  if (!cards.length) return;
+  var cat = (new URLSearchParams(location.search).get('f') || location.hash.slice(1) || 'all');
+  function apply() {
+    var q = (box && box.value || '').trim().toLowerCase(), shown = 0;
+    cards.forEach(function (c) { var ok = (cat === 'all' || c.dataset.cat === cat) && (!q || c.textContent.toLowerCase().indexOf(q) >= 0); c.hidden = !ok; if (ok) shown++; });
+    chips.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === cat)); });
+    if (empty) empty.style.display = shown ? 'none' : 'block';
+  }
+  chips.forEach(function (b) { b.addEventListener('click', function () { cat = b.dataset.f; try { history.replaceState(null, '', cat === 'all' ? location.pathname : '#' + cat); } catch (e) {} apply(); }); });
+  if (box) box.addEventListener('input', apply);
+  if (![].some.call(chips, function (b) { return b.dataset.f === cat; })) cat = 'all';
+  apply();
+})();
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>

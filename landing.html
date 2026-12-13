@@ -107,7 +107,9 @@ main, header, footer { position: relative; z-index: 1; }
 .pill .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(38, 198, 166, 0.16); }
 .pill .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(38, 198, 166, 0.6); animation: ping 2s infinite; }
 @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(38, 198, 166, 0); } 100% { box-shadow: 0 0 0 0 rgba(38, 198, 166, 0); } }
-.hero h1 { font-size: clamp(2.7rem, 5.6vw, 5.2rem); line-height: 0.98; margin: 22px 0 22px; }
+.hero h1 { font-size: clamp(3rem, 6.6vw, 6rem); line-height: 0.96; margin: 26px 0 34px; }
+.micro { margin: 18px 0 0; color: var(--mute); font-size: 0.85rem; letter-spacing: 0.02em; }
+.hero .ctas .btn { padding: 19px 30px; font-size: 1.05rem; }
 .hero h1 em { font-style: italic; }
 .hero .lead { margin: 0 0 32px; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -239,6 +241,13 @@ footer.f a:hover { color: #fff; }
 .dock.on { transform: none; }
 .dock .btn { flex: 1; padding: 14px 10px; }
 
+/* 3D + parallax (2026-12-13) */
+.stage { transform-style: preserve-3d; }
+.p3d { perspective: 1200px; }
+.t3d { transform-style: preserve-3d; transition: transform .25s ease-out; will-change: transform; }
+.lift { rotate: x var(--rx, 0deg); translate: 0 var(--ty, 0px); transform-origin: 50% 100%; }
+.aurora { will-change: transform; }
+.hero-glow { position: absolute; left: 50%; top: 40%; width: 60vw; height: 60vw; max-width: 760px; max-height: 760px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(124,92,255,0.28), transparent 62%); pointer-events: none; z-index: 0; }
 /* reveal on scroll */
 .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
 .rv.in { opacity: 1; transform: none; }
@@ -312,20 +321,16 @@ footer.f a:hover { color: #fff; }
 <main>
   <section class="hero">
     <div class="wrap">
-      <div>
+      <div id="heroH">
         <span class="pill hin"><span class="dot"></span><span id="ed-pill">Today’s edition is live</span></span>
         <h1 class="hin d1">The news that mattered.<br><em class="grad">In seven minutes.</em></h1>
-        <p class="lead hin d2">AI, business and the Indian stock market, distilled every morning by 7 AM. Read it or listen to it, then lock it in with a one-minute quiz. Every story links to its source.</p>
         <div class="ctas hin d3">
           <a class="btn btn-p js-get" href="/app?src=landing-hero"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg><span class="js-get-label">Download the app</span></a>
           <a class="btn btn-g" href="/index.html?src=landing-hero">Read today’s brief →</a>
         </div>
-        <div class="trust hin d3"><span>Free forever</span><span>No ads</span><span>No login to read</span><span>iPhone · Android · Web</span></div>
-        <div class="clock hin d3" aria-live="off">
-          <div><small id="clock-label">Next edition lands in</small><b id="clock">--:--:--</b></div>
-        </div>
+        <p class="micro hin d3">Free · iPhone, Android &amp; web</p>
       </div>
-      <div class="stage" id="stage" aria-hidden="true">
+      <div class="stage" id="stage" aria-hidden="true"><div class="hero-glow"></div>
         <div class="phone p2 float" data-depth="0.6"><img src="/brand/landing/story.webp" alt="" width="540" height="1045" loading="lazy"></div>
         <div class="phone p3 float" data-depth="0.4"><img src="/brand/landing/quiz.webp" alt="" width="540" height="1045" loading="lazy"></div>
         <div class="phone p1 float" data-depth="1"><img src="/brand/landing/home.webp" alt="" width="540" height="1045" fetchpriority="high"></div>
@@ -342,7 +347,7 @@ footer.f a:hover { color: #fff; }
         <div><span class="k" id="today-k">Today</span><h2>This morning’s lead stories</h2></div>
         <a class="btn btn-g btn-s" href="/index.html?src=landing-today">Read the full brief →</a>
       </div>
-      <div class="lanes" id="lanes">
+      <div class="lanes p3d" id="lanes">
         <a class="lane rv" href="/index.html?src=landing-today#ai"><div class="in"><span class="tag t-ai">AI &amp; Tech</span><div class="skel"></div><div class="skel" style="width:70%"></div></div></a>
         <a class="lane rv d1" href="/index.html?src=landing-today#biz"><div class="in"><span class="tag t-biz">Business</span><div class="skel"></div><div class="skel" style="width:70%"></div></div></a>
         <a class="lane rv d2" href="/index.html?src=landing-today#mkt"><div class="in"><span class="tag t-mkt">Markets</span><div class="skel"></div><div class="skel" style="width:70%"></div></div></a>
@@ -354,7 +359,7 @@ footer.f a:hover { color: #fff; }
   <section class="s" id="why">
     <div class="wrap">
       <div class="sh rv"><span class="k">Why The Hour Brief</span><h2>Less noise. <span class="grad">More signal.</span></h2><p class="lead">Feeds are built to keep you scrolling. The Hour Brief is built to let you stop: the day’s essential stories, finished, in the time it takes to drink your coffee.</p></div>
-      <div class="why">
+      <div class="why p3d">
         <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></div><div class="big">7 min</div><h3>Done before breakfast</h3><p>The whole edition, read or heard, in about seven minutes. It ends. That’s the point.</p></div>
         <div class="card rv d1"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div><div class="big">3</div><h3>Lanes that move your world</h3><p>AI and technology, product and business, and the Indian markets. No celebrity gossip, no filler.</p></div>
         <div class="card rv d2"><div class="ico"><svg viewBox="0 0 24 24"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/></svg></div><div class="big">100%</div><h3>Sourced, every story</h3><p>Each summary links to the original reporting, with a one-line takeaway on why it matters.</p></div>
@@ -366,7 +371,7 @@ footer.f a:hover { color: #fff; }
   <section class="s" id="features" style="padding-top:20px">
     <div class="wrap">
       <div class="sh rv"><span class="k">What you get</span><h2>One app. <span class="grad">Your whole morning.</span></h2></div>
-      <div class="bento">
+      <div class="bento p3d">
         <div class="b b1 rv"><span class="k">Today</span><h3>Every story in under a minute</h3><p>Swipe through cards, one story each, with the picture, the summary, the takeaway and the source. Or read it as a list.</p><img class="shot" src="/brand/landing/story.webp" alt="A story card in The Hour Brief app" loading="lazy"></div>
         <div class="b b2 rv d1"><span class="k">Voices</span><h3>The best minds, every week</h3><p>Long-form thinking from top podcasts and newsletters on tech, product, business and money, distilled into one clear read.</p><img class="shot" src="/brand/landing/voices.webp" alt="The Voices screen" loading="lazy"></div>
         <div class="b b3 rv"><span class="k">Listen</span><h3>Hear it, screen off</h3><p>The whole brief read aloud in about seven minutes. Commute-ready.</p><div class="wave" aria-hidden="true" id="wave"></div></div>
@@ -384,7 +389,7 @@ footer.f a:hover { color: #fff; }
     <div class="wrap">
       <div class="sh rv"><span class="k">How it works</span><h2>A ritual, <span class="grad">not a feed.</span></h2></div>
       <div class="rail" id="rail"></div>
-      <div class="steps">
+      <div class="steps p3d">
         <div class="step rv"><div class="t">7:00</div><h3>The brief lands</h3><p>Every morning, the stories that mattered overnight in AI, business and the markets. A gentle reminder at the time you pick.</p></div>
         <div class="step rv d1"><div class="t">+7 min</div><h3>Read or listen</h3><p>Swipe the cards or press play. Every story is short, sourced and ends with what it means for you.</p></div>
         <div class="step rv d2"><div class="t">+1 min</div><h3>Lock it in</h3><p>Five quick questions. Keep your streak, climb your league, and walk into the day knowing what’s going on.</p></div>
@@ -401,7 +406,7 @@ footer.f a:hover { color: #fff; }
 
   <section class="s" id="get">
     <div class="wrap">
-      <div class="get rv">
+      <div class="get rv t3d" data-tilt="4">
         <div>
           <span class="k">Where to get it</span>
           <h2 style="margin-top:14px">Start tomorrow morning <span class="grad">smarter.</span></h2>
@@ -502,6 +507,38 @@ footer.f a:hover { color: #fff; }
     }, { passive: true });
   }
 
+  // 3D + parallax
+  if (!reduce) {
+    var aur = document.querySelector('.aurora'), heroH = document.getElementById('heroH');
+    var fan = [[stage.querySelector('.p2'), -1], [stage.querySelector('.p3'), 1], [stage.querySelector('.p1'), 0]];
+    var LIFT = '.why .card, .bento .b, .steps .step, .lanes .lane';
+    var ticking = false;
+    function frame() {
+      ticking = false;
+      var y = window.scrollY, vh = window.innerHeight, k = Math.min(1, y / (vh * 0.9));
+      if (aur) aur.style.transform = 'translate3d(0,' + (y * 0.35).toFixed(1) + 'px,0)';
+      if (heroH) { heroH.style.transform = 'translate3d(0,' + (y * 0.15).toFixed(1) + 'px,0)'; heroH.style.opacity = String(Math.max(0.15, 1 - k * 0.8)); }
+      var small = window.innerWidth < 980;
+      fan.forEach(function (f) { if (!f[0]) return; var s = f[1]; f[0].style.translate = (s * k * (small ? 30 : 70)).toFixed(1) + 'px ' + (small ? 0 : -y * (s ? 0.12 : 0.22)).toFixed(1) + 'px'; f[0].style.rotate = 'y ' + (s * k * 22).toFixed(2) + 'deg'; });
+      var lifts = document.querySelectorAll(LIFT);
+      for (var i = 0; i < lifts.length; i++) {
+        lifts[i].classList.add('lift');
+        var r = lifts[i].getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55)));
+        lifts[i].style.setProperty('--rx', ((1 - p) * 18).toFixed(2) + 'deg');
+        lifts[i].style.setProperty('--ty', ((1 - p) * 40).toFixed(1) + 'px');
+      }
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+    frame();
+    if (matchMedia('(pointer: fine)').matches) {
+      document.querySelectorAll('.lane, .bento .b, .why .card, .store, .get').forEach(function (el) {
+        var max = +(el.dataset.tilt || 8);
+        el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, yy = (e.clientY - r.top) / r.height - 0.5; el.style.rotate = ''; el.style.transform = 'perspective(900px) rotateY(' + (x * max).toFixed(2) + 'deg) rotateX(' + (-yy * max).toFixed(2) + 'deg) translateZ(6px)'; });
+        el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+      });
+    }
+  }
+
   // audio wave bars
   var wave = document.getElementById('wave');
   for (var i = 0; i < 46; i++) { var b = document.createElement('i'); b.style.height = (20 + Math.abs(Math.sin(i * 0.55)) * 70) + '%'; b.style.animationDelay = (-i * 0.07).toFixed(2) + 's'; wave.appendChild(b); }
@@ -509,6 +546,7 @@ footer.f a:hover { color: #fff; }
   // countdown to the next 7:00 AM IST edition
   var clock = document.getElementById('clock');
   function tickClock() {
+    if (!clock) return;
     var now = Date.now(), ist = new Date(now + 5.5 * 3600e3);
     var next = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate(), 7, 0, 0) - 5.5 * 3600e3;
     if (next <= now) next += 864e5;

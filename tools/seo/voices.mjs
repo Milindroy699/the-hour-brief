@@ -52,10 +52,10 @@ function page(b, all) {
   ];
   const text = paras(b.body).map((p) => /^#{1,3}\s/.test(p) ? `<h2>${inline(p.replace(/^#+\s*/, ''))}</h2>` : `<p>${inline(p).replace(/\n/g, '<br>')}</p>`).join('\n');
   return shell({
-    title: b.title.length <= 56 ? `${b.title} | Voices` : b.title.length <= 66 ? b.title : b.title.slice(0, 63).replace(/\s+\S*$/, '') + '…', description: desc, url, ld, type: 'article',
-    main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/voices/">Voices</a> › <span>${esc(cat)}</span></nav>
+    title: b.title.length <= 56 ? `${b.title} | Voices` : b.title.length <= 66 ? b.title : b.title.slice(0, 63).replace(/\s+\S*$/, '') + '…', description: desc, url, ld, type: 'article', section: 'voices',
+    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <a href="/voices/">Voices</a> › <a href="/voices/#${b.category}">${esc(cat)}</a></nav>
 <article>
-<p class="ln-kick">Voices · ${esc(cat)}</p>
+<p class="ln-kick"><a href="/voices/#${b.category}">Voices · ${esc(cat)}</a></p>
 <h1>${esc(b.title)}</h1>
 <p class="ln-meta">${fmt(b.generatedAt)} · ${mins} min read${by.length ? ` · from ${esc(by.join(', '))}` : ''}</p>
 ${b.inshort ? `<div class="ln-answer"><b>In short</b><p>${inline(b.inshort)}</p></div>` : ''}
@@ -64,23 +64,28 @@ ${src.length ? `<h2>Sources</h2>\n<ol class="ln-src">${src.map((s) => `<li><a hr
 <p class="ln-note">A synthesis by The Hour Brief's AI editor of the sources above; quotes and claims are theirs. <a href="/leaders.html#a=${encodeURIComponent(b.id)}">Read it in Voices</a> · <a href="/contact.html">Report an error</a>.</p>
 </article>
 ${cta(AUD[b.category] || 'pro')}
-${related.length ? `<section class="ln-more"><h2>More from Voices</h2><ul>${related.map((r) => `<li><a href="/voices/${r.id}.html">${esc(r.title)}</a><span>${esc(CAT[r.category] || 'Voices')}</span></li>`).join('')}</ul></section>` : ''}`,
+${related.length ? `<section class="ln-more"><h2>More from Voices</h2><div class="grid">${related.map((r) => card(r)).join('')}</div></section>` : ''}`,
   });
 }
 
+const COL = { 'tech-ai': '#a14bd8', product: '#3d7bfd', business: '#12a38a', finance: '#e0902a', principles: '#d9577b' };
+const card = (b, lead) => `<a class="hcard img${lead ? ' lead' : ''}" data-cat="${b.category}" href="/voices/${b.id}.html" style="--c:${COL[b.category] || '#7c5cff'};--bg-img:url(/brand/leaders/${COL[b.category] ? b.category : 'principles'}.jpg)"><span class="tag">${esc(CAT[b.category] || 'Voices')}</span><h3>${esc(b.title)}</h3>${b.why ? `<p>${esc(b.why)}</p>` : ''}<small>${fmt(b.generatedAt)}</small></a>`;
 function hub(all) {
   const url = `${CANON}/voices/`;
-  const groups = Object.keys(CAT).map((k) => [CAT[k], all.filter((b) => b.category === k)]).filter(([, l]) => l.length);
+  const used = Object.keys(CAT).filter((k) => all.some((b) => b.category === k));
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Voices · The Hour Brief', url,
     hasPart: all.slice(0, 50).map((b) => ({ '@type': 'Article', headline: b.title.slice(0, 110), url: `${CANON}/voices/${b.id}.html`, datePublished: b.generatedAt })) }];
   return shell({
     title: 'Voices: the best ideas from top podcasts and newsletters',
     description: 'Long-form thinking from leading podcasts, newsletters and creators on AI, product, business, markets and principles, distilled into one clear read each.',
-    url, ld, type: 'website',
-    main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <span>Voices</span></nav>
-<h1>Voices</h1>
-<p class="ln-meta">The best thinking from top podcasts and newsletters, synthesised every week so you get the argument, not just the headline.</p>
-${groups.map(([name, l]) => `<section><h2>${esc(name)}</h2><ul>${l.map((b) => `<li><a href="/voices/${b.id}.html">${esc(b.title)}</a><span>${fmt(b.generatedAt)}</span></li>`).join('')}</ul></section>`).join('\n')}
+    url, ld, type: 'website', section: 'voices', chips: true, search: true,
+    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <span>Voices</span></nav>
+<p class="ln-kick">Voices</p>
+<h1>The best minds, every week.</h1>
+<p class="ln-lede">What the sharpest podcasters, founders and investors said this week, synthesised into one clear read, with why it matters to you.</p>
+<div class="find"><input id="q" type="search" placeholder="Search ${all.length} pieces or a name, like Lenny or Groww…" aria-label="Search Voices"></div>
+<div class="chips" role="toolbar" aria-label="Filter by theme"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(CAT[k])}<i>${all.filter((b) => b.category === k).length}</i></button>`).join('')}</div>
+<div class="grid hub">${all.map((b, n) => card(b, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or theme.</p>
 ${cta('pro')}`,
   });
 }
