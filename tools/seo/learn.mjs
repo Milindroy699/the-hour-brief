@@ -170,7 +170,7 @@ const TRACK = String.raw`/* Learn analytics (api/track.js learn:<date>): a view 
 // reading sections, category chips that filter instantly, a search box on hubs, card grids, a reading-progress bar).
 //   section: 'learn' | 'voices' (highlights the menu)   chips: [[key, label]] category filters (hub pages)
 export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false, noindex = false }) {
-  const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics']];
+  const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics'], ['/?landing=1', 'About the app', '']];
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -196,6 +196,7 @@ ${ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(
 @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-latin-700-normal.woff") format("woff"); font-weight: 700; font-display: swap; }
 :root { --bg: #07061a; --ink: #f2efff; --soft: #c3bde6; --faint: #a49dcc; --line: rgba(190,175,255,0.16); --glass: rgba(255,255,255,0.045); --brand: #b4a2ff; --violet: #7c5cff; --gold: #f2b84b;
   --serif: "Newsreader", Georgia, serif; --sans: "Inter", -apple-system, system-ui, sans-serif; --label: "Space Grotesk", "Inter", system-ui, sans-serif; }
+@view-transition { navigation: auto; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; color: var(--ink); font: 400 17px/1.75 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;

@@ -567,6 +567,14 @@
     head.appendChild(logo);
     head.appendChild(brand);
     head.appendChild(acts);
+    // Website only (owner, 2026-12-13): the site's sections under the cards' header, so readers can explore Voices, Learn and
+    // Topics from today's brief. The apps have their tab bar instead.
+    if (!(window.HBGrowth && window.HBGrowth.native)) {
+      var secs = mk('nav', 'ab-sections dk-sections');
+      secs.setAttribute('aria-label', 'Sections');
+      [['/index.html', 'Today’s brief', 1], ['/voices/', 'Voices'], ['/learn/', 'Learn'], ['/topics/', 'Topics'], ['/?landing=1', 'About the app']].forEach(function (x) { var a = mk('a', x[2] ? 'on' : '', x[1]); a.href = x[0]; secs.appendChild(a); });
+      head.appendChild(secs);
+    }
     deck.appendChild(head);
     if (window.ResizeObserver) new ResizeObserver(syncHeadH).observe(head);
 

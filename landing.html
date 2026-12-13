@@ -57,6 +57,7 @@
   --serif: "Newsreader", Georgia, serif; --sans: "Inter", -apple-system, system-ui, sans-serif; --label: "Space Grotesk", "Inter", system-ui, sans-serif;
   --r: 22px; --max: 1180px;
 }
+@view-transition { navigation: auto; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
@@ -304,7 +305,7 @@ footer.f a:hover { color: #fff; }
   <div class="wrap">
     <a class="brand" href="/?landing=1" aria-label="The Hour Brief, home"><img src="/brand/logo-128.png" alt="" width="34" height="34">THE HOUR <b>BRIEF</b></a>
     <nav class="links" aria-label="Main">
-      <a href="#why">Why</a><a href="#features">Features</a><a href="#how">How it works</a><a href="/voices/">Voices</a><a href="/learn/">Learn</a>
+      <a href="/index.html?src=landing-nav">Today</a><a href="/voices/">Voices</a><a href="/learn/">Learn</a><a href="/topics/">Topics</a><a href="#features">Features</a>
     </nav>
     <div class="cta">
       <a class="btn btn-g btn-s" href="/index.html?src=landing-nav">Read today’s brief</a>

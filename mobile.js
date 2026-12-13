@@ -66,6 +66,7 @@
   var CLASSIC = /[?&]classic=1(&|$)/.test(location.search);
   window.HB_CLASSIC = CLASSIC;
   if (NATIVE) document.documentElement.classList.add('hb-native');
+  else { try { var vt = document.createElement('style'); vt.textContent = '@view-transition { navigation: auto; }'; document.head.appendChild(vt); } catch (e) { /* plain navigation */ } }
 
   // Google Analytics (GA4), website visitors only. The apps get their own Firebase Analytics
   // instrumentation instead — skipping it here keeps in-app WebView sessions from double-counting
@@ -1392,6 +1393,15 @@
     if (band && isFeed() && !document.querySelector('.masthead-tagline')) {
       var tg = document.querySelector('.tagline');
       if (tg) band.insertAdjacentElement('afterend', mk('p', 'masthead-tagline', tg.textContent.trim()));
+    }
+    // The site's sections menu on the website (owner, 2026-12-13: from today's brief, people should be able to explore Voices,
+    // Learn and Topics too). Not in the apps, which have their own tab bar.
+    if (!NATIVE && band && !document.querySelector('.ab-sections')) {
+      var secs = mk('nav', 'ab-sections');
+      secs.setAttribute('aria-label', 'Sections');
+      [['/index.html', 'Today’s brief', /^\/(index\.html)?$|^\/archive\//.test(location.pathname)], ['/voices/', 'Voices', false], ['/learn/', 'Learn', false], ['/topics/', 'Topics', false], ['/?landing=1', 'About the app', false]]
+        .forEach(function (x) { var a = mk('a', x[2] ? 'on' : '', x[1]); a.href = x[0]; if (x[2]) a.setAttribute('aria-current', 'page'); secs.appendChild(a); });
+      band.appendChild(secs);
     }
     var on = reader();
     [inner.querySelector('.ab-logo'), inner.querySelector('.ab-back'), bar].forEach(function (el) { if (el) el.hidden = !on; });
