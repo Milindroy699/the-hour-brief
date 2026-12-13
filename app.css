@@ -1857,3 +1857,7 @@ html.hb-web .masthead-inner .ab-brand, html.hb-web .dk-head .ab-brand { flex: 0 
   html.hb-web .masthead-inner, html.hb-web .dk-head { row-gap: 6px; }
   html.hb-web .ab-actions { gap: 4px; }
 }
+/* Challenge: the title is a small line under the Daily quiz | Leagues | Badges tabs (owner 2026-12-14) */
+:root .quiz h2.qz-sub { font: 500 0.86rem/1.35 -apple-system, "Inter", system-ui, sans-serif; letter-spacing: 0; color: var(--ink-soft, #8f89b8); margin: 8px 2px 12px; padding: 0; border: 0; }
+:root .quiz .lane-head:empty, :root .quiz .lane-head:has(> .qz-tag-off:only-child) { display: none; }
+html.hb-native .quiz h2.qz-sub { color: #dcd8f2; font-weight: 600; text-shadow: 0 1px 8px rgba(8, 6, 24, 0.55); }

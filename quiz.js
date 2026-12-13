@@ -1918,7 +1918,9 @@
       }
     });
     if (head) head.insertAdjacentElement('afterend', seg); else section.insertBefore(seg, section.firstChild);
-    seg.insertAdjacentElement('afterend', panes.quiz);
+    // the title as a small line under the tabs (owner 2026-12-14: the big heading wasted space)
+    if (head && headTitle) { headTitle.classList.add('qz-sub'); seg.insertAdjacentElement('afterend', headTitle); }
+    (headTitle && headTitle.parentNode === seg.parentNode ? headTitle : seg).insertAdjacentElement('afterend', panes.quiz);
     panes.quiz.insertAdjacentElement('afterend', panes.leagues);
     panes.leagues.insertAdjacentElement('afterend', panes.badges);
     panes.quiz.appendChild(streakBox);
