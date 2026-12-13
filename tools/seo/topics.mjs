@@ -12,6 +12,10 @@ import { storyText } from './today.mjs';
 const CANON = 'https://www.thehourbrief.com';   // search-facing address (api/_edition.js SITE_URL)
 const APP = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Search results show ~60 characters of a title and ~155 of a description (audit, 2026-12-13): the brand only when it fits.
+const fitTitle = (t) => (t.length + 17 <= 65 ? `${t} | The Hour Brief` : t);
+const fitDesc = (s) => (s.length <= 158 ? s : s.slice(0, 155).replace(/\s+\S*$/, '') + '…');
+const short = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const pretty = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const MIN_INDEX = 2;   // fewer mentions than this: the page exists but asks not to be indexed (thin content)
 
@@ -36,8 +40,8 @@ function shell({ title, desc, url, ld, body, noindex }) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>${esc(title)} | The Hour Brief</title>
-<meta name="description" content="${esc(desc)}">
+<title>${esc(fitTitle(title))}</title>
+<meta name="description" content="${esc(fitDesc(desc))}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="${esc(title)}">
@@ -87,7 +91,7 @@ const crumbs = (name, url, mid) => ({ '@context': 'https://schema.org', '@type':
 
 export function topicPage(t, list, related) {
   const url = `${CANON}/topics/${t.slug}.html`, latest = list[0] ? pretty(list[0].date) : '';
-  const title = `${t.name} news today: latest updates explained${latest ? ` (${latest})` : ''}`;
+  const title = `${t.name} news today${list[0] ? ` (${short(list[0].date)})` : ''}: latest, explained`;
   const desc = list.length
     ? `${t.name}: the latest news and what it means, in plain words. ${list.length} stories from The Hour Brief, newest first${latest ? `, last updated ${latest}` : ''}, each with why it matters and its source.`
     : `${t.name} news, explained in plain words by The Hour Brief. Updated whenever ${t.name} is in the news.`;
@@ -120,8 +124,8 @@ ${groups.map(([k, n]) => { const g = rows.filter((r) => (r.t.kind || 'topic') ==
 const prompt = (s) => `${s.headline.replace(/[.?!]+$/, '')}: good or bad for India, and for whom?`;
 export function weekPage(week, learnGd) {
   const end = week[0].date, start = week[week.length - 1].date, url = `${CANON}/today/current-affairs-this-week.html`;
-  const range = `${pretty(start)} to ${pretty(end)}`;
-  const title = `Current affairs this week (${range}): business, AI and markets for GD and interviews`;
+  const range = `${short(start)}–${short(end)}`;
+  const title = `Current affairs this week (${range}) for GD and interviews`;
   const desc = `This week's current affairs in plain words (${range}): the business, AI and market stories that mattered, why each matters, and GD and interview topics to practise.`;
   const all = week.flatMap((d) => d.stories);
   const gd = week.map((d) => d.stories[0]).filter(Boolean).slice(0, 7);

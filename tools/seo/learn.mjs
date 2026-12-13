@@ -69,7 +69,7 @@ function page(a, all) {
   const body = (a.sections || []).map((s) => `<h2>${esc(s.h)}</h2>\n${(s.paras || []).map((p) => `<p>${inline(p)}</p>`).join('\n')}${s.list && s.list.length ? `\n<ul>${s.list.map((li) => `<li>${inline(li)}</li>`).join('')}</ul>` : ''}`).join('\n');
   const brief = (a.brief || []).map((b) => `<li><a href="${esc(b.url)}">${esc(b.title)}</a></li>`).join('');
   return shell({
-    title: `${a.title} | The Hour Brief`, description: a.description, url, ld, type: 'article',
+    title: a.title.length + 17 <= 65 ? `${a.title} | The Hour Brief` : a.title, description: a.description, url, ld, type: 'article',
     main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/learn/">Learn</a> › <span>${esc(TOPICS[a.type])}</span></nav>
 <article>
 <p class="ln-kick">${esc(TOPICS[a.type])}</p>
@@ -110,7 +110,7 @@ function hub(all) {
   const groups = Object.entries(TOPICS).map(([k, name]) => [name, all.filter((a) => a.type === k)]).filter(([, l]) => l.length);
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Learn · The Hour Brief', url, hasPart: all.slice(0, 50).map((a) => ({ '@type': 'Article', headline: a.title, url: `${CANON}/learn/${a.slug}.html`, datePublished: a.date })) }];
   return shell({
-    title: 'Learn: news explained, AI, business and money guides | The Hour Brief',
+    title: 'Learn: news explained, AI, business and money guides',
     description: 'Clear explainers on the news that matters in India and the world, plus guides to AI, product management, business and personal finance. From The Hour Brief.',
     url, ld, type: 'website',
     main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <span>Learn</span></nav>

@@ -7,24 +7,27 @@ const CANON = 'https://www.thehourbrief.com';   // search-facing address (api/_e
 const APP = { ios: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' };
 export const TODAY = [
   { slug: 'sensex-nifty-today', lanes: ['mkt'], name: 'Sensex & Nifty today',
-    title: (d) => `Sensex & Nifty today, ${d}: what moved the Indian stock market`,
+    title: (d) => `Sensex & Nifty today, ${d}: why the market moved`,
     desc: (d) => `Why Sensex and Nifty moved on ${d}, in plain words: the market story, the stocks and data behind it, and what to watch next. Updated every morning.`,
     kw: 'sensex today, nifty today, share market news today, stock market news india, sensex nifty news' },
   { slug: 'ai-news-today', lanes: ['ai'], name: 'AI news today',
-    title: (d) => `AI news today, ${d}: the AI and tech stories that matter`,
+    title: (d) => `AI news today, ${d}: what mattered`,
     desc: (d) => `Today's most important AI and technology news (${d}), each explained in two lines with why it matters and a link to the source. Updated every morning.`,
     kw: 'ai news today, artificial intelligence news, tech news today, latest ai news, openai news, nvidia news' },
   { slug: 'business-news-india-today', lanes: ['biz'], name: 'Business news India today',
-    title: (d) => `Business news India today, ${d}: deals, startups and results explained`,
+    title: (d) => `Business news India today, ${d}`,
     desc: (d) => `Today's key India business and startup news (${d}): acquisitions, results and product moves, each with why it matters. Updated every morning.`,
     kw: 'business news india today, startup news india, company results today, indian business news' },
   { slug: 'news-today-india', lanes: ['ai', 'biz', 'mkt'], name: 'Top news today',
-    title: (d) => `Top news today, ${d}: AI, business and markets in 10 minutes`,
+    title: (d) => `Top news today, ${d}: AI, business, markets`,
     desc: (d) => `The news that actually mattered on ${d}: AI and tech, India business and the stock market, each story in two lines with why it matters. Current affairs for interviews and GDs.`,
     kw: 'news today, current affairs today, today news india, daily news summary, current affairs for interview' },
 ];
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const strip = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&rsquo;|&lsquo;/g, '’').replace(/&ldquo;|&rdquo;/g, '"').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+// Search results show ~60 characters of a title and ~155 of a description (audit, 2026-12-13): the brand only when it fits.
+const fitTitle = (t) => (t.length + 17 <= 65 ? `${t} | The Hour Brief` : t);
+const fitDesc = (s) => (s.length <= 158 ? s : s.slice(0, 155).replace(/\s+\S*$/, '') + '…');
 const pretty = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 // each story's first paragraph and its takeaway, read from the edition page itself
@@ -58,8 +61,8 @@ export function todayPage(p, ed, html, recent) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>${esc(p.title(d))} | The Hour Brief</title>
-<meta name="description" content="${esc(p.desc(d))}">
+<title>${esc(fitTitle(p.title(d)))}</title>
+<meta name="description" content="${esc(fitDesc(p.desc(d)))}">
 <meta name="keywords" content="${esc(p.kw)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">

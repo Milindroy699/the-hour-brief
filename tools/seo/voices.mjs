@@ -52,7 +52,7 @@ function page(b, all) {
   ];
   const text = paras(b.body).map((p) => /^#{1,3}\s/.test(p) ? `<h2>${inline(p.replace(/^#+\s*/, ''))}</h2>` : `<p>${inline(p).replace(/\n/g, '<br>')}</p>`).join('\n');
   return shell({
-    title: `${b.title.length > 62 ? b.title.slice(0, 60).replace(/\s+\S*$/, '') + '…' : b.title} | Voices`, description: desc, url, ld, type: 'article',
+    title: b.title.length <= 56 ? `${b.title} | Voices` : b.title.length <= 66 ? b.title : b.title.slice(0, 63).replace(/\s+\S*$/, '') + '…', description: desc, url, ld, type: 'article',
     main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/voices/">Voices</a> › <span>${esc(cat)}</span></nav>
 <article>
 <p class="ln-kick">Voices · ${esc(cat)}</p>
@@ -74,7 +74,7 @@ function hub(all) {
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Voices · The Hour Brief', url,
     hasPart: all.slice(0, 50).map((b) => ({ '@type': 'Article', headline: b.title.slice(0, 110), url: `${CANON}/voices/${b.id}.html`, datePublished: b.generatedAt })) }];
   return shell({
-    title: 'Voices: the best ideas from top podcasts and newsletters | The Hour Brief',
+    title: 'Voices: the best ideas from top podcasts and newsletters',
     description: 'Long-form thinking from leading podcasts, newsletters and creators on AI, product, business, markets and principles, distilled into one clear read each.',
     url, ld, type: 'website',
     main: `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <span>Voices</span></nav>

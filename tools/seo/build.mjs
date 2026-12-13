@@ -129,7 +129,7 @@ export function editionHead(ed, { times = {} } = {}) {
   const url = `${CANON}/archive/${ed.date}.html`;
   const lead = ed.lanes[0].stories[0].headline;
   const when = shortDate(ed.date);
-  const title = `${clip(lead, 58)} | ${when} | ${SITE.name}`;   // ~80 chars max: the headline leads, date for 'news <date>' searches
+  const title = `${clip(lead, 50)} | ${when}`;   // ≤ ~64 chars (audit, 2026-12-13): the headline leads, date for 'news <date>' searches
   const summary = `${ed.number ? `Edition ${ed.number}, ` : ''}${when}. ` + ed.lanes.map((l) => `${l.label}: ${l.stories[0].headline}.`).join(' ');
   const description = clip(summary, 158);                                    // what a results page shows; the JSON-LD keeps more
   const params = { type: 'edition', n: String(ed.number || ''), d: ed.date };
