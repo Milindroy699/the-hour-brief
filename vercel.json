@@ -6,16 +6,6 @@
   },
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.thehourbrief.com"
-        }
-      ],
-      "destination": "/landing.html"
-    },
-    {
       "source": "/api/account",
       "destination": "/api/league"
     },
