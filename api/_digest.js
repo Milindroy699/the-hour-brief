@@ -23,8 +23,10 @@ async function buildDigest() {
   const info = editionInfo(html, 300);
   if (!info.d) return null;
   const n = quizCount(html);
-  const editionUrl = `${SITE_URL}/e/${info.d}`;
-  const quizUrl = `${SITE_URL}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
+  // edition + quiz links in the channels use the app address (owner 2026-12-13: a WhatsApp tap on www opened Safari and
+  // the App Store banner; the installed apps only claim the vercel.app address until 1.2.0). Learn stays on www (search).
+  const editionUrl = `${CANON}/e/${info.d}`;
+  const quizUrl = `${CANON}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
   const head = `The Hour Brief · Edition ${info.n}`;
   const when = prettyDate(info.d);
   const lanes = [

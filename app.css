@@ -1850,3 +1850,10 @@ html.hb-web .dk-head .ab-actions { margin-left: auto; }
 }
 html.hb-web .masthead-inner .ab-brand, html.hb-web .dk-head .ab-brand { flex: 0 1 auto; min-width: 0; }
 @media (max-width: 440px) { html.hb-web .dk-head .reader-saved, html.hb-web .masthead-band .reader-saved { display: none; } }
+/* Phone web header on one row (owner screenshot 2026-12-13, iPhone 390px: back + logo + wordmark + profile + Get the app
+   wrapped onto two lines). Below 440px the logo carries the brand; the wordmark hides. */
+@media (max-width: 440px) {
+  html.hb-web .masthead-band .wordmark, html.hb-web .dk-head .wordmark { display: none; }
+  html.hb-web .masthead-inner, html.hb-web .dk-head { row-gap: 6px; }
+  html.hb-web .ab-actions { gap: 4px; }
+}

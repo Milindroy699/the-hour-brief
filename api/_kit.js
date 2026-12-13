@@ -43,7 +43,9 @@ const withApp = (text, src) => beforeTags(toPublic(text), `${appBlock(src)}\n${s
 // The WhatsApp channel, offered on everything posted to WhatsApp (status and chat messages), above the app links.
 const WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
 const channelLine = '🟢 Follow on WhatsApp for the brief every morning: ' + WA_CHANNEL;
-const withWhatsApp = (text, src) => beforeTags(toPublic(text), `${channelLine}\n${appBlock(src)}\n${substackLine}`);
+// WhatsApp: story/edition links on the app address so a tap opens the installed app (www isn't claimed until 1.2.0)
+const appStories = (t) => String(t).replace(/https:\/\/www\.thehourbrief\.com(?=\/(?:e\/|archive\/|index\.html|leaders\.html|\?|#)|\/?(?=[\s)]|$))/g, CANON);
+const withWhatsApp = (text, src) => beforeTags(appStories(toPublic(text)), `${channelLine}\n${appBlock(src)}\n${substackLine}`);
 // Deep links: the day's post is about one story (s.storyId), so its link should open that story, not the top of the edition.
 // The routine writes the texts with an edition link (/e/<date>); this turns it into the story's link (/s/<date>/<id>, which
 // the app opens directly when installed, and the website scrolls to) and tags it with the channel (?src=) for the growth report.
