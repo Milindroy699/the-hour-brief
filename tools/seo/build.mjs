@@ -32,8 +32,11 @@ export const SITE = {
   ogImage: '/og-image.png',
   // The publisher's own profiles (owner, 2026-12-13): search engines and AI assistants use these to recognise The Hour Brief
   // as one entity. X and LinkedIn are run from the founder's personal accounts, so they sit on `founder`, not here.
-  founder: { '@type': 'Person', name: 'Milind Roy', sameAs: ['https://x.com/mRoyisRoyal', 'https://www.linkedin.com/in/milind-roy/'] },
-  sameAs: ['https://www.instagram.com/thehourbrief/', 'https://www.youtube.com/@TheHourBrief-h3r', 'https://substack.com/@thehourbrief', 'https://www.linkedin.com/company/145471487',
+  founder: { '@type': 'Person', name: 'Milind Roy', sameAs: ['https://x.com/mRoyisRoyal', 'https://www.linkedin.com/in/milind-roy/', 'https://www.crunchbase.com/person/milind-roy'] },
+  // + the knowledge-graph and directory profiles the owner set up on 2026-12-13 (Wikidata Q142536226 ties them together).
+  // AlternativeTo and SaaSHub are still in review: add their pages here once they are live.
+  sameAs: ['https://www.wikidata.org/wiki/Q142536226', 'https://www.crunchbase.com/organization/the-hour-brief', 'https://www.producthunt.com/products/the-hour-brief',
+    'https://www.indiehackers.com/product/the-hour-brief', 'https://x.com/Thehourbrief', 'https://www.instagram.com/thehourbrief/', 'https://www.youtube.com/@TheHourBrief-h3r', 'https://substack.com/@thehourbrief', 'https://www.linkedin.com/company/145471487',
     'https://apps.apple.com/app/id6817195056', 'https://play.google.com/store/apps/details?id=app.thehourbrief',
     'https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr', 'https://music.amazon.com/podcasts/191ea61e-41ab-4d99-aa47-012a56027de9/the-hour-brief', 'https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304', 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L', 'https://t.me/thehourbrief'],
   // Search engine ownership checks, on the homepage only. Removing one un-verifies the site in that tool.
@@ -247,7 +250,7 @@ export function llmsFull(read) {
   try { briefs = JSON.parse(read('leaders-data.json') || '{}').briefs || []; } catch (e) { briefs = []; }
   briefs = briefs.filter((b) => b && /^[a-z0-9-]+$/.test(b.id || '') && b.title && String(b.body || '').split(/\s+/).length >= 250)
     .sort((x, y) => String(y.generatedAt).localeCompare(String(x.generatedAt)));
-  for (const b of briefs) out.push(`## Voices: ${b.title}\n\nURL: ${CANON}/voices/${b.id}.html\nPublished: ${String(b.generatedAt || '').slice(0, 10)}\n\n${String(b.body || '').trim()}\n`);
+  for (const b of briefs) out.push(`## Voices: ${b.title}\n\nURL: ${CANON}/voices/${b.id}.html\nPublished: ${String(b.generatedAt || '').slice(0, 10)}\n\n${b.inshort ? `In short: ${b.inshort}\n\n` : ''}${String(b.body || '').trim()}\n`);
   return out.join('\n---\n\n');
 }
 

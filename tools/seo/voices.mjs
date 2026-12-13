@@ -36,7 +36,7 @@ const words = (b) => String(b.body || '').split(/\s+/).filter(Boolean).length;
 
 function page(b, all) {
   const url = `${CANON}/voices/${b.id}.html`, src = sources(b), cat = CAT[b.category] || 'Voices';
-  const desc = describe(b), date = day(b.generatedAt || Date.now()), mins = Math.max(3, Math.round(words(b) / 220));
+  const desc = b.inshort && b.inshort.length <= 160 ? b.inshort : describe(b), date = day(b.generatedAt || Date.now()), mins = Math.max(3, Math.round(words(b) / 220));
   const by = [...new Set(src.map((s) => s.creator).filter(Boolean))];
   const related = all.filter((x) => x.id !== b.id && x.category === b.category).slice(0, 3)
     .concat(all.filter((x) => x.id !== b.id && x.category !== b.category).slice(0, 2)).slice(0, 4);
@@ -44,7 +44,7 @@ function page(b, all) {
     { '@context': 'https://schema.org', '@type': 'Article', headline: b.title.slice(0, 110), description: desc, datePublished: b.generatedAt, dateModified: b.generatedAt,
       mainEntityOfPage: url, image: `${CANON}/brand/leaders/${b.category}.jpg`, articleSection: cat, wordCount: words(b), inLanguage: 'en-IN',
       author: { '@type': 'Organization', name: 'The Hour Brief', url: CANON + '/' }, publisher: { '@type': 'Organization', name: 'The Hour Brief', logo: { '@type': 'ImageObject', url: `${CANON}/brand/logo-256.png` } },
-      citation: src.map((s) => s.url), about: by.map((n) => ({ '@type': 'Thing', name: n })) },
+      citation: src.map((s) => s.url), ...(b.inshort ? { abstract: b.inshort, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.ln-answer'] } } : {}), about: by.map((n) => ({ '@type': 'Thing', name: n })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'The Hour Brief', item: `${CANON}/` },
       { '@type': 'ListItem', position: 2, name: 'Voices', item: `${CANON}/voices/` },
@@ -58,6 +58,7 @@ function page(b, all) {
 <p class="ln-kick">Voices · ${esc(cat)}</p>
 <h1>${esc(b.title)}</h1>
 <p class="ln-meta">${fmt(b.generatedAt)} · ${mins} min read${by.length ? ` · from ${esc(by.join(', '))}` : ''}</p>
+${b.inshort ? `<div class="ln-answer"><b>In short</b><p>${inline(b.inshort)}</p></div>` : ''}
 ${text}
 ${src.length ? `<h2>Sources</h2>\n<ol class="ln-src">${src.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>${s.creator ? ` · ${esc(s.creator)}` : ''}</li>`).join('')}</ol>` : ''}
 <p class="ln-note">A synthesis by The Hour Brief's AI editor of the sources above; quotes and claims are theirs. <a href="/leaders.html#a=${encodeURIComponent(b.id)}">Read it in Voices</a> · <a href="/contact.html">Report an error</a>.</p>
