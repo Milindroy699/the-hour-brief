@@ -121,7 +121,7 @@ function hub(all) {
 <p class="ln-lede">AI and technology, product and business, markets and your money. A new explainer every day, each with a short answer first.</p>
 <div class="find"><input id="q" type="search" placeholder="Search ${all.length} explainers…" aria-label="Search Learn"></div>
 <div class="chips" role="toolbar" aria-label="Filter by topic"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(TOPICS[k])}<i>${all.filter((a) => a.type === k).length}</i></button>`).join('')}</div>
-${all.length ? `<div class="grid hub">${all.map((a, n) => card(a, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or topic.</p>` : '<p>The first articles are on their way.</p>'}
+${all.length ? `<h2 class="sr">All explainers</h2><div class="grid hub">${all.map((a, n) => card(a, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or topic.</p>` : '<p>The first articles are on their way.</p>'}
 ${cta()}`,
   });
 }
@@ -252,6 +252,7 @@ main ul { padding-left: 20px; }
 .hcard { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 20px; border-radius: 22px; overflow: hidden; text-decoration: none; color: var(--ink); border: 1px solid var(--line); background: linear-gradient(160deg, color-mix(in srgb, var(--c, #7c5cff) 26%, transparent), rgba(255,255,255,0.02) 60%); transition: transform .3s, border-color .3s; isolation: isolate; }
 .hcard:hover { transform: translateY(-4px); border-color: rgba(190,175,255,0.4); }
 .hcard[hidden] { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .hcard.img::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg-img) center/cover; opacity: 0.55; transition: transform .8s; }
 .hcard.img:hover::before { transform: scale(1.06); }
 .hcard.img::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7,6,26,0.15), rgba(7,6,26,0.92) 70%); }

@@ -85,7 +85,7 @@ function hub(all) {
 <p class="ln-lede">What the sharpest podcasters, founders and investors said this week, synthesised into one clear read, with why it matters to you.</p>
 <div class="find"><input id="q" type="search" placeholder="Search ${all.length} pieces or a name, like Lenny or Groww…" aria-label="Search Voices"></div>
 <div class="chips" role="toolbar" aria-label="Filter by theme"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(CAT[k])}<i>${all.filter((b) => b.category === k).length}</i></button>`).join('')}</div>
-<div class="grid hub">${all.map((b, n) => card(b, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or theme.</p>
+<h2 class="sr">All Voices pieces</h2><div class="grid hub">${all.map((b, n) => card(b, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or theme.</p>
 ${cta('pro')}`,
   });
 }
