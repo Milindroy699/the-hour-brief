@@ -430,7 +430,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       write(`topics/${t.slug}.html`, topicPage(t, list, related));
       if (list.length >= MIN_INDEX) topicRows.push({ slug: t.slug, date: list[0].date });
     }
-    write('topics/index.html', topicsHub(found.map(({ t, list }) => ({ t, n: list.length }))));
+    write('topics/index.html', topicsHub(found.map(({ t, list }) => ({ t, n: list.length, latest: list[0] || null }))));
     const days = [...new Set(stories.map((s) => s.date))].sort().reverse().slice(0, 7);
     if (days.length) {
       const wk = days.map((d) => ({ date: d, stories: stories.filter((s) => s.date === d) }));

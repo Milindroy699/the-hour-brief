@@ -6,6 +6,7 @@
 // The list lives in tools/seo/topics.json; tools/seo/discover.mjs (weekly workflow topics.yml) adds names the editions
 // keep mentioning, with a stub file, because Vercel serves only files that exist in git before the build.
 import fs from 'node:fs';
+import { shell as learnShell } from './learn.mjs';
 import path from 'node:path';
 import { storyText } from './today.mjs';
 
@@ -34,54 +35,13 @@ export function mentions(topic, stories) {
   return stories.filter((s) => re.test(`${s.headline} ${s.summary} ${s.take}`)).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
-function shell({ title, desc, url, ld, body, noindex }) {
-  return `<!DOCTYPE html>
-<html lang="en-IN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>${esc(fitTitle(title))}</title>
-<meta name="description" content="${esc(fitDesc(desc))}">
-<link rel="canonical" href="${url}">
-<meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${CANON}/brand/apple-touch-icon.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
-${ld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('\n')}
-<style>
-:root { --bg: #f6f5f1; --paper: #fff; --ink: #17191c; --soft: #52585a; --faint: #838a8a; --line: #dedbd2; --brand: #5e43f3; --brand-soft: #efeaff; }
-@media (prefers-color-scheme: dark) { :root { --bg: #121317; --paper: #1b1d21; --ink: #edeeec; --soft: #a9adaf; --faint: #7b8082; --line: #2c2f34; --brand: #b1a5ff; --brand-soft: #241f3a; } }
-* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, "Inter", "Segoe UI", system-ui, sans-serif; }
-header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--paper); }
-header img { width: 30px; height: 30px; border-radius: 8px; } header a { color: var(--ink); text-decoration: none; font-weight: 700; } header a span { color: var(--brand); } header .app { margin-left: auto; color: var(--brand); font-size: 14px; }
-main { max-width: 760px; margin: 0 auto; padding: 18px 16px 48px; } a { color: var(--brand); }
-h1 { font-family: Georgia, "Newsreader", serif; font-weight: 500; font-size: clamp(1.8rem, 6vw, 2.5rem); line-height: 1.15; margin: 10px 0 6px; }
-h2.day { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 28px 0 0; }
-.meta { color: var(--soft); font-size: 15px; margin: 0 0 16px; }
-.td-answer { padding: 16px 18px; border-radius: 16px; background: var(--brand-soft); border: 1px solid var(--line); }
-.td-answer b { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); } .td-answer p { margin: 6px 0 0; }
-ol, ul.s { padding: 0; list-style: none; } li.s { padding: 16px 0; border-bottom: 1px solid var(--line); }
-li.s h3 { font-family: Georgia, serif; font-size: 1.2rem; line-height: 1.3; margin: 4px 0 6px; }
-li.s .lane { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
-li.s p { margin: 6px 0; color: var(--soft); } li.s .take { color: var(--ink); } li.s .src { font-size: 14px; }
-.box { margin: 26px 0; padding: 16px 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
-.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; font-weight: 600; } .btn.alt { background: transparent; color: var(--brand); border: 1px solid var(--line); }
-.more a, .grid a { display: inline-block; padding: 6px 12px; margin: 4px 4px 0 0; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; background: var(--paper); font-size: 15px; }
-.gd li { margin: 10px 0; }
-</style>
-</head>
-<body>
-<header><img src="/brand/logo-128.png?v=hourglass" alt="" width="30" height="30"><a href="/">The Hour <span>Brief</span></a><a class="app" href="/app.html">Get the app</a></header>
-<main>
-${body}
-<section class="box"><b>Get the brief every morning by 7 AM</b><p>AI, business and the Indian markets in ten minutes, read or listened to, with a 5-question quiz. Free.</p>
-<div class="btns"><a class="btn" href="/">Read today’s brief</a><a class="btn alt" href="${APP.android}" target="_blank" rel="noopener">Android app</a><a class="btn alt" href="${APP.ios}" target="_blank" rel="noopener">iPhone app</a></div></section>
-<p class="meta">Written by The Hour Brief’s AI editor from the linked sources. Not investment advice.</p>
-</main>
-</body>
-</html>
-`;
+// Topic, week and "today" pages share the Learn/Voices shell (2026-12-13: one night theme and menu across the site).
+function shell({ title, desc, url, ld, body, noindex, hub = false }) {
+  return learnShell({ title: fitTitle(title), description: fitDesc(desc), url, ld, type: 'website', section: 'topics', noindex, chips: hub, search: hub,
+    main: `${body}
+<section class="ln-cta"><b>Get the brief every morning by 7 AM</b><p>AI, business and the Indian markets in ten minutes, read or listened to, with a 5-question quiz. Free.</p>
+<div class="ln-cta-row"><a class="ln-btn" href="/index.html?src=topics">Read today’s brief</a><a class="ln-btn ln-alt" href="/app?src=topics">Get the app</a></div></section>
+<p class="ln-note">Written by The Hour Brief’s AI editor from the linked sources. Not investment advice.</p>` });
 }
 const storyLi = (s, withDate) => `<li class="s"><span class="lane">${withDate ? esc(pretty(s.date)) + ' · ' : ''}${esc(s.lane)}</span><h3><a href="/archive/${s.date}.html#${esc(s.id)}">${esc(s.headline)}</a></h3>${s.summary ? `<p>${esc(s.summary)}</p>` : ''}${s.take ? `<p class="take"><b>Why it matters:</b> ${esc(s.take)}</p>` : ''}${s.source ? `<p class="src">Source: <a href="${esc(s.source)}" target="_blank" rel="noopener">${esc(s.sourceName || 'original report')}</a></p>` : ''}</li>`;
 const crumbs = (name, url, mid) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -110,14 +70,23 @@ ${related.length ? `<section class="more"><h2>Related</h2>${related.map((r) => `
   return shell({ title, desc, url, ld, body, noindex: list.length < MIN_INDEX });
 }
 
+const KCOL = { company: '#3d7bfd', institution: '#12a38a', topic: '#a14bd8', person: '#e0902a' };
 export function topicsHub(rows) {
   const url = `${CANON}/topics/`, title = 'Topics: companies, people and themes in the news';
   const desc = 'Follow the companies, institutions and themes The Hour Brief covers: Nvidia, OpenAI, Reliance, RBI, SEBI, IPOs, the rupee and more, each with every story explained.';
-  const groups = [['company', 'Companies'], ['institution', 'Regulators and central banks'], ['topic', 'Themes'], ['person', 'People']];
-  const body = `<nav class="meta"><a href="/">The Hour Brief</a> › Topics</nav><h1>Topics in the news</h1>
-<p class="meta">Every company, institution and theme we cover, with all its stories in one place.</p>
-${groups.map(([k, n]) => { const g = rows.filter((r) => (r.t.kind || 'topic') === k && r.n > 0); return g.length ? `<h2 class="day">${n}</h2><div class="grid">${g.map((r) => `<a href="/topics/${r.t.slug}.html">${esc(r.t.name)} <span class="meta">(${r.n})</span></a>`).join('')}</div>` : ''; }).join('\n')}`;
-  return shell({ title, desc, url, ld: [crumbs('Topics', url)], body });
+  const groups = [['company', 'Companies'], ['institution', 'Regulators & central banks'], ['topic', 'Themes'], ['person', 'People']];
+  const live = rows.filter((r) => r.n > 0).sort((a, b) => String((b.latest || {}).date || '').localeCompare(String((a.latest || {}).date || '')) || b.n - a.n);
+  const kinds = groups.filter(([k]) => live.some((r) => (r.t.kind || 'topic') === k));
+  const card = (r) => { const k = r.t.kind || 'topic', l = r.latest; return `<a class="hcard" data-cat="${k}" data-d="${l ? l.date : ''}" href="/topics/${r.t.slug}.html" style="--c:${KCOL[k] || '#7c5cff'}"><span class="tag">${esc((groups.find((g) => g[0] === k) || [0, 'Theme'])[1])}</span><h3>${esc(r.t.name)}</h3>${l ? `<p>Latest: ${esc(l.headline)}</p>` : ''}<small>${r.n} ${r.n === 1 ? 'story' : 'stories'}${l ? ' · ' + esc(pretty(l.date)) : ''}</small></a>`; };
+  const body = `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <span>Topics</span></nav>
+<p class="ln-kick">Topics</p>
+<h1>Follow what you care about.</h1>
+<p class="ln-lede">Every company, regulator and theme we cover, with all its stories in one place, newest first.</p>
+<section class="wk" id="wk" hidden><div class="wk-head"><h2 id="wk-h">In the news this week</h2><div class="wk-nav"><button type="button" class="wk-b" data-dir="-1" aria-label="Previous">‹</button><button type="button" class="wk-b" data-dir="1" aria-label="Next">›</button></div></div><div class="wk-rail" id="wk-rail"></div></section>
+<div class="find"><input id="q" type="search" placeholder="Search ${live.length} topics, like Nvidia, RBI or IPO…" aria-label="Search topics"></div>
+<div class="chips" role="toolbar" aria-label="Filter topics"><button class="chip" data-f="all" aria-pressed="true">All<i>${live.length}</i></button><button class="chip" data-f="week" aria-pressed="false" hidden>✦ This week<i></i></button>${kinds.map(([k, n]) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(n)}<i>${live.filter((r) => (r.t.kind || 'topic') === k).length}</i></button>`).join('')}</div>
+<h2 class="sr">All topics</h2><div class="grid hub">${live.map(card).join('')}</div><p class="empty">No topic matches that. Try another name.</p>`;
+  return shell({ title, desc, url, ld: [crumbs('Topics', url)], body, hub: true });
 }
 
 // GD / interview prompts from a story: neutral, two-sided, so they work in a group discussion

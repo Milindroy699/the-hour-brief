@@ -169,7 +169,7 @@ const TRACK = String.raw`/* Learn analytics (api/track.js learn:<date>): a view 
 // The page shell for Learn and Voices (2026-12-13 redesign: the landing page's night theme, one top menu across the site's
 // reading sections, category chips that filter instantly, a search box on hubs, card grids, a reading-progress bar).
 //   section: 'learn' | 'voices' (highlights the menu)   chips: [[key, label]] category filters (hub pages)
-export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false }) {
+export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false, noindex = false }) {
   const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics']];
   return `<!DOCTYPE html>
 <html lang="en-IN">
@@ -183,7 +183,7 @@ export function shell({ title, description, url, ld, type, main, section = 'lear
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${CANON}/og-image.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Thehourbrief">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="The Hour Brief" href="/feed.xml">
 <link rel="preload" href="/fonts/newsreader-latin-500-normal.woff" as="font" type="font/woff" crossorigin>
@@ -265,6 +265,19 @@ main ul { padding-left: 20px; }
 .wk-rail .hcard .new { position: absolute; top: 18px; right: 18px; font: 700 0.62rem/1 var(--label); letter-spacing: 0.12em; padding: 5px 8px; border-radius: 999px; background: var(--gold); color: #1a1230; }
 .chip[hidden] { display: none; }
 @media (pointer: coarse) { .wk-nav { display: none; } }
+.meta { color: var(--soft); font-size: 15px; }
+nav.meta a { color: var(--soft); text-decoration: none; }
+h2.day { font: 700 0.72rem/1.3 var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); margin: 34px 0 0; }
+.td-answer { margin: 22px 0; padding: 18px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(124,92,255,0.06)); border: 1px solid rgba(180,162,255,0.3); }
+.td-answer b { font: 700 0.72rem/1 var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); } .td-answer p { margin: 8px 0 0; }
+ol, ul.s { padding: 0; list-style: none; }
+li.s { margin: 12px 0; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line); background: var(--glass); }
+li.s h3 { font: 500 1.25rem/1.3 var(--serif); margin: 6px 0 6px; } li.s h3 a { color: var(--ink); text-decoration: none; } li.s h3 a:hover { color: #fff; text-decoration: underline; }
+li.s .lane { font: 700 0.68rem/1 var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand); }
+li.s p { margin: 6px 0; color: var(--soft); font-size: 15px; } li.s .take { color: #e6e1fb; } li.s .src { font-size: 13px; }
+.more a { display: inline-block; padding: 8px 14px; margin: 4px 6px 0 0; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; background: var(--glass); color: var(--ink); font-size: 14px; }
+.more a:hover { background: rgba(124,92,255,0.25); }
+.gd li { margin: 10px 0; color: #e6e1fb; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .hcard.img::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bg-img) center/cover; opacity: 0.55; transition: transform .8s; }
 .hcard.img:hover::before { transform: scale(1.06); }

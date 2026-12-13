@@ -107,7 +107,7 @@ main, header, footer { position: relative; z-index: 1; }
 .pill .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(38, 198, 166, 0.16); }
 .pill .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 0 rgba(38, 198, 166, 0.6); animation: ping 2s infinite; }
 @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(38, 198, 166, 0); } 100% { box-shadow: 0 0 0 0 rgba(38, 198, 166, 0); } }
-.hero h1 { font-size: clamp(3rem, 6.6vw, 6rem); line-height: 0.96; margin: 26px 0 34px; }
+.hero h1 { font-size: clamp(2.4rem, 4.6vw, 4.2rem); line-height: 1.02; margin: 22px 0 30px; }
 .micro { margin: 18px 0 0; color: var(--mute); font-size: 0.85rem; letter-spacing: 0.02em; }
 .hero .ctas .btn { padding: 19px 30px; font-size: 1.05rem; }
 .hero h1 em { font-style: italic; }
@@ -176,12 +176,12 @@ section.s { padding: clamp(80px, 12vh, 130px) 0; }
 .b { position: relative; border-radius: 26px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(124,92,255,0.12), rgba(255,255,255,0.02) 55%); overflow: hidden; padding: 28px; display: flex; flex-direction: column; }
 .b h3 { font-size: 1.6rem; margin: 10px 0 8px; }
 .b p { color: var(--soft); margin: 0; max-width: 42ch; }
-.b .shot { margin-top: auto; align-self: center; width: min(230px, 70%); border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 60px rgba(0,0,0,0.5); transform: translateY(40px); transition: transform .5s; }
+.b .shot { height: auto; margin-top: auto; align-self: center; width: min(230px, 70%); border-radius: 26px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 30px 60px rgba(0,0,0,0.5); transform: translateY(40px); transition: transform .5s; }
 .b:hover .shot { transform: translateY(24px) rotate(-1.5deg); }
 .b1 { grid-column: span 3; grid-row: span 2; } .b2 { grid-column: span 3; grid-row: span 2; }
 .b3 { grid-column: span 2; grid-row: span 2; } .b4 { grid-column: span 2; grid-row: span 2; } .b5 { grid-column: span 2; grid-row: span 2; }
 .b6 { grid-column: span 6; flex-direction: row; align-items: center; gap: 32px; }
-.wave { display: flex; align-items: center; gap: 4px; height: 70px; margin: 22px 0 6px; }
+.wave { display: flex; align-items: center; gap: 4px; height: 56px; margin: 18px 0 4px; }
 .wave i { flex: 1; max-width: 6px; border-radius: 4px; background: linear-gradient(180deg, var(--violet2), var(--gold)); animation: eq 1.2s ease-in-out infinite; }
 @keyframes eq { 50% { transform: scaleY(0.25); } }
 .widget-demo { margin-left: auto; width: 330px; flex-shrink: 0; border-radius: 26px; padding: 16px; background: linear-gradient(170deg, #1e1942, #0c0a1c); border: 1px solid var(--line); box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
@@ -374,7 +374,7 @@ footer.f a:hover { color: #fff; }
       <div class="bento p3d">
         <div class="b b1 rv"><span class="k">Today</span><h3>Every story in under a minute</h3><p>Swipe through cards, one story each, with the picture, the summary, the takeaway and the source. Or read it as a list.</p><img class="shot" src="/brand/landing/story.webp" alt="A story card in The Hour Brief app" loading="lazy"></div>
         <div class="b b2 rv d1"><span class="k">Voices</span><h3>The best minds, every week</h3><p>Long-form thinking from top podcasts and newsletters on tech, product, business and money, distilled into one clear read.</p><img class="shot" src="/brand/landing/voices.webp" alt="The Voices screen" loading="lazy"></div>
-        <div class="b b3 rv"><span class="k">Listen</span><h3>Hear it, screen off</h3><p>The whole brief read aloud in about seven minutes. Commute-ready.</p><div class="wave" aria-hidden="true" id="wave"></div></div>
+        <div class="b b3 rv"><span class="k">Listen</span><h3>Hear it, screen off</h3><p>The whole brief read aloud in about seven minutes. Commute-ready.</p><div class="wave" aria-hidden="true" id="wave"></div><img class="shot" src="/brand/landing/listen.webp" alt="The Listen player in The Hour Brief app" width="540" height="1045" loading="lazy" style="width:min(190px,64%)"></div>
         <div class="b b4 rv d1"><span class="k">Challenge</span><h3>Five questions, one minute</h3><p>Instant feedback with the why behind every answer. Streaks, badges and leagues for your office or college.</p><img class="shot" src="/brand/landing/score.webp" alt="A perfect quiz score" loading="lazy" style="width:min(190px,64%)"></div>
         <div class="b b5 rv d2"><span class="k">Night mode</span><h3>Easy on the eyes</h3><p>Day and night themes that follow the clock, plus text sizes you choose.</p><img class="shot" src="/brand/landing/night.webp" alt="The app in night mode" loading="lazy" style="width:min(190px,64%)"></div>
         <div class="b b6 rv">
