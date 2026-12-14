@@ -26,6 +26,9 @@
 (function () {
   var mq = window.matchMedia('(max-width: 640px)');
   var Cap0 = window.Capacitor;
+  // The app's Voices frame (leaders.html?embed=1): iOS only gives the main page Capacitor, so the frame took itself for the
+  // website (hb-web: sections menu, 'Get the app', no wordmark; owner 2026-12-14). Same origin: use the page around it.
+  if (!Cap0 && window.top !== window) { try { Cap0 = window.parent.Capacitor; } catch (e) { /* not ours */ } }
   var NATIVE = !!(Cap0 && typeof Cap0.isNativePlatform === 'function' && Cap0.isNativePlatform());
   // Voices inside the main page, a TRIAL (voices-inline.js; owner 2026-12-01). VIN: this device has it on. EMBED: this is
   // the Voices page inside that frame: the other tabs and every other page's link go to the page around it.
@@ -1424,7 +1427,7 @@
     }
     // The site's sections menu on the website (owner, 2026-12-13: from today's brief, people should be able to explore Voices,
     // Learn and Topics too). Not in the apps, which have their own tab bar.
-    if (!NATIVE && band && !document.querySelector('.ab-sections')) {
+    if (!NATIVE && !EMBED && band && !document.querySelector('.ab-sections')) {   // EMBED: Voices inside the app frame, where Capacitor isn't there (2026-12-14)
       var secs = mk('nav', 'ab-sections');
       secs.setAttribute('aria-label', 'Sections');
       [['/index.html', 'Today’s brief', /^\/(index\.html)?$|^\/archive\//.test(location.pathname)], ['/voices/', 'Voices', false], ['/learn/', 'Learn', false], ['/topics/', 'Topics', false], ['/?landing=1', 'About the app', false]]
