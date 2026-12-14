@@ -254,5 +254,40 @@
     "kind": "topic",
     "match": "HCLTech",
     "added": "2026-12-07"
+  },
+  {
+    "slug": "bengaluru",
+    "name": "Bengaluru",
+    "kind": "topic",
+    "match": "Bengaluru",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "samsung",
+    "name": "Samsung",
+    "kind": "topic",
+    "match": "Samsung",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "fiis",
+    "name": "FIIs",
+    "kind": "topic",
+    "match": "FIIs",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "dow",
+    "name": "Dow",
+    "kind": "topic",
+    "match": "Dow",
+    "added": "2026-12-14"
+  },
+  {
+    "slug": "stratechery",
+    "name": "Stratechery",
+    "kind": "topic",
+    "match": "Stratechery",
+    "added": "2026-12-14"
   }
 ]
