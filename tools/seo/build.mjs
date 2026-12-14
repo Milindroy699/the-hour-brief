@@ -222,7 +222,7 @@ export function sitemap(editions, { times = {}, now = new Date(), learn = [], to
     const news = Date.parse(at) >= twoDays ? `<news:news><news:publication><news:name>${xml(SITE.name)}</news:name><news:language>en</news:language></news:publication><news:publication_date>${at}</news:publication_date><news:title>${xml(clip(`${SITE.name}, ${shortDate(ed.date)}: ${ed.lead}`, 110))}</news:title></news:news>` : '';
     rows.push(url(`${CANON}/archive/${ed.date}.html`, at, news));
   }
-  for (const p of PAGES.filter((p) => p !== 'archive/index.html')) rows.push(url(urlFor(p)));
+  for (const p of PAGES.filter((p) => p !== 'archive/index.html' && p !== 'app.html')) rows.push(url(urlFor(p)));   // app.html sends phones (and Googlebot's phone crawler) on to the store, so Google files it as a redirect: keep it out
   // Learn: the daily search articles (tools/seo/learn.mjs writes learn/index.json)
   if (learn.length) rows.push(url(`${CANON}/learn/`, learn[0].updated || learn[0].date));
   for (const a of learn) rows.push(url(`${CANON}/learn/${a.slug}.html`, a.updated || a.date));
