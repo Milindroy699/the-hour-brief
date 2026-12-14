@@ -840,8 +840,15 @@
   // instead of bouncing through /api/share again, which would show a visible "Opening…" flash first (or,
   // for a push tap, make no sense at all — there's no "not installed" case to land on). Keep in sync with
   // api/share.js's own dest logic if either changes.
+  // www.thehourbrief.com links (claimed by the apps from 1.2.0) are the same pages: read them as this address, so the app
+  // never leaves its own origin (sign-in, streaks and onboarding live in this origin's storage).
+  function ownUrl(raw) {
+    try { var u = new URL(raw, location.origin); if (/^(www\.)?thehourbrief\.com$/i.test(u.hostname)) return location.origin + u.pathname + u.search + u.hash; } catch (e) { /* as is */ }
+    return raw;
+  }
   function destFor(rawUrl) {
     var url;
+    rawUrl = ownUrl(rawUrl);
     try { url = new URL(rawUrl, location.origin); } catch (e) { return rawUrl; }
     if (url.origin !== location.origin) return rawUrl;
     var seg = url.pathname.split('/').filter(Boolean);
@@ -857,7 +864,7 @@
     P.App.addListener('appUrlOpen', function (data) {
       if (!data || !data.url) return;
       var url;
-      try { url = new URL(data.url); } catch (e) { return; }
+      try { url = new URL(ownUrl(data.url)); } catch (e) { return; }
       if (url.origin !== location.origin) return;
       // the hourglass straight away, and the next page keeps it up until its screen has settled (index.html's head reads
       // hb-loader-at): one clean change instead of this page, then that page building up (owner, 2026-12-06)
