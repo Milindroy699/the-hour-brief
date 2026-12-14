@@ -857,7 +857,22 @@
     else if (seg[0] === 's' && seg[1] && seg[2]) { dest = '/archive/' + seg[1] + '.html?utm_source=share&utm_medium=story#' + seg[2]; }
     else if (seg[0] === 'q' && seg[1] && seg[2]) { dest = '/archive/' + seg[1] + '.html?utm_source=share&utm_medium=quiz&beat=' + seg[2] + '#quiz'; }
     else if (seg[0] === 'l' && seg[1]) { dest = '/?join=' + seg[1] + '#quiz'; }
-    return dest || (url.pathname + url.search + url.hash);
+    return current(dest || (url.pathname + url.search + url.hash));
+  }
+  // Today's edition lives at "/" in the app (Home · Brief · Voices · Challenge). Its archive copy is the old list layout, so
+  // a quiz push (/archive/<today>.html#quiz) landed on the list with the quiz at the bottom (owner, 2026-12-14). Today's
+  // quiz → the full-screen Challenge (/?quiz=1, like the widget); today's story or edition → the Brief tab. Older dates
+  // keep their archive page.
+  function editionDay() {   // the date of the newest edition: today in IST from 07:00, yesterday before
+    var ist = new Date(Date.now() + 5.5 * 3600e3 - 7 * 3600e3);
+    return ist.toISOString().slice(0, 10);
+  }
+  function current(dest) {
+    var m = /^\/archive\/(\d{4}-\d{2}-\d{2})\.html(\?[^#]*)?(#.*)?$/.exec(dest);
+    if (!m || m[1] !== editionDay()) return dest;
+    var qs = new URLSearchParams((m[2] || '').slice(1)), hash = m[3] || '';
+    if (hash === '#quiz') { qs.set('quiz', '1'); hash = ''; } else qs.set('brief', '1');
+    return '/?' + qs.toString() + hash;
   }
 
   if (P.App) {
