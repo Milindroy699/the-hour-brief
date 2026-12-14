@@ -372,6 +372,29 @@ export function widgetFeed(html) {
 }
 
 // ---- run ----
+// The "Related reading" links for one edition (see build()): up to 4 topic pages it mentions, 2 Learn articles that share
+// its words (else the newest from before it), 2 Voices pieces from the week before it (else the nearest in date). '' when there is nothing to link.
+const STOP = new Set('what with that this from into your about explained explain does how why when will have india indian news week today their more than over after 2026'.split(' '));
+export function relatedBlock(ed, stories, { topics = [], learn = [], voices = [] } = {}) {
+  const txt = stories.map((s) => `${s.headline} ${s.summary || ''} ${s.take || ''}`).join(' ').toLowerCase();
+  const tps = topics.filter((t) => mentions(t, stories).length).slice(0, 4);
+  const words = (a) => [...new Set(`${a.keyword || ''} ${a.title || ''}`.toLowerCase().match(/[a-z][a-z0-9]{3,}/g) || [])].filter((w) => !STOP.has(w));
+  const day = (a) => String(a.date || a.updated || '').slice(0, 10);
+  let lrn = learn.map((a) => ({ a, n: words(a).filter((w) => txt.includes(w)).length })).filter((x) => x.n >= 2).sort((x, y) => y.n - x.n).map((x) => x.a);
+  if (!lrn.length) lrn = learn.filter((a) => day(a) <= ed.date).slice(0, 1);
+  lrn = lrn.slice(0, 2);
+  const wk = new Date(Date.parse(ed.date) - 7 * 864e5).toISOString().slice(0, 10);
+  let vcs = voices.filter((v) => v.date <= ed.date && v.date > wk).slice(0, 2);
+  if (!vcs.length) vcs = [...voices].sort((x, y) => Math.abs(Date.parse(x.date) - Date.parse(ed.date)) - Math.abs(Date.parse(y.date) - Date.parse(ed.date))).slice(0, 2);
+  const a = (href, t) => `<a href="${href}">${attr(t)}</a>`;
+  const rows = [
+    tps.length && `<b>In this edition:</b> ${tps.map((t) => a(`/topics/${t.slug}.html`, t.name)).join(' · ')}`,
+    lrn.length && `<b>Learn:</b> ${lrn.map((x) => a(`/learn/${x.slug}.html`, x.title)).join(' · ')}`,
+    vcs.length && `<b>Voices:</b> ${vcs.map((v) => a(`/voices/${v.id}.html`, v.title)).join(' · ')}`,
+  ].filter(Boolean);
+  return rows.length ? `<nav class="disclaimer seo-related" aria-label="Related reading">${rows.map((r) => `<p>${r}</p>`).join('')}</nav>` : '';
+}
+
 export function build(root, { log = console.log, now = new Date() } = {}) {
   const read = (rel) => { try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch { return ''; } };
   const write = (rel, s) => fs.writeFileSync(path.join(root, rel), s);
@@ -441,6 +464,18 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       week = days[0];
     }
   } catch (e) { log(`seo: topic pages not written: ${e.message}`); }
+  // Related reading on every edition page (2026-12-14, Search Console: 82 pages "crawled, not indexed" on the new domain):
+  // links from each edition to the topic pages it mentions, the closest Learn articles and that week's Voices pieces, so
+  // those pages are reached from many places (and readers get somewhere to go next). Deployed copy only, like the head.
+  try {
+    const topicSet = new Set(topicRows.map((r) => r.slug)), topics = loadTopics(root).filter((t) => topicSet.has(t.slug));
+    for (const { ed, html } of withHtml) {
+      const rel = `archive/${ed.date}.html`, page = read(rel);
+      if (!page || page.includes('seo-related')) continue;
+      const block = relatedBlock(ed, allStories([{ ed, html }]), { topics, learn, voices });
+      if (block) write(rel, page.replace(/(<div class="disclaimer seo-links">|<\/footer>)/, (m) => block + '\n' + m));
+    }
+  } catch (e) { log(`seo: related links not added: ${e.message}`); }
   write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices }));
   write('robots.txt', robots());
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
