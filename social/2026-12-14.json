@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-14",
+  "edition": 118,
+  "lane": "ai",
+  "storyId": "ai-6",
+  "storyTitle": "Broadcom’s AI chip revenue jumps 245%, but the stock drops on a margin warning",
+  "insight": "Broadcom's AI chip sales jumped 245% and the stock still fell 9%: investors now price margins, not just growth.",
+  "linkedin": "Broadcom's AI revenue jumped 245%. Its stock fell 9%.\n\nThe chipmaker posted a record $22.3 billion in AI chip sales and guided to $26 billion next quarter.\n\nThen the CFO said gross margin would shrink about one point as AI chips take a bigger share of revenue.\n\nIf your portfolio rides the AI boom, growth alone no longer buys patience; margins do.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-14\n\n#AI #Markets #Semiconductors",
+  "status": "Broadcom's AI chip sales jumped 245% to a record $22.3B, yet the stock fell as much as 9% on a margin warning. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-14",
+  "push": {
+    "title": "Record AI sales. Stock still fell 9%.",
+    "body": "Broadcom's AI chips grew 245%, but a one-point margin squeeze spooked investors. Here's why it matters."
+  },
+  "page": "Good morning from The Hour Brief. In today's edition, Anthropic raised its own estimate of catastrophic AI-misalignment risk and delayed pretraining of its next frontier model, our lead story.\n\nIn AI & Tech, a breach forced HashiCorp to suspend Terraform Cloud, and Broadcom's record $22.3 billion AI chip quarter still sent its stock lower on a margin warning.\n\nIn Business, Samsung agreed to a $14.5 billion deal for data-centre cooling maker Modexus, and Sun Pharma closed its $11.75 billion Organon buyout.\n\nIn Markets, the Fed raised rates to 4.00-4.25%, and India's November inflation print is due today after October topped 6%.\n\n#AI #Business #IndianMarkets",
+  "x": "Record AI sales. The stock still fell 9%.\n\nBroadcom's AI chip revenue hit $22.3B, up 245%, but a one-point margin warning spooked investors.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-14\n\n#AI",
+  "xpack": {
+    "thread": [
+      "Broadcom's AI chip sales jumped 245%. Its stock still fell 9%. That was one story in a day full of cracks. Here's what mattered 👇",
+      "Broadcom sold a record $22.3B of AI chips and guided to $26B next quarter. But margins will shrink about one point. Investors now care about profit per chip, not just growth.",
+      "Anthropic raised its own estimate of catastrophic misalignment risk from \"very low\" to \"low\". It also delayed pretraining of its next model to at least January. A lab admitting its risk is rising is rare.",
+      "Samsung will pay $14.5B for Modexus, a maker of data-centre cooling systems. It's Samsung's biggest deal ever. The big AI bet isn't chips this time. It's keeping the chips cool.",
+      "The Fed raised rates to 4.00-4.25%, a unanimous vote. Its own projections point to 4.6% by end of 2027. That means more hikes are likely, and risky assets feel it first.",
+      "India's October inflation was 6.09%, above the RBI's 6% limit. November's number comes out today. Another high print makes a rate cut very unlikely.",
+      "Today's theme: growth is great, but the cracks decide the price. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-14"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Anthropic just said its own risk is going up.\n\nIt moved catastrophic misalignment risk from \"very low\" to \"low\" and delayed its next model's pretraining. No incident, just a more capable model.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-14/ai-5"
+      },
+      {
+        "time": "18:00",
+        "text": "US employers announced 75,321 job cuts in November. That's up 71% from October.\n\nThe firm tracking it says companies are reorganizing around AI and automation.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-14/biz-8"
+      }
+    ],
+    "poll": {
+      "question": "How much is Salesforce reportedly paying for AI-agent security startup Noma Security?",
+      "options": [
+        "$500 million",
+        "$1.7 billion",
+        "$3.2 billion",
+        "$750 million"
+      ],
+      "answer": "The answer: $1.7 billion. Salesforce is reportedly in talks to buy Noma for about $1.6-1.7 billion, roughly 4x its last valuation.\nhttps://the-hour-brief.vercel.app/s/2026-12-14/ai-2"
+    },
+    "replies": {
+      "facts": [
+        "Broadcom's AI chip revenue hit a record $22.3 billion last quarter, up 245% from a year earlier.",
+        "The Fed raised rates to 4.00-4.25% on Dec 9, a unanimous 12-0 vote and its second hike of 2026.",
+        "Sun Pharma closed its $11.75 billion Organon deal, India's largest-ever overseas pharma acquisition.",
+        "Samsung is paying $14.5 billion for Modexus, an 87% premium and nearly double its $8 billion Harman deal.",
+        "India's October inflation was 6.09%, with food inflation at 8.94%, above the RBI's 6% upper limit.",
+        "US employers announced 75,321 job cuts in November, up 71% from October and the most for a November since 2022.",
+        "Tracebit's test found AI attack agents lured by Tetris finished 21% fewer objectives and took 2.7x longer.",
+        "Brent crude fell to $89.70 a barrel on Dec 9, its lowest close in over two weeks, good news for India's import bill."
+      ],
+      "searches": [
+        "Broadcom stock",
+        "India inflation CPI",
+        "Fed rate hike",
+        "Anthropic risk"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "finance-2026-11-17",
+    "category": "finance",
+    "title": "Sit Through the Fall: Why the Recent Chart Is the Wrong Teacher",
+    "post": "Two investors, same ₹25 lakh. One sold in the crash. The other is now at ₹93 lakh.\n\nAdviser Nitin Bellara says the difference was staying put and adding ₹5.5 lakh when markets fell.\n\nHis rule: small caps can be 30-40% of a portfolio, never all of it, because they fell 50% in Covid.\n\nThis piece pairs his advice with two other Indian money creators on knowing what you own.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=finance-2026-11-17\n\n#Investing #PersonalFinance #India"
+  },
+  "generatedAt": "2026-12-14T01:47:02.000Z"
+}
