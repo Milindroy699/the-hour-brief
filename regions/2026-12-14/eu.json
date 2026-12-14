@@ -1,0 +1,20 @@
+{
+  "region": "eu",
+  "date": "2026-12-14",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "UK awards BAE Systems a £3.85 billion, decade-long Typhoon jet maintenance deal",
+      "summary": "The UK Ministry of Defence announced on December 10-11 a £3.85 billion, ten-year contract with BAE Systems to maintain the RAF's Typhoon fighter fleet. The deal is expected to sustain about 1,200 UK jobs across RAF Coningsby, RAF Lossiemouth, and BAE's Warton and Samlesbury sites, plus 200 apprenticeships.",
+      "takeaway": "A major UK defense-industrial jobs story with direct regional impact across Lincolnshire, Scotland and Lancashire.",
+      "source": { "name": "UK Government (MoD)", "url": "https://www.gov.uk/government/news/385-billion-deal-to-back-1200-jobs-and-keep-raf-typhoons-ready-to-fly-fight-and-defend-the-uk" }
+    },
+    {
+      "lane": "business",
+      "title": "Lego's founding family takes full control of Merlin Entertainments",
+      "summary": "Kirkbi, the Lego Group's Danish family holding company, agreed on December 11 to buy out Blackstone's and CPP Investments' remaining stakes in Merlin Entertainments, taking full ownership of the Legoland, Madame Tussauds, Alton Towers and SEA LIFE operator. The deal is expected to close in the first half of 2027 pending merger-control clearances.",
+      "takeaway": "One of Britain's best-known tourist-attraction groups is moving to full private family ownership, a consolidation story specific to UK leisure and tourism.",
+      "source": { "name": "Skift", "url": "https://skift.com/2026/12/11/legos-owners-buy-merlin-taking-full-control-of-a-struggling-theme-park-empire/" }
+    }
+  ]
+}

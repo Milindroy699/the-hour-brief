@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-13T02:55:00Z</updated>
+  <updated>2026-12-14T02:55:00Z</updated>
+  <entry>
+    <title>Edition 118 — 14 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-14.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-14.html</id>
+    <updated>2026-12-14T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: Anthropic raises its own estimate of catastrophic AI-misalignment risk and delays its next frontier model's pretraining as a breach at HashiCorp forces its Terraform Cloud service offline, even as Salesforce moves to buy AI-agent security startup Noma for up to $1.7 billion, Broadcom's record AI-chip quarter still can't stop investors selling the stock, Google quietly retires TensorFlow into maintenance mode, and researchers find AI hacking agents can be measurably slowed by baiting them with Tetris. Product &amp; Business: Sachin Bansal's Navi and slice each raise fresh $100 million rounds as Sun Pharma completes its $11.75 billion Organon buyout and Samsung agrees to the largest acquisition in its history for AI data-centre cooling maker Modexus, even as InCred Holdings' IPO draws strong demand while Veritas Finance's limps to a close, Atomberg Technologies' issue gets oversubscribed within hours, and US employers post their sharpest November layoff jump in four years. Stock Market: Indian markets head into Monday's open on the back of Friday's 765-point Sensex rebound and a Nasdaq-led Wall Street bounce, even as a hawkish Fed rate hike to 4.00-4.25% keeps global risk appetite fragile, crude slides toward two-week lows in a rare tailwind for India's import bill, October's CPI print already breached the RBI's 6% comfort zone with November's number due out today, and Nifty IT swings between a near-10-month high and a Friday pullback.</summary>
+  </entry>
   <entry>
     <title>Edition 117 — 13 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-13.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-11-15.html</id>
     <updated>2026-11-15T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: Nvidia still has no named successor to CEO Jensen Huang a month into open scrutiny of his conduct, as Anthropic launches Claude Meetings into open beta on Google Meet and China's public-comment window on export curbs covering 23 AI technologies closes today, even as Zyxel patches a zero-day that let attackers quietly compromise nearly 1,000 network switches across 48 countries, a second actively exploited Ivanti Connect Secure flaw's federal patch deadline passes, and a decade-old OpenSSH bug gets weaponized within two days of its fix. Product &amp; Business: China blocks SoftBank's $5.4 billion bid for ABB's robotics division as Revolut confirms a $115 billion valuation after completing a secondary share sale, even as India's Q2 earnings season rolls on with Coal India's profit up 53% to ₹6,516 crore, Nykaa's more than tripling to ₹101 crore, PB Fintech's rising 43% to ₹192 crore, Bajaj Finance's climbing 29% to ₹6,367 crore, and Hero MotoCorp's up 41% to ₹1,861 crore. Stock Market: India's October retail inflation breaches the RBI's 6% ceiling for the first time in two years at 6.09%, as Brent crude logs its sharpest weekly drop since the pandemic to settle near $92, even as Bitcoin falls to a three-month low near $73,100 on hot US inflation data and rising Fed rate-hike bets.</summary>
-  </entry>
-  <entry>
-    <title>Edition 088 — 14 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-14.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-14.html</id>
-    <updated>2026-11-14T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Anthropic formally opens its $70–$78 IPO roadshow with Google and Nvidia among $26 billion of strategic buyers and reportedly locks in a separate $3.4 billion deal for its own gas generators, even as Google DeepMind ships both Gemini Robotics 2.5 and AlphaGenome 2 in the same week, China's draft export curbs covering 23 AI technologies near a November 15 comment deadline, and Microsoft's November Patch Tuesday fixes roughly 1,094 flaws including an actively exploited Outlook zero-day. Product &amp; Business: Manappuram Finance's Q2 profit more than triples to ₹701 crore and Hitachi Energy India's surges 63.5% on an order-inflow boom, as SoftBank's Meesho-backing vehicle moves to sell a ₹1,174 crore stake and Bodhi Tree Systems buys a majority stake in Adyar Ananda Bhavan for $180 million, even as Lenskart's profit more than doubles to ₹232 crore, Crystal Crop Protection files for a ₹450.9 crore IPO, NATCO Pharma posts a ₹203 crore Q2 profit, and product veteran Marty Cagan argues the feature-roadmap era is over. Stock Market: Sensex and Nifty snap a three-day winning streak as rising crude and a hotter-than-expected October inflation print drag Dalal Street lower on Friday, even as Wall Street closes out its best week since August despite Nvidia sliding roughly 13% off its November 6 peak, and a Q2-earnings-driven session sends Hitachi Energy up over 10% and MSTC to a 20% upper circuit while Raksan Transformers drops 12.75%.</summary>
   </entry>
 </feed>

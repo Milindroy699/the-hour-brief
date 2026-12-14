@@ -1,0 +1,20 @@
+{
+  "region": "us",
+  "date": "2026-12-14",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "FTC settles with Rocket Money for $27.5 million over inflated savings claims",
+      "summary": "The FTC and five state attorneys general announced a $27.5 million settlement with budgeting app Rocket Money on December 11, alleging it overstated how much users saved and made Premium subscriptions hard to cancel, in some cases up to 15 web pages. $25 million goes to consumer refunds; the order requires informed consent before charging and an easy-cancel mechanism going forward.",
+      "takeaway": "A concrete reminder that \"save money\" app marketing claims are now squarely in the FTC's crosshairs, with real refund money attached.",
+      "source": { "name": "Federal Trade Commission", "url": "https://www.ftc.gov/node/340048" }
+    },
+    {
+      "lane": "tech",
+      "title": "Texas grid operator ERCOT disqualifies 18 AI data center projects after an Abbott-ordered audit",
+      "summary": "ERCOT published its \"Batch Zero\" audit report on December 10, verifying over 180,000 MW of large-load demand (mostly data centers) in its interconnection queue but cutting roughly 11,200 MW across 18 projects for failing to show adequate site control, equipment orders or financial backing. The audit projects Texas electricity demand could triple by 2032, driven largely by data centers.",
+      "takeaway": "The AI buildout's collision with local power grids is no longer theoretical in Texas, where regulators are now actively vetting and rejecting data center projects.",
+      "source": { "name": "ERCOT", "url": "https://www.ercot.com/news/release/12102026-ercot-publishes-data" }
+    }
+  ]
+}
