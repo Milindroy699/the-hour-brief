@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:the-hour-brief.vercel.app</string>
+		<string>applinks:www.thehourbrief.com</string>
 	</array>
 	<key>com.apple.developer.applesignin</key>
 	<array>

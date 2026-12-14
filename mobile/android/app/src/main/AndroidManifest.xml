@@ -40,6 +40,27 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="the-hour-brief.vercel.app" />
             </intent-filter>
+            <!-- 1.2.0 (2026-12-14): www.thehourbrief.com links open the app too, on the same pages the iPhone claims (the
+                 apple-app-site-association list); Voices/Learn/Topics article pages stay on the web. The app still loads
+                 the-hour-brief.vercel.app (capacitor-bridge.js ownUrl maps www onto it), so storage and sign-in are kept. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.thehourbrief.com" />
+                <data android:pathPrefix="/e/" />
+                <data android:pathPrefix="/s/" />
+                <data android:pathPrefix="/q/" />
+                <data android:pathPrefix="/l/" />
+                <data android:pathPrefix="/archive/" />
+                <data android:path="/" />
+                <data android:path="/index.html" />
+                <data android:path="/week.html" />
+                <data android:path="/leaders.html" />
+                <data android:path="/voices" />
+                <data android:path="/podcasts.html" />
+            </intent-filter>
         </activity>
 
         <!-- Home-screen widget: today's three lead stories (HourWidget.java, 2026-12-03) -->

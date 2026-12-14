@@ -78,7 +78,7 @@ public class MainActivity extends BridgeActivity {
         try {
             android.content.Intent in = getIntent();
             android.net.Uri d = in == null ? null : in.getData();
-            if (d != null && android.content.Intent.ACTION_VIEW.equals(in.getAction()) && "the-hour-brief.vercel.app".equals(d.getHost())) {
+            if (d != null && android.content.Intent.ACTION_VIEW.equals(in.getAction()) && ("the-hour-brief.vercel.app".equals(d.getHost()) || "www.thehourbrief.com".equals(d.getHost()))) {
                 String p = d.getPath() == null ? "" : d.getPath();
                 linkLaunch = !(p.isEmpty() || p.equals("/") || p.equals("/index.html") || p.equals("/e/latest")) || d.getQuery() != null || d.getFragment() != null;
             }
