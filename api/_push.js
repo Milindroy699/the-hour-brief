@@ -58,7 +58,8 @@ async function lapsedTokens(days) {
 const SITE = 'https://the-hour-brief.vercel.app';
 const R2 = 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev';
 const LANE_LABEL = { ai: 'AI & Tech', biz: 'Business', mkt: 'Markets' };
-function brandTitle(t) { t = String(t || 'The Hour Brief').trim(); return /^[\u231b\u23f3]/.test(t) ? t : `\u23f3 ${t}`; }
+// No ⏳ emoji in front any more (owner, 2026-12-15): it showed as a generic yellow hourglass next to our own icon on Android.
+function brandTitle(t) { return String(t || 'The Hour Brief').trim().replace(/^[\u231b\u23f3]\s*/, ''); }
 function pushImage({ title, url, label }) {
   const q = new URLSearchParams({ type: 'push', t: String(title || '').replace(/^[\u231b\u23f3]\s*/, '') });
   const m = /\/s\/(\d{4}-\d{2}-\d{2})\/([a-z]{1,8})-(\d{1,3})/.exec(String(url || ''));
