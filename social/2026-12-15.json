@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-15",
+  "edition": 119,
+  "lane": "ai",
+  "storyId": "ai-1",
+  "storyTitle": "Up to 303 million Anthropic shares become sellable today as its IPO lockup expires",
+  "insight": "Anthropic's unlock is just 2.2% of its shares, yet index rules will force about $12.7 billion of buying a week later. Math beats mood.",
+  "linkedin": "Anthropic's lockup ends today. Index funds must buy $12.7B anyway.\n\nUp to 303 million shares become sellable, about 2.2% of shares outstanding.\n\nBut on December 21 the Nasdaq-100 adds Anthropic, and JPMorgan estimates passive funds will be forced to buy about $12.7 billion.\n\nIf you hold an index fund, the formula, not a fund manager, decides what you own.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-15\n\n#AI #Investing #Anthropic",
+  "status": "Anthropic's lockup ends today, yet index funds must buy ~$12.7B on Dec 21. If you hold an index fund, you own it by formula. https://the-hour-brief.vercel.app/e/2026-12-15",
+  "push": {
+    "title": "303M Anthropic shares unlock today",
+    "body": "Index rules will still force about $12.7B of buying on Dec 21. The formula decides, not the funds."
+  },
+  "page": "Today's edition leads with Anthropic: up to 303 million shares become sellable as its IPO lockup expires, just before it joins the Nasdaq-100 on December 21, where JPMorgan estimates index funds will be forced to buy about $12.7 billion.\n\nAI & Tech: OpenAI launched GPT-6.3 Astra and posted twelve unreviewed math proof claims, while Oracle says it is fully funded for its AI build-out through 2030.\n\nBusiness: OYO parent PRISM's IPO closes at a valuation about 75% below its 2019 peak, and Atomberg's issue shuts the same day after strong demand.\n\nMarkets: India's November inflation rose to 6.17%, above the RBI's 6% ceiling for a second month, as Sensex and Nifty ended almost flat.\n\n#AI #IndianMarkets #Business",
+  "x": "Anthropic's lockup ends today. The forced buying is bigger.\n\n303M shares unlock, 2.2% of the total, but index rules mean about $12.7B of passive buying on Dec 21.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-15",
+  "leaders": {
+    "id": "tech-ai-2026-12-14",
+    "category": "tech-ai",
+    "title": "This week AI stopped waiting for you, and one startup wants to remove the humans",
+    "post": "All three big AI labs now ship assistants that work while you're away.\n\nMatt Wolfe says Anthropic's Claude Duet watches email and calendar and starts tasks before you ask.\n\nThe flip side: Perfect, a 61-day-old startup, raised $70M to generate feeds of AI video with no creator at all.\n\nHis test for any AI tool: does it extend human work, or replace the human whose attention and credit made it valuable?\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-12-14\n\n#AI #Product #FutureOfWork"
+  },
+  "xpack": {
+    "thread": [
+      "Today's brief: 303 million Anthropic shares unlock, and India's inflation hit 6.17%. Here's what mattered 👇",
+      "Anthropic's IPO lockup ends today. Up to 303 million shares can be sold. That's about 2.2% of the company. Index funds must still buy about $12.7B on Dec 21 when it joins the Nasdaq-100.",
+      "Dario Amodei told 60 Minutes no Anthropic model has ever been too dangerous to release. He also said he backs a legal speed limit on the next generation of AI.",
+      "OYO's parent PRISM closes its IPO today. The price values it at about $2.5B, roughly 75% below its 2019 peak. It is a test of how investors price a turnaround.",
+      "India's November inflation hit 6.17%. That's above the RBI's 6% ceiling for a second month. Onion prices are up 118%, so a rate cut looks further away.",
+      "Wall Street fell over 1% on AI-bubble worries. The chip index dropped more than 3%. India's Nifty ended flat, up just 0.04%.",
+      "Big numbers, big questions: who really sets the price of AI, and of food? Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-15"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Dario Amodei, Anthropic's CEO, was asked if any model is too dangerous to release. His answer: \"No.\" He also said he backs a legal speed limit on AI.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-15/ai-6"
+      },
+      {
+        "time": "18:00",
+        "text": "OYO's IPO values it at about $2.5B. In 2019 it was near $10B. That's roughly 75% lower.\n\nProfitable, but a much smaller story now.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-15/biz-1"
+      }
+    ],
+    "poll": {
+      "question": "How many Anthropic shares become sellable today as its IPO lockup expires?",
+      "options": [
+        "129 million",
+        "174 million",
+        "303 million",
+        "450 million"
+      ],
+      "answer": "The answer: 303 million. Up to 303 million shares unlock ahead of Anthropic's Nasdaq-100 entry on Dec 21.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-15/ai-1"
+    },
+    "replies": {
+      "facts": [
+        "JPMorgan estimates Anthropic's Nasdaq-100 entry on December 21 could force about $12.7 billion of passive index buying.",
+        "India's November retail inflation was 6.17%, above the RBI's 6% ceiling for a second straight month.",
+        "Onion prices in India are up 118% year on year, leading November's food inflation of 9.04%.",
+        "OpenAI's GPT-6.3 Astra scored 71.7% on Vals Index v2.3, by OpenAI's own numbers.",
+        "Oracle's revenue rose 38% to $22.1 billion last quarter, but net income fell 19%.",
+        "OYO parent PRISM's IPO price band of Rs 12-13 values it at about $2.5B, against a $10B peak.",
+        "Eternal's market value hit roughly Rs 3.90 lakh crore, overtaking ITC.",
+        "Google's first on-site quantum deal is with MIT. It comes online in 2028."
+      ],
+      "searches": [
+        "Anthropic lockup",
+        "India inflation",
+        "OYO IPO",
+        "Nasdaq-100 Anthropic"
+      ]
+    }
+  },
+  "generatedAt": "2026-12-15T01:47:09.000Z"
+}
