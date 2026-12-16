@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Milindroy699/the-hour-brief",
+  "title": "The Hour Brief",
+  "description": "Daily AI, business and Indian stock market news brief: today's stories, past editions, search, quiz.",
+  "websiteUrl": "https://www.thehourbrief.com/about.html#ai-assistants",
+  "version": "1.0.0",
+  "remotes": [
+    { "type": "streamable-http", "url": "https://www.thehourbrief.com/mcp" }
+  ]
+}
