@@ -310,6 +310,7 @@ export function llms(editions, latest) {
     `- [Podcast feed](${CANON}/podcast.xml): each edition read aloud in about seven minutes, AI-generated voice; also on [Spotify](https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr), [Apple Podcasts](https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304) and [Amazon Music](https://music.amazon.com/podcasts/191ea61e-41ab-4d99-aa47-012a56027de9/the-hour-brief)`,
     `- Daily channels with each morning's brief: [WhatsApp](https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L) and [Telegram](https://t.me/thehourbrief)`,
     `- [Edition index as JSON](${CANON}/editions.json)`,
+    `- [MCP server](${CANON}/mcp): add The Hour Brief to Claude, ChatGPT, Cursor and other assistants (Streamable HTTP, no sign-in, read-only): today's brief, past editions, stories, search, the daily quiz, Voices and Learn`,
     `- [Contact](${CANON}/contact.html)`, '');
   return lines.join('\n');
 }

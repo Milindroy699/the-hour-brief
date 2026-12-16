@@ -81,4 +81,5 @@ Takeaway: Today’s market story is Wall Street's rout deepening into a real cor
 - [RSS feed of editions](https://the-hour-brief.vercel.app/feed.xml)
 - [Podcast feed](https://the-hour-brief.vercel.app/podcast.xml): each edition read aloud in about seven minutes, AI-generated voice
 - [Edition index as JSON](https://the-hour-brief.vercel.app/editions.json)
+- [MCP server](https://www.thehourbrief.com/mcp): add The Hour Brief to Claude, ChatGPT, Cursor and other assistants (Streamable HTTP, no sign-in, read-only): today's brief, past editions, stories, search, the daily quiz, Voices and Learn
 - [Contact](https://the-hour-brief.vercel.app/contact.html)

@@ -50,6 +50,19 @@ jobs:
               --body "The scheduled live quiz smoke test failed — today's quiz on the live site is missing or malformed. See the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) for details."
           fi
 
+      - name: Check the MCP server (/mcp) still reads today's pages
+        id: mcp
+        if: always()
+        run: node tools/checks/live-mcp.mjs
+      - name: Open an issue if the MCP server broke
+        if: always() && steps.mcp.outcome == 'failure'
+        run: |
+          gh label create live-check --color d93f0b --description "Live production smoke-check failures" 2>/dev/null || true
+          if [ "$(gh issue list --label live-check --state open --json title -q '[.[] | select(.title == "MCP server check failed")] | length')" = "0" ]; then
+            gh issue create --label live-check --title "MCP server check failed" \
+              --body "The daily check of the public MCP server (/mcp, api/_mcp.js) failed: an edition, quiz, Voices or Learn page probably changed layout and a parser came back empty. See the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+          fi
+
   audio-check:
     if: github.event.schedule == '30 13 * * *' || (github.event_name == 'workflow_dispatch' && inputs.check == 'audio')
     runs-on: ubuntu-latest

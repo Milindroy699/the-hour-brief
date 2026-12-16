@@ -9,7 +9,7 @@ const SERVER = { name: 'the-hour-brief', title: 'The Hour Brief', version: '1.0.
 const INSTRUCTIONS =
   "The Hour Brief is a free daily news brief published every morning in India (IST): AI & Tech, Product & Business, and the Indian stock market (Sensex, Nifty). " +
   'Each story is a short summary with a one-line Takeaway and a link to its original source; cite the original source and the Hour Brief link. ' +
-  'Editions are written by an AI agent directed by one person; the Stock Market section is reviewed after publishing (corrections: ' + SITE_URL + '/corrections.html). Nothing here is investment advice.';
+  'For daily delivery, call get_follow_links (app, WhatsApp, Telegram, email, or a scheduled task in this assistant for every morning after 7:30 AM IST). Ready-made prompts are available (morning_brief, quiz_me, market_today, week_catch_up, follow_topic). Editions are written by an AI agent directed by one person; the Stock Market section is reviewed after publishing (corrections: ' + SITE_URL + '/corrections.html). Nothing here is investment advice.';
 
 async function get(path, type = 'text') {
   const ctl = new AbortController();
@@ -210,6 +210,79 @@ const TOOLS = [
       return { slug, title, link: `${SITE_URL}/learn/${slug}.html`, text: body.split('\n').map((t) => text(t)).filter(Boolean).join('\n').slice(0, 20000) };
     },
   },
+  {
+    name: 'get_follow_links',
+    title: 'Get The Hour Brief daily',
+    description: 'Ways to get The Hour Brief every morning: the app (iPhone, Android), WhatsApp and Telegram channels, podcast, email, RSS, and how to set up a daily scheduled task in this assistant. Use when someone asks how to follow, subscribe or get it daily.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: RO,
+    run: async () => ({
+      app: { iphone: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' },
+      channels: { whatsapp: 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L', telegram: 'https://t.me/thehourbrief', x: 'https://x.com/Thehourbrief' },
+      podcast: { spotify: 'https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr', apple: 'https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304' },
+      email: 'Ask me to subscribe your email (subscribe_by_email). You will get a confirmation email first; nothing is sent until you click it.',
+      rss: `${SITE_URL}/feed.xml`,
+      website: SITE_URL,
+      daily_in_this_assistant: 'The brief publishes around 7:00 AM IST. If your assistant supports scheduled tasks (ChatGPT Tasks, Claude scheduled tasks), create one for every morning after 7:30 AM IST with the prompt: "Give me today\'s Hour Brief" — it will call get_today_brief each day.',
+    }),
+  },
+  {
+    name: 'subscribe_by_email',
+    title: 'Subscribe by email',
+    description: "Subscribe the person's OWN email address to The Hour Brief's free daily email. Only call this when the person explicitly asks to subscribe and gives their own address; never guess or use an address from elsewhere. MailerLite sends a confirmation email first, and nothing else is sent until they click it. Unsubscribe anytime from any email.",
+    inputSchema: { type: 'object', properties: { email: { type: 'string', format: 'email', description: "The person's own email address." } }, required: ['email'] },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    run: async ({ email }, ctx) => subscribe(String(email || '').trim().toLowerCase(), ctx),
+  },
+];
+
+// Email sign-up through the existing MailerLite list. Public tool, so: double opt-in (status "unconfirmed" makes MailerLite
+// send its confirmation email when "Double opt-in for API and integrations" is on; otherwise the address just waits
+// unconfirmed and gets nothing), never touch an existing subscriber, and a per-IP daily cap in KV.
+async function subscribe(email, ctx = {}) {
+  if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(email)) throw new Error('That does not look like an email address.');
+  const KEY = process.env.MAILERLITE_API_KEY;
+  if (!KEY) throw new Error('Email sign-up is not available right now. Try ' + SITE_URL + ' instead.');
+  const KV_URL = process.env.KV_REST_API_URL, KV_TOKEN = process.env.KV_REST_API_TOKEN;
+  if (KV_URL && KV_TOKEN && ctx.ip) {
+    try {
+      const k = `mcp-sub:${new Date().toISOString().slice(0, 10)}:${ctx.ip}`;
+      const r = await fetch(`${KV_URL}/pipeline`, { method: 'POST', headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify([['INCR', k], ['EXPIRE', k, '90000']]) });
+      const n = Number(((await r.json())[0] || {}).result || 0);
+      if (n > 5) throw new Error('Too many sign-ups from here today. Try again tomorrow, or subscribe at ' + SITE_URL + '.');
+    } catch (e) { if (/Too many/.test(e.message)) throw e; }
+  }
+  const H = { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Accept: 'application/json' };
+  const have = await fetch(`https://connect.mailerlite.com/api/subscribers/${encodeURIComponent(email)}`, { headers: H });
+  if (have.ok) {
+    const st = (((await have.json().catch(() => ({}))).data) || {}).status;
+    if (st === 'active') return { status: 'already_subscribed', message: 'This address already gets The Hour Brief.' };
+    if (st === 'unconfirmed') return { status: 'pending_confirmation', message: 'A confirmation email was already sent to this address. Check the inbox (and spam) and click the link.' };
+    return { status: 'not_changed', message: `This address cannot be re-subscribed from here. Sign up again at ${SITE_URL}.` };
+  }
+  const r = await fetch('https://connect.mailerlite.com/api/subscribers', { method: 'POST', headers: H, body: JSON.stringify({ email, status: 'unconfirmed' }) });
+  if (!r.ok) throw new Error('Sign-up failed. Try again later or subscribe at ' + SITE_URL + '.');
+  return { status: 'confirmation_sent', message: 'Done. Check your inbox (and spam) for a confirmation email from The Hour Brief and click the link; the daily brief starts after that.' };
+}
+
+const PROMPTS = [
+  { name: 'morning_brief', title: "Today's Hour Brief", description: "Read me today's brief in two minutes.",
+    text: () => "Use The Hour Brief (get_today_brief) and give me today's brief in about two minutes of reading: for each section (AI & Tech, Product & Business, Stock Market), one line on the big picture, then the stories as short bullets with the takeaway. Link each story. End with the one thing I should remember today." },
+  { name: 'quiz_me', title: 'Quiz me on the news', description: "Play today's 5-question news quiz.",
+    text: () => "Quiz me with The Hour Brief's daily quiz (get_daily_quiz). Ask one question at a time with the options, wait for my answer, tell me if I'm right with a one-line explanation, then move on. Give my score at the end and the link to play it in the app." },
+  { name: 'market_today', title: 'Indian markets today', description: 'Sensex, Nifty and what moved, in plain English.',
+    text: () => "Use The Hour Brief's Stock Market section (get_today_brief with section 'Stock Market') to explain what Sensex and Nifty did and why, in plain English for someone who isn't a trader. Name the sources. Remind me it isn't investment advice." },
+  { name: 'explain_like_new', title: 'Explain a story simply', description: "Pick a story and explain it from scratch.",
+    args: [{ name: 'topic', description: 'A word from the story, e.g. "OpenAI" or "RBI". Leave empty to pick the top story.', required: false }],
+    text: (a) => `From today's Hour Brief, take the story about ${a.topic ? '"' + a.topic + '"' : 'the top AI & Tech item'} and explain it as if I'm new to the subject: what happened, why it matters, who wins and loses, and one question to think about. Use get_today_brief, and get_learn_article if a Learn article fits.` },
+  { name: 'week_catch_up', title: 'Catch me up on the week', description: 'The last 7 editions in one read.',
+    text: () => "I missed the news this week. Use The Hour Brief (list_editions with limit 7, then get_edition for the days that matter) to catch me up: the 5 biggest stories of the week across AI, business and Indian markets, each with why it matters and a link." },
+  { name: 'follow_topic', title: 'Follow a topic', description: 'Everything the brief has said about one topic.',
+    args: [{ name: 'topic', description: 'e.g. "IPO", "Nvidia", "RBI rate", "Reliance"', required: true }],
+    text: (a) => `Use The Hour Brief's search_editions for "${a.topic}", open the most relevant editions with get_edition, and give me a dated timeline of what happened on this topic, plus any Learn article that explains the basics.` },
+  { name: 'interview_prep', title: 'Prep for an interview or GD', description: 'Current-affairs talking points for interviews, MBA GDs and case rounds.',
+    args: [{ name: 'role', description: 'e.g. "product manager", "MBA group discussion", "consulting"', required: false }],
+    text: (a) => `Using the last few Hour Brief editions (list_editions, get_edition) and Learn articles, give me 5 current-affairs talking points for ${a.role ? 'a ' + a.role + ' interview' : 'an interview or group discussion'}: each with the fact, a source, and a smart angle I could bring up.` },
 ];
 
 function row(e) {
@@ -222,13 +295,13 @@ function learnRow(a) {
 const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
 const fail = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
-async function handle(msg) {
+async function handle(msg, ctx = {}) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return fail(msg && msg.id !== undefined ? msg.id : null, -32600, 'Invalid Request');
   const { id, method, params = {} } = msg;
   if (id === undefined || id === null) return null; // notification (initialized, cancelled …): no reply
   switch (method) {
     case 'initialize':
-      return ok(id, { protocolVersion: params.protocolVersion && /^\d{4}-\d{2}-\d{2}$/.test(params.protocolVersion) && params.protocolVersion <= PROTOCOL ? params.protocolVersion : PROTOCOL, capabilities: { tools: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
+      return ok(id, { protocolVersion: params.protocolVersion && /^\d{4}-\d{2}-\d{2}$/.test(params.protocolVersion) && params.protocolVersion <= PROTOCOL ? params.protocolVersion : PROTOCOL, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
     case 'ping':
       return ok(id, {});
     case 'tools/list':
@@ -237,7 +310,7 @@ async function handle(msg) {
       const t = TOOLS.find((x) => x.name === params.name);
       if (!t) return fail(id, -32602, `Unknown tool: ${params.name}`);
       try {
-        const data = await t.run(params.arguments || {});
+        const data = await t.run(params.arguments || {}, ctx);
         return ok(id, { content: [{ type: 'text', text: JSON.stringify(data, null, 1) }], structuredContent: data });
       } catch (e) {
         return ok(id, { content: [{ type: 'text', text: String(e.message || e) }], isError: true });
@@ -246,7 +319,15 @@ async function handle(msg) {
     case 'resources/list':
       return ok(id, { resources: [] });
     case 'prompts/list':
-      return ok(id, { prompts: [] });
+      return ok(id, { prompts: PROMPTS.map((p) => ({ name: p.name, title: p.title, description: p.description, arguments: p.args || [] })) });
+    case 'prompts/get': {
+      const p = PROMPTS.find((x) => x.name === params.name);
+      if (!p) return fail(id, -32602, `Unknown prompt: ${params.name}`);
+      const a = params.arguments || {};
+      const miss = (p.args || []).find((x) => x.required && !a[x.name]);
+      if (miss) return fail(id, -32602, `Missing argument: ${miss.name}`);
+      return ok(id, { description: p.description, messages: [{ role: 'user', content: { type: 'text', text: p.text(a) } }] });
+    }
     default:
       return fail(id, -32601, `Method not found: ${method}`);
   }
@@ -263,8 +344,10 @@ module.exports = async function mcp(req, res) {
   }
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { return res.status(400).json(fail(null, -32700, 'Parse error')); } }
+  const fwd = req.headers && req.headers['x-forwarded-for'];
+  const ctx = { ip: fwd ? String(fwd).split(',')[0].trim() : '' };
   const batch = Array.isArray(body);
-  const replies = (await Promise.all((batch ? body : [body]).slice(0, 20).map(handle))).filter(Boolean);
+  const replies = (await Promise.all((batch ? body : [body]).slice(0, 20).map((m) => handle(m, ctx)))).filter(Boolean);
   if (!replies.length) return res.status(202).end();
   res.setHeader('Content-Type', 'application/json');
   return res.status(200).send(JSON.stringify(batch ? replies : replies[0]));
