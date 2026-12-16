@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual";</script>
+<title>MCP Server and API — The Hour Brief</title>
+<meta name="description" content="The Hour Brief MCP server: a free, public, read-only connector for Claude, ChatGPT and other AI assistants. Endpoint, transport, tools, prompts, limits and contact.">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f2f3ee; --paper: #ffffff; --paper-2: #e7e9e1;
+    --ink: #17191c; --ink-soft: #52585a; --ink-faint: #838a8a; --line: #d7dad2;
+    --brand: #5b3e96; --brand-soft: #efe9f7;
+    --shadow: 0 1px 2px rgba(23,25,28,0.06), 0 10px 28px rgba(23,25,28,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131417; --paper: #1b1d21; --paper-2: #24262b;
+      --ink: #edeeec; --ink-soft: #a9adaf; --ink-faint: #757a7c; --line: #2c2f34;
+      --brand: #a487d9; --brand-soft: #241f34;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #131417; --paper: #1b1d21; --paper-2: #24262b;
+    --ink: #edeeec; --ink-soft: #a9adaf; --ink-faint: #757a7c; --line: #2c2f34;
+    --brand: #a487d9; --brand-soft: #241f34;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .masthead-band { background: var(--ink); color: var(--bg); padding: 30px 24px 26px; }
+  .masthead-inner { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .wordmark { font-weight: 800; font-size: 2.1rem; letter-spacing: -0.01em; margin: 0; text-transform: uppercase; }
+  .wordmark span { color: var(--brand); }
+  .back-link { font-size: 0.78rem; letter-spacing: 0.03em; text-transform: uppercase; color: color-mix(in srgb, var(--bg) 70%, transparent); text-decoration: none; white-space: nowrap; }
+  .back-link:hover { color: var(--bg); }
+
+  .page { max-width: 720px; margin: 0 auto; padding: 40px 24px 96px; }
+  h1 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 1.8rem; margin: 0 0 8px; }
+  .lede { color: var(--ink-soft); font-size: 1.02rem; line-height: 1.6; margin: 0 0 36px; }
+
+  section { margin-bottom: 32px; }
+  h2 { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; font-size: 1.2rem; margin: 0 0 10px; }
+  p { line-height: 1.65; color: var(--ink-soft); margin: 0 0 12px; font-size: 0.96rem; }
+  strong { color: var(--ink); }
+  ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-soft); line-height: 1.65; font-size: 0.96rem; }
+  li { margin-bottom: 6px; }
+
+  .callout {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; box-shadow: var(--shadow); font-size: 0.92rem; color: var(--ink-soft); line-height: 1.6;
+  }
+  .callout strong { color: var(--ink); }
+
+  footer.colophon { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--ink-faint); }
+  footer.colophon a { color: var(--ink-soft); }
+</style>
+<link rel="stylesheet" href="/mobile.css" media="(max-width: 640px)">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/capacitor-bridge.js"></script>
+<script defer src="/mobile.js"></script>
+</head>
+<body>
+
+<div class="masthead-band">
+  <div class="masthead-inner">
+    <div class="wordmark">The Hour <span>Brief</span></div>
+    <a class="back-link" href="./" target="_blank" rel="noopener">← Back to today's edition</a>
+  </div>
+</div>
+
+<style>
+  .page table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.6rem 0 1rem; }
+  .page td, .page th { text-align: left; vertical-align: top; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); }
+  .page .tbl { overflow-x: auto; }
+  .page pre { background: var(--paper-2); padding: 0.8rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+</style>
+<div class="page">
+  <h1>MCP server and API</h1>
+  <p class="lede">The Hour Brief runs a free, public <strong>Model Context Protocol (MCP)</strong> server, so AI assistants can read the brief and answer with sourced, linked stories. No sign-in, no API key.</p>
+
+  <section>
+    <h2>Endpoint</h2>
+    <p><code>https://www.thehourbrief.com/mcp</code></p>
+    <p>Transport: Streamable HTTP (MCP protocol 2025-06-18), stateless, JSON responses. Send JSON-RPC 2.0 with <code>POST</code>; notifications get <code>202 Accepted</code>; <code>GET</code> returns <code>405</code> (no server-sent stream). CORS open. Listed in the official MCP registry as <code>io.github.Milindroy699/the-hour-brief</code>.</p>
+    <p><strong>Add it:</strong> Claude &rarr; Settings &rarr; Connectors &rarr; Add custom connector. ChatGPT &rarr; Settings &rarr; Connectors (developer mode) &rarr; Create. Cursor and other clients: add a remote MCP server with the URL above.</p>
+  </section>
+
+  <section>
+    <h2>Tools</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Tool</th><th>Arguments</th><th>What it returns</th></tr></thead>
+      <tbody>
+      <tr><td><code>get_today_brief</code></td><td>section?</td><td>Today's edition: every story with summary, takeaway, original source and link. Optional section: "AI &amp; Tech", "Product &amp; Business" or "Stock Market".</td></tr>
+      <tr><td><code>get_edition</code></td><td>date</td><td>One past edition by date (YYYY-MM-DD, from 2026-08-16).</td></tr>
+      <tr><td><code>get_story</code></td><td>id, date?</td><td>One story by id (ai-1, biz-2, mkt-3 …); latest edition if no date.</td></tr>
+      <tr><td><code>list_editions</code></td><td>limit?</td><td>Recent editions with each section's headline.</td></tr>
+      <tr><td><code>search_editions</code></td><td>query, limit?</td><td>Search all edition headlines and Learn articles.</td></tr>
+      <tr><td><code>get_daily_quiz</code></td><td>date?</td><td>The day's 5-question multiple-choice quiz with answers and explanations.</td></tr>
+      <tr><td><code>list_voices / get_voice</code></td><td>limit? / id</td><td>Voices: weekly essays on what product, tech and AI leaders said, with sources.</td></tr>
+      <tr><td><code>list_learn_articles / get_learn_article</code></td><td>limit? / slug</td><td>Learn: plain-English explainers (markets, investing in India, careers, product).</td></tr>
+      <tr><td><code>get_follow_links</code></td><td>—</td><td>App, WhatsApp, Telegram, podcast, RSS and email links, and how to schedule a daily brief in the assistant.</td></tr>
+      <tr><td><code>subscribe_by_email</code></td><td>email</td><td>Adds the person's own email to the daily email. Double opt-in: nothing is sent until they click the confirmation link. The only tool that writes anything.</td></tr>
+      </tbody>
+    </table></div>
+    <p>All tools return JSON (as text and as <code>structuredContent</code>). Every story carries its original source URL and a link to its page here; please cite both.</p>
+  </section>
+
+  <section>
+    <h2>Prompts</h2>
+    <p>Ready-made prompts: <code>morning_brief</code>, <code>quiz_me</code>, <code>market_today</code>, <code>explain_like_new</code> (topic?), <code>week_catch_up</code>, <code>follow_topic</code> (topic), <code>interview_prep</code> (role?).</p>
+    <p>Try: &ldquo;Give me today&rsquo;s Hour Brief&rdquo;, &ldquo;What happened in the Indian stock market today?&rdquo;, &ldquo;Quiz me on today&rsquo;s news&rdquo;, &ldquo;Search The Hour Brief for OpenAI IPO&rdquo;, &ldquo;Catch me up on this week&rdquo;.</p>
+  </section>
+
+  <section>
+    <h2>Example</h2>
+<pre>curl -X POST https://www.thehourbrief.com/mcp \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+       "params":{"name":"get_today_brief","arguments":{"section":"Stock Market"}}}'</pre>
+  </section>
+
+  <section>
+    <h2>Limits and data</h2>
+    <p>Read-only except <code>subscribe_by_email</code> (double opt-in, at most 5 sign-ups per network per day). Editions publish around 7:00 AM IST. We count requests per tool and per client app, and unique users through one-way hashes; no IP addresses, emails or chat content are stored from the connector. Content is a summary of public reporting and is not investment advice. Each edition is written by an AI agent directed by one person; see <a href="/about.html">how this is made</a> and the <a href="/corrections.html">corrections log</a>.</p>
+    <p>Also available: <a href="/editions.json">editions.json</a>, <a href="/feed.xml">RSS</a>, <a href="/llms.txt">llms.txt</a>, and a Telegram bot, <a href="https://t.me/TheHourBriefNewsBot">@TheHourBriefNewsBot</a>.</p>
+  </section>
+
+  <section>
+    <h2>Contact</h2>
+    <p>Questions, partnerships or a problem with the server: <a href="mailto:hello@thehourbrief.com">hello@thehourbrief.com</a>. Terms of use for content: link back to the story and its original source; don&rsquo;t present it as your own reporting. <a href="/privacy.html">Privacy policy</a>.</p>
+  </section>
+
+  <footer class="colophon">
+    Questions or something look wrong? Email us from the <a href="/contact.html">contact page</a>. <a href="./" target="_blank" rel="noopener">Back to today's edition</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="/contact.html">Contact us</a>
+  </footer>
+</div>
+</body>
+</html>

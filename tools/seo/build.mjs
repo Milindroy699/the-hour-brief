@@ -44,7 +44,7 @@ export const SITE = {
 };
 const LANES = [['ai', 'AI & Tech'], ['biz', 'Product & Business'], ['mkt', 'Stock Market']];
 // Other public pages worth a canonical link and a sitemap entry (path from the site root).
-const PAGES = ['about.html', 'corrections.html', 'podcasts.html', 'leaders.html', 'contact.html', 'privacy.html', 'delete-account.html', 'app.html', 'archive/index.html'];
+const PAGES = ['about.html', 'developers.html', 'corrections.html', 'podcasts.html', 'leaders.html', 'contact.html', 'privacy.html', 'delete-account.html', 'app.html', 'archive/index.html'];
 const NOINDEX = ['share-kit.html', 'growth.html', 'app-analytics.html', 'substack.html'];
 // A correction note inside a story (see DEPLOY.md, "Corrections"): <p class="correction" data-corrected="YYYY-MM-DD">…</p>
 const CORRECTION = /<p class="correction" data-corrected="(\d{4}-\d{2}-\d{2})">([\s\S]*?)<\/p>/g;
@@ -310,7 +310,7 @@ export function llms(editions, latest) {
     `- [Podcast feed](${CANON}/podcast.xml): each edition read aloud in about seven minutes, AI-generated voice; also on [Spotify](https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr), [Apple Podcasts](https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304) and [Amazon Music](https://music.amazon.com/podcasts/191ea61e-41ab-4d99-aa47-012a56027de9/the-hour-brief)`,
     `- Daily channels with each morning's brief: [WhatsApp](https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L) and [Telegram](https://t.me/thehourbrief)`,
     `- [Edition index as JSON](${CANON}/editions.json)`,
-    `- [MCP server](${CANON}/mcp): add The Hour Brief to Claude, ChatGPT, Cursor and other assistants (Streamable HTTP, no sign-in, read-only): today's brief, past editions, stories, search, the daily quiz, Voices and Learn`,
+    `- [MCP server](${CANON}/mcp) ([docs](${CANON}/developers.html)): add The Hour Brief to Claude, ChatGPT, Cursor and other assistants (Streamable HTTP, no sign-in, read-only): today's brief, past editions, stories, search, the daily quiz, Voices and Learn`,
     `- [Contact](${CANON}/contact.html)`, '');
   return lines.join('\n');
 }
