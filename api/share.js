@@ -87,6 +87,7 @@ const img = (params) => `${CANON}/api/og?${new URLSearchParams(params).toString(
 module.exports = async (req, res) => {
   const q = req.query || {};
   const t = String(q.t || '');
+  if (t === 'mcp') return require('./_mcp')(req, res);
   const date = String(q.date || '');
   let meta = null;
 
