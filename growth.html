@@ -806,6 +806,28 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     var last7 = (d.daily || []).slice(-7).reduce(function (n, x) { return n + x.view; }, 0);
     var refs = Object.keys(d.refs || {}).sort(function (a, b) { return d.refs[b] - d.refs[a]; });
     seoBox.innerHTML = '';
+    // Google Search Console (2026-12-16; api/track.js action=search): impressions, clicks, position, top searches and pages
+    var gscBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading Google Search…' })]);
+    seoBox.appendChild(h('h3', { text: 'Google Search (Search Console)' }));
+    seoBox.appendChild(gscBox);
+    fetch('/api/track?action=search&days=28&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (G) {
+      var D = (G.daily || []).map(function (x) { return { date: x.key, imp: x.imp, clk: x.clk }; });
+      var imp = D.reduce(function (n, x) { return n + x.imp; }, 0), clk = D.reduce(function (n, x) { return n + x.clk; }, 0);
+      var posW = (G.daily || []).reduce(function (n, x) { return n + x.pos * x.imp; }, 0);
+      gscBox.innerHTML = '';
+      gscBox.appendChild(h('div', { class: 'kpis' }, [['Impressions (28 days)', imp], ['Clicks', clk], ['Click rate', imp ? (100 * clk / imp).toFixed(1) + '%' : '–'], ['Average position', imp ? (posW / imp).toFixed(1) : '–']]
+        .map(function (k) { return h('div', { class: 'kpi' }, [h('b', { text: String(k[1]) }), h('span', { text: k[0] })]); })));
+      if (D.length) gscBox.appendChild(bars(D, function (d) { return d.imp; }, 'Impressions per day', function (d) { return d.clk + ' clicks'; }));
+      var tbl = function (title, rows, link) {
+        gscBox.appendChild(h('h3', { text: title }));
+        gscBox.appendChild(rows.length ? h('table', {}, [h('thead', {}, [h('tr', {}, ['', 'Shown', 'Clicks', 'Position'].map(function (c) { return h('th', { text: c }); }))]),
+          h('tbody', {}, rows.slice().sort(function (a, b) { return b.imp - a.imp || b.clk - a.clk; }).slice(0, 20).map(function (x) { return h('tr', {}, [h('td', {}, [link ? h('a', { href: x.key, target: '_blank', text: x.key.replace('https://www.thehourbrief.com', '') || '/' }) : h('span', { text: x.key })]),
+            h('td', { text: String(x.imp) }), h('td', { text: String(x.clk) }), h('td', { text: String(x.pos) })]); }))]) : h('p', { class: 'muted', text: 'Nothing yet.' }));
+      };
+      tbl('Top searches', G.queries || [], false);
+      tbl('Top pages in Google', G.pages || [], true);
+      gscBox.appendChild(h('p', { class: 'muted', text: 'Google reports with a 2–3 day delay. "Shown" = times a page appeared in results; position 1 is the top.' }));
+    }).catch(function () { gscBox.innerHTML = '<p class="err">Could not load Search Console.</p>'; });
     // Whole site (2026-12-14): visits to any page from search engines and AI assistants, from the report's v|<pf>|<src> tally
     var siteBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading the whole-site numbers…' })]);
     seoBox.appendChild(h('h3', { text: 'Whole site: visits from search and AI' }));

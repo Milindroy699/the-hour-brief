@@ -216,6 +216,23 @@ async function podcastDownload(req, res) {
 // ---- Channels (growth.html's Channels tab): live Telegram / Instagram numbers, the daily snapshots (chan:<date>, written at
 // 19:00 by post-digest via _kit.snapshotChannels, and YouTube's by .github/workflows/stats.yml), podcast downloads, and
 // the numbers no API gives that the owner logs by hand (plan:<date> wafollowers, spotify). ----
+async function searchConsole(days) {
+  const o = JSON.parse(process.env.GSC_OAUTH || 'null');
+  if (!o || !o.refresh_token) throw new Error('GSC_OAUTH not set');
+  const t = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: o.client_id, client_secret: o.client_secret, refresh_token: o.refresh_token, grant_type: 'refresh_token' }) })).json();
+  if (!t.access_token) throw new Error('sign-in refused: ' + (t.error || 'no token'));
+  const end = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), start = new Date(Date.now() + 5.5 * 3600e3 - (days - 1) * 864e5).toISOString().slice(0, 10);
+  const q = async (dimensions, rowLimit) => {
+    const r = await (await fetch('https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent('sc-domain:thehourbrief.com') + '/searchAnalytics/query', {
+      method: 'POST', headers: { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ startDate: start, endDate: end, dimensions, rowLimit }) })).json();
+    if (r.error) throw new Error(r.error.message);
+    return (r.rows || []).map((x) => ({ key: x.keys[0], imp: x.impressions, clk: x.clicks, pos: Math.round(x.position * 10) / 10 }));
+  };
+  const [daily, queries, pages] = await Promise.all([q(['date'], 100), q(['query'], 50), q(['page'], 50)]);
+  return { start, end, daily, queries, pages };
+}
+
 async function learnStats(days) {
   const dates = [];
   for (let i = 0; i < days; i++) dates.push(new Date(Date.now() + 5.5 * 3600 * 1000 - i * 864e5).toISOString().slice(0, 10));
@@ -366,6 +383,16 @@ module.exports = async (req, res) => {
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
     try { res.status(200).json(await learnStats(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120))); }
     catch (e) { res.status(500).json({ error: 'learn failed', detail: e.message }); }
+    return;
+  }
+  // Google Search Console (2026-12-16): impressions, clicks and positions for sc-domain:thehourbrief.com, by day, search
+  // and page. GSC_OAUTH = { client_id, client_secret, refresh_token } from the owner's one-time read-only sign-in.
+  if (req.method === 'GET' && req.query && req.query.action === 'search') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    try { res.status(200).json(await searchConsole(Math.min(Math.max(parseInt(req.query.days, 10) || 28, 1), 90))); }
+    catch (e) { res.status(500).json({ error: 'search failed', detail: e.message }); }
     return;
   }
   if (req.method === 'GET' && req.query && req.query.action === 'channels') {
