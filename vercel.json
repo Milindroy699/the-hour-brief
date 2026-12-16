@@ -50,6 +50,10 @@
       "destination": "https://pub-1dafea4a948540db8413a044895e083c.r2.dev/podcast.xml"
     },
     {
+      "source": "/tgbot",
+      "destination": "/api/share?t=tgbot"
+    },
+    {
       "source": "/mcp",
       "destination": "/api/share?t=mcp"
     },

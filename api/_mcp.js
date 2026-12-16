@@ -352,3 +352,4 @@ module.exports = async function mcp(req, res) {
   res.setHeader('Content-Type', 'application/json');
   return res.status(200).send(JSON.stringify(batch ? replies : replies[0]));
 };
+module.exports.TOOLS = TOOLS;
