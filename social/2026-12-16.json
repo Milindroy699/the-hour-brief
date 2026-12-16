@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-16",
+  "edition": 120,
+  "lane": "biz",
+  "storyId": "biz-6",
+  "storyTitle": "India’s ten biggest IT firms add $7.8 billion in revenue since 2023 while employing 46,407 fewer people",
+  "insight": "India's ten biggest IT firms grew revenue by $7.8B since 2023 while cutting 46,407 jobs. Growth without hiring is now the model.",
+  "linkedin": "India's top IT firms grew $7.8B while cutting 46,407 jobs.\n\nSince March 2023, the ten biggest added that revenue as combined headcount fell, a shift the industry credits to AI productivity.\n\nWhen a whole sector grows by shrinking its workforce, \"AI took the job\" is no longer an anecdote.\n\nIf your career sits in IT services, that is the operating model now.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-16\n\n#AI #IndianIT #Careers",
+  "status": "India's top 10 IT firms added $7.8B revenue since 2023 with 46,407 fewer people. If you work in IT, this is the new model. https://the-hour-brief.vercel.app/e/2026-12-16",
+  "push": {
+    "title": "IT grew $7.8B with 46,407 fewer jobs",
+    "body": "India's ten biggest IT firms now grow revenue while shrinking headcount. AI is the stated reason."
+  },
+  "page": "Today's edition leads with a number that says a lot about Indian jobs: the ten biggest IT firms added $7.8 billion in revenue since 2023 while employing 46,407 fewer people.\n\nAI & Tech: OpenAI's business product is running 42% behind its internal Q4 revenue goal, the UK's CMA has opened a probe into Meta over WhatsApp, and Jensen Huang faced a bipartisan Senate grilling.\n\nBusiness: Flipkart's CEO has exited with PhonePe's Rohit Bhagat named successor, and BigBasket has shut bbDaily in 18 cities.\n\nMarkets: The Sensex and Nifty closed lower for a second straight day, and four IPOs crowd this week's calendar.\n\n#AI #IndianMarkets #Business",
+  "x": "India's IT giants grew without hiring.\n\nThe top ten added $7.8B in revenue since 2023 while headcount fell by 46,407.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-16",
+  "xpack": {
+    "thread": [
+      "OpenAI's business product is running 42% behind its own Q4 revenue goal. Flipkart's CEO is out. Here's what mattered today 👇",
+      "OpenAI's business product is tracking 42% behind its internal Q4 revenue target, per a WSJ report. That lands just as it races to look as durable as Anthropic before a planned listing.",
+      "Nvidia's Jensen Huang faced a bipartisan Senate grilling over chips allegedly diverted to China via Megaspeed. Lawmakers from both parties leaving angrier than they arrived is the bigger worry than the 1% share dip.",
+      "Flipkart CEO Kalyan Krishnamurthy is out after 11 years. PhonePe's Rohit Bhagat takes over. It comes in the middle of Flipkart's stalled IPO, so it is not a routine handover.",
+      "India's ten biggest IT firms added $7.8B in revenue since 2023 with 46,407 fewer people. Growing without hiring is now how the industry works.",
+      "Wall Street fell harder than India on AI-profit worries. The S&P 500 dropped 1.3%. The Nifty slipped just 0.12% to 25,900.60.",
+      "Big gaps between plans and reality, everywhere. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-16"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Jensen Huang testified to the Senate over Nvidia chips allegedly diverted to China through Singapore-based Megaspeed.\n\nBoth parties left angrier than they arrived.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-16/ai-6"
+      },
+      {
+        "time": "18:00",
+        "text": "Flipkart's CEO of 11 years is gone. PhonePe's Rohit Bhagat takes over in late February 2027.\n\nThe timing: Flipkart's own IPO is stalled.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-16/biz-1"
+      }
+    ],
+    "poll": {
+      "question": "How far behind its internal Q4 revenue goal is OpenAI's business product, per a WSJ report?",
+      "options": [
+        "20%",
+        "65%",
+        "42%",
+        "80%"
+      ],
+      "answer": "The answer: 42%. OpenAI's business product was tracking 42% behind its internal fourth-quarter revenue target as of November.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-16/ai-1"
+    },
+    "replies": {
+      "facts": [
+        "OpenAI's annualized revenue last month was roughly $50B, about 20% below its own goal.",
+        "The UK's CMA has opened a formal probe into Meta over blocking rival AI assistants on WhatsApp.",
+        "Google's Gemini agent now routes work to OpenAI and Anthropic models inside one product.",
+        "Nvidia shares fell about 1% after Jensen Huang's Senate Banking Committee hearing on Dec 3.",
+        "India's top ten IT firms have 46,407 fewer employees than in March 2023, yet $7.8B more revenue.",
+        "Meesho cut its FY26 net loss to about ₹1,358 crore from ₹3,942 crore a year earlier.",
+        "The Nifty 50 closed at 25,900.60 on Dec 15, down 0.12%, after briefly crossing 26,000.",
+        "The S&P 500 fell about 1.3% to 6,893.46 on Dec 15, with chip stocks among the worst hit."
+      ],
+      "searches": [
+        "Nifty",
+        "OpenAI revenue",
+        "Flipkart CEO",
+        "IT layoffs AI"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "business-2026-12-14",
+    "category": "business",
+    "title": "Trust in AI comes down to one question: what has it been told to maximise?",
+    "post": "Trust in AI comes down to one question: what is it rewarded for?\n\nYuval Noah Harari says we gave algorithms one goal, engagement, and got a decade of societies that cannot agree on basic facts.\n\nDario Amodei adds that an AI which knows you well is an angel or an exploiter depending on the business model; Anthropic dislikes ads.\n\nThe compilation, from Nikhil Kamath's channel, says to ask who pays.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=business-2026-12-14\n\n#AI #Trust #Business"
+  },
+  "generatedAt": "2026-12-16T01:47:09Z"
+}
