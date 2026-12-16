@@ -828,6 +828,30 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       tbl('Top pages in Google', G.pages || [], true);
       gscBox.appendChild(h('p', { class: 'muted', text: 'Google reports with a 2–3 day delay. "Shown" = times a page appeared in results; position 1 is the top.' }));
     }).catch(function () { gscBox.innerHTML = '<p class="err">Could not load Search Console.</p>'; });
+    // AI connector (MCP) + Telegram reader bot (2026-12-17; api/track.js action=usage, written by api/_usage.js)
+    var useBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading connector and bot usage…' })]);
+    seoBox.appendChild(h('h3', { text: 'AI connector (MCP) and Telegram bot' }));
+    seoBox.appendChild(useBox);
+    fetch('/api/track?action=usage&days=30&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (U) {
+      var D = U.days || [], sum = function (pre) { var t = {}; D.forEach(function (d) { for (var f in d.counts) if (f.indexOf(pre) === 0) t[f.slice(pre.length)] = (t[f.slice(pre.length)] || 0) + d.counts[f]; }); return t; };
+      var tot = function (o) { var n = 0; for (var k in o) n += o[k]; return n; };
+      var tools = sum('mcp|tool|'), prompts = sum('mcp|prompt|'), clients = sum('mcp|client|'), cmds = sum('tg|cmd|'), quiz = sum('tg|quiz|'), btn = sum('tg|btn|');
+      var inits = tot(sum('mcp|init')), tgText = tot(sum('tg|text'));
+      var peak = function (k) { return D.reduce(function (n, d) { return n + d[k]; }, 0); };
+      useBox.innerHTML = '';
+      useBox.appendChild(h('div', { class: 'kpis' }, [['Connector sessions (30 days)', inits], ['Connector requests', tot(tools) + tot(prompts)], ['Bot messages + taps', tot(cmds) + tgText + tot(quiz) + tot(btn)], ['Bot quizzes finished', quiz.finished || 0]]
+        .map(function (k) { return h('div', { class: 'kpi' }, [h('b', { text: String(k[1]) }), h('span', { text: k[0] })]); })));
+      var days = D.map(function (d) { var m = 0, t = 0; for (var f in d.counts) { if (f.indexOf('mcp|tool|') === 0 || f.indexOf('mcp|prompt|') === 0) m += d.counts[f]; if (f.indexOf('tg|') === 0) t += d.counts[f]; } return { date: d.date, m: m, t: t, mu: d.mcpUsers, tu: d.tgUsers }; });
+      if (tot(tools) + tot(prompts) + tot(cmds) + tgText + tot(quiz) + tot(btn)) useBox.appendChild(bars(days, function (d) { return d.m + d.t; }, 'Connector + bot use per day', function (d) { return 'connector ' + d.m + ' (' + d.mu + ' people), bot ' + d.t + ' (' + d.tu + ' people)'; }));
+      var table = function (title, o, label) { var ks = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); useBox.appendChild(h('h3', { text: title }));
+        useBox.appendChild(ks.length ? h('table', {}, [h('tbody', {}, ks.map(function (k) { return h('tr', {}, [h('td', { text: label ? label(k) : k }), h('td', { text: String(o[k]) })]); }))]) : h('p', { class: 'muted', text: 'Nothing yet.' })); };
+      table('Which AI apps connect', clients);
+      var both = {}; for (var k in tools) both['tool: ' + k] = tools[k]; for (var k2 in prompts) both['prompt: ' + k2] = prompts[k2];
+      table('What the connector is asked for', both);
+      var bot = {}; for (var c in cmds) bot[c] = cmds[c]; if (tgText) bot['typed a topic (search)'] = tgText; for (var b in btn) bot['tapped ' + b] = btn[b]; if (quiz.answer || quiz.finished) bot['quiz answers'] = (quiz.answer || 0) + (quiz.finished || 0);
+      table('What people use in the bot', bot);
+      useBox.appendChild(h('p', { class: 'muted', text: 'Daily unique people (no IPs or chat ids kept): connector peak ' + Math.max.apply(null, days.map(function (d) { return d.mu; }).concat(0)) + ', bot peak ' + Math.max.apply(null, days.map(function (d) { return d.tu; }).concat(0)) + '. Counting started 17 Dec 2026. The daily health check of the connector is not counted.' }));
+    }).catch(function () { useBox.innerHTML = '<p class="err">Could not load connector and bot usage.</p>'; });
     // Whole site (2026-12-14): visits to any page from search engines and AI assistants, from the report's v|<pf>|<src> tally
     var siteBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading the whole-site numbers…' })]);
     seoBox.appendChild(h('h3', { text: 'Whole site: visits from search and AI' }));

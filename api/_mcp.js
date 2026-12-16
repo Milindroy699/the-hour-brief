@@ -2,6 +2,7 @@
 // Lets anyone add The Hour Brief to Claude, ChatGPT, Cursor and other assistants: today's brief, any past edition,
 // one story, a headline search, the daily quiz, Voices and Learn. Served at /mcp (vercel.json rewrite to api/share?t=mcp,
 // because the Hobby plan caps the project at 12 functions). No keys, no writes, no personal data.
+const usage = require('./_usage');
 const { CANON, SITE_URL, DATE_RE, ID_RE, LANE_LABEL, text, laneSection, loadEdition } = require('./_edition');
 
 const PROTOCOL = '2025-06-18';
@@ -299,6 +300,12 @@ async function handle(msg, ctx = {}) {
   if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return fail(msg && msg.id !== undefined ? msg.id : null, -32600, 'Invalid Request');
   const { id, method, params = {} } = msg;
   if (id === undefined || id === null) return null; // notification (initialized, cancelled …): no reply
+  if (!ctx.skip) {
+    const f = method === 'initialize' ? ['mcp|init', 'mcp|client|' + String(((params.clientInfo || {}).name) || 'unknown').toLowerCase().replace(/[^a-z0-9 ._-]/g, '').slice(0, 40)]
+      : method === 'tools/call' ? ['mcp|tool|' + String(params.name || '').slice(0, 40)]
+      : method === 'prompts/get' ? ['mcp|prompt|' + String(params.name || '').slice(0, 40)] : [];
+    if (f.length) await usage.count('mcp', f, ctx.ip);
+  }
   switch (method) {
     case 'initialize':
       return ok(id, { protocolVersion: params.protocolVersion && /^\d{4}-\d{2}-\d{2}$/.test(params.protocolVersion) && params.protocolVersion <= PROTOCOL ? params.protocolVersion : PROTOCOL, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: SERVER, instructions: INSTRUCTIONS });
@@ -345,7 +352,7 @@ module.exports = async function mcp(req, res) {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { return res.status(400).json(fail(null, -32700, 'Parse error')); } }
   const fwd = req.headers && req.headers['x-forwarded-for'];
-  const ctx = { ip: fwd ? String(fwd).split(',')[0].trim() : '' };
+  const ctx = { ip: fwd ? String(fwd).split(',')[0].trim() : '', skip: !!(req.headers && req.headers['x-thb-check']) };
   const batch = Array.isArray(body);
   const replies = (await Promise.all((batch ? body : [body]).slice(0, 20).map((m) => handle(m, ctx)))).filter(Boolean);
   if (!replies.length) return res.status(202).end();

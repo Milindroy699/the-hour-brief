@@ -395,6 +395,28 @@ module.exports = async (req, res) => {
     catch (e) { res.status(500).json({ error: 'search failed', detail: e.message }); }
     return;
   }
+  // MCP connector + Telegram reader bot usage (2026-12-17; written by api/_usage.js): counters and unique visitors per day.
+  if (req.method === 'GET' && req.query && req.query.action === 'usage') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
+    const n = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120);
+    const dates = [];
+    for (let i = n - 1; i >= 0; i--) dates.push(new Date(Date.now() + 5.5 * 3600e3 - i * 86400e3).toISOString().slice(0, 10));
+    const cmds = [];
+    dates.forEach((d) => cmds.push(['HGETALL', `use:${d}`], ['PFCOUNT', `uu:mcp:${d}`], ['PFCOUNT', `uu:tg:${d}`]));
+    const r = await fetch(`${KV_URL}/pipeline`, { method: 'POST', headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) }).then((x) => x.json());
+    const days = dates.map((d, i) => {
+      const raw = (r[i * 3] || {}).result || [];
+      const c = {};
+      if (Array.isArray(raw)) for (let j = 0; j < raw.length; j += 2) c[raw[j]] = Number(raw[j + 1]);
+      else Object.assign(c, raw);
+      return { date: d, counts: c, mcpUsers: Number((r[i * 3 + 1] || {}).result || 0), tgUsers: Number((r[i * 3 + 2] || {}).result || 0) };
+    });
+    res.status(200).json({ days });
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'channels') {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');

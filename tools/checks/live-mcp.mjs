@@ -21,7 +21,7 @@ let n = 0;
 async function rpc(method, params) {
   const body = { jsonrpc: '2.0', id: ++n, method, params };
   if (rpcLocal) return rpcLocal(body);
-  const r = await fetch(SITE + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(body) });
+  const r = await fetch(SITE + '/mcp', { method: 'POST', headers: { 'x-thb-check': '1', 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`${method}: HTTP ${r.status}`);
   return r.json();
 }

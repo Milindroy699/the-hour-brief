@@ -6,6 +6,7 @@
 // No chat ids or names are stored; quiz state rides in the button data.
 const crypto = require('crypto');
 const mcp = require('./_mcp');
+const usage = require('./_usage');
 const { SITE_URL } = require('./_edition');
 
 const TOKEN = () => process.env.TGBOT_TOKEN || '';
@@ -139,6 +140,8 @@ async function onMessage(m) {
   const [cmd0, ...rest] = t.split(/\s+/);
   const cmd = cmd0.toLowerCase().replace(/@\w+$/, '');
   const arg = rest.join(' ').trim();
+  const KNOWN = ['/start', '/help', '/menu', '/today', '/ai', '/business', '/biz', '/markets', '/market', '/quiz', '/week', '/voices', '/learn', '/daily', '/follow', '/subscribe', '/search'];
+  await usage.count('tg', [KNOWN.includes(cmd) ? 'tg|cmd|' + cmd : t.startsWith('/') ? 'tg|cmd|other' : 'tg|text'], chat);
   switch (cmd) {
     case '/start': case '/help': case '/menu': return send(chat, HELP, { reply_markup: MENU });
     case '/today': return today(chat);
@@ -163,6 +166,7 @@ async function onCallback(cb) {
   api('answerCallbackQuery', { callback_query_id: cb.id });
   const chat = cb.message && cb.message.chat.id;
   const d = String(cb.data || '').split('|');
+  await usage.count('tg', [d[0] === 'q' ? (Number(d[2]) === 4 ? 'tg|quiz|finished' : 'tg|quiz|answer') : 'tg|btn|' + String(d[0]).slice(0, 12)], chat);
   switch (d[0]) {
     case 'today': return today(chat);
     case 'sec': return SECTIONS[d[1]] ? today(chat, d[1]) : null;
