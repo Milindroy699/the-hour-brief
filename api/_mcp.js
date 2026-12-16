@@ -218,7 +218,7 @@ const TOOLS = [
     annotations: RO,
     run: async () => ({
       app: { iphone: 'https://apps.apple.com/app/id6817195056', android: 'https://play.google.com/store/apps/details?id=app.thehourbrief' },
-      channels: { whatsapp: 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L', telegram: 'https://t.me/thehourbrief', x: 'https://x.com/Thehourbrief' },
+      channels: { whatsapp: 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L', telegram: 'https://t.me/thehourbrief', telegram_bot: 'https://t.me/TheHourBriefNewsBot', x: 'https://x.com/Thehourbrief' },
       podcast: { spotify: 'https://open.spotify.com/show/1FjOE5ABaOEzUTxwJeaoYr', apple: 'https://podcasts.apple.com/us/podcast/the-hour-brief/id6837406304' },
       email: 'Ask me to subscribe your email (subscribe_by_email). You will get a confirmation email first; nothing is sent until you click it.',
       rss: `${SITE_URL}/feed.xml`,
