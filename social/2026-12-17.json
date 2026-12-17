@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-17",
+  "edition": 121,
+  "lane": "biz",
+  "storyId": "biz-1",
+  "storyTitle": "Carlsberg India opens its ₹3,673 crore IPO today, entirely an offer-for-sale by its parent",
+  "insight": "Carlsberg India's ₹3,673 crore IPO gives the company nothing: its parent sells every share while revenue shrinks.",
+  "linkedin": "Carlsberg India's IPO raises ₹3,673 crore and the company gets none of it.\n\nEvery share is an offer-for-sale by parent South Asian Breweries, at up to a ₹24,485 crore valuation.\n\nFY26 profit rose 22% to ₹534.5 crore, but revenue slipped 2.2% to ₹8,708.8 crore.\n\nIf you are weighing this IPO, you are buying a profitable business that is no longer growing, and the seller is the one cashing out.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-17\n\n#IPO #IndianMarkets #Investing",
+  "status": "The company gets ₹0 from its own IPO. Carlsberg India's parent sells every share while revenue shrinks. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-17",
+  "push": {
+    "title": "Carlsberg's IPO pays Carlsberg nothing",
+    "body": "The ₹3,673 crore issue is all parent selling. Profit is up 22%, but revenue fell 2.2%."
+  },
+  "page": "Today's edition covers a day of institutions facing their own unfinished business. Leading it: Carlsberg India opens a ₹3,673 crore IPO that is entirely an offer-for-sale by its parent, even as its revenue slipped 2.2%.\n\nAI & Tech: Google rolls out a free consumer Gemini agent that can shop and call businesses, and GitHub says a May breach copied about 4,300 internal repositories.\n\nBusiness: a Microsoft Azure outage cancelled 287 IndiGo flights, and India's first commercial-scale rare-earth magnet plant opened in Hyderabad.\n\nMarkets: Sensex and Nifty fell again as PSU bank stocks slid after a Supreme Court pension ruling, while Wall Street rallied on chips.\n\n#IndianMarkets #AI #Business",
+  "x": "Carlsberg India's IPO pays Carlsberg India nothing.\n\nAll ₹3,673 crore is the parent selling, while revenue fell 2.2%.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-17",
+  "xpack": {
+    "thread": [
+      "PSU bank stocks fell close to 4% in one session. The reason was a court ruling on pensions, not a market panic. Here's what mattered today 👇",
+      "India's Supreme Court said PSU bank retirees get pension updation, back to March 2019. Over seven lakh pensioners benefit. For banks, it's a new bill that lands all at once.",
+      "A Microsoft Azure outage cancelled 287 IndiGo flights and stranded over 51,000 people. That's nearly 12% of the day's schedule. One cloud provider can ground an airline.",
+      "Google is rolling out a free Gemini agent that can shop and call businesses. It can use data from Password Manager and Google Pay if you allow it. That's a big ask of trust.",
+      "Blinkit handled 916.6 million orders in FY26. Zepto did 640.2 million and Instamart 412.2 million. Blinkit stayed profitable while both rivals did not.",
+      "GitHub says a May breach copied about 4,300 internal repos, around 500 more than first said. One held a private signing key. It took seven months to learn the full size.",
+      "The theme today: old problems showing their real size late. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-17"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "One cloud outage grounded 287 IndiGo flights.\n\nA Microsoft Azure failure hit IndiGo's check-in systems and stranded over 51,000 passengers.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-17/biz-3"
+      },
+      {
+        "time": "18:00",
+        "text": "Google's new free Gemini agent can shop and call businesses for you.\n\nIt can also use Password Manager and Google Pay, if you turn on Personal Intelligence.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-17/ai-1"
+      }
+    ],
+    "poll": {
+      "question": "How much is Google putting into a new AI data centre campus in Columbia County, Georgia?",
+      "options": [
+        "$7 billion",
+        "$12 billion",
+        "$40 billion",
+        "$17 billion"
+      ],
+      "answer": "The answer: $17 billion. Google said on December 2 it will invest at least $17 billion in the Columbia County campus. https://the-hour-brief.vercel.app/s/2026-12-17/ai-5"
+    },
+    "replies": {
+      "facts": [
+        "Carlsberg India's IPO is ₹3,673 crore, all offer-for-sale by South Asian Breweries. The company gets nothing.",
+        "Carlsberg India's FY26 profit rose 22% to ₹534.5 crore, but revenue fell 2.2% to ₹8,708.8 crore.",
+        "Blinkit did 916.6 million orders in FY26, against Zepto's 640.2 million and Instamart's 412.2 million.",
+        "A Microsoft Azure outage cancelled 287 IndiGo flights and delayed 812 more on December 14.",
+        "India imports more than 80% of its rare-earth magnets from China. Midwest Energy's new plant makes 500 tonnes a year.",
+        "Nifty PSU Bank fell close to 4% on December 16 after the Supreme Court pension ruling.",
+        "The Philadelphia Semiconductor Index jumped nearly 6% on Wednesday, and AMD gained more than 9%.",
+        "Overland AI raised $360 million at a $1.5 billion valuation to build autonomous military vehicles."
+      ],
+      "searches": [
+        "Nifty PSU Bank",
+        "IndiGo Azure outage",
+        "Carlsberg India IPO",
+        "Gemini agent"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "product-2026-12-14",
+    "category": "product",
+    "title": "AI will build anything you ask. Jeff Patton says that is exactly the problem",
+    "post": "AI lets product teams do dumb things faster, says Jeff Patton.\n\nHe told Lenny's Podcast that building was never the hard part; knowing who the product is for was.\n\nHis example: a company with about 2.65 million daily users built its roadmap with Claude, shipped it, and users hated it.\n\nHis test: name the last time your team spoke to a user, and the last release you checked for effect.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=product-2026-12-14\n\n#Product #AI #Startups"
+  },
+  "generatedAt": "2026-12-17T01:47:06Z"
+}
