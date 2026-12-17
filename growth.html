@@ -848,7 +848,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       table('Which AI apps connect', clients);
       var both = {}; for (var k in tools) both['tool: ' + k] = tools[k]; for (var k2 in prompts) both['prompt: ' + k2] = prompts[k2];
       table('What the connector is asked for', both);
-      var bot = {}; for (var c in cmds) bot[c] = cmds[c]; if (tgText) bot['typed a topic (search)'] = tgText; for (var b in btn) bot['tapped ' + b] = btn[b]; if (quiz.answer || quiz.finished) bot['quiz answers'] = (quiz.answer || 0) + (quiz.finished || 0);
+      var bot = {}; for (var c in cmds) bot[c] = cmds[c]; if (tgText) bot['typed a topic (search)'] = tgText; for (var b in btn) bot['tapped ' + b] = btn[b]; var from = sum('tg|from|'); for (var fr in from) bot['started from link: ' + fr] = from[fr]; if (quiz.answer || quiz.finished) bot['quiz answers'] = (quiz.answer || 0) + (quiz.finished || 0);
       table('What people use in the bot', bot);
       useBox.appendChild(h('p', { class: 'muted', text: 'Daily unique people (no IPs or chat ids kept): connector peak ' + Math.max.apply(null, days.map(function (d) { return d.mu; }).concat(0)) + ', bot peak ' + Math.max.apply(null, days.map(function (d) { return d.tu; }).concat(0)) + '. Counting started 17 Dec 2026. The daily health check of the connector is not counted.' }));
     }).catch(function () { useBox.innerHTML = '<p class="err">Could not load connector and bot usage.</p>'; });

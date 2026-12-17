@@ -234,6 +234,11 @@
       "permanent": false
     },
     {
+      "source": "/dm",
+      "destination": "https://www.thehourbrief.com/?src=linkedin-dm",
+      "permanent": false
+    },
+    {
       "source": "/linkedin",
       "destination": "https://www.thehourbrief.com/?src=linkedin",
       "permanent": false

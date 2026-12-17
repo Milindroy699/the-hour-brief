@@ -141,6 +141,7 @@ async function onMessage(m) {
   const cmd = cmd0.toLowerCase().replace(/@\w+$/, '');
   const arg = rest.join(' ').trim();
   const KNOWN = ['/start', '/help', '/menu', '/today', '/ai', '/business', '/biz', '/markets', '/market', '/quiz', '/week', '/voices', '/learn', '/daily', '/follow', '/subscribe', '/search'];
+  if (cmd === '/start' && /^[a-z0-9_-]{1,32}$/i.test(arg)) await usage.count('tg', ['tg|from|' + arg.toLowerCase()], chat);
   await usage.count('tg', [KNOWN.includes(cmd) ? 'tg|cmd|' + cmd : t.startsWith('/') ? 'tg|cmd|other' : 'tg|text'], chat);
   switch (cmd) {
     case '/start': case '/help': case '/menu': return send(chat, HELP, { reply_markup: MENU });
