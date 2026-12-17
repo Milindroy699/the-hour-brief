@@ -438,6 +438,37 @@ module.exports = async (req, res) => {
   // The growth plan's daily log (growth.html's Plan section): what the owner did each day and the X numbers they read off X.
   //   GET  ?action=plan&key=&days=N        -> { days: [{ date, plan: {field: value} }] }
   //   POST ?action=plan&key=  { date, field, value }   (fields below; checkboxes are '1' / '', numbers are digits)
+  // Backlinks tracker (2026-12-18; growth.html › Backlinks): rows in five lists, one KV hash 'bl' (field <list>:<id> -> JSON).
+  // Lists: dirs (directory submissions), queue (outreach targets), pitches (journalist requests), suppress (do-not-contact), links (earned).
+  if (req.query && req.query.action === 'backlinks') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
+    if (req.method === 'GET') {
+      const out = await pipeline([['HGETALL', 'bl']]);
+      const r = out[0] || [], rows = {};
+      for (let j = 0; j + 1 < r.length; j += 2) { const [list, id] = String(r[j]).split(':'); try { (rows[list] = rows[list] || {})[id] = JSON.parse(r[j + 1]); } catch (e) {} }
+      res.status(200).json({ rows });
+      return;
+    }
+    if (req.method === 'POST') {
+      let b = req.body;
+      if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+      b = b || {};
+      const list = String(b.list || ''), id = String(b.id || '');
+      if (!['dirs', 'queue', 'pitches', 'suppress', 'links'].includes(list) || !/^[a-z0-9-]{1,60}$/.test(id)) { res.status(400).json({ error: 'bad list or id' }); return; }
+      if (b.delete) { await pipeline([['HDEL', 'bl', `${list}:${id}`]]); res.status(200).json({ ok: true }); return; }
+      const row = {};
+      for (const [k, v] of Object.entries(b.row || {})) { if (/^[a-z_]{1,24}$/.test(k)) row[k] = String(v == null ? '' : v).slice(0, 600); }
+      row.updated = new Date().toISOString().slice(0, 10);
+      await pipeline([['HSET', 'bl', `${list}:${id}`, JSON.stringify(row)]]);
+      res.status(200).json({ ok: true, row });
+      return;
+    }
+    res.status(405).end();
+    return;
+  }
   if (req.query && req.query.action === 'plan') {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');

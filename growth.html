@@ -86,6 +86,17 @@
   .x30-grid button { font: inherit; font-size: 0.78rem; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 6px 4px; cursor: pointer; }
   .x30-grid button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
   .x30-grid button.full { border-color: var(--good); }
+  .bl-kit { display: grid; gap: 8px; }
+  .bl-kv { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .bl-kv b { display: block; font-size: 0.78rem; color: var(--soft); font-weight: 600; margin-bottom: 2px; }
+  .bl-kv pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 0.88rem; margin: 0 0 6px; }
+  .bl-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; margin: 8px 0; }
+  .bl-form input, .bl-form select, .bl-row select, .bl-row input { font: inherit; font-size: 0.85rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-width: 0; width: 100%; box-sizing: border-box; }
+  .bl-row { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  #bl button { font: inherit; font-size: 0.84rem; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+  #bl details > summary { cursor: pointer; font-weight: 600; margin: 4px 0 8px; }
+  #bl .tbl-wrap { overflow-x: auto; max-width: 100%; }
+  #bl .x30-acts { flex-wrap: wrap; }
   .daypick { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .daypick button { border: 0; background: none; color: var(--soft); padding: 6px 12px; font: inherit; font-size: 0.84rem; cursor: pointer; }
   .daypick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -153,6 +164,7 @@
     <button type="button" role="tab" id="t-ops" aria-controls="p-ops" data-tab="ops">Daily run</button>
     <button type="button" role="tab" id="t-plan" aria-controls="p-plan" data-tab="plan">X plan</button>
     <button type="button" role="tab" id="t-x30" aria-controls="p-x30" data-tab="x30">X 30 days</button>
+    <button type="button" role="tab" id="t-bl" aria-controls="p-bl" data-tab="bl">Backlinks</button>
     <button type="button" role="tab" id="t-channels" aria-controls="p-channels" data-tab="channels">Channels</button>
     <button type="button" role="tab" id="t-analytics" aria-controls="p-analytics" data-tab="analytics">Analytics</button>
     <button type="button" role="tab" id="t-seo" aria-controls="p-seo" data-tab="seo">SEO</button>
@@ -162,6 +174,7 @@
   <div class="panel" role="tabpanel" id="p-ops" aria-labelledby="t-ops" hidden><section class="plan" id="ops" hidden></section><p class="muted" id="ops-wait">Loading…</p></div>
   <div class="panel" role="tabpanel" id="p-plan" aria-labelledby="t-plan" hidden><section class="plan" id="plan" hidden></section></div>
   <div class="panel" role="tabpanel" id="p-x30" aria-labelledby="t-x30" hidden><section class="plan" id="x30"><p class="muted">Loading…</p></section></div>
+  <div class="panel" role="tabpanel" id="p-bl" aria-labelledby="t-bl" hidden><section class="plan" id="bl"><p class="muted">Loading…</p></section></div>
   <div class="panel" role="tabpanel" id="p-channels" aria-labelledby="t-channels" hidden><div id="channels"><p class="muted">Loading…</p></div></div>
   <div class="panel" role="tabpanel" id="p-analytics" aria-labelledby="t-analytics" hidden>
   <div class="panel-head">
@@ -842,8 +855,97 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     });
     x30Box.appendChild(card('All 30 days', 'Day · posts done. Starts ' + short(x30.days[0].date) + ', ends ' + short(x30.days[x30.days.length - 1].date) + '. "Open in X" appears once there are no [brackets] to fill.', grid));
   }
+
+  // ---- Backlinks (2026-12-18): the listing kit and directories from social/backlinks.json; statuses and the four logs in KV
+  // (api/track.js action=backlinks). Nothing here sends email or submits anything: the owner does, then records it.
+  var blBox = document.getElementById('bl'), blCfg = null, blRows = {};
+  var BL_STATUS = ['Not started', 'Submitted', 'Pending review', 'Needs email confirm', 'Live', 'Skipped'];
+  var BL_LISTS = {
+    queue: { title: 'Outreach queue', note: 'Pages worth asking to include The Hour Brief ("best news apps India", "Inshorts alternatives"…). Contact only an email published on their own site. Sending waits for a real mailbox on thehourbrief.com.', fields: [['page', 'Page URL'], ['why', 'Why it fits'], ['contact', 'Published email'], ['source', 'Where the email is published'], ['status', 'Status', ['Queued', 'Drafted', 'Sent', 'Replied', 'Linked', 'Declined', 'Skipped']]] },
+    pitches: { title: 'Journalist requests', note: 'Qwoted, Featured, Source of Sources, #journorequest. At most 5 pitches a day, only true facts (below). Log skips too.', fields: [['outlet', 'Outlet'], ['topic', 'Topic'], ['deadline', 'Deadline'], ['decision', 'Decision', ['Pitch', 'Skip']], ['reason', 'Reason / subject']] },
+    links: { title: 'Links earned', note: 'Every link that goes live, from any channel.', fields: [['page', 'Linking page URL'], ['channel', 'Channel', ['Directory', 'Outreach', 'Journalist', 'Mention', 'Other']], ['follow', 'Follow', ['dofollow', 'nofollow', 'unknown']]] },
+    suppress: { title: 'Do not contact', note: 'Bounces, opt-outs and anyone who asked to stop. Never email them again.', fields: [['email', 'Email or domain'], ['reason', 'Reason', ['Hard bounce', 'Asked to stop', 'Complaint', 'Other']]] },
+  };
+  function blSave(list, id, row, del) {
+    return fetch('/api/track?action=backlinks&key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(del ? { list: list, id: id, delete: true } : { list: list, id: id, row: row }) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (j) { blRows[list] = blRows[list] || {}; if (del) delete blRows[list][id]; else blRows[list][id] = j.row; });
+  }
+  function blCopy(text, label) {
+    var b = h('button', { type: 'button', text: label || 'Copy' });
+    b.addEventListener('click', function () { try { navigator.clipboard.writeText(text); b.textContent = 'Copied'; setTimeout(function () { b.textContent = label || 'Copy'; }, 1200); } catch (e) {} });
+    return b;
+  }
+  function loadBl() {
+    Promise.all([
+      fetch('/social/backlinks.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
+      fetch('/api/track?action=backlinks&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { rows: {} }; }).catch(function () { return { rows: {} }; }),
+    ]).then(function (r) { blCfg = r[0]; blRows = r[1].rows || {}; renderBl(); })
+      .catch(function () { blBox.innerHTML = '<p class="err">Could not load the backlinks plan.</p>'; });
+  }
+  function renderBl() {
+    var K = blCfg.kit, dirs = blRows.dirs || {}, msg = h('div', { class: 'saved', role: 'status' });
+    blBox.textContent = '';
+    var live = Object.keys(dirs).filter(function (k) { return dirs[k].status === 'Live'; }).length, sub = Object.keys(dirs).filter(function (k) { return /Submitted|Pending|confirm/.test(dirs[k].status || ''); }).length;
+    blBox.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: 'Backlinks' }), h('span', { class: 'note', text: live + ' directories live · ' + sub + ' waiting · ' + Object.keys(blRows.links || {}).length + ' links earned' })]));
+    blBox.appendChild(h('p', { class: 'note', text: 'Why: Google already shows the site (Search › SEO), but at about position 30. Links from trusted sites raise that. Start with the directories; outreach needs a sending mailbox first.' }));
+    blBox.appendChild(h('ul', { class: 'note' }, blCfg.rules.map(function (t) { return h('li', { text: t }); })));
+    // the kit
+    var kit = h('div', { class: 'bl-kit' });
+    [['name', 'Name'], ['tagline', 'Tagline (under 80)'], ['short', 'Short description (under 160)'], ['long', 'Long description'], ['categories', 'Categories'], ['tags', 'Tags'], ['website', 'Website'], ['email', 'Contact email'], ['logo', 'Logo (640×640)'], ['cover', 'Cover image'], ['podcast_feed', 'Podcast feed'], ['ios', 'App Store'], ['android', 'Google Play'], ['mcp', 'MCP endpoint'], ['mcp_docs', 'MCP docs'], ['founder', 'Founder'], ['founded', 'Founded'], ['country', 'Country'], ['pricing', 'Pricing']].forEach(function (f) {
+      kit.appendChild(h('div', { class: 'bl-kv' }, [h('b', { text: f[1] + (f[0] === 'short' || f[0] === 'tagline' ? ' · ' + K[f[0]].length + ' chars' : '') }), h('pre', { text: K[f[0]] }), blCopy(K[f[0]])]));
+    });
+    var kitCard = card('Listing kit', 'Paste exactly this everywhere, so every listing says the same thing.', h('details', {}, [h('summary', { text: 'Show the kit (name, descriptions, links, logo)' }), kit]));
+    // directories
+    var dl = h('div', {});
+    blCfg.directories.forEach(function (d) {
+      var row = dirs[d.id] || {}, st = row.status || 'Not started';
+      var sel = h('select', { 'aria-label': 'Status for ' + d.name }); BL_STATUS.forEach(function (o) { var op = h('option', { text: o }); op.value = o; if (o === st) op.selected = true; sel.appendChild(op); });
+      var url = h('input', { type: 'url', placeholder: 'Listing URL once live', 'aria-label': 'Listing URL' }); url.value = row.listing || '';
+      var note = h('input', { type: 'text', placeholder: 'Notes (login used, review date…)', 'aria-label': 'Notes' }); note.value = row.notes || '';
+      var save = function () { msg.textContent = 'Saving…'; blSave('dirs', d.id, { status: sel.value, listing: url.value.trim(), notes: note.value.trim() }).then(function () { msg.textContent = 'Saved'; renderBl(); }).catch(function () { msg.textContent = 'Could not save.'; }); };
+      sel.addEventListener('change', save); url.addEventListener('change', save); note.addEventListener('change', save);
+      var site = K.website + '/?src=dir-' + d.id;
+      var paste = h('div', { class: 'x30-acts' }, [blCopy(site, 'Copy tracked website link')].concat((d.use || []).filter(function (k) { return k !== 'website'; }).map(function (k) { return blCopy(K[k], 'Copy ' + k.replace(/_/g, ' ')); })));
+      dl.appendChild(h('div', { class: 'x30-post' + (st === 'Live' ? ' on' : '') }, [
+        h('div', { class: 'x30-meta' }, [h('b', {}, [h('a', { href: d.url, target: '_blank', rel: 'noopener', text: d.name })]), h('span', { class: 'x30-tag', text: d.type }), h('span', { class: 'x30-tag', text: st }), row.updated ? h('span', { text: 'updated ' + short(row.updated) }) : null]),
+        h('p', { text: d.why }), h('p', { class: 'note', text: 'How: ' + d.how }), paste,
+        h('div', { class: 'bl-form' }, [sel, url, note]),
+      ]));
+    });
+    dl.appendChild(h('p', { class: 'note', text: 'Next batch: ' + blCfg.next.join(' · ') }));
+    // the four logs
+    var logs = h('div', {});
+    Object.keys(BL_LISTS).forEach(function (list) {
+      var L = BL_LISTS[list], rows = blRows[list] || {}, ids = Object.keys(rows).sort(function (a, b) { return a < b ? 1 : -1; });
+      var inputs = L.fields.map(function (f) {
+        if (f[2]) { var sl = h('select', { 'aria-label': f[1] }); f[2].forEach(function (o) { var op = h('option', { text: o }); op.value = o; sl.appendChild(op); }); return sl; }
+        return h('input', { type: 'text', placeholder: f[1], 'aria-label': f[1] });
+      });
+      var add = h('button', { type: 'button', text: 'Add' });
+      add.addEventListener('click', function () {
+        var row = {}; L.fields.forEach(function (f, i) { row[f[0]] = inputs[i].value.trim(); });
+        if (!row[L.fields[0][0]]) { inputs[0].focus(); return; }
+        row.date = istDate(0);
+        msg.textContent = 'Saving…';
+        blSave(list, String(Date.now()), row).then(function () { msg.textContent = 'Saved'; renderBl(); }).catch(function () { msg.textContent = 'Could not save.'; });
+      });
+      var body = h('div', {}, [h('p', { class: 'note', text: L.note }), h('div', { class: 'bl-form' }, inputs.concat([add]))]);
+      if (list === 'pitches') body.appendChild(h('div', { class: 'bl-kv' }, [h('b', { text: 'Facts you may use (only these)' }), h('pre', { text: blCfg.journalist.facts.map(function (x) { return '• ' + x; }).join('\n') + '\n\nAngles: ' + blCfg.journalist.angles.join(' · ') + '\nWhere: ' + blCfg.journalist.where.join(' · ') + '\n' + blCfg.journalist.never }), blCopy(blCfg.journalist.facts.join('\n'), 'Copy facts')]));
+      if (ids.length) body.appendChild(h('div', { class: 'tbl-wrap' }, [table(['Date'].concat(L.fields.map(function (f) { return f[1]; })).concat(['']), ids.map(function (id) {
+        var r = rows[id], del = h('button', { type: 'button', text: 'Remove', 'aria-label': 'Remove row' });
+        del.addEventListener('click', function () { blSave(list, id, null, true).then(renderBl); });
+        return [short(r.date || r.updated)].concat(L.fields.map(function (f) { var v = r[f[0]] || ''; return /^https?:\/\//.test(v) ? h('a', { href: v, target: '_blank', rel: 'noopener', text: v.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48) }) : v; })).concat([del]);
+      }), 0)]));
+      logs.appendChild(card(L.title + ' (' + ids.length + ')', '', body));
+    });
+    blBox.appendChild(kitCard);
+    blBox.appendChild(card('Directories: first batch (' + blCfg.directories.length + ')', 'Work through them in order, 5 at a time. Set the status as you go; paste the listing URL once it is live.', dl));
+    blBox.appendChild(msg);
+    blBox.appendChild(logs);
+  }
   // ---- Tabs: Daily run · X plan · Analytics · Runbook (the URL hash picks one: #ops, #plan, #analytics, #runbook) ----
-  var TABS = ['ops', 'plan', 'x30', 'channels', 'analytics', 'seo', 'voices', 'runbook'];
+  var TABS = ['ops', 'plan', 'x30', 'bl', 'channels', 'analytics', 'seo', 'voices', 'runbook'];
   function showTab(name, focus) {
     if (TABS.indexOf(name) < 0) name = 'ops';
     TABS.forEach(function (t) {
@@ -1132,7 +1234,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
   function refreshAll() {
     if (!key) return;
     refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…';
-    opsData = null; planData = null; chData = null; seoData = null; vxData = null; x30 = null; x30Fill = {};
+    opsData = null; planData = null; chData = null; seoData = null; vxData = null; x30 = null; x30Fill = {}; blCfg = null;
     load();
   }
   refreshBtn.addEventListener('click', refreshAll);
@@ -1152,6 +1254,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     if (!opsData) loadOps();
     if (!planData) loadPlan();
     if (!x30) loadX30();
+    if (!blCfg) loadBl();
     main.innerHTML = '<p class="muted">Loading…</p>';
     fetch('/api/track?action=report&days=' + days + (dayEnd ? '&end=' + dayEnd : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (res) { if (res.status === 401) throw new Error('key'); if (!res.ok) throw new Error('http ' + res.status); return res.json(); })

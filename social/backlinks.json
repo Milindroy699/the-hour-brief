@@ -1,0 +1,68 @@
+{
+ "updated": "2026-12-18",
+ "rules": [
+  "Free tiers only: never enter a card or start a trial that needs one.",
+  "Prefer email sign-up. Social login (Google, GitHub, X, LinkedIn) is your call; mark it in Notes.",
+  "Use the exact kit text below on every listing, so the name, description and links match everywhere.",
+  "Each listing links to its own tracked address (?src=dir-<name>) so visits show up on the growth page.",
+  "Directories that need review take days or weeks: mark them Pending and recheck weekly.",
+  "Outreach emails need a real sending mailbox on thehourbrief.com first (hello@ only forwards). Directories and journalist requests don't."
+ ],
+ "kit": {
+  "name": "The Hour Brief",
+  "website": "https://www.thehourbrief.com",
+  "tagline": "AI, business and Indian markets in 2 minutes, every morning",
+  "short": "A free daily brief on AI, business and the Indian stock market: every story summarised with a one-line takeaway and its source. App, podcast and news quiz.",
+  "long": "The Hour Brief is a free daily news brief for busy people in India. Every morning by 7 AM IST it covers what moved in AI and technology, product and business, and the Indian stock market (Sensex, Nifty). Each story is a short summary with a one-line takeaway on why it matters, plus a link to its original source.\n\nThe brief comes in the format you prefer: swipeable cards in the iPhone and Android apps, a two-minute audio version (also a podcast on Spotify, Apple Podcasts and Amazon Music), a home-screen widget, and a daily five-question news quiz with streaks and leagues you can play with friends, your college or your office. Voices adds weekly essays on what product, tech and AI leaders are saying, and Learn explains the news in plain English.\n\nEach edition is researched and written by an AI agent and directed by one person. The stock market section is reviewed every morning, and corrections are published openly. It also works inside AI assistants: add thehourbrief.com/mcp as a connector in Claude or ChatGPT, or chat with the Telegram bot.",
+  "categories": "News, Business news, Finance / Stock market, AI, Productivity, Newsletters, Podcasts",
+  "tags": "daily news, news summary, AI news, business news India, stock market news, Sensex, Nifty, current affairs, news quiz, podcast",
+  "founder": "Milind Roy",
+  "founded": "16 August 2026",
+  "country": "India",
+  "pricing": "Free",
+  "email": "hello@thehourbrief.com",
+  "logo": "https://www.thehourbrief.com/brand/channel-dp.png",
+  "cover": "https://www.thehourbrief.com/og-image.png",
+  "podcast_cover": "https://www.thehourbrief.com/brand/podcast-cover.jpg",
+  "podcast_feed": "https://www.thehourbrief.com/podcast.xml",
+  "rss": "https://www.thehourbrief.com/feed.xml",
+  "ios": "https://apps.apple.com/app/id6817195056",
+  "android": "https://play.google.com/store/apps/details?id=app.thehourbrief",
+  "mcp": "https://www.thehourbrief.com/mcp",
+  "mcp_docs": "https://www.thehourbrief.com/developers.html",
+  "repo": "https://github.com/Milindroy699/the-hour-brief",
+  "x": "https://x.com/Thehourbrief",
+  "telegram_channel": "https://t.me/thehourbrief",
+  "telegram_bot": "https://t.me/TheHourBriefNewsBot"
+ },
+ "directories": [
+  { "id": "podchaser", "name": "Podchaser", "url": "https://www.podchaser.com", "type": "Podcast", "why": "Large podcast database; a claimed show page links to your site and is often cited by AI answers about podcasts.", "how": "Search 'The Hour Brief'. If the show is there, claim it (Claim podcast) using the email in the feed; if not, add it with the feed URL. Fill description (long), website, socials.", "use": ["podcast_feed", "long", "website", "x"] },
+  { "id": "listennotes", "name": "Listen Notes", "url": "https://www.listennotes.com/submit/", "type": "Podcast", "why": "Podcast search engine with public show pages; free submission by RSS.", "how": "Submit the podcast feed URL. Once listed, claim the show to edit the website link.", "use": ["podcast_feed", "website"] },
+  { "id": "playerfm", "name": "Player FM", "url": "https://player.fm/importer/feed", "type": "Podcast", "why": "Free podcast app with indexable series pages.", "how": "Paste the podcast feed URL in the importer. No account needed to add a feed.", "use": ["podcast_feed"] },
+  { "id": "pulsemcp", "name": "PulseMCP", "url": "https://www.pulsemcp.com/submit", "type": "MCP", "why": "The most-read MCP server directory; lists remote servers and links to their docs.", "how": "Submit the MCP endpoint and docs page. It may already pick it up from the official MCP registry; check first.", "use": ["mcp", "mcp_docs", "repo", "short"] },
+  { "id": "glama", "name": "Glama (MCP servers)", "url": "https://glama.ai/mcp/servers", "type": "MCP", "why": "Big MCP catalogue with server pages; indexes GitHub repos and remote servers.", "how": "Use 'Add server'. It may ask for GitHub sign-in to claim (your call). Give the repo URL and the remote endpoint.", "use": ["repo", "mcp", "short"] },
+  { "id": "betalist", "name": "BetaList", "url": "https://betalist.com/submit", "type": "Launch", "why": "Long-running startup directory with a free (slow) review queue and a do-follow listing.", "how": "Free submission (skip the paid 'expedite'). Use tagline, long description, logo and the cover image.", "use": ["tagline", "long", "logo", "cover", "website"] },
+  { "id": "uneed", "name": "Uneed", "url": "https://www.uneed.best/submit-a-tool", "type": "Launch", "why": "Launch directory with a free waiting-list launch date and a permanent listing.", "how": "Pick the free launch (skip paid). Category: News / Productivity.", "use": ["tagline", "short", "long", "logo", "categories"] },
+  { "id": "microlaunch", "name": "Microlaunch", "url": "https://microlaunch.net", "type": "Launch", "why": "Month-long launches for indie products; free tier with a listing page.", "how": "Create an account by email, submit the product with the free plan.", "use": ["tagline", "long", "logo", "cover", "website"] },
+  { "id": "peerlist", "name": "Peerlist Launchpad", "url": "https://peerlist.io/launchpad", "type": "Launch", "why": "Builder community popular in India; weekly launchpad and a project page on your profile.", "how": "Add The Hour Brief as a project on your Peerlist profile, then submit it to the weekly Launchpad.", "use": ["tagline", "short", "long", "logo", "website"] },
+  { "id": "inboxreads", "name": "InboxReads", "url": "https://inboxreads.co/submit", "type": "Newsletter", "why": "Free newsletter directory; fits the daily email edition.", "how": "Submit as a free daily newsletter. Sign-up link: the website (it has the email box).", "use": ["name", "short", "long", "categories", "website"] }
+ ],
+ "next": [
+  "Feedspot lists (Indian news sites, AI newsletters, business podcasts): ask to be added via their published submission form.",
+  "Goodpods and Castbox: podcast apps that also pull from the feed; claim the show pages.",
+  "Smithery and mcp.so free tier: MCP directories that want the GitHub repo (see your earlier attempts).",
+  "Fazier, TinyLaunch, Launching Next: more free launch directories, once the first batch is done.",
+  "AlternativeTo and SaaSHub: already in review. Add them to sameAs once live."
+ ],
+ "journalist": {
+  "where": ["Qwoted (free tier)", "Featured.com (free tier)", "Source of Sources", "#journorequest on X"],
+  "facts": [
+   "Founder of The Hour Brief, a daily news brief on AI, business and Indian markets (since 16 Aug 2026, 120+ daily editions).",
+   "Each edition is researched and written by an AI agent directed by one person; the stock market section is reviewed every morning and corrections are logged publicly.",
+   "Built and runs the website, iOS and Android apps, a daily AI-voice podcast (Spotify, Apple, Amazon) and a public MCP server listed in the official MCP registry, as a solo builder.",
+   "Product manager by background."
+  ],
+  "angles": ["AI in journalism / AI-written news and trust", "Solo founders building with AI agents", "News habits and attention in India", "Building in public"],
+  "never": "Never claim readership, revenue or growth numbers that aren't on the growth page. Leave a number out rather than round it up."
+ }
+}
