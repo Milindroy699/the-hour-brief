@@ -10,7 +10,8 @@
   "challenge": "Challenge loop: post your own quiz score, dare people to beat it. Scores come back as quote posts and replies.",
   "take": "Hot-take loop: a clear opinion people want to quote-post to agree or argue. Quotes carry it to new audiences.",
   "recap": "Recap loop: a weekly thread people bookmark and share. Pin the best one.",
-  "community": "Community loop: thank and tag the people who replied most this week. Tagged people reshare."
+  "community": "Community loop: thank and tag the people who replied most this week. Tagged people reshare.",
+  "journey": "Builder-journey loop: one chapter a day, in order, from day 1 (16 Aug 2026). People who start following mid-story scroll back through your profile and binge the earlier chapters. After day 30 it turns into a live daily build log drafted from what you shipped."
  },
  "daily_news": "Also every day from Telegram (unchanged): 10:00 news thread and 18:00 news post + quiz poll. Skip the 15:00 news post during these 30 days so you're not posting more than 5 times a day.",
  "days": [
@@ -40,6 +41,14 @@
      "kind": "reply",
      "loop": "quiz",
      "text": "Answer: [answer]. [one-line why]\n\nThe other 4 questions are here, takes 60 seconds: thehourbrief.com/x"
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 1\n\nPublished edition 1 of The Hour Brief: one page, three sections (AI, business, Indian markets), written by an AI agent I set up.\n\nNo app, no users, no plan beyond 'ship it again tomorrow'.",
+     "from": "2026-08-16"
     }
    ]
   },
@@ -69,6 +78,14 @@
      "kind": "post",
      "loop": "community",
      "text": "Thanks to everyone who replied today. Building this in public is more fun with you around.\n\nTomorrow: the weekly recap thread."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 2\n\nFirst bug, day 2: the 'past editions' link 404'd because yesterday's page was never saved.\n\nLesson: a daily product has to be built around the archive, not just today.",
+     "from": "2026-08-17"
     }
    ]
   },
@@ -98,6 +115,14 @@
      "kind": "reply",
      "loop": "community",
      "text": "Reply to every comment on the recap thread. Tag one person who added something useful."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 3\n\nAdded automated smoke tests and a 'How this is made' page saying plainly that an AI agent writes it.\n\nI'd rather people trust it because I'm honest about the AI, not despite it.",
+     "from": "2026-08-18"
     }
    ]
   },
@@ -127,6 +152,14 @@
      "kind": "post",
      "loop": "take",
      "text": "PMs: the best product spec I ever wrote was one sentence.\n\n'A busy person should know what matters today in 2 minutes.'\n\nEvery feature since gets judged against it."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 5\n\nDay 5 and I'd already switched email providers.\n\nPM lesson: early on, swapping tools is cheap. Don't marry your first choice.",
+     "from": "2026-08-20"
     }
    ]
   },
@@ -156,6 +189,14 @@
      "kind": "reply",
      "loop": "quiz",
      "text": "Answer: [answer]. [why]\n\nScored all 5? Post your score card, the app makes one: thehourbrief.com/x"
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 15\n\nWrapped the website into iOS and Android apps with Capacitor. Same code, three platforms.\n\nOne person can ship apps now. The hard part moved from building to distribution.",
+     "from": "2026-08-30"
     }
    ]
   },
@@ -185,6 +226,14 @@
      "kind": "post",
      "loop": "community",
      "text": "Shout out to everyone who beat my quiz score today: [tag 2–3 people]. Rematch tomorrow."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 40\n\nAdded a 5-question daily quiz built from that day's stories.\n\nI thought it was a side feature. Today the whole app is built around it: Challenge is one of four tabs.",
+     "from": "2026-09-24"
     }
    ]
   },
@@ -214,6 +263,14 @@
      "kind": "reply",
      "loop": "ask",
      "text": "Reply to every feature suggestion. Note the best one; you'll ship and credit it in week 3."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 41\n\nAdded 'Listen': the brief read aloud by an AI voice, labelled as AI.\n\nPeople commute. 2 minutes of reading became 2 minutes of listening.",
+     "from": "2026-09-25"
     }
    ]
   },
@@ -243,6 +300,14 @@
      "kind": "reply",
      "loop": "community",
      "text": "Friday reveal: quote-post Monday's Nifty poll with the real close and tag who got it right."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 42\n\nThe audio became a podcast feed. Now it's on Spotify, Apple Podcasts and Amazon Music, every morning, automatically.\n\nOne recording, four places to find it.",
+     "from": "2026-09-26"
     }
    ]
   },
@@ -272,6 +337,14 @@
      "kind": "post",
      "loop": "community",
      "text": "Thank you to [n] people who followed this week. Small account, real conversations. That's the goal."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 43\n\nMade swipeable cards the default instead of a long list.\n\nOne story per screen, like flipping through a deck. A list felt like homework.",
+     "from": "2026-09-27"
     }
    ]
   },
@@ -301,6 +374,14 @@
      "kind": "reply",
      "loop": "dm",
      "text": "DM the recap to everyone who replied 'recap'. Personal note, one line each."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 60\n\nA week of polish: dropped labels, merged two switches into one, removed a header.\n\nMost of my best product changes in October were deletions.",
+     "from": "2026-10-14"
     }
    ]
   },
@@ -330,6 +411,14 @@
      "kind": "post",
      "loop": "quiz",
      "text": "Year-end special: one question from 2026's biggest week.\n\n[pick a strong past quiz Q]\n\nReply your answer, reveal at 9."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 65\n\nFound out my audio had been silently out of sync with fixed stories for days. Nobody told me.\n\nBuilt a check that re-records automatically. Lesson: automate the checking, not just the doing.",
+     "from": "2026-10-19"
     }
    ]
   },
@@ -359,6 +448,14 @@
      "kind": "reply",
      "loop": "quiz",
      "text": "Reply to every score. Tag the top scorer in tomorrow's post."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 73\n\nEdition 70 had claims I couldn't verify. I pulled them and fixed the edition publicly.\n\nWith AI writing, the product is trust. Corrections are a feature.",
+     "from": "2026-10-27"
     }
    ]
   },
@@ -388,6 +485,14 @@
      "kind": "post",
      "loop": "dm",
      "text": "Going into 2027 I'm making a 'stories to watch' list.\n\nReply with one thing you want tracked and I'll add it to the brief."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 74\n\nPush notifications went live on iPhone and Android.\n\nNow the app tells you the moment the edition is ready, instead of hoping you remember.",
+     "from": "2026-10-28"
     }
    ]
   },
@@ -417,6 +522,14 @@
      "kind": "post",
      "loop": "community",
      "text": "Happy New Year 🎉 Tag someone who should start 2027 better informed."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 87\n\nLaunched Voices: weekly essays distilling what product, tech and AI leaders said on podcasts.\n\nNews tells you what happened. Voices tells you how smart people think about it.",
+     "from": "2026-11-10"
     }
    ]
   },
@@ -446,6 +559,14 @@
      "kind": "reply",
      "loop": "dm",
      "text": "DM everyone who replied 'streak'. Day 1 matters most."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 95\n\nBuilt a smart link, thehourbrief.com/app, that sends each phone to the right store.\n\nOne link for every post. Small thing, big drop in friction.",
+     "from": "2026-11-18"
     }
    ]
   },
@@ -475,6 +596,14 @@
      "kind": "reply",
      "loop": "build",
      "text": "Answer every question on the stack thread. Turn the best one into Monday's post."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 97\n\nStarted on SEO and 'AEO': clean page titles, structured data, a sitemap, and an llms.txt so AI assistants can read the brief.\n\nSearch is slow. Started anyway.",
+     "from": "2026-11-20"
     }
    ]
   },
@@ -504,6 +633,14 @@
      "kind": "reply",
      "loop": "community",
      "text": "Pin the best-performing thread of the month."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 98\n\nTwo changes: I now personally review the stock market section every morning, and I started tracking where every visitor comes from.\n\nOwn the risky part. Measure everything else.",
+     "from": "2026-11-21"
     }
    ]
   },
@@ -533,6 +670,14 @@
      "kind": "post",
      "loop": "quiz",
      "text": "Tonight's quiz question:\n\n[paste Q1 + options]\n\nReply your answer. Reveal at 9."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 99\n\nStarted growing on X: mostly replies, not posts.\n\nA small account grows by being useful in other people's conversations first.",
+     "from": "2026-11-22"
     }
    ]
   },
@@ -562,6 +707,14 @@
      "kind": "reply",
      "loop": "ask",
      "text": "Thank the person you credited in a DM too."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 102\n\nBiggest redesign yet: Home · Brief · Voices · Challenge, with a theme that follows the time of day.\n\nShipped to a test build first, then everyone.",
+     "from": "2026-11-25"
     }
    ]
   },
@@ -591,6 +744,14 @@
      "kind": "reply",
      "loop": "dm",
      "text": "DM the guide: thehourbrief.com/developers.html"
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 103\n\nNew hourglass icon, a first-run welcome, and optional accounts (or stay anonymous).\n\nNever force sign-up on day 1. Earn it first.",
+     "from": "2026-11-26"
     }
    ]
   },
@@ -620,6 +781,14 @@
      "kind": "post",
      "loop": "community",
      "text": "League standings this week: [top 3]. [tag]. Chai's on [last place] 😄"
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 106\n\nMoved the edition to 7 AM, added real pictures to stories, and started daily Learn explainers for search.\n\nThe brief should be ready before your chai.",
+     "from": "2026-11-29"
     }
    ]
   },
@@ -649,6 +818,14 @@
      "kind": "reply",
      "loop": "community",
      "text": "Reply to the best 3 replies with a follow-up question."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 107\n\nAdded topic pages: 31 companies, regulators and themes, each collecting every story about them.\n\nEach daily edition now feeds a growing library.",
+     "from": "2026-11-30"
     }
    ]
   },
@@ -678,6 +855,14 @@
      "kind": "reply",
      "loop": "dm",
      "text": "Answer every AMA question. Save the best 3 for posts."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 110\n\nAutomated a daily video: the morning recording becomes a short with captions and the day's pictures.\n\nOne piece of content, turned into five formats.",
+     "from": "2026-12-03"
     }
    ]
   },
@@ -707,6 +892,14 @@
      "kind": "reply",
      "loop": "community",
      "text": "Thank top repliers of the month by name."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 112\n\nShipped a home-screen widget on iPhone and Android: today's lead story without opening the app.\n\nThe best engagement is the one that doesn't need a tap.",
+     "from": "2026-12-05"
     }
    ]
   },
@@ -736,6 +929,14 @@
      "kind": "post",
      "loop": "quiz",
      "text": "Tonight's quiz question:\n\n[paste Q + options]\n\nReply, reveal at 9."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 113\n\nStarted measuring every push: sent, delivered, opened, per type.\n\nI'd been guessing which push worked. Now I know.",
+     "from": "2026-12-06"
     }
    ]
   },
@@ -765,6 +966,14 @@
      "kind": "reply",
      "loop": "dm",
      "text": "Send the 5 talking points (use the interview_prep prompt in Claude with the connector)."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 120\n\nMoved to a real domain: thehourbrief.com. Every post, link and channel now points there.\n\nFelt small. It's the moment it stopped feeling like a side project.",
+     "from": "2026-12-13"
     }
    ]
   },
@@ -794,6 +1003,14 @@
      "kind": "post",
      "loop": "community",
      "text": "Today's top scorers: [tags] 🏆"
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 121\n\nRemoved a 2.5-second 'opening the app' screen on shared links.\n\nNobody complained about it. They just left. Friction is silent.",
+     "from": "2026-12-14"
     }
    ]
   },
@@ -823,6 +1040,14 @@
      "kind": "reply",
      "loop": "ask",
      "text": "Note the winner; ship it next."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 123\n\nConnected Google Search Console. First real numbers: 226 times shown in Google, 5 clicks.\n\nTiny. But it's going up every day, and that's the curve I care about.",
+     "from": "2026-12-16"
     }
    ]
   },
@@ -852,6 +1077,14 @@
      "kind": "reply",
      "loop": "recap",
      "text": "Pin the 30-day thread."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 124\n\nThe Hour Brief now works inside Claude and ChatGPT: an MCP server, listed in the official MCP registry.\n\nAsk 'What's in today's Hour Brief?' and get sourced answers.",
+     "from": "2026-12-17"
     }
    ]
   },
@@ -881,8 +1114,21 @@
      "kind": "reply",
      "loop": "dm",
      "text": "DM everyone who replied 'early'."
+    },
+    {
+     "id": "c4",
+     "time": "19:30",
+     "kind": "post",
+     "loop": "journey",
+     "text": "Build log · Day 124\n\nSame day: a Telegram bot. /today for the brief, /quiz for the quiz: t.me/TheHourBriefNewsBot\n\nThat's the story so far. From tomorrow, this build log goes live: what I shipped, every day.",
+     "from": "2026-12-17"
     }
    ]
   }
- ]
+ ],
+ "journey": {
+  "day1": "2026-08-16",
+  "repo": "Milindroy699/the-hour-brief",
+  "skip": "^(Publish edition|Post kit|Learn:|Voices:|Thought Leaders: (collected|new articles|add roundups)|SEO: new topic pages|Redeploy|Merge|test:|remove )"
+ }
 }

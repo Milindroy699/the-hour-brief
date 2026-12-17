@@ -680,9 +680,30 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     ]).then(function (res) {
       x30 = res[0]; x30Plan = {};
       (res[1].days || []).forEach(function (d) { x30Plan[d.date] = d.plan; });
-      var today = istDate(0), idx = x30.days.findIndex(function (d) { return d.date === today; });
-      x30Day = idx >= 0 ? idx : (today < x30.days[0].date ? 0 : x30.days.length - 1);
-      renderX30();
+      var pick = function () {
+        var today = istDate(0), idx = x30.days.findIndex(function (d) { return d.date === today; });
+        x30Day = idx >= 0 ? idx : (today < x30.days[0].date ? 0 : x30.days.length - 1);
+        renderX30();
+      };
+      // After the 30 days the builder journey keeps going: one live "Build log" a day, drafted from what was pushed to
+      // GitHub the day before (public repo; routine commits like editions and post kits are skipped).
+      var J = x30.journey, last = x30.days[x30.days.length - 1].date, today = istDate(0);
+      if (!J || today <= last) return pick();
+      var dayN = function (d) { return Math.round((Date.parse(d) - Date.parse(J.day1)) / 864e5) + 1; };
+      var ist = function (iso) { return new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(0, 10); };
+      var skip = new RegExp(J.skip);
+      fetch('https://api.github.com/repos/' + J.repo + '/commits?per_page=100&since=' + last + 'T00:00:00Z').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (cs) {
+        var by = {};
+        (cs || []).forEach(function (c) { var m = String(c.commit.message).split('\n')[0]; if (skip.test(m)) return; var d = ist(c.commit.author.date); (by[d] = by[d] || []).push(m.split(/ \(|; | — /)[0].trim().replace(/^(.{78}).+$/, '$1…')); });
+        for (var t = Date.parse(last) + 864e5; t <= Date.parse(today); t += 864e5) {
+          var d = new Date(t).toISOString().slice(0, 10), y = new Date(t - 864e5).toISOString().slice(0, 10), items = (by[y] || []).slice(0, 4);
+          var text = 'Build log · Day ' + dayN(d) + '\n\n' + (items.length ? 'Yesterday I shipped:\n' + items.map(function (x) { return '• ' + x; }).join('\n') + '\n\n[one line: what I learned or why it matters]'
+            : '[No code shipped yesterday. Share what you worked on instead: talking to users, planning, a lesson.]');
+          x30.days.push({ day: x30.days.length + 1, date: d, weekday: new Date(t).toUTCString().slice(0, 3), theme: 'Live build log (drafted from yesterday\'s commits; rewrite in your words)',
+            posts: [{ id: 'c4', time: '19:30', kind: 'post', loop: 'journey', text: text }] });
+        }
+        pick();
+      });
     }).catch(function () { x30Box.innerHTML = '<p class="err">Could not load the 30-day plan.</p>'; });
   }
   function renderX30() {
@@ -690,8 +711,8 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     x30Box.textContent = '';
     var done = function (d) { var p = x30Plan[d.date] || {}; return d.posts.filter(function (q) { return p[q.id] === '1'; }).length; };
     var total = x30.days.reduce(function (n, d) { return n + d.posts.length; }, 0), totalDone = x30.days.reduce(function (n, d) { return n + done(d); }, 0);
-    x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: 'X 30 days · day ' + D.day + ' · ' + D.weekday + ' ' + short(D.date) }), h('span', { class: 'note', text: totalDone + ' of ' + total + ' posts done' })]));
-    x30Box.appendChild(h('p', { class: 'note', text: 'Theme: ' + D.theme + '. ' + x30.daily_news + ' Fill the [brackets] before posting.' }));
+    x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: (D.day > 30 ? 'Build log · day ' : 'X 30 days · day ') + D.day + ' · ' + D.weekday + ' ' + short(D.date) }), h('span', { class: 'note', text: totalDone + ' of ' + total + ' posts done' })]));
+    x30Box.appendChild(h('p', { class: 'note', text: 'Theme: ' + D.theme + '. ' + (D.day <= 30 ? x30.daily_news + ' ' : '') + 'Fill the [brackets] before posting.' }));
     var msg = h('div', { class: 'saved', role: 'status' });
     D.posts.forEach(function (q) {
       var on = P[q.id] === '1';
