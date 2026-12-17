@@ -706,12 +706,63 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       });
     }).catch(function () { x30Box.innerHTML = '<p class="err">Could not load the 30-day plan.</p>'; });
   }
+  var x30Mode = 'day';
+  // Posts with nothing to fill in, from today through the next 7 days: schedule them in one sitting with X's scheduler
+  // (compose › calendar icon, or X Pro). Ticking "Scheduled" saves the same field as "Posted" on the day view.
+  function x30Sched() {
+    var today = istDate(0), end = new Date(Date.parse(today) + 7 * 864e5).toISOString().slice(0, 10), out = [];
+    x30.days.forEach(function (d) {
+      if (d.date < today || d.date > end) return;
+      d.posts.forEach(function (q) { if (q.kind !== 'reply' && !/\[/.test(q.text)) out.push({ d: d, q: q }); });
+    });
+    return out;
+  }
+  function x30Toggle() {
+    var n = x30Sched().filter(function (x) { return (x30Plan[x.d.date] || {})[x.q.id] !== '1'; }).length;
+    var g = h('div', { class: 'daypick', role: 'group', 'aria-label': 'View' });
+    [['day', 'Day by day'], ['sched', 'Ready to schedule (' + n + ')']].forEach(function (o) {
+      var b = h('button', { type: 'button', text: o[1], 'aria-pressed': String(x30Mode === o[0]) });
+      b.addEventListener('click', function () { x30Mode = o[0]; renderX30(); });
+      g.appendChild(b);
+    });
+    return g;
+  }
+  function x30Save(date, id, on, msg, cb) {
+    msg.textContent = 'Saving…';
+    fetch('/api/track?action=plan&key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: date, field: id, value: on ? '1' : '' }) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function () { x30Plan[date] = x30Plan[date] || {}; if (on) x30Plan[date][id] = '1'; else delete x30Plan[date][id]; renderX30(); })
+      .catch(function () { msg.textContent = 'Could not save. Try again.'; msg.className = 'saved err'; if (cb) cb.checked = !on; });
+  }
+  function renderX30Sched() {
+    var list = x30Sched(), msg = h('div', { class: 'saved', role: 'status' });
+    x30Box.appendChild(h('p', { class: 'note', text: 'Posts for the next 7 days with nothing to fill in. Schedule each one in X (compose › calendar icon, or X Pro at pro.x.com) for the date and time shown, then tick Scheduled. Threads: post them as one long post (Premium) or schedule the first post and add the rest on the day.' }));
+    if (!list.length) x30Box.appendChild(h('p', { class: 'muted', text: 'Nothing to schedule for the next 7 days.' }));
+    list.forEach(function (x) {
+      var on = (x30Plan[x.d.date] || {})[x.q.id] === '1';
+      var cb = h('input', { type: 'checkbox', 'aria-label': 'Scheduled' }); cb.checked = on;
+      cb.addEventListener('change', function () { x30Save(x.d.date, x.q.id, cb.checked, msg, cb); });
+      var copy = h('button', { type: 'button', text: 'Copy' });
+      copy.addEventListener('click', function () { try { navigator.clipboard.writeText(x.q.text); copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1200); } catch (e) {} });
+      x30Box.appendChild(h('div', { class: 'x30-post' + (on ? ' on' : '') }, [
+        h('div', { class: 'x30-meta' }, [h('b', { text: x.d.weekday + ' ' + short(x.d.date) + ' · ' + x.q.time + ' IST' }), h('span', { class: 'x30-tag', text: x.q.kind }), h('span', { class: 'x30-tag', text: 'day ' + x.d.day })]),
+        h('pre', { text: x.q.text }),
+        h('div', { class: 'x30-acts' }, [h('label', { class: 'x30-acts' }, [cb, h('span', { text: on ? 'Scheduled ✓' : 'Scheduled' })]), copy]),
+      ]));
+    });
+    x30Box.appendChild(msg);
+  }
   function renderX30() {
     var D = x30.days[x30Day], P = x30Plan[D.date] || {};
     x30Box.textContent = '';
+    if (x30Mode === 'sched') {
+      x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: 'Ready to schedule' }), x30Toggle()]));
+      return renderX30Sched();
+    }
     var done = function (d) { var p = x30Plan[d.date] || {}; return d.posts.filter(function (q) { return p[q.id] === '1'; }).length; };
     var total = x30.days.reduce(function (n, d) { return n + d.posts.length; }, 0), totalDone = x30.days.reduce(function (n, d) { return n + done(d); }, 0);
-    x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: (D.day > 30 ? 'Build log · day ' : 'X 30 days · day ') + D.day + ' · ' + D.weekday + ' ' + short(D.date) }), h('span', { class: 'note', text: totalDone + ' of ' + total + ' posts done' })]));
+    x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: (D.day > 30 ? 'Build log · day ' : 'X 30 days · day ') + D.day + ' · ' + D.weekday + ' ' + short(D.date) }), x30Toggle()]));
+    x30Box.appendChild(h('p', { class: 'note', text: totalDone + ' of ' + total + ' posts done' }));
     x30Box.appendChild(h('p', { class: 'note', text: 'Theme: ' + D.theme + '. ' + (D.day <= 30 ? x30.daily_news + ' ' : '') + 'Fill the [brackets] before posting.' }));
     var msg = h('div', { class: 'saved', role: 'status' });
     D.posts.forEach(function (q) {
