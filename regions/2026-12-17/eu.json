@@ -1,0 +1,20 @@
+{
+  "region": "eu",
+  "date": "2026-12-17",
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "Black Forest Labs buys Zurich robotics startup Mimic in Europe's largest robotics acquisition",
+      "summary": "Freiburg-based Black Forest Labs, maker of the FLUX image models, said on December 10 it has acquired Mimic Robotics, an ETH Zurich spinout with more than 60 people, in a deal described as nine figures — which the company calls the largest robotics acquisition in Europe. The team becomes Black Forest Labs Robotics, a new division that will sell complete factory systems and license models to other robotics builders, building on an earlier collaboration that already has FLUX-trained robots deployed at Audi.",
+      "takeaway": "A German AI lab best known for image generation buying a Swiss robotics team to build factory systems is a concrete sign Europe wants its own stake in physical AI, not just software.",
+      "source": { "name": "tech.eu", "url": "https://tech.eu/2026/12/10/black-forest-labs-buys-mimic-robotics-in-a-nine-figure-deal/" }
+    },
+    {
+      "lane": "tech",
+      "title": "London defence-AI startup Arondite raises $30 million Series A led by HV Capital",
+      "summary": "Arondite, whose Cobalt platform is already used by the British Army's 16 Air Assault Brigade and the Royal Navy's UK Commando Force, said on December 7 it raised a $30 million Series A led by HV Capital, with Schroders Capital and Paladin Capital Group joining existing backers Index Ventures, Concept Ventures and Creator Fund. The round follows the startup's first contract funded under the UK's £180 million Sovereign AI R&D Procurement Programme.",
+      "takeaway": "A defence-AI startup's funding round now reads as much like a UK industrial-policy story as a venture one, with government procurement programmes directly shaping who gets backed.",
+      "source": { "name": "tech.eu", "url": "https://tech.eu/2026/12/07/former-palantir-execs-uk-defence-startup-arondite-raises-30m/" }
+    }
+  ]
+}
