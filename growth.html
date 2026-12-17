@@ -706,7 +706,42 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       });
     }).catch(function () { x30Box.innerHTML = '<p class="err">Could not load the 30-day plan.</p>'; });
   }
-  var x30Mode = 'day';
+  var x30Mode = 'day', x30Fill = {};
+  // Fill the day's [brackets] that the site already knows: the quiz question, options, answer and why (from the MCP
+  // server's get_daily_quiz for that date) and the Learn article published that day. Editions publish at 7 AM IST, so
+  // a day's quiz fills from that morning; earlier it stays as [brackets].
+  function x30Rpc(name, args) {
+    return fetch('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', 'x-thb-check': '1' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: name, arguments: args } }) })
+      .then(function (r) { return r.json(); }).then(function (j) { return j.result && !j.result.isError ? j.result.structuredContent : null; }).catch(function () { return null; });
+  }
+  function x30Load(date) {
+    if (x30Fill[date] || date > istDate(0)) return;
+    x30Fill[date] = { loading: true };
+    Promise.all([x30Rpc('get_daily_quiz', { date: date }), fetch('/learn/index.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })]).then(function (r) {
+      var quiz = r[0] && r[0].date === date ? r[0] : null;
+      var learn = (r[1] || []).filter(function (a) { return a.date === date; })[0] || null;
+      x30Fill[date] = { quiz: quiz, learn: learn };
+      renderX30();
+    });
+  }
+  function x30Qi(day) { var m = null; day.posts.forEach(function (p) { var x = /\[paste Q(\d)/.exec(p.text); if (x && !m) m = +x[1]; }); return (m || 1) - 1; }
+  function x30Text(day, q) {
+    var F = x30Fill[day.date] || {}, t = q.text, Q = F.quiz && F.quiz.questions[x30Qi(day)];
+    if (Q) {
+      var L = 'ABCD', opts = Q.options.map(function (o, i) { return L[i] + ') ' + o; }).join('\n');
+      var why = String(Q.why || '').replace(/^(.{170}[^ ]*).+$/, '$1…');
+      t = t.replace(/\[paste Q[^\]]*\]/, Q.q + '\n\n' + opts)
+        .replace('[answer]', L[+Q.answer] + ') ' + Q.options[+Q.answer])
+        .replace(/\[(one-line why|why)\]/, why);
+    }
+    if (F.learn) t = t.replace('[Learn title]', F.learn.title).replace('[link to Learn article]', 'thehourbrief.com/learn/' + F.learn.slug + '.html');
+    return t;
+  }
+  function x30Reveal(day, q) {
+    var F = x30Fill[day.date] || {}, Q = F.quiz && F.quiz.questions[x30Qi(day)];
+    if (!Q || !/\[paste Q/.test(q.text) || day.posts.some(function (p) { return /\[answer\]/.test(p.text); })) return '';
+    return 'Answer: ' + 'ABCD'[+Q.answer] + ') ' + Q.options[+Q.answer] + '. ' + String(Q.why || '').replace(/^(.{170}[^ ]*).+$/, '$1…') + '\n\nThe full quiz takes 60 seconds: thehourbrief.com/x';
+  }
   // Posts with nothing to fill in, from today through the next 7 days: schedule them in one sitting with X's scheduler
   // (compose › calendar icon, or X Pro). Ticking "Scheduled" saves the same field as "Posted" on the day view.
   function x30Sched() {
@@ -754,6 +789,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
   }
   function renderX30() {
     var D = x30.days[x30Day], P = x30Plan[D.date] || {};
+    x30Load(D.date);
     x30Box.textContent = '';
     if (x30Mode === 'sched') {
       x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: 'Ready to schedule' }), x30Toggle()]));
@@ -762,7 +798,12 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     var done = function (d) { var p = x30Plan[d.date] || {}; return d.posts.filter(function (q) { return p[q.id] === '1'; }).length; };
     var total = x30.days.reduce(function (n, d) { return n + d.posts.length; }, 0), totalDone = x30.days.reduce(function (n, d) { return n + done(d); }, 0);
     x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: (D.day > 30 ? 'Build log · day ' : 'X 30 days · day ') + D.day + ' · ' + D.weekday + ' ' + short(D.date) }), x30Toggle()]));
-    x30Box.appendChild(h('p', { class: 'note', text: totalDone + ' of ' + total + ' posts done' }));
+    var all = h('button', { type: 'button', text: 'Copy all of this day’s posts' });
+    all.addEventListener('click', function () {
+      var t = D.posts.map(function (q) { var r = x30Reveal(D, q); return q.time + ' (' + q.kind + ')\n' + x30Text(D, q) + (r ? '\n\n21:00 (reply)\n' + r : ''); }).join('\n\n———\n\n');
+      try { navigator.clipboard.writeText(t); all.textContent = 'Copied'; setTimeout(function () { all.textContent = 'Copy all of this day’s posts'; }, 1500); } catch (e) {}
+    });
+    x30Box.appendChild(h('div', { class: 'x30-acts' }, [h('span', { class: 'note', text: totalDone + ' of ' + total + ' posts done' }), all]));
     x30Box.appendChild(h('p', { class: 'note', text: 'Theme: ' + D.theme + '. ' + (D.day <= 30 ? x30.daily_news + ' ' : '') + 'Fill the [brackets] before posting.' }));
     var msg = h('div', { class: 'saved', role: 'status' });
     D.posts.forEach(function (q) {
@@ -776,12 +817,15 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
           .catch(function () { msg.textContent = 'Could not save. Try again.'; msg.className = 'saved err'; cb.checked = !cb.checked; });
       });
       var copy = h('button', { type: 'button', text: 'Copy' });
-      copy.addEventListener('click', function () { try { navigator.clipboard.writeText(q.text); copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1200); } catch (e) {} });
+      var txt = x30Text(D, q), rev = x30Reveal(D, q);
+      copy.addEventListener('click', function () { try { navigator.clipboard.writeText(txt); copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1200); } catch (e) {} });
       var acts = [h('label', { class: 'x30-acts' }, [cb, h('span', { text: 'Posted' })]), copy];
-      if (q.kind !== 'reply' && !/\[/.test(q.text)) acts.push(h('a', { href: 'https://x.com/intent/post?text=' + encodeURIComponent(q.text), target: '_blank', rel: 'noopener', text: 'Open in X' }));
+      if (q.kind !== 'reply' && !/\[/.test(txt)) acts.push(h('a', { href: 'https://x.com/intent/post?text=' + encodeURIComponent(txt), target: '_blank', rel: 'noopener', text: 'Open in X' }));
+      if (rev) { var rc = h('button', { type: 'button', text: 'Copy 9 pm answer' }); rc.addEventListener('click', function () { try { navigator.clipboard.writeText(rev); rc.textContent = 'Copied'; setTimeout(function () { rc.textContent = 'Copy 9 pm answer'; }, 1200); } catch (e) {} }); acts.push(rc); }
       x30Box.appendChild(h('div', { class: 'x30-post' + (on ? ' on' : '') }, [
         h('div', { class: 'x30-meta' }, [h('b', { text: q.time }), h('span', { class: 'x30-tag', text: q.kind }), h('span', { class: 'x30-tag', text: 'loop: ' + q.loop })]),
-        h('pre', { text: q.text }),
+        h('pre', { text: txt }),
+        rev ? h('pre', { class: 'note', text: 'For 9 pm, reply to your post:\n' + rev }) : null,
         h('div', { class: 'x30-acts' }, acts),
         h('p', { class: 'note', text: x30.loops[q.loop] || '' }),
       ]));
