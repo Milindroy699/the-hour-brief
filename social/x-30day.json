@@ -60,7 +60,7 @@
      "time": "13:00",
      "kind": "post",
      "loop": "lesson",
-     "text": "Day 1 · Day 1 mistake I'd repeat: I added a 'key takeaway' line under every story the same evening. It became the product."
+     "text": "Day 1 mistake I'd repeat: I added a 'key takeaway' line under every story the same evening. It became the product."
     },
     {
      "id": "c9",
@@ -81,7 +81,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "fail",
-     "text": "Day 2 · Day 2: the archive banner called today's edition 'archived'. Tiny copy bug, but it made the product feel broken. Fixed it the same day."
+     "text": "Day 2 · The archive banner called today's edition 'archived'. Tiny copy bug, but it made the product feel broken. Fixed it the same day."
     },
     {
      "id": "c2",
@@ -132,7 +132,7 @@
      "time": "09:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 3 · Day 3: first automated tests. Every deploy now checks the page loads, the links work and the quiz exists. Best hour I've spent on this project."
+     "text": "Day 3 · First automated tests. Every deploy now checks the page loads, the links work and the quiz exists. Best hour I've spent on this project."
     },
     {
      "id": "c7",
@@ -167,7 +167,7 @@
      "time": "15:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 15 · Day 15: one codebase, three platforms. The website became iOS and Android apps with Capacitor. A solo builder's best friend."
+     "text": "Day 15 · One codebase, three platforms. The website became iOS and Android apps with Capacitor. A solo builder's best friend."
     },
     {
      "id": "c11",
@@ -225,7 +225,7 @@
      "time": "09:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 40 · Day 40: the phone layout got rebuilt for reading. Comments hidden in the app. Nobody wants a comment section at 7 AM."
+     "text": "Day 40 · The phone layout got rebuilt for reading. Comments hidden in the app. Nobody wants a comment section at 7 AM."
     },
     {
      "id": "c1",
@@ -260,7 +260,7 @@
      "time": "15:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 40 · Day 40: started auto-posting each edition to a Telegram channel and made a WhatsApp post kit. Distribution became part of the daily pipeline, not an afterthought."
+     "text": "Day 40 · Started auto-posting each edition to a Telegram channel and made a WhatsApp post kit. Distribution became part of the daily pipeline, not an afterthought."
     },
     {
      "id": "c11",
@@ -353,7 +353,7 @@
      "time": "14:00",
      "kind": "post",
      "loop": "lesson",
-     "text": "Day 40 · Day 40 was my biggest shipping day: quiz, streaks, leagues, listen, sharing, reminders. Then I spent a month fixing what I shipped. Worth it, but plan for the fixing."
+     "text": "Day 40 was my biggest shipping day: quiz, streaks, leagues, listen, sharing, reminders. Then I spent a month fixing what I shipped. Worth it, but plan for the fixing."
     },
     {
      "id": "c10",
@@ -367,7 +367,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 41 · Day 41: the brief got a real AI voice, recorded every morning. Labelled as AI everywhere. Honesty about AI is a feature."
+     "text": "Day 41 · The brief got a real AI voice, recorded every morning. Labelled as AI everywhere. Honesty about AI is a feature."
     },
     {
      "id": "c4",
@@ -504,7 +504,7 @@
      "time": "09:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 42 · Day 42: the quiz now scrolls to the next question automatically. Removing one scroll felt like a new feature."
+     "text": "Day 42 · The quiz now scrolls to the next question automatically. Removing one scroll felt like a new feature."
     },
     {
      "id": "c7",
@@ -539,7 +539,7 @@
      "time": "15:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 43 · Day 43: swipe cards became the default. The moment I saw people read 15 stories in a deck instead of scrolling, I knew."
+     "text": "Day 43 · Swipe cards became the default. The moment I saw people read 15 stories in a deck instead of scrolling, I knew."
     },
     {
      "id": "c11",
@@ -604,7 +604,7 @@
      "time": "11:00",
      "kind": "post",
      "loop": "fail",
-     "text": "Day 60 · Day 60: rebuilt the List | Cards switch four times in one day. Floating, fixed, plain, floating again. Sometimes you have to try all of them to know."
+     "text": "Day 60 · Rebuilt the List | Cards switch four times in one day. Floating, fixed, plain, floating again. Sometimes you have to try all of them to know."
     },
     {
      "id": "c1",
@@ -704,7 +704,7 @@
      "time": "11:00",
      "kind": "post",
      "loop": "fail",
-     "text": "Day 65 · Day 65: an edition shipped with a thin business section and a lopsided quiz. Fixed it and tightened the spec the AI writes to."
+     "text": "Day 65 · An edition shipped with a thin business section and a lopsided quiz. Fixed it and tightened the spec the AI writes to."
     },
     {
      "id": "c8",
@@ -725,14 +725,14 @@
      "time": "15:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 71 · Day 71: shared quiz results now open the app if installed, or nudge to the store if not. Every share is a possible install."
+     "text": "Day 71 · Shared quiz results now open the app if installed, or nudge to the store if not. Every share is a possible install."
     },
     {
      "id": "c11",
      "time": "16:00",
      "kind": "post",
      "loop": "fail",
-     "text": "Day 73 · Day 73: found a corrupted editions index and unverified claims in one edition. Fixed both, publicly. Trust is the product."
+     "text": "Day 73 · Found a corrupted editions index and unverified claims in one edition. Fixed both, publicly. Trust is the product."
     },
     {
      "id": "c2",
@@ -776,7 +776,7 @@
      "time": "08:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 74 · Day 74: push notifications on iOS and Android. Same day: Google Analytics on the website, disclosed in the privacy policy."
+     "text": "Day 74 · Push notifications on iOS and Android. Same day: Google Analytics on the website, disclosed in the privacy policy."
     },
     {
      "id": "c6",
@@ -811,7 +811,7 @@
      "time": "14:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 75 · Day 75: added live checks that run every afternoon on the real site: is today's quiz there, does the audio match. Sleep improved."
+     "text": "Day 75 · Added live checks that run every afternoon on the real site: is today's quiz there, does the audio match. Sleep improved."
     },
     {
      "id": "c10",
@@ -869,7 +869,7 @@
      "time": "08:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 77 · Day 77: started tracking podcasts from product and AI leaders, turning episodes into short highlights. The seed of Voices."
+     "text": "Day 77 · Started tracking podcasts from product and AI leaders, turning episodes into short highlights. The seed of Voices."
     },
     {
      "id": "c6",
@@ -897,7 +897,7 @@
      "time": "13:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 87 · Day 87: Lenny's Podcast became the first tracked source for Voices. Start with one source, prove the pipeline, then add more."
+     "text": "Day 87 · Lenny's Podcast became the first tracked source for Voices. Start with one source, prove the pipeline, then add more."
     },
     {
      "id": "c9",
@@ -983,7 +983,7 @@
      "time": "11:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 94 · Day 94: daily post kit. Every morning the system writes posts for LinkedIn, X, WhatsApp and Telegram. I edit and post."
+     "text": "Day 94 · Daily post kit. Every morning the system writes posts for LinkedIn, X, WhatsApp and Telegram. I edit and post."
     },
     {
      "id": "c2",
@@ -1004,7 +1004,7 @@
      "time": "14:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 95 · Day 95: thehourbrief.com/app, one smart link that sends iPhones to the App Store and Androids to Play. Put it everywhere."
+     "text": "Day 95 · thehourbrief.com/app, one smart link that sends iPhones to the App Store and Androids to Play. Put it everywhere."
     },
     {
      "id": "c10",
@@ -1162,7 +1162,7 @@
      "time": "11:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 97 · Day 97: SEO basics shipped in one go: a title per edition, canonical links, news structured data, sitemap, robots.txt. Search is slow, so start early."
+     "text": "Day 97 · SEO basics shipped in one go: a title per edition, canonical links, news structured data, sitemap, robots.txt. Search is slow, so start early."
     },
     {
      "id": "c1",
@@ -1197,7 +1197,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 98 · Day 98: started reviewing the stock market section myself every morning, with a public corrections log. Market numbers are where AI mistakes hurt most."
+     "text": "Day 98 · Started reviewing the stock market section myself every morning, with a public corrections log. Market numbers are where AI mistakes hurt most."
     },
     {
      "id": "c2",
@@ -1241,7 +1241,7 @@
      "time": "08:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 98 · Day 98: every link I post now carries a tag for where it was posted. Now I know which channel sends readers, instead of guessing."
+     "text": "Day 98 · Every link I post now carries a tag for where it was posted. Now I know which channel sends readers, instead of guessing."
     },
     {
      "id": "c6",
@@ -1383,7 +1383,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 98 · Day 98: Apple Podcasts and Amazon Music went live the same day. The brief is now on Spotify, Apple and Amazon every morning."
+     "text": "Day 98 · Apple Podcasts and Amazon Music went live the same day. The brief is now on Spotify, Apple and Amazon every morning."
     },
     {
      "id": "c2",
@@ -1476,7 +1476,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 99 · Day 99: started the X plan. Mostly replies, a few posts. A small account grows by being useful in other people's threads."
+     "text": "Day 99 · Started the X plan. Mostly replies, a few posts. A small account grows by being useful in other people's threads."
     },
     {
      "id": "c2",
@@ -1520,7 +1520,7 @@
      "time": "08:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 99 · iPhone app links for editions, the recap and Voices: tap a link in Safari and it opens in the app. One less 'open in app?' screen."
+     "text": "Day 99 · IPhone app links for editions, the recap and Voices: tap a link in Safari and it opens in the app. One less 'open in app?' screen."
     },
     {
      "id": "c6",
@@ -1627,7 +1627,7 @@
      "time": "09:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 102 · Day 102: biggest redesign yet. Home · Today · Voices · Challenge, a theme that follows the time of day, and a full-screen quiz."
+     "text": "Day 102 · Biggest redesign yet. Home · Today · Voices · Challenge, a theme that follows the time of day, and a full-screen quiz."
     },
     {
      "id": "c7",
@@ -1713,7 +1713,7 @@
      "time": "09:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 103 · Day 103: new hourglass icon, a welcome screen, and optional accounts with phone + PIN. Or stay anonymous; your choice."
+     "text": "Day 103 · New hourglass icon, a welcome screen, and optional accounts with phone + PIN. Or stay anonymous; your choice."
     },
     {
      "id": "c7",
@@ -1755,7 +1755,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 106 · Day 106: the edition moved to 7 AM IST. Ready before your chai, not after your commute."
+     "text": "Day 106 · The edition moved to 7 AM IST. Ready before your chai, not after your commute."
     },
     {
      "id": "c2",
@@ -1841,7 +1841,7 @@
      "time": "15:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 107 · Day 107: 31 topic pages (companies, regulators, themes), each collecting every story about them. The archive started working for search."
+     "text": "Day 107 · 31 topic pages (companies, regulators, themes), each collecting every story about them. The archive started working for search."
     },
     {
      "id": "c11",
@@ -1941,7 +1941,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 108 · Day 108: the daily carousel now also goes to LinkedIn as a multi-image post. Same content, one more audience."
+     "text": "Day 108 · The daily carousel now also goes to LinkedIn as a multi-image post. Same content, one more audience."
     },
     {
      "id": "c2",
@@ -2020,7 +2020,7 @@
      "time": "14:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 110 · Day 110: Reel v2. A hook in the first second, captions that read along word by word, a progress bar. Video craft, automated."
+     "text": "Day 110 · Reel v2. A hook in the first second, captions that read along word by word, a progress bar. Video craft, automated."
     },
     {
      "id": "c10",
@@ -2078,7 +2078,7 @@
      "time": "08:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 111 · Day 111: a home-screen widget on iPhone and Android showing today's lead story. The best engagement doesn't need a tap."
+     "text": "Day 111 · A home-screen widget on iPhone and Android showing today's lead story. The best engagement doesn't need a tap."
     },
     {
      "id": "c6",
@@ -2120,7 +2120,7 @@
      "time": "15:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 112 · Day 112: released 1.1.8 on both stores: widget, iPhone push pictures, faster splash."
+     "text": "Day 112 · Released 1.1.8 on both stores: widget, iPhone push pictures, faster splash."
     },
     {
      "id": "c11",
@@ -2357,7 +2357,7 @@
      "time": "08:00",
      "kind": "post",
      "loop": "shipped",
-     "text": "Day 119 · Day 119: the morning push now teases instead of telling. 'Something big happened in markets' beats 'Sensex fell 0.4%'."
+     "text": "Day 119 · The morning push now teases instead of telling. 'Something big happened in markets' beats 'Sensex fell 0.4%'."
     },
     {
      "id": "c6",
@@ -2385,7 +2385,7 @@
      "time": "13:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 119 · Day 119: thehourbrief.com became the official address for search. Canonicals, sitemap, structured data, all moved in one go."
+     "text": "Day 119 · thehourbrief.com became the official address for search. Canonicals, sitemap, structured data, all moved in one go."
     },
     {
      "id": "c9",
@@ -2406,7 +2406,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "growth",
-     "text": "Day 120 · Day 120: added the brief to Wikidata, Crunchbase, Product Hunt and Indie Hackers, all linked together. Search engines trust things they can connect."
+     "text": "Day 120 · Added the brief to Wikidata, Crunchbase, Product Hunt and Indie Hackers, all linked together. Search engines trust things they can connect."
     },
     {
      "id": "c2",
@@ -2571,7 +2571,7 @@
      "time": "13:00",
      "kind": "post",
      "loop": "fail",
-     "text": "Day 121 · Day 121: shared links showed a 2.5-second white 'this has an app' page. Nobody complained. They just left. Removed it."
+     "text": "Day 121 · Shared links showed a 2.5-second white 'this has an app' page. Nobody complained. They just left. Removed it."
     },
     {
      "id": "c9",
@@ -2671,7 +2671,7 @@
      "time": "14:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 123 · Day 123: connected Google Search Console. 226 impressions, 5 clicks in the first days. Small, but growing every day."
+     "text": "Day 123 · Connected Google Search Console. 226 impressions, 5 clicks in the first days. Small, but growing every day."
     },
     {
      "id": "c10",
@@ -2685,7 +2685,7 @@
      "time": "16:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 124 · Day 124: The Hour Brief is now an MCP server, listed in the official MCP registry. Ask Claude or ChatGPT for today's brief."
+     "text": "Day 124 · The Hour Brief is now an MCP server, listed in the official MCP registry. Ask Claude or ChatGPT for today's brief."
     },
     {
      "id": "c2",
@@ -2757,7 +2757,7 @@
      "time": "13:00",
      "kind": "post",
      "loop": "win",
-     "text": "Day 124 · Day 124: shipped a Telegram bot in an evening. /today, /quiz, or type any topic: t.me/TheHourBriefNewsBot"
+     "text": "Day 124 · Shipped a Telegram bot in an evening. /today, /quiz, or type any topic: t.me/TheHourBriefNewsBot"
     },
     {
      "id": "c9",
