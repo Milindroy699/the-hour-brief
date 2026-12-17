@@ -269,6 +269,11 @@
       "permanent": false
     },
     {
+      "source": "/community",
+      "destination": "https://chat.whatsapp.com/KeQUJ9N91jWDaeuCVcAGao",
+      "permanent": false
+    },
+    {
       "source": "/telegram",
       "destination": "https://www.thehourbrief.com/?src=telegram",
       "permanent": false
