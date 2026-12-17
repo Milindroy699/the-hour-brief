@@ -804,6 +804,8 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       try { navigator.clipboard.writeText(t); all.textContent = 'Copied'; setTimeout(function () { all.textContent = 'Copy all of this day’s posts'; }, 1500); } catch (e) {}
     });
     x30Box.appendChild(h('div', { class: 'x30-acts' }, [h('span', { class: 'note', text: totalDone + ' of ' + total + ' posts done' }), all]));
+    var Fd = x30Fill[D.date] || {}, hasQ = D.posts.some(function (q) { return /\[paste Q|\[answer\]/.test(q.text); });
+    if (hasQ && !Fd.quiz) x30Box.appendChild(h('p', { class: 'note', text: D.date > istDate(0) ? 'The quiz question and answer fill in on their own once this day’s edition is out (about 7 AM IST on ' + short(D.date) + ').' : Fd.loading ? 'Loading this day’s quiz…' : 'This day’s quiz isn’t out yet (editions publish about 7 AM IST). Tap Refresh after that.' }));
     x30Box.appendChild(h('p', { class: 'note', text: 'Theme: ' + D.theme + '. ' + (D.day <= 30 ? x30.daily_news + ' ' : '') + 'Fill the [brackets] before posting.' }));
     var msg = h('div', { class: 'saved', role: 'status' });
     D.posts.forEach(function (q) {
