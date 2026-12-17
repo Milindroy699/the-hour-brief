@@ -11,9 +11,15 @@
   "take": "Hot-take loop: a clear opinion people want to quote-post to agree or argue. Quotes carry it to new audiences.",
   "recap": "Recap loop: a weekly thread people bookmark and share. Pin the best one.",
   "community": "Community loop: thank and tag the people who replied most this week. Tagged people reshare.",
-  "journey": "Builder-journey loop: one chapter a day, in order, from day 1 (16 Aug 2026). People who start following mid-story scroll back through your profile and binge the earlier chapters. After day 30 it turns into a live daily build log drafted from what you shipped."
+  "journey": "Builder-journey loop: one chapter a day, in order, from day 1 (16 Aug 2026). People who start following mid-story scroll back through your profile and binge the earlier chapters. After day 30 it turns into a live daily build log drafted from what you shipped.",
+  "shipped": "Builder micro-post: one small thing you shipped, in order from day 1. Small, real details build credibility faster than big claims.",
+  "growth": "Growth micro-post: one tactic you tried and what it did. Other builders bookmark and share tactics.",
+  "win": "Win: something that worked. Keep it specific and modest; people root for honest wins.",
+  "fail": "Failure: what broke and what you changed. Failures get more replies than wins; people relate.",
+  "lesson": "Lesson: the takeaway in one line. Quotable lines get quote-posted.",
+  "question": "Question: invites replies. Reply to every answer; each reply pushes the post to more people."
  },
- "daily_news": "Also every day from Telegram (unchanged): 10:00 news thread and 18:00 news post + quiz poll. Skip the 15:00 news post during these 30 days so you're not posting more than 5 times a day.",
+ "daily_news": "Hourly from 8 AM to 9 PM: 8 builder posts (8, 9, 11, 13, 14, 15, 16, 20h) plus the plan's 12:30, 17:30, 19:30 and 21:00 posts. The Telegram news thread (10:00) and evening news post (18:00) fill 10 and 6 PM. Skip the 15:00 news post. Schedule the hourly ones a week ahead with 'Ready to schedule'.",
  "days": [
   {
    "day": 1,
@@ -22,11 +28,60 @@
    "theme": "Launch the 30 days",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 1 · Edition 1 had a 'Before the news' band: one quote or idea to start the day. Still there 120 editions later."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 1 · First evening: added an RSS feed and subscribe links. If you're building a daily product, give people a way to come back before you have anything else."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 1 · Added like/dislike votes on every story on day 1. Not for vanity: I wanted to know which stories were worth the reader's time."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "I'm a PM. For 4 months I've run a newsroom of one: an AI agent writes a daily brief on AI, business and Indian markets, and I direct it.\n\n120 editions so far. For the next 30 days I'm sharing everything: numbers, mistakes, what works.\n\nFollow along."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 1 · Day 1 mistake I'd repeat: I added a 'key takeaway' line under every story the same evening. It became the product."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 1 · Sticky section tabs with scroll-spy on day 1. Overkill for 15 stories? Maybe. But people skim, and tabs make skimming easy."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Building solo with an AI agent: I write the spec, the agent writes the edition, I check the parts where mistakes cost the most. That's the whole system."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 2 · Day 2: the archive banner called today's edition 'archived'. Tiny copy bug, but it made the product feel broken. Fixed it the same day."
     },
     {
      "id": "c2",
@@ -36,19 +91,26 @@
      "text": "Quick one from today's news quiz:\n\n[paste Q1 from today's quiz + 4 options]\n\nReply with your answer. I'll post the right one at 9 pm."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "quiz",
-     "text": "Answer: [answer]. [one-line why]\n\nThe other 4 questions are here, takes 60 seconds: thehourbrief.com/x"
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 1\n\nPublished edition 1 of The Hour Brief: one page, three sections (AI, business, Indian markets), written by an AI agent I set up.\n\nNo app, no users, no plan beyond 'ship it again tomorrow'.",
      "from": "2026-08-16"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's one feature you removed that made your product better?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "quiz",
+     "text": "Answer: [answer]. [one-line why]\n\nThe other 4 questions are here, takes 60 seconds: thehourbrief.com/x"
     }
    ]
   },
@@ -59,11 +121,60 @@
    "theme": "Why a 2-minute brief",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 3 · Moved my email provider's key off the website and onto the server. Day 3 security lesson: never ship a secret to the browser, even for a side project."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 3 · Day 3: first automated tests. Every deploy now checks the page loads, the links work and the quiz exists. Best hour I've spent on this project."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 3 · Added basic analytics on day 3. You can't grow what you can't see, and I wanted to see from the start."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "take",
      "text": "Hot take: you don't need more news. You need fewer stories with one line on why each matters.\n\nThat 'so what' line is the whole product. Everything else is noise."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 5 · Swapped email providers on day 5. Early on, switching tools costs an hour. Later it costs a week. Switch early or not at all."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Most of my best changes this year were removals: a header, a switch, a 13-minute audio, a welcome screen."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 15 · Day 15: one codebase, three platforms. The website became iOS and Android apps with Capacitor. A solo builder's best friend."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 15 · Wrote a privacy policy before the first app release. Boring, required, and it forced me to list every piece of data I touch."
     },
     {
      "id": "c2",
@@ -73,19 +184,26 @@
      "text": "I've been testing a format: every story ends with a one-line Takeaway.\n\nWant to see today's 3 biggest stories that way? Reply 'brief' and I'll send it."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "community",
-     "text": "Thanks to everyone who replied today. Building this in public is more fun with you around.\n\nTomorrow: the weekly recap thread."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 2\n\nFirst bug, day 2: the 'past editions' link 404'd because yesterday's page was never saved.\n\nLesson: a daily product has to be built around the archive, not just today.",
      "from": "2026-08-17"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Builders: what do you automate first, and what do you refuse to automate?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Thanks to everyone who replied today. Building this in public is more fun with you around.\n\nTomorrow: the weekly recap thread."
     }
    ]
   },
@@ -96,11 +214,60 @@
    "theme": "Sunday recap",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 15 · Removed two permissions from the Android app before release because I wasn't using them. Every permission you ask for is a reason not to install."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Day 40: the phone layout got rebuilt for reading. Comments hidden in the app. Nobody wants a comment section at 7 AM."
+    },
+    {
      "id": "c1",
      "time": "11:00",
      "kind": "thread",
      "loop": "recap",
      "text": "This week in AI, business and Indian markets, in 5 posts 🧵\n\n1/ [biggest AI story + takeaway]\n2/ [biggest business story]\n3/ [what Sensex/Nifty did and why]\n4/ [one surprise]\n5/ Full editions, free: thehourbrief.com/x"
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Added 'save for later', text size, and highlights in one day. Small features, but they say 'this was made for reading'."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "I keep a corrections log public. It's the most important trust feature I've built, and it took one evening."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Every story got a share link with a rich preview. If people share one story, that one story should look great in WhatsApp."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 40 · Day 40: started auto-posting each edition to a Telegram channel and made a WhatsApp post kit. Distribution became part of the daily pipeline, not an afterthought."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Quiz badges and streaks shipped the same day as the quiz. A quiz without a streak is a one-off. With a streak, it's a habit."
     },
     {
      "id": "c2",
@@ -110,19 +277,26 @@
      "text": "Week 1 of building in public, real numbers:\n\n• App first opens: [n]\n• Google impressions: [n]\n• Quiz plays: [n]\n\nSmall, honest, growing. What would you track at this stage?"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "community",
-     "text": "Reply to every comment on the recap thread. Tag one person who added something useful."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 3\n\nAdded automated smoke tests and a 'How this is made' page saying plainly that an AI agent writes it.\n\nI'd rather people trust it because I'm honest about the AI, not despite it.",
      "from": "2026-08-18"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "How do you read the news in the morning? App, newsletter, X, or not at all?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Reply to every comment on the recap thread. Tag one person who added something useful."
     }
    ]
   },
@@ -133,11 +307,32 @@
    "theme": "Monday prediction",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Built friends leagues: private groups, invite by link, a daily leaderboard. Competing with friends beats competing with strangers."
+    },
+    {
      "id": "c1",
      "time": "09:00",
      "kind": "poll",
      "loop": "predict",
      "text": "Where does Nifty close this Friday?\n\n• Above [level]\n• Below [level]\n• Flat (±0.5%)\n• No idea, just here for the vibes\n\nI'll post the answer Friday and tag who got it right."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Added an optional daily reminder notification. Optional is the key word. Never ask on first launch."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Growth lesson: every link I post has a tag for where it was posted. Two months in, I know which channels work. Before, I was guessing."
     },
     {
      "id": "c2",
@@ -147,11 +342,32 @@
      "text": "How an AI agent writes my daily brief:\n\n1. Searches the web for the day's AI, business, market news\n2. Picks 15-ish stories, writes summaries + a takeaway\n3. Builds a quiz from them\n4. Publishes by 7 AM IST\n\nI review the markets section after. That's it."
     },
     {
-     "id": "c3",
-     "time": "20:30",
+     "id": "c8",
+     "time": "13:00",
      "kind": "post",
-     "loop": "take",
-     "text": "PMs: the best product spec I ever wrote was one sentence.\n\n'A busy person should know what matters today in 2 minutes.'\n\nEvery feature since gets judged against it."
+     "loop": "shipped",
+     "text": "Day 40 · First version of Listen: the phone reads the brief aloud. Free, instant, robotic. Good enough to test if people want audio."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 40 · Day 40 was my biggest shipping day: quiz, streaks, leagues, listen, sharing, reminders. Then I spent a month fixing what I shipped. Worth it, but plan for the fixing."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 40 · Tested several AI voices before picking one, with a 'reuse' option so I never paid twice for the same test. Cheap experiments, careful money."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 41 · Day 41: the brief got a real AI voice, recorded every morning. Labelled as AI everywhere. Honesty about AI is a feature."
     },
     {
      "id": "c4",
@@ -160,6 +376,20 @@
      "loop": "journey",
      "text": "Build log · Day 5\n\nDay 5 and I'd already switched email providers.\n\nPM lesson: early on, swapping tools is cheap. Don't marry your first choice.",
      "from": "2026-08-20"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's the smallest change that moved a metric for you?"
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "PMs: the best product spec I ever wrote was one sentence.\n\n'A busy person should know what matters today in 2 minutes.'\n\nEvery feature since gets judged against it."
     }
    ]
   },
@@ -170,11 +400,60 @@
    "theme": "What broke",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 41 · I built a 13-minute 'full' audio version too. Turned it off the next day. Nobody needs 13 minutes from a 2-minute product."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Distribution I've automated: Telegram, WhatsApp kit, LinkedIn, Instagram x3, YouTube Shorts, podcast on 3 apps, email. Distribution I do by hand: X replies."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 41 · New app icon and launch screen, designed in Stitch. Took an afternoon, made the app look 10x more real."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "Honest builder post: in October my daily pipeline silently served stale audio for days. Nobody told me.\n\nNow a check runs every afternoon and opens an issue if anything looks off.\n\nLesson: automate the checking, not just the doing."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 41 · Play Store rejected my upload because version code 5 already existed. Bumped it to 6. The boring release mistakes are the most common ones."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 41 · Let readers hide and reorder sections. Then moved the prompt from first launch to day 2. Don't ask people to customise before they know what they're customising."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 41 · Built a podcast feed from the daily recordings in one evening. Same audio, new distribution channel. Reuse everything."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 42 · Listen speed: replaced one 'cycle speed' button with separate slower/faster buttons. People hated cycling past the speed they wanted."
     },
     {
      "id": "c2",
@@ -184,19 +463,26 @@
      "text": "Today's quiz, question 3 (the hard one):\n\n[paste Q3 + options]\n\nReply your answer. Reveal at 9 pm."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "quiz",
-     "text": "Answer: [answer]. [why]\n\nScored all 5? Post your score card, the app makes one: thehourbrief.com/x"
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 15\n\nWrapped the website into iOS and Android apps with Capacitor. Same code, three platforms.\n\nOne person can ship apps now. The hard part moved from building to distribution.",
      "from": "2026-08-30"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Would you trust a news brief written by AI if every story linked its source and errors were corrected publicly?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "quiz",
+     "text": "Answer: [answer]. [why]\n\nScored all 5? Post your score card, the app makes one: thehourbrief.com/x"
     }
    ]
   },
@@ -207,11 +493,60 @@
    "theme": "Mid-week challenge",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "If a feature needs a tutorial every time, it's not done. I learned that from the swipe cards."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 42 · Day 42: the quiz now scrolls to the next question automatically. Removing one scroll felt like a new feature."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 42 · Added swipe cards as a second way to read. One story per screen. It took over as the main view the next day."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "challenge",
      "text": "I scored [n]/5 on today's news quiz. Built it myself and still missed one 😅\n\nBeat me: thehourbrief.com/x\n\nReply with your score."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 42 · Swipe cards overshot on Android Chrome. Spent an evening making them settle exactly on a card. Mobile web is 80% edge cases."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 42 · Moved the 'customise sections' card to day 2 of using the app. Onboarding is a sequence, not a screen."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 43 · Day 43: swipe cards became the default. The moment I saw people read 15 stories in a deck instead of scrolling, I knew."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Ship a test build to yourself first. Half my 'big' features got cut after one day on my own phone."
     },
     {
      "id": "c2",
@@ -221,19 +556,26 @@
      "text": "Unpopular opinion: most 'AI news' is product launches. The real story is who's paying for it.\n\nFollow the money, not the demos."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "community",
-     "text": "Shout out to everyone who beat my quiz score today: [tag 2–3 people]. Rematch tomorrow."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 40\n\nAdded a 5-question daily quiz built from that day's stories.\n\nI thought it was a side feature. Today the whole app is built around it: Challenge is one of four tabs.",
      "from": "2026-09-24"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "PMs: how do you decide what not to build?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Shout out to everyone who beat my quiz score today: [tag 2–3 people]. Rematch tomorrow."
     }
    ]
   },
@@ -244,11 +586,60 @@
    "theme": "New: Telegram bot",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 43 · Taught the swipe gesture instead of showing arrow buttons forever. If you have to explain the UI every time, the UI is wrong."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 45 · iOS: background audio for Listen. Now the brief keeps playing with the screen off. Commute-ready."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 60 · Day 60: rebuilt the List | Cards switch four times in one day. Floating, fixed, plain, floating again. Sometimes you have to try all of them to know."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "ask",
      "text": "Shipped this week: The Hour Brief on Telegram.\n\nType /today for the brief, /quiz for the quiz, or any topic like 'Nifty'.\n\nt.me/TheHourBriefNewsBot\n\nWhat should it do next? Best reply gets built."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 60 · Removed the 'Read more' clamp and showed every story in full. Hiding text to look clean just adds a tap."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 60 · Made the header identical on all four tabs. Consistency is invisible when it's right and annoying when it's wrong."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "The quiz is my growth engine: people share their score, friends tap it, friends play. Content gets read; games get shared."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 60 · Spent a day hardening a layout gap bug I couldn't reproduce. Sometimes the fix is defensive code and moving on."
     },
     {
      "id": "c2",
@@ -258,19 +649,26 @@
      "text": "Builder lesson from shipping a Telegram bot in an evening:\n\nReuse beats rebuild. The bot uses the same tools as my AI connector, so one daily check covers both."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "ask",
-     "text": "Reply to every feature suggestion. Note the best one; you'll ship and credit it in week 3."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 41\n\nAdded 'Listen': the brief read aloud by an AI voice, labelled as AI.\n\nPeople commute. 2 minutes of reading became 2 minutes of listening.",
      "from": "2026-09-25"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What makes you come back to an app every day? Genuinely curious."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "ask",
+     "text": "Reply to every feature suggestion. Note the best one; you'll ship and credit it in week 3."
     }
    ]
   },
@@ -281,11 +679,60 @@
    "theme": "Christmas: light day",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 61 · Kept the mini audio player playing on the Challenge screen. Small, but it means you can quiz yourself while listening."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 61 · A failed recording only got one retry. Changed it to retry every time playback starts. Assume the network is bad."
+    },
+    {
      "id": "c1",
      "time": "11:00",
      "kind": "post",
      "loop": "take",
      "text": "Merry Christmas 🎄 If you're reading AI news today, here's your one takeaway for the year:\n\n[your single biggest 2026 AI takeaway]\n\nNow close the app and go eat."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 65 · Day 65: an edition shipped with a thin business section and a lopsided quiz. Fixed it and tightened the spec the AI writes to."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 65 · Gave everyone a 'fresh start' when they first opened a new app version. Old cached data was causing weird bugs. Sometimes reset beats debug."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Silent failures are the worst bugs. Every automated job I run now reports success or failure somewhere I'll see it."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 71 · Day 71: shared quiz results now open the app if installed, or nudge to the store if not. Every share is a possible install."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 73 · Day 73: found a corrupted editions index and unverified claims in one edition. Fixed both, publicly. Trust is the product."
     },
     {
      "id": "c2",
@@ -295,19 +742,26 @@
      "text": "Biggest story of 2026?\n\n• AI IPOs\n• AI agents at work\n• India's IPO boom\n• Markets vs inflation\n\nI'll write a thread on the winner."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "community",
-     "text": "Friday reveal: quote-post Monday's Nifty poll with the real close and tag who got it right."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 42\n\nThe audio became a podcast feed. Now it's on Spotify, Apple Podcasts and Amazon Music, every morning, automatically.\n\nOne recording, four places to find it.",
      "from": "2026-09-26"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's your daily news habit in 2 minutes or less?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Friday reveal: quote-post Monday's Nifty poll with the real close and tag who got it right."
     }
    ]
   },
@@ -318,11 +772,60 @@
    "theme": "Weekend reflection",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 74 · Day 74: push notifications on iOS and Android. Same day: Google Analytics on the website, disclosed in the privacy policy."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 75 · First push bug: iOS held my notifications for its 'Scheduled Summary'. Marked them time-sensitive. A morning brief at noon is useless."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 75 · Android build had an ad-tracking permission I never added. A library slipped it in. Stripped it. Read your merged manifest."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "What 4 months of shipping a daily product taught me as a PM:\n\n• Consistency beats features\n• Readers forgive typos, not lateness\n• The quiz is what brings people back\n\nWhat surprised you most in your side project?"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "For a solo builder, a dashboard is a cofounder. Mine tells me what ran, what broke and what to do next."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 75 · Day 75: added live checks that run every afternoon on the real site: is today's quiz there, does the audio match. Sleep improved."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 75 · Automated a weekly 'come back' push on Sundays for people who drifted. Re-engagement is cheaper than acquisition."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 75 · Added retention tracking: who comes back on day 1, day 7, and who uses Listen. Started measuring the habit, not just the visits."
     },
     {
      "id": "c2",
@@ -332,19 +835,26 @@
      "text": "Writing a 2026 in review: AI, business and Indian markets, one page.\n\nReply 'recap' and I'll send it when it's out."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "community",
-     "text": "Thank you to [n] people who followed this week. Small account, real conversations. That's the goal."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 43\n\nMade swipeable cards the default instead of a long list.\n\nOne story per screen, like flipping through a deck. A list felt like homework.",
      "from": "2026-09-27"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Solo builders: what broke silently on you, and how did you find out?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Thank you to [n] people who followed this week. Small account, real conversations. That's the goal."
     }
    ]
   },
@@ -355,11 +865,60 @@
    "theme": "Sunday recap: 2026 poll winner",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 77 · Day 77: started tracking podcasts from product and AI leaders, turning episodes into short highlights. The seed of Voices."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 87 · My first Voices pipeline needed an extra API key. Reworked it to hand off through git instead. Fewer secrets, fewer failures."
+    },
+    {
      "id": "c1",
      "time": "11:00",
      "kind": "thread",
      "loop": "recap",
      "text": "The biggest story of 2026, voted by you: [poll winner] 🧵\n\n1/ What happened\n2/ Why it mattered\n3/ Who won, who lost\n4/ What to watch in 2027\n5/ Every daily edition of 2026: thehourbrief.com/x"
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Started posting where my readers already are: WhatsApp, Telegram, LinkedIn. Then built the app to keep them."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 87 · Day 87: Lenny's Podcast became the first tracked source for Voices. Start with one source, prove the pipeline, then add more."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 88 · Redesigned Voices from Stitch designs and added nine tracked creators. Design tools + AI = a solo PM can have a design team."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 88 · Capped transcript usage at 25 a month. Free tiers are generous until they aren't. Put limits in code, not in your head."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 88 · Moved Archive out of the bottom tabs into the menu. Bottom tabs are for daily habits. Archive is not a daily habit."
     },
     {
      "id": "c2",
@@ -369,19 +928,26 @@
      "text": "Week 2 numbers:\n• Followers: [n] (+[n])\n• Quiz plays: [n]\n• Best post: [link]\n\nWhat's working: questions > announcements."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "dm",
-     "text": "DM the recap to everyone who replied 'recap'. Personal note, one line each."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 60\n\nA week of polish: dropped labels, merged two switches into one, removed a header.\n\nMost of my best product changes in October were deletions.",
      "from": "2026-10-14"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Quiz people or podcast people? Which format sticks for you?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM the recap to everyone who replied 'recap'. Personal note, one line each."
     }
    ]
   },
@@ -392,11 +958,32 @@
    "theme": "Monday: 2027 predictions",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 94 · Voices fetches failed silently for a week. Added retry slots and a run log. Silent failure is the worst kind."
+    },
+    {
      "id": "c1",
      "time": "09:00",
      "kind": "poll",
      "loop": "predict",
      "text": "2027 prediction: Nifty on 31 Dec 2027?\n\n• Above 30,000\n• 26,000–30,000\n• Below 26,000\n• Not touching this one\n\nI'll save the results and revisit in a year."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Every permission, every screen, every second of load time is a tax on new users. I audit all three every release."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 94 · Day 94: daily post kit. Every morning the system writes posts for LinkedIn, X, WhatsApp and Telegram. I edit and post."
     },
     {
      "id": "c2",
@@ -406,11 +993,32 @@
      "text": "My 3 PM predictions for 2027:\n\n1. 'AI PM' stops being a separate title\n2. Evals become a product skill, like analytics\n3. The best PMs ship smaller, weekly\n\nWhich one's wrong?"
     },
     {
-     "id": "c3",
-     "time": "20:30",
+     "id": "c8",
+     "time": "13:00",
      "kind": "post",
-     "loop": "quiz",
-     "text": "Year-end special: one question from 2026's biggest week.\n\n[pick a strong past quiz Q]\n\nReply your answer, reveal at 9."
+     "loop": "shipped",
+     "text": "Day 94 · Added weekend 'Principles' essays to Voices. Weekdays are news; weekends are ideas."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 95 · Day 95: thehourbrief.com/app, one smart link that sends iPhones to the App Store and Androids to Play. Put it everywhere."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 95 · Built a push health check: tests every push token without sending anything. Diagnose without spamming."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 95 · Renamed 'Thought Leaders' to 'Voices'. Shorter, warmer, fits on a tab. Names matter more on mobile."
     },
     {
      "id": "c4",
@@ -419,6 +1027,20 @@
      "loop": "journey",
      "text": "Build log · Day 65\n\nFound out my audio had been silently out of sync with fixed stories for days. Nobody told me.\n\nBuilt a check that re-records automatically. Lesson: automate the checking, not just the doing.",
      "from": "2026-10-19"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What would make you share a news app with a friend?"
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Year-end special: one question from 2026's biggest week.\n\n[pick a strong past quiz Q]\n\nReply your answer, reveal at 9."
     }
    ]
   },
@@ -429,11 +1051,60 @@
    "theme": "Tuesday: year in AI",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "I measure 3 things daily: did the edition publish on time, did people open it, did they come back. Everything else is detail."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 95 · Black flash between Voices and other tabs on iPhone. Took three fixes. Each page's background had to be its very first style."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 95 · Android got its own splash with name and tagline, like iOS. Small parity things make an app feel finished."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "thread",
      "loop": "recap",
      "text": "2026 in AI, in 6 posts 🧵\n\n1/ [story]\n2/ [story]\n3/ [story]\n4/ [story]\n5/ The pattern: [one line]\n6/ I wrote this every morning for 4 months: thehourbrief.com/x"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 95 · Cards got a stacked-deck animation driven by scroll, not JavaScript timers. Smoother on cheap phones, which is most phones in India."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 95 · The stacked deck looked great on iPhone and painted blank cards on Android WebView. Two weeks later I replaced it with a plain side-by-side deck. Pretty lost to reliable."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 95 · Put the smart app link in every WhatsApp status caption and status image. If a status gets screenshotted, the link travels with it."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Reply > post. A thoughtful reply on a big account's thread has reached more people than most of my own posts."
     },
     {
      "id": "c2",
@@ -443,19 +1114,26 @@
      "text": "2026 news quiz: 5 questions on the year's biggest stories.\n\nMy score: [n]/5. Yours?\n\nthehourbrief.com/x"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "quiz",
-     "text": "Reply to every score. Tag the top scorer in tomorrow's post."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 73\n\nEdition 70 had claims I couldn't verify. I pulled them and fixed the edition publicly.\n\nWith AI writing, the product is trust. Corrections are a feature.",
      "from": "2026-10-27"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's the one metric you check every morning?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "quiz",
+     "text": "Reply to every score. Tag the top scorer in tomorrow's post."
     }
    ]
   },
@@ -466,11 +1144,60 @@
    "theme": "Wednesday: year in markets",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 95 · Made the app report its push permission and token errors at launch. Half of 'push doesn't work' bugs are 'push was never allowed'."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 95 · Made the card pager smaller and quieter. Swiping is what I teach; arrows are only the fallback. Your UI should rank its own options."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 97 · Day 97: SEO basics shipped in one go: a title per edition, canonical links, news structured data, sitemap, robots.txt. Search is slow, so start early."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "thread",
      "loop": "recap",
      "text": "2026 in Indian markets 🧵\n\n1/ Where Sensex & Nifty started vs ended\n2/ The IPO wave\n3/ Biggest surprise\n4/ What retail investors learned\n5/ Not investment advice, just the story. Daily: thehourbrief.com/x"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 97 · Added an llms.txt: a plain summary of the site written for AI assistants. If ChatGPT or Perplexity reads your site, make it easy for them."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 97 · Moved the podcast feed onto my own address before submitting to Spotify and Apple. Own your URLs; you can't move them later."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "AI makes building cheap. It doesn't make deciding cheap. Judgment is still the job."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 98 · Day 98: started reviewing the stock market section myself every morning, with a public corrections log. Market numbers are where AI mistakes hurt most."
     },
     {
      "id": "c2",
@@ -480,19 +1207,26 @@
      "text": "Yesterday's top quiz scorer: [tag]. [n]/5 on a year of news. Respect 🫡"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "dm",
-     "text": "Going into 2027 I'm making a 'stories to watch' list.\n\nReply with one thing you want tracked and I'll add it to the brief."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 74\n\nPush notifications went live on iPhone and Android.\n\nNow the app tells you the moment the edition is ready, instead of hoping you remember.",
      "from": "2026-10-28"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Best onboarding you've seen in an app? I'm stealing ideas."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "dm",
+     "text": "Going into 2027 I'm making a 'stories to watch' list.\n\nReply with one thing you want tracked and I'll add it to the brief."
     }
    ]
   },
@@ -503,11 +1237,60 @@
    "theme": "New Year's Eve",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Day 98: every link I post now carries a tag for where it was posted. Now I know which channel sends readers, instead of guessing."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Set up App Store campaign links so iPhone installs split by source. Found out the campaign name has a 30-character limit the hard way."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Made a channel profile picture that survives WhatsApp's and Telegram's circle crop. The logo was getting its edges cut off."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "Last post of 2026. 2026 for The Hour Brief:\n\n• [n] editions\n• [n] app installs\n• [n] quiz plays\n• 1 person + 1 AI agent\n\nThank you for reading. Year 2 starts tomorrow."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Every daily post now links to the featured story itself, not the homepage. Land people on the thing they clicked for."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "I don't run ads. Everything so far: content, channels, replies, and people sharing quiz scores."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Launched the Telegram channel t.me/thehourbrief with an automatic daily post. One more place the brief shows up without me doing anything."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 98 · A video job hung for 15 minutes installing a tool and got cancelled. Switched to a pinned static build with a time limit. Every dependency is a risk."
     },
     {
      "id": "c2",
@@ -517,19 +1300,26 @@
      "text": "For 2027, what should The Hour Brief add?\n\n• A weekend long read\n• More global markets\n• Audio-first\n• Something else (reply)"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "community",
-     "text": "Happy New Year 🎉 Tag someone who should start 2027 better informed."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 87\n\nLaunched Voices: weekly essays distilling what product, tech and AI leaders said on podcasts.\n\nNews tells you what happened. Voices tells you how smart people think about it.",
      "from": "2026-11-10"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What should a 2-minute news brief never leave out?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Happy New Year 🎉 Tag someone who should start 2027 better informed."
     }
    ]
   },
@@ -540,11 +1330,60 @@
    "theme": "New Year's Day",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 98 · My daily video's spoken outro was 4 dB quieter than the narration. Nobody said anything; I just noticed people dropping off at the end."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 98 · Spent a whole evening on Instagram login tokens: Facebook-login vs Instagram-login vs Unified. Platform APIs are the real boss fight."
+    },
+    {
      "id": "c1",
      "time": "11:00",
      "kind": "post",
      "loop": "take",
      "text": "New year resolution that actually works: replace 30 minutes of doomscrolling with 2 minutes of news that tells you why it matters.\n\nI built the 2-minute version: thehourbrief.com/x"
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Added IndexNow: search engines get pinged the minute a new edition publishes. Free, takes 20 minutes to set up."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Cheap phones are my real test device. If it's smooth on a budget Android, it's smooth everywhere."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 98 · Built college and office leagues: a quiz leaderboard for your campus or team. Communities spread products faster than ads."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 98 · After the quiz, a 'Challenge your friends' invite sits right under your score. Ask for the share at the moment of pride."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 98 · Day 98: Apple Podcasts and Amazon Music went live the same day. The brief is now on Spotify, Apple and Amazon every morning."
     },
     {
      "id": "c2",
@@ -554,19 +1393,26 @@
      "text": "Starting 2027 with a reading streak? The app counts it for you.\n\nReply 'streak' and I'll send the link."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "dm",
-     "text": "DM everyone who replied 'streak'. Day 1 matters most."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 95\n\nBuilt a smart link, thehourbrief.com/app, that sends each phone to the right store.\n\nOne link for every post. Small thing, big drop in friction.",
      "from": "2026-11-18"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "If you could ask Claude or ChatGPT one thing about today's news, what would it be?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM everyone who replied 'streak'. Day 1 matters most."
     }
    ]
   },
@@ -577,11 +1423,60 @@
    "theme": "Saturday: the stack",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 98 · Built a growth dashboard for myself: every automated job, every manual task, every channel's numbers on one page. If it's not on the dashboard, it doesn't happen."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 98 · Pushes that give a reason to open: the morning push carries the day's hook and opens that story. 'Your brief is ready' is not a reason."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Write the one-sentence spec before the feature. If you can't, you're not ready to build it."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "thread",
      "loop": "build",
      "text": "The full stack behind a 1-person AI newsroom 🧵\n\n1/ Writer: an AI agent on a daily schedule\n2/ Site + API: Vercel\n3/ Apps: Capacitor (iOS + Android)\n4/ Audio: AI voice\n5/ Checks: daily automated tests\n6/ Me: editor, PM, QA. Ask me anything below."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 98 · Added a 'keep your streak' push at 9 PM, only to people who played yesterday and not today. A targeted push beats a broadcast."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 98 · Pictures no longer block the screen: if they take more than 0.35 s, the page shows anyway and pictures fade in. Speed beats completeness."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 98 · Made store screenshots for every iPhone size, iPad and Android with captions. Store pages are landing pages; treat them like one."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 99 · Day 99: started the X plan. Mostly replies, a few posts. A small account grows by being useful in other people's threads."
     },
     {
      "id": "c2",
@@ -591,19 +1486,26 @@
      "text": "The most underrated PM skill in 2027: writing a clear brief for an AI agent.\n\nIf you can't write it down, the agent can't build it."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "build",
-     "text": "Answer every question on the stack thread. Turn the best one into Monday's post."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 97\n\nStarted on SEO and 'AEO': clean page titles, structured data, a sitemap, and an llms.txt so AI assistants can read the brief.\n\nSearch is slow. Started anyway.",
      "from": "2026-11-20"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Which channel grew your side project most: X, LinkedIn, WhatsApp, Reddit, or search?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "build",
+     "text": "Answer every question on the stack thread. Turn the best one into Monday's post."
     }
    ]
   },
@@ -614,11 +1516,60 @@
    "theme": "Sunday recap",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 99 · iPhone app links for editions, the recap and Voices: tap a link in Safari and it opens in the app. One less 'open in app?' screen."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Ask for a review after a good moment. Ask for sign-in after value. Ask for notifications after day 1. Timing is UX."
+    },
+    {
      "id": "c1",
      "time": "11:00",
      "kind": "thread",
      "loop": "recap",
      "text": "First week of 2027 in AI, business and Indian markets 🧵\n\n1/ [AI]\n2/ [business]\n3/ [markets]\n4/ [surprise]\n5/ Daily, free: thehourbrief.com/x"
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 99 · Built an app analytics page: which features people use, on which platform, and whether new users come back. Opinions out, data in."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 99 · Started a Substack with ready-to-paste weekly recaps and Voices pieces. Another place to be found, for 5 minutes a week."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 99 · Sunday got its own 'This week' card: the five stories that mattered and why. A weekly habit on top of the daily one."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 100 · The 6 PM quiz push is now worded per phone: 'you haven't played yet' or 'you lost your streak', and it skips people who already played."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 100 · Built a promo-video kit: a new AI video prompt every day, tied to one feature, with voiceover and captions. Content on autopilot, judgment by hand."
     },
     {
      "id": "c2",
@@ -628,19 +1579,26 @@
      "text": "Week 3 numbers:\n• Followers: [n]\n• Bot users: [n]\n• Top reply: [link]\n\nFollowers come from replies, not posts. Still true."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "community",
-     "text": "Pin the best-performing thread of the month."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 98\n\nTwo changes: I now personally review the stock market section every morning, and I started tracking where every visitor comes from.\n\nOwn the risky part. Measure everything else.",
      "from": "2026-11-21"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's a bug that taught you something about your users?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Pin the best-performing thread of the month."
     }
    ]
   },
@@ -651,11 +1609,32 @@
    "theme": "Monday prediction",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "SEO is a slow game. My first Google clicks came 4 months in. Start it on day 1, not when you 'need' it."
+    },
+    {
      "id": "c1",
      "time": "09:00",
      "kind": "poll",
      "loop": "predict",
      "text": "Nifty this Friday:\n\n• Higher than today\n• Lower\n• Within 0.5%\n\nVote, I'll reveal Friday and tag winners."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 102 · Day 102: biggest redesign yet. Home · Today · Voices · Challenge, a theme that follows the time of day, and a full-screen quiz."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 102 · Instagram on autopilot: a daily 'Day in 5' carousel, a Reel, and a 6:30 PM quiz image. Three posts a day I don't touch."
     },
     {
      "id": "c2",
@@ -665,11 +1644,32 @@
      "text": "Answering Saturday's top question: '[question]'\n\n[your answer in 3 lines]\n\nKeep them coming."
     },
     {
-     "id": "c3",
-     "time": "20:30",
+     "id": "c8",
+     "time": "13:00",
      "kind": "post",
-     "loop": "quiz",
-     "text": "Tonight's quiz question:\n\n[paste Q1 + options]\n\nReply your answer. Reveal at 9."
+     "loop": "fail",
+     "text": "Day 102 · Instagram images showed boxes instead of the ₹ sign. The font didn't include currency symbols. Test with real data, not lorem ipsum."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 102 · GitHub's scheduled jobs ran my Instagram posts up to 10 hours late. Moved the trigger to Vercel's cron. Free schedulers aren't schedules."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 102 · The app now keeps its own copy of pages, code and fonts on the phone, with updates in the background. Opens instantly, even offline."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Every release I write a one-line 'what's new' in plain words. If I can't, the release isn't focused enough."
     },
     {
      "id": "c4",
@@ -678,6 +1678,20 @@
      "loop": "journey",
      "text": "Build log · Day 99\n\nStarted growing on X: mostly replies, not posts.\n\nA small account grows by being useful in other people's conversations first.",
      "from": "2026-11-22"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Do you prefer swiping through cards or scrolling a list for news?"
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Tonight's quiz question:\n\n[paste Q1 + options]\n\nReply your answer. Reveal at 9."
     }
    ]
   },
@@ -688,11 +1702,60 @@
    "theme": "Ship and credit",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 102 · Did a feedback round on my own Android phone and found six things in an hour. Use your product on the cheapest device your users have."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 103 · Day 103: new hourglass icon, a welcome screen, and optional accounts with phone + PIN. Or stay anonymous; your choice."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 103 · Google and Apple sign-in shipped in the iPhone app the same day. Removing friction from sign-up is a feature."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "ask",
      "text": "Shipped: [feature from week-1 suggestions] 🚀\n\nIdea came from @[handle] in the replies. This is why I build in public.\n\nTry it: thehourbrief.com/x"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 103 · Sign-in reminders follow a schedule: day 1, then 3, 7, 14, 30 days. Each 'not now' pushes it further out. Respect the 'no'."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 103 · Instagram posts now use real, freely licensed photos of the people in the news, with credit. Faces get more attention than illustrations."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "I make every share look good: a story link, a quiz score, a league invite each get their own preview card. Shares are ads you don't pay for."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 106 · Day 106: the edition moved to 7 AM IST. Ready before your chai, not after your commute."
     },
     {
      "id": "c2",
@@ -702,19 +1765,26 @@
      "text": "PM lesson: your users will give you better roadmap ideas in replies than any survey.\n\nYou just have to ship one and say thank you publicly."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "ask",
-     "text": "Thank the person you credited in a DM too."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 102\n\nBiggest redesign yet: Home · Brief · Voices · Challenge, with a theme that follows the time of day.\n\nShipped to a test build first, then everyone.",
      "from": "2026-11-25"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "How early did you start on SEO for your product?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "ask",
+     "text": "Thank the person you credited in a DM too."
     }
    ]
   },
@@ -725,11 +1795,60 @@
    "theme": "AI in your assistant",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 106 · Started daily Learn articles: plain-English explainers written for what people search. Each news story is a chance to answer a question."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 106 · Added a rating ask, but only after good moments, like finishing the quiz. Ask for a review when people are happy, not when they open the app."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 106 · Done on the quiz score screen moved to the bottom, in thumb reach. Thumbs decide mobile UX."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "The Hour Brief now works inside ChatGPT and Claude.\n\nAdd thehourbrief.com/mcp as a connector, then ask 'What's in today's Hour Brief?' or 'Quiz me on today's news'.\n\nIt's in the official MCP registry. Free."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 106 · Added daily 'today' pages for big searches: Sensex & Nifty today, AI news today, business news India today. Meet the searches people already make."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "I treat my AI agent like a new hire: clear spec, examples of good output, and I check its work where it matters most."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 107 · Day 107: 31 topic pages (companies, regulators, themes), each collecting every story about them. The archive started working for search."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 107 · The Android app crashed at launch on an Android 16 phone. Firebase didn't start on its own there. Started it manually. Real devices find real bugs."
     },
     {
      "id": "c2",
@@ -739,19 +1858,26 @@
      "text": "Want help setting up the AI connector? Reply 'connect' and I'll send a 2-step guide."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "dm",
-     "text": "DM the guide: thehourbrief.com/developers.html"
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 103\n\nNew hourglass icon, a first-run welcome, and optional accounts (or stay anonymous).\n\nNever force sign-up on day 1. Earn it first.",
      "from": "2026-11-26"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's your rule for when to ship vs keep polishing?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM the guide: thehourbrief.com/developers.html"
     }
    ]
   },
@@ -762,11 +1888,60 @@
    "theme": "Leagues",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 107 · Android's auto-backup restored 'welcome seen' after a reinstall, so new installs skipped onboarding. Turned backup off. Defaults aren't always your friend."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 107 · Android back button now closes what's open, then goes Home, before leaving. Android users live on that button."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 107 · Compressed the onboarding videos from 1.17 MB to 490 KB. Nobody notices a smaller file. Everyone notices a slow first launch."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "challenge",
      "text": "Started a quiz league with friends: 5 questions a day, weekly leaderboard.\n\nWant in? Join with code [your league code] in the app: thehourbrief.com/x\n\nLoser buys chai ☕"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "A small account can't win on reach. It can win on usefulness and consistency. Showing up daily is the strategy."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 108 · Removed the loading screen between tabs to make it faster. Brought it back the same day. I liked the hourglass. Sometimes taste wins."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 108 · Tested Voices inside the main app on just my phone first (five taps on a footer turned it on). Then rolled out to everyone. Trial on one device costs nothing."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 108 · Day 108: the daily carousel now also goes to LinkedIn as a multi-image post. Same content, one more audience."
     },
     {
      "id": "c2",
@@ -776,19 +1951,26 @@
      "text": "The feature that most improved retention wasn't content. It was competing with friends.\n\nSocial > solo. Every time."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "community",
-     "text": "League standings this week: [top 3]. [tag]. Chai's on [last place] 😄"
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 106\n\nMoved the edition to 7 AM, added real pictures to stories, and started daily Learn explainers for search.\n\nThe brief should be ready before your chai.",
      "from": "2026-11-29"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's the most underrated growth channel in India right now?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "League standings this week: [top 3]. [tag]. Chai's on [last place] 😄"
     }
    ]
   },
@@ -799,11 +1981,60 @@
    "theme": "Friday reveal",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 109 · Instagram said 'request limit reached' and my job built a new carousel every retry. Now it waits and reuses the one already built."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 109 · Instagram posting now checks whether the post already exists before trying again. Never posting twice is a feature."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Things I automated first: the boring and the daily. Things I kept manual: judgment and conversations."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "predict",
      "text": "Monday's Nifty poll: you said [majority], it closed [result].\n\nRight call: [tag 1–2 people]. Next poll Monday."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 109 · The YouTube Short is narrated with the morning recording, each slide playing its own story. It was silent before."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 110 · Day 110: Reel v2. A hook in the first second, captions that read along word by word, a progress bar. Video craft, automated."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 110 · Added the Substack link under the app link on LinkedIn, WhatsApp and Telegram posts. Give people a second way to follow."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 110 · Push stats per day and per platform: sent, accepted, failed, opened, and why it failed. Now I debug pushes with numbers."
     },
     {
      "id": "c2",
@@ -813,19 +2044,26 @@
      "text": "3 things I'd tell a new PM:\n\n1. Write the one-sentence spec first\n2. Ship weekly, even if small\n3. Talk to 5 users before any big feature"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "community",
-     "text": "Reply to the best 3 replies with a follow-up question."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 107\n\nAdded topic pages: 31 companies, regulators and themes, each collecting every story about them.\n\nEach daily edition now feeds a growing library.",
      "from": "2026-11-30"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Would you join a news quiz league with your college or office?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Reply to the best 3 replies with a follow-up question."
     }
    ]
   },
@@ -836,11 +2074,60 @@
    "theme": "Saturday: AMA",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 111 · Day 111: a home-screen widget on iPhone and Android showing today's lead story. The best engagement doesn't need a tap."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "My daily routine as a solo builder: 9 AM check the markets section, then posts, then build something small, then reply to people. Repeat."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 111 · Home was playing three quiz video loops at once on Android. Now videos only play while on screen. Measure before you animate."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "dm",
      "text": "AMA: PM building an AI news product solo. Ask me anything about product, AI agents, or growing from zero.\n\nAnswering everything tonight."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 111 · The Android splash waited for every picture and video, around 10 seconds on a budget phone. Now it leaves when the first screen is ready."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 111 · Moved sign-in out of the welcome. It ends on 'Start reading'. Let people get value before you ask for anything."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 112 · Day 112: released 1.1.8 on both stores: widget, iPhone push pictures, faster splash."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 112 · Locking the Android app to portrait made Google Play drop 27 devices. Undid it in the next build. Every manifest flag has a cost."
     },
     {
      "id": "c2",
@@ -850,19 +2137,26 @@
      "text": "Most-asked question this month: 'Does AI write all of it?'\n\nYes. I direct it, check the markets section daily, and fix errors publicly: thehourbrief.com/corrections.html"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "dm",
-     "text": "Answer every AMA question. Save the best 3 for posts."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 110\n\nAutomated a daily video: the morning recording becomes a short with captions and the day's pictures.\n\nOne piece of content, turned into five formats.",
      "from": "2026-12-03"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What do you want more of in your morning news: markets, AI, or business?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "Answer every AMA question. Save the best 3 for posts."
     }
    ]
   },
@@ -873,11 +2167,60 @@
    "theme": "Sunday recap",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Every channel I add has to run without me, or it doesn't get added. Except X. X is where I show up in person."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 112 · Voices dropped 97% of frames on a budget Android: blurs, glows and an endless pulse. Removed them all on Android. Pretty isn't free."
+    },
+    {
      "id": "c1",
      "time": "11:00",
      "kind": "thread",
      "loop": "recap",
      "text": "This week in AI, business and Indian markets 🧵\n\n1/ [AI]\n2/ [business]\n3/ [markets]\n4/ [what I'm watching]\n5/ thehourbrief.com/x"
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 112 · Rewrote the Play Store description for search: daily news summary, stock market news, AI news, current affairs. Store SEO is free traffic."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 112 · When the web storage gets wiped, the app now restores everything from its own files. Nobody loses their streak to a cache clear."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 113 · Every push now carries its type (morning, quiz, streak, comeback). Now I know which ones people open, not just how many."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 113 · Android's notification icon is now the hourglass with its orbit ring. It used to be an old stopwatch. Brand lives in tiny places."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "I test every release on a budget Android, an iPhone, and a desktop browser. Bugs hide in the device you didn't test."
     },
     {
      "id": "c2",
@@ -887,19 +2230,26 @@
      "text": "Week 4 numbers:\n• Followers: [n]\n• Visits from X: [n]\n• Installs: [n]\n\nOne thing I'd do differently: [lesson]."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "community",
-     "text": "Thank top repliers of the month by name."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 112\n\nShipped a home-screen widget on iPhone and Android: today's lead story without opening the app.\n\nThe best engagement is the one that doesn't need a tap.",
      "from": "2026-12-05"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "Builders: what's on your dashboard?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Thank top repliers of the month by name."
     }
    ]
   },
@@ -910,11 +2260,32 @@
    "theme": "Monday prediction",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 113 · Built an 'update the app' card and push for people on old versions. New features don't help anyone still on last month's build."
+    },
+    {
      "id": "c1",
      "time": "09:00",
      "kind": "poll",
      "loop": "predict",
      "text": "Which sector leads Nifty this week?\n\n• IT\n• Banks\n• Auto\n• Pharma\n\nReveal Friday."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 113 · Regional packs: one or two extra local stories for readers in the US and in the UK & Europe. Same brief, a bit of home."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 113 · Started with three regional packs, merged UK and Europe the same day. Two good packs beat three thin ones."
     },
     {
      "id": "c2",
@@ -924,11 +2295,32 @@
      "text": "AMA answer: '[best question]'\n\n[3-line answer]"
     },
     {
-     "id": "c3",
-     "time": "20:30",
+     "id": "c8",
+     "time": "13:00",
      "kind": "post",
-     "loop": "quiz",
-     "text": "Tonight's quiz question:\n\n[paste Q + options]\n\nReply, reveal at 9."
+     "loop": "shipped",
+     "text": "Day 114 · Counted accounts by sign-in type without storing a single phone number or email. You can measure without collecting."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 114 · Rewrote the privacy text in plain words where people sign in: what's stored, what's not. Privacy you can read is privacy people trust."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "The AI writes. I decide what it writes about, how long, in what tone, and what it must never do. The spec is the product."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 119 · Tried vertical swipe for cards, TikTok-style. Three iterations in one day, then removed it. Horizontal stayed. Some ideas just need to be tried to be killed."
     },
     {
      "id": "c4",
@@ -937,6 +2329,20 @@
      "loop": "journey",
      "text": "Build log · Day 113\n\nStarted measuring every push: sent, delivered, opened, per type.\n\nI'd been guessing which push worked. Now I know.",
      "from": "2026-12-06"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's the hardest part of building alone?"
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Tonight's quiz question:\n\n[paste Q + options]\n\nReply, reveal at 9."
     }
    ]
   },
@@ -947,11 +2353,60 @@
    "theme": "Interview prep angle",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 119 · Day 119: the morning push now teases instead of telling. 'Something big happened in markets' beats 'Sensex fell 0.4%'."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Day 119 · Cut the welcome to two screens and asked for the name on a later day. Every screen before value loses people."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 119 · On the phone website, a 'Continue in the app' line appears after the second story. Ask when they're already reading, not at the door."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "dm",
      "text": "Preparing for a PM interview or an MBA GD? Current affairs come up every time.\n\nReply 'prep' and I'll send 5 talking points from this week's news."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 119 · Day 119: thehourbrief.com became the official address for search. Canonicals, sitemap, structured data, all moved in one go."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Podcasts were the easiest channel I added: the audio already existed. Look for distribution hiding in work you've already done."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 119 · Every Voices piece got its own page for search. Long reads deserve their own URL."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 120 · Day 120: added the brief to Wikidata, Crunchbase, Product Hunt and Indie Hackers, all linked together. Search engines trust things they can connect."
     },
     {
      "id": "c2",
@@ -961,19 +2416,26 @@
      "text": "The best PM interview answers connect a product decision to a business number.\n\nRead the news with that lens and you'll never run out of examples."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "dm",
-     "text": "Send the 5 talking points (use the interview_prep prompt in Claude with the connector)."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 120\n\nMoved to a real domain: thehourbrief.com. Every post, link and channel now points there.\n\nFelt small. It's the moment it stopped feeling like a side project.",
      "from": "2026-12-13"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What tool saved you the most time this year?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "Send the 5 talking points (use the interview_prep prompt in Claude with the connector)."
     }
    ]
   },
@@ -984,11 +2446,60 @@
    "theme": "Learn article",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 120 · Built llms-full.txt: the full text of every Learn and Voices piece in one file for AI engines. Rebuilt on every deploy."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 120 · Built a landing page for thehourbrief.com with live phone mockups showing today's actual stories. A landing page that updates itself daily."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 120 · The landing page quotes real App Store and Play reviews, word for word, excluding my own. Real proof beats written praise."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "I also publish one plain-English explainer a day, tied to the news. Today's: [Learn title]\n\n[link to Learn article]"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Every Friday I look at what I shipped and ask: did any of this change what readers do? If not, next week is smaller."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 120 · Ran a free SEO audit and fixed everything: titles that fit, descriptions under 158 characters, heading order. Boring fixes, real impact."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 120 · Made the edition load faster: analytics load after the page has drawn, loading screen capped at 2.5 s. Readers before trackers."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 120 · The 3D phone mockups on the landing page cut through each other on small screens. Made them flat with a tilt. 3D is hard on mobile."
     },
     {
      "id": "c2",
@@ -998,19 +2509,26 @@
      "text": "Today's quiz: [n]/5 for me. Beat it: thehourbrief.com/x"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "post",
-     "loop": "community",
-     "text": "Today's top scorers: [tags] 🏆"
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 121\n\nRemoved a 2.5-second 'opening the app' screen on shared links.\n\nNobody complained about it. They just left. Friction is silent.",
      "from": "2026-12-14"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What should I build next for The Hour Brief? Best reply gets built."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Today's top scorers: [tags] 🏆"
     }
    ]
   },
@@ -1021,11 +2539,60 @@
    "theme": "Behind the scenes",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 120 · One connected site: today's brief, Voices, Learn and Topics share one menu. It felt like four products; now it's one."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 120 · Drafted Reddit answers queued for the week. Reddit punishes promotion; it rewards genuinely useful answers."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Things I built that nobody used: a 13-minute audio, a section reorder screen on first launch, a vertical card feed. All gone now."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "build",
      "text": "What a day in my 1-person newsroom looks like:\n\n7:00 edition publishes\n9:00 I review the markets section\n10:00 posts go out\nEvening: replies, fixes, building\n\nThe agent writes. I edit, ship and listen."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 121 · Day 121: shared links showed a 2.5-second white 'this has an app' page. Nobody complained. They just left. Removed it."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 121 · Shipped an accessibility tweak to the quiz heading, then reverted it the same day. Not every fix is a fix."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 121 · Made quiz text readable over the background video: deeper shade, frosted panels behind the options. Beautiful and legible, both."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 121 · Release 1.2.0: links to thehourbrief.com now open the apps directly on iPhone and Android."
     },
     {
      "id": "c2",
@@ -1035,19 +2602,26 @@
      "text": "Next feature, you pick:\n\n• Weekend long read\n• Watchlist (follow a company)\n• Hindi edition\n• Something else (reply)"
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "ask",
-     "text": "Note the winner; ship it next."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 123\n\nConnected Google Search Console. First real numbers: 226 times shown in Google, 5 clicks.\n\nTiny. But it's going up every day, and that's the curve I care about.",
      "from": "2026-12-16"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's one thing you learned from a failed launch?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "ask",
+     "text": "Note the winner; ship it next."
     }
    ]
   },
@@ -1058,11 +2632,60 @@
    "theme": "30-day recap",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 121 · Every edition page now ends with Related reading: the topics it mentions, the closest Learn articles, that week's Voices. Each page feeds the next."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "The features people actually use: the morning cards, the quiz, Listen and the widget. Four things, out of dozens shipped."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 121 · Removed the app page from the sitemap because Google saw it as a redirect. Search Console's 'not indexed' list is a free bug report."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "thread",
      "loop": "build",
      "text": "30 days of building in public, the full numbers 🧵\n\n1/ Followers: [start] → [now]\n2/ Visits from X: [n]\n3/ App installs: [n]\n4/ What worked: [1–2]\n5/ What flopped: [1]\n6/ Thank you. Try it: thehourbrief.com/x"
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 122 · My pushes had an hourglass emoji before the title. On Android it showed as a generic yellow icon next to my real logo. Removed it."
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 123 · Day 123: connected Google Search Console. 226 impressions, 5 clicks in the first days. Small, but growing every day."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 123 · Built a dashboard section showing visits from search engines vs AI assistants. First ChatGPT visitor: 1. You have to start somewhere."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 124 · Day 124: The Hour Brief is now an MCP server, listed in the official MCP registry. Ask Claude or ChatGPT for today's brief."
     },
     {
      "id": "c2",
@@ -1072,19 +2695,26 @@
      "text": "Shout out to the people who made these 30 days: [tag 5]. You replied, suggested features, and shared. Thank you."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "recap",
-     "text": "Pin the 30-day thread."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 124\n\nThe Hour Brief now works inside Claude and ChatGPT: an MCP server, listed in the official MCP registry.\n\nAsk 'What's in today's Hour Brief?' and get sourced answers.",
      "from": "2026-12-17"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "When did your side project start feeling real?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "recap",
+     "text": "Pin the 30-day thread."
     }
    ]
   },
@@ -1095,11 +2725,60 @@
    "theme": "What next",
    "posts": [
     {
+     "id": "c5",
+     "time": "08:00",
+     "kind": "post",
+     "loop": "lesson",
+     "text": "Daily products have one deadline: tomorrow morning. That deadline is the best project manager I've had."
+    },
+    {
+     "id": "c6",
+     "time": "09:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 124 · The AI connector has 7 ready-made prompts: morning brief, quiz me, markets today, catch up on the week, and more."
+    },
+    {
+     "id": "c7",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "shipped",
+     "text": "Day 124 · A daily automated check calls every tool of my AI connector. If a page layout change breaks it, I get an issue the same day."
+    },
+    {
      "id": "c1",
      "time": "12:30",
      "kind": "post",
      "loop": "ask",
      "text": "Next 30 days: I'm building [winner from the vote]. Want early access? Reply 'early'."
+    },
+    {
+     "id": "c8",
+     "time": "13:00",
+     "kind": "post",
+     "loop": "win",
+     "text": "Day 124 · Day 124: shipped a Telegram bot in an evening. /today, /quiz, or type any topic: t.me/TheHourBriefNewsBot"
+    },
+    {
+     "id": "c9",
+     "time": "14:00",
+     "kind": "post",
+     "loop": "fail",
+     "text": "Day 124 · Connected my reader bot to the wrong Telegram bot: the one that posts to my channel. Caught it, undid it, made a new one. Check which key you're holding."
+    },
+    {
+     "id": "c10",
+     "time": "15:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "Day 124 · Made a 30-day X plan with a builder-journey series. Now you're reading it. Meta, I know."
+    },
+    {
+     "id": "c11",
+     "time": "16:00",
+     "kind": "post",
+     "loop": "growth",
+     "text": "I post the same content in different shapes: text on X, carousel on Instagram, audio on Spotify, video on YouTube. One brief, many doors."
     },
     {
      "id": "c2",
@@ -1109,19 +2788,26 @@
      "text": "Biggest lesson from 30 days posting daily as a PM-builder:\n\nShow the work. People follow progress, not perfection."
     },
     {
-     "id": "c3",
-     "time": "21:00",
-     "kind": "reply",
-     "loop": "dm",
-     "text": "DM everyone who replied 'early'."
-    },
-    {
      "id": "c4",
      "time": "19:30",
      "kind": "post",
      "loop": "journey",
      "text": "Build log · Day 124\n\nSame day: a Telegram bot. /today for the brief, /quiz for the quiz: t.me/TheHourBriefNewsBot\n\nThat's the story so far. From tomorrow, this build log goes live: what I shipped, every day.",
      "from": "2026-12-17"
+    },
+    {
+     "id": "c12",
+     "time": "20:00",
+     "kind": "post",
+     "loop": "question",
+     "text": "What's your favourite small detail in an app you use daily?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM everyone who replied 'early'."
     }
    ]
   }
