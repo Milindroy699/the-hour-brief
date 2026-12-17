@@ -75,6 +75,17 @@
   .nums input { width: 100%; margin-top: 4px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
   .nums .hint, .conn .hint { font-size: 0.72rem; color: var(--faint); }
   .saved { font-size: 0.78rem; color: var(--good); min-height: 1.2em; margin-top: 6px; }
+  .x30-post { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .x30-post.on { border-color: var(--good); }
+  .x30-post pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 0.92rem; margin: 8px 0; }
+  .x30-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.8rem; color: var(--soft); }
+  .x30-tag { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .x30-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .x30-acts button, .x30-acts a { font: inherit; font-size: 0.84rem; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 5px 10px; cursor: pointer; text-decoration: none; }
+  .x30-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 8px; }
+  .x30-grid button { font: inherit; font-size: 0.78rem; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 8px; padding: 6px 4px; cursor: pointer; }
+  .x30-grid button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .x30-grid button.full { border-color: var(--good); }
   .daypick { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .daypick button { border: 0; background: none; color: var(--soft); padding: 6px 12px; font: inherit; font-size: 0.84rem; cursor: pointer; }
   .daypick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
@@ -141,6 +152,7 @@
   <nav class="tabs" role="tablist" aria-label="Sections" id="tabs">
     <button type="button" role="tab" id="t-ops" aria-controls="p-ops" data-tab="ops">Daily run</button>
     <button type="button" role="tab" id="t-plan" aria-controls="p-plan" data-tab="plan">X plan</button>
+    <button type="button" role="tab" id="t-x30" aria-controls="p-x30" data-tab="x30">X 30 days</button>
     <button type="button" role="tab" id="t-channels" aria-controls="p-channels" data-tab="channels">Channels</button>
     <button type="button" role="tab" id="t-analytics" aria-controls="p-analytics" data-tab="analytics">Analytics</button>
     <button type="button" role="tab" id="t-seo" aria-controls="p-seo" data-tab="seo">SEO</button>
@@ -149,6 +161,7 @@
   </nav>
   <div class="panel" role="tabpanel" id="p-ops" aria-labelledby="t-ops" hidden><section class="plan" id="ops" hidden></section><p class="muted" id="ops-wait">Loading…</p></div>
   <div class="panel" role="tabpanel" id="p-plan" aria-labelledby="t-plan" hidden><section class="plan" id="plan" hidden></section></div>
+  <div class="panel" role="tabpanel" id="p-x30" aria-labelledby="t-x30" hidden><section class="plan" id="x30"><p class="muted">Loading…</p></section></div>
   <div class="panel" role="tabpanel" id="p-channels" aria-labelledby="t-channels" hidden><div id="channels"><p class="muted">Loading…</p></div></div>
   <div class="panel" role="tabpanel" id="p-analytics" aria-labelledby="t-analytics" hidden>
   <div class="panel-head">
@@ -657,8 +670,62 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       .catch(function () { /* optional */ });
   }
 
+
+  // ---- X 30 days (2026-12-17): the 30-day X calendar in social/x-30day.json; ticks saved as plan:<date> fields c1–c3 ----
+  var x30Box = document.getElementById('x30'), x30 = null, x30Plan = {}, x30Day = null;
+  function loadX30() {
+    Promise.all([
+      fetch('/social/x-30day.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
+      fetch('/api/track?action=plan&days=60&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { days: [] }; }).catch(function () { return { days: [] }; }),
+    ]).then(function (res) {
+      x30 = res[0]; x30Plan = {};
+      (res[1].days || []).forEach(function (d) { x30Plan[d.date] = d.plan; });
+      var today = istDate(0), idx = x30.days.findIndex(function (d) { return d.date === today; });
+      x30Day = idx >= 0 ? idx : (today < x30.days[0].date ? 0 : x30.days.length - 1);
+      renderX30();
+    }).catch(function () { x30Box.innerHTML = '<p class="err">Could not load the 30-day plan.</p>'; });
+  }
+  function renderX30() {
+    var D = x30.days[x30Day], P = x30Plan[D.date] || {};
+    x30Box.textContent = '';
+    var done = function (d) { var p = x30Plan[d.date] || {}; return d.posts.filter(function (q) { return p[q.id] === '1'; }).length; };
+    var total = x30.days.reduce(function (n, d) { return n + d.posts.length; }, 0), totalDone = x30.days.reduce(function (n, d) { return n + done(d); }, 0);
+    x30Box.appendChild(h('div', { class: 'plan-head' }, [h('h2', { text: 'X 30 days · day ' + D.day + ' · ' + D.weekday + ' ' + short(D.date) }), h('span', { class: 'note', text: totalDone + ' of ' + total + ' posts done' })]));
+    x30Box.appendChild(h('p', { class: 'note', text: 'Theme: ' + D.theme + '. ' + x30.daily_news + ' Fill the [brackets] before posting.' }));
+    var msg = h('div', { class: 'saved', role: 'status' });
+    D.posts.forEach(function (q) {
+      var on = P[q.id] === '1';
+      var cb = h('input', { type: 'checkbox', 'aria-label': 'Posted' }); cb.checked = on;
+      cb.addEventListener('change', function () {
+        msg.textContent = 'Saving…';
+        fetch('/api/track?action=plan&key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: D.date, field: q.id, value: cb.checked ? '1' : '' }) })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function () { x30Plan[D.date] = x30Plan[D.date] || {}; if (cb.checked) x30Plan[D.date][q.id] = '1'; else delete x30Plan[D.date][q.id]; renderX30(); })
+          .catch(function () { msg.textContent = 'Could not save. Try again.'; msg.className = 'saved err'; cb.checked = !cb.checked; });
+      });
+      var copy = h('button', { type: 'button', text: 'Copy' });
+      copy.addEventListener('click', function () { try { navigator.clipboard.writeText(q.text); copy.textContent = 'Copied'; setTimeout(function () { copy.textContent = 'Copy'; }, 1200); } catch (e) {} });
+      var acts = [h('label', { class: 'x30-acts' }, [cb, h('span', { text: 'Posted' })]), copy];
+      if (q.kind !== 'reply' && !/\[/.test(q.text)) acts.push(h('a', { href: 'https://x.com/intent/post?text=' + encodeURIComponent(q.text), target: '_blank', rel: 'noopener', text: 'Open in X' }));
+      x30Box.appendChild(h('div', { class: 'x30-post' + (on ? ' on' : '') }, [
+        h('div', { class: 'x30-meta' }, [h('b', { text: q.time }), h('span', { class: 'x30-tag', text: q.kind }), h('span', { class: 'x30-tag', text: 'loop: ' + q.loop })]),
+        h('pre', { text: q.text }),
+        h('div', { class: 'x30-acts' }, acts),
+        h('p', { class: 'note', text: x30.loops[q.loop] || '' }),
+      ]));
+    });
+    x30Box.appendChild(msg);
+    var grid = h('div', { class: 'x30-grid', role: 'group', 'aria-label': 'Pick a day' });
+    x30.days.forEach(function (d, i) {
+      var n = done(d), b = h('button', { type: 'button', text: d.day + ' · ' + n + '/' + d.posts.length, 'aria-pressed': String(i === x30Day), title: short(d.date) + ': ' + d.theme });
+      if (n === d.posts.length) b.className = 'full';
+      b.addEventListener('click', function () { x30Day = i; renderX30(); x30Box.scrollIntoView({ block: 'start' }); });
+      grid.appendChild(b);
+    });
+    x30Box.appendChild(card('All 30 days', 'Day · posts done. Starts ' + short(x30.days[0].date) + ', ends ' + short(x30.days[x30.days.length - 1].date) + '. "Open in X" appears once there are no [brackets] to fill.', grid));
+  }
   // ---- Tabs: Daily run · X plan · Analytics · Runbook (the URL hash picks one: #ops, #plan, #analytics, #runbook) ----
-  var TABS = ['ops', 'plan', 'channels', 'analytics', 'seo', 'voices', 'runbook'];
+  var TABS = ['ops', 'plan', 'x30', 'channels', 'analytics', 'seo', 'voices', 'runbook'];
   function showTab(name, focus) {
     if (TABS.indexOf(name) < 0) name = 'ops';
     TABS.forEach(function (t) {
@@ -966,6 +1033,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     if (!document.querySelector('.panel:not([hidden])')) showTab(firstTab || 'ops');
     if (!opsData) loadOps();
     if (!planData) loadPlan();
+    if (!x30) loadX30();
     main.innerHTML = '<p class="muted">Loading…</p>';
     fetch('/api/track?action=report&days=' + days + (dayEnd ? '&end=' + dayEnd : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (res) { if (res.status === 401) throw new Error('key'); if (!res.ok) throw new Error('http ' + res.status); return res.json(); })

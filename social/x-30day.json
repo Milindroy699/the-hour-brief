@@ -1,0 +1,888 @@
+{
+ "start": "2026-12-18",
+ "link": "thehourbrief.com/x",
+ "loops": {
+  "quiz": "Quiz loop: people answer in replies → you reveal at night → they share their score card. Each answer pushes the post to their followers.",
+  "predict": "Prediction loop: Monday poll → Friday reveal post quoting the poll. Voters come back to see if they were right.",
+  "build": "Build-in-public loop: real numbers + \"follow along\" → people who follow early share milestones with you.",
+  "ask": "Ask → ship → credit loop: ask what to build, ship it, then tag the person who suggested it. They share it.",
+  "dm": "Reply-to-get loop: \"reply X and I'll send it\". Every reply boosts reach; DM each person by hand (never automate).",
+  "challenge": "Challenge loop: post your own quiz score, dare people to beat it. Scores come back as quote posts and replies.",
+  "take": "Hot-take loop: a clear opinion people want to quote-post to agree or argue. Quotes carry it to new audiences.",
+  "recap": "Recap loop: a weekly thread people bookmark and share. Pin the best one.",
+  "community": "Community loop: thank and tag the people who replied most this week. Tagged people reshare."
+ },
+ "daily_news": "Also every day from Telegram (unchanged): 10:00 news thread and 18:00 news post + quiz poll. Skip the 15:00 news post during these 30 days so you're not posting more than 5 times a day.",
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-12-18",
+   "weekday": "Fri",
+   "theme": "Launch the 30 days",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "I'm a PM. For 4 months I've run a newsroom of one: an AI agent writes a daily brief on AI, business and Indian markets, and I direct it.\n\n120 editions so far. For the next 30 days I'm sharing everything: numbers, mistakes, what works.\n\nFollow along."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Quick one from today's news quiz:\n\n[paste Q1 from today's quiz + 4 options]\n\nReply with your answer. I'll post the right one at 9 pm."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "quiz",
+     "text": "Answer: [answer]. [one-line why]\n\nThe other 4 questions are here, takes 60 seconds: thehourbrief.com/x"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "date": "2026-12-19",
+   "weekday": "Sat",
+   "theme": "Why a 2-minute brief",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "Hot take: you don't need more news. You need fewer stories with one line on why each matters.\n\nThat 'so what' line is the whole product. Everything else is noise."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "dm",
+     "text": "I've been testing a format: every story ends with a one-line Takeaway.\n\nWant to see today's 3 biggest stories that way? Reply 'brief' and I'll send it."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Thanks to everyone who replied today. Building this in public is more fun with you around.\n\nTomorrow: the weekly recap thread."
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "date": "2026-12-20",
+   "weekday": "Sun",
+   "theme": "Sunday recap",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "11:00",
+     "kind": "thread",
+     "loop": "recap",
+     "text": "This week in AI, business and Indian markets, in 5 posts 🧵\n\n1/ [biggest AI story + takeaway]\n2/ [biggest business story]\n3/ [what Sensex/Nifty did and why]\n4/ [one surprise]\n5/ Full editions, free: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Week 1 of building in public, real numbers:\n\n• App first opens: [n]\n• Google impressions: [n]\n• Quiz plays: [n]\n\nSmall, honest, growing. What would you track at this stage?"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Reply to every comment on the recap thread. Tag one person who added something useful."
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "date": "2026-12-21",
+   "weekday": "Mon",
+   "theme": "Monday prediction",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "09:00",
+     "kind": "poll",
+     "loop": "predict",
+     "text": "Where does Nifty close this Friday?\n\n• Above [level]\n• Below [level]\n• Flat (±0.5%)\n• No idea, just here for the vibes\n\nI'll post the answer Friday and tag who got it right."
+    },
+    {
+     "id": "c2",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "How an AI agent writes my daily brief:\n\n1. Searches the web for the day's AI, business, market news\n2. Picks 15-ish stories, writes summaries + a takeaway\n3. Builds a quiz from them\n4. Publishes by 7 AM IST\n\nI review the markets section after. That's it."
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "PMs: the best product spec I ever wrote was one sentence.\n\n'A busy person should know what matters today in 2 minutes.'\n\nEvery feature since gets judged against it."
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "date": "2026-12-22",
+   "weekday": "Tue",
+   "theme": "What broke",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Honest builder post: in October my daily pipeline silently served stale audio for days. Nobody told me.\n\nNow a check runs every afternoon and opens an issue if anything looks off.\n\nLesson: automate the checking, not just the doing."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Today's quiz, question 3 (the hard one):\n\n[paste Q3 + options]\n\nReply your answer. Reveal at 9 pm."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "quiz",
+     "text": "Answer: [answer]. [why]\n\nScored all 5? Post your score card, the app makes one: thehourbrief.com/x"
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "date": "2026-12-23",
+   "weekday": "Wed",
+   "theme": "Mid-week challenge",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "challenge",
+     "text": "I scored [n]/5 on today's news quiz. Built it myself and still missed one 😅\n\nBeat me: thehourbrief.com/x\n\nReply with your score."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "Unpopular opinion: most 'AI news' is product launches. The real story is who's paying for it.\n\nFollow the money, not the demos."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Shout out to everyone who beat my quiz score today: [tag 2–3 people]. Rematch tomorrow."
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "date": "2026-12-24",
+   "weekday": "Thu",
+   "theme": "New: Telegram bot",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "ask",
+     "text": "Shipped this week: The Hour Brief on Telegram.\n\nType /today for the brief, /quiz for the quiz, or any topic like 'Nifty'.\n\nt.me/TheHourBriefNewsBot\n\nWhat should it do next? Best reply gets built."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Builder lesson from shipping a Telegram bot in an evening:\n\nReuse beats rebuild. The bot uses the same tools as my AI connector, so one daily check covers both."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "ask",
+     "text": "Reply to every feature suggestion. Note the best one; you'll ship and credit it in week 3."
+    }
+   ]
+  },
+  {
+   "day": 8,
+   "date": "2026-12-25",
+   "weekday": "Fri",
+   "theme": "Christmas: light day",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "take",
+     "text": "Merry Christmas 🎄 If you're reading AI news today, here's your one takeaway for the year:\n\n[your single biggest 2026 AI takeaway]\n\nNow close the app and go eat."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "poll",
+     "loop": "predict",
+     "text": "Biggest story of 2026?\n\n• AI IPOs\n• AI agents at work\n• India's IPO boom\n• Markets vs inflation\n\nI'll write a thread on the winner."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Friday reveal: quote-post Monday's Nifty poll with the real close and tag who got it right."
+    }
+   ]
+  },
+  {
+   "day": 9,
+   "date": "2026-12-26",
+   "weekday": "Sat",
+   "theme": "Weekend reflection",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "What 4 months of shipping a daily product taught me as a PM:\n\n• Consistency beats features\n• Readers forgive typos, not lateness\n• The quiz is what brings people back\n\nWhat surprised you most in your side project?"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "dm",
+     "text": "Writing a 2026 in review: AI, business and Indian markets, one page.\n\nReply 'recap' and I'll send it when it's out."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Thank you to [n] people who followed this week. Small account, real conversations. That's the goal."
+    }
+   ]
+  },
+  {
+   "day": 10,
+   "date": "2026-12-27",
+   "weekday": "Sun",
+   "theme": "Sunday recap: 2026 poll winner",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "11:00",
+     "kind": "thread",
+     "loop": "recap",
+     "text": "The biggest story of 2026, voted by you: [poll winner] 🧵\n\n1/ What happened\n2/ Why it mattered\n3/ Who won, who lost\n4/ What to watch in 2027\n5/ Every daily edition of 2026: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Week 2 numbers:\n• Followers: [n] (+[n])\n• Quiz plays: [n]\n• Best post: [link]\n\nWhat's working: questions > announcements."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM the recap to everyone who replied 'recap'. Personal note, one line each."
+    }
+   ]
+  },
+  {
+   "day": 11,
+   "date": "2026-12-28",
+   "weekday": "Mon",
+   "theme": "Monday: 2027 predictions",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "09:00",
+     "kind": "poll",
+     "loop": "predict",
+     "text": "2027 prediction: Nifty on 31 Dec 2027?\n\n• Above 30,000\n• 26,000–30,000\n• Below 26,000\n• Not touching this one\n\nI'll save the results and revisit in a year."
+    },
+    {
+     "id": "c2",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "My 3 PM predictions for 2027:\n\n1. 'AI PM' stops being a separate title\n2. Evals become a product skill, like analytics\n3. The best PMs ship smaller, weekly\n\nWhich one's wrong?"
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Year-end special: one question from 2026's biggest week.\n\n[pick a strong past quiz Q]\n\nReply your answer, reveal at 9."
+    }
+   ]
+  },
+  {
+   "day": 12,
+   "date": "2026-12-29",
+   "weekday": "Tue",
+   "theme": "Tuesday: year in AI",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "thread",
+     "loop": "recap",
+     "text": "2026 in AI, in 6 posts 🧵\n\n1/ [story]\n2/ [story]\n3/ [story]\n4/ [story]\n5/ The pattern: [one line]\n6/ I wrote this every morning for 4 months: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "challenge",
+     "text": "2026 news quiz: 5 questions on the year's biggest stories.\n\nMy score: [n]/5. Yours?\n\nthehourbrief.com/x"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "quiz",
+     "text": "Reply to every score. Tag the top scorer in tomorrow's post."
+    }
+   ]
+  },
+  {
+   "day": 13,
+   "date": "2026-12-30",
+   "weekday": "Wed",
+   "theme": "Wednesday: year in markets",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "thread",
+     "loop": "recap",
+     "text": "2026 in Indian markets 🧵\n\n1/ Where Sensex & Nifty started vs ended\n2/ The IPO wave\n3/ Biggest surprise\n4/ What retail investors learned\n5/ Not investment advice, just the story. Daily: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "community",
+     "text": "Yesterday's top quiz scorer: [tag]. [n]/5 on a year of news. Respect 🫡"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "dm",
+     "text": "Going into 2027 I'm making a 'stories to watch' list.\n\nReply with one thing you want tracked and I'll add it to the brief."
+    }
+   ]
+  },
+  {
+   "day": 14,
+   "date": "2026-12-31",
+   "weekday": "Thu",
+   "theme": "New Year's Eve",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Last post of 2026. 2026 for The Hour Brief:\n\n• [n] editions\n• [n] app installs\n• [n] quiz plays\n• 1 person + 1 AI agent\n\nThank you for reading. Year 2 starts tomorrow."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "ask",
+     "text": "For 2027, what should The Hour Brief add?\n\n• A weekend long read\n• More global markets\n• Audio-first\n• Something else (reply)"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Happy New Year 🎉 Tag someone who should start 2027 better informed."
+    }
+   ]
+  },
+  {
+   "day": 15,
+   "date": "2027-01-01",
+   "weekday": "Fri",
+   "theme": "New Year's Day",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "11:00",
+     "kind": "post",
+     "loop": "take",
+     "text": "New year resolution that actually works: replace 30 minutes of doomscrolling with 2 minutes of news that tells you why it matters.\n\nI built the 2-minute version: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "dm",
+     "text": "Starting 2027 with a reading streak? The app counts it for you.\n\nReply 'streak' and I'll send the link."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM everyone who replied 'streak'. Day 1 matters most."
+    }
+   ]
+  },
+  {
+   "day": 16,
+   "date": "2027-01-02",
+   "weekday": "Sat",
+   "theme": "Saturday: the stack",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "thread",
+     "loop": "build",
+     "text": "The full stack behind a 1-person AI newsroom 🧵\n\n1/ Writer: an AI agent on a daily schedule\n2/ Site + API: Vercel\n3/ Apps: Capacitor (iOS + Android)\n4/ Audio: AI voice\n5/ Checks: daily automated tests\n6/ Me: editor, PM, QA. Ask me anything below."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "The most underrated PM skill in 2027: writing a clear brief for an AI agent.\n\nIf you can't write it down, the agent can't build it."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "build",
+     "text": "Answer every question on the stack thread. Turn the best one into Monday's post."
+    }
+   ]
+  },
+  {
+   "day": 17,
+   "date": "2027-01-03",
+   "weekday": "Sun",
+   "theme": "Sunday recap",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "11:00",
+     "kind": "thread",
+     "loop": "recap",
+     "text": "First week of 2027 in AI, business and Indian markets 🧵\n\n1/ [AI]\n2/ [business]\n3/ [markets]\n4/ [surprise]\n5/ Daily, free: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Week 3 numbers:\n• Followers: [n]\n• Bot users: [n]\n• Top reply: [link]\n\nFollowers come from replies, not posts. Still true."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Pin the best-performing thread of the month."
+    }
+   ]
+  },
+  {
+   "day": 18,
+   "date": "2027-01-04",
+   "weekday": "Mon",
+   "theme": "Monday prediction",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "09:00",
+     "kind": "poll",
+     "loop": "predict",
+     "text": "Nifty this Friday:\n\n• Higher than today\n• Lower\n• Within 0.5%\n\nVote, I'll reveal Friday and tag winners."
+    },
+    {
+     "id": "c2",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Answering Saturday's top question: '[question]'\n\n[your answer in 3 lines]\n\nKeep them coming."
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Tonight's quiz question:\n\n[paste Q1 + options]\n\nReply your answer. Reveal at 9."
+    }
+   ]
+  },
+  {
+   "day": 19,
+   "date": "2027-01-05",
+   "weekday": "Tue",
+   "theme": "Ship and credit",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "ask",
+     "text": "Shipped: [feature from week-1 suggestions] 🚀\n\nIdea came from @[handle] in the replies. This is why I build in public.\n\nTry it: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "PM lesson: your users will give you better roadmap ideas in replies than any survey.\n\nYou just have to ship one and say thank you publicly."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "ask",
+     "text": "Thank the person you credited in a DM too."
+    }
+   ]
+  },
+  {
+   "day": 20,
+   "date": "2027-01-06",
+   "weekday": "Wed",
+   "theme": "AI in your assistant",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "The Hour Brief now works inside ChatGPT and Claude.\n\nAdd thehourbrief.com/mcp as a connector, then ask 'What's in today's Hour Brief?' or 'Quiz me on today's news'.\n\nIt's in the official MCP registry. Free."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "dm",
+     "text": "Want help setting up the AI connector? Reply 'connect' and I'll send a 2-step guide."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM the guide: thehourbrief.com/developers.html"
+    }
+   ]
+  },
+  {
+   "day": 21,
+   "date": "2027-01-07",
+   "weekday": "Thu",
+   "theme": "Leagues",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "challenge",
+     "text": "Started a quiz league with friends: 5 questions a day, weekly leaderboard.\n\nWant in? Join with code [your league code] in the app: thehourbrief.com/x\n\nLoser buys chai ☕"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "The feature that most improved retention wasn't content. It was competing with friends.\n\nSocial > solo. Every time."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "League standings this week: [top 3]. [tag]. Chai's on [last place] 😄"
+    }
+   ]
+  },
+  {
+   "day": 22,
+   "date": "2027-01-08",
+   "weekday": "Fri",
+   "theme": "Friday reveal",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "predict",
+     "text": "Monday's Nifty poll: you said [majority], it closed [result].\n\nRight call: [tag 1–2 people]. Next poll Monday."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "3 things I'd tell a new PM:\n\n1. Write the one-sentence spec first\n2. Ship weekly, even if small\n3. Talk to 5 users before any big feature"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Reply to the best 3 replies with a follow-up question."
+    }
+   ]
+  },
+  {
+   "day": 23,
+   "date": "2027-01-09",
+   "weekday": "Sat",
+   "theme": "Saturday: AMA",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "dm",
+     "text": "AMA: PM building an AI news product solo. Ask me anything about product, AI agents, or growing from zero.\n\nAnswering everything tonight."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Most-asked question this month: 'Does AI write all of it?'\n\nYes. I direct it, check the markets section daily, and fix errors publicly: thehourbrief.com/corrections.html"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "Answer every AMA question. Save the best 3 for posts."
+    }
+   ]
+  },
+  {
+   "day": 24,
+   "date": "2027-01-10",
+   "weekday": "Sun",
+   "theme": "Sunday recap",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "11:00",
+     "kind": "thread",
+     "loop": "recap",
+     "text": "This week in AI, business and Indian markets 🧵\n\n1/ [AI]\n2/ [business]\n3/ [markets]\n4/ [what I'm watching]\n5/ thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "Week 4 numbers:\n• Followers: [n]\n• Visits from X: [n]\n• Installs: [n]\n\nOne thing I'd do differently: [lesson]."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "community",
+     "text": "Thank top repliers of the month by name."
+    }
+   ]
+  },
+  {
+   "day": 25,
+   "date": "2027-01-11",
+   "weekday": "Mon",
+   "theme": "Monday prediction",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "09:00",
+     "kind": "poll",
+     "loop": "predict",
+     "text": "Which sector leads Nifty this week?\n\n• IT\n• Banks\n• Auto\n• Pharma\n\nReveal Friday."
+    },
+    {
+     "id": "c2",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "AMA answer: '[best question]'\n\n[3-line answer]"
+    },
+    {
+     "id": "c3",
+     "time": "20:30",
+     "kind": "post",
+     "loop": "quiz",
+     "text": "Tonight's quiz question:\n\n[paste Q + options]\n\nReply, reveal at 9."
+    }
+   ]
+  },
+  {
+   "day": 26,
+   "date": "2027-01-12",
+   "weekday": "Tue",
+   "theme": "Interview prep angle",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "dm",
+     "text": "Preparing for a PM interview or an MBA GD? Current affairs come up every time.\n\nReply 'prep' and I'll send 5 talking points from this week's news."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "The best PM interview answers connect a product decision to a business number.\n\nRead the news with that lens and you'll never run out of examples."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "Send the 5 talking points (use the interview_prep prompt in Claude with the connector)."
+    }
+   ]
+  },
+  {
+   "day": 27,
+   "date": "2027-01-13",
+   "weekday": "Wed",
+   "theme": "Learn article",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "I also publish one plain-English explainer a day, tied to the news. Today's: [Learn title]\n\n[link to Learn article]"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "challenge",
+     "text": "Today's quiz: [n]/5 for me. Beat it: thehourbrief.com/x"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "post",
+     "loop": "community",
+     "text": "Today's top scorers: [tags] 🏆"
+    }
+   ]
+  },
+  {
+   "day": 28,
+   "date": "2027-01-14",
+   "weekday": "Thu",
+   "theme": "Behind the scenes",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "build",
+     "text": "What a day in my 1-person newsroom looks like:\n\n7:00 edition publishes\n9:00 I review the markets section\n10:00 posts go out\nEvening: replies, fixes, building\n\nThe agent writes. I edit, ship and listen."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "ask",
+     "text": "Next feature, you pick:\n\n• Weekend long read\n• Watchlist (follow a company)\n• Hindi edition\n• Something else (reply)"
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "ask",
+     "text": "Note the winner; ship it next."
+    }
+   ]
+  },
+  {
+   "day": 29,
+   "date": "2027-01-15",
+   "weekday": "Fri",
+   "theme": "30-day recap",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "thread",
+     "loop": "build",
+     "text": "30 days of building in public, the full numbers 🧵\n\n1/ Followers: [start] → [now]\n2/ Visits from X: [n]\n3/ App installs: [n]\n4/ What worked: [1–2]\n5/ What flopped: [1]\n6/ Thank you. Try it: thehourbrief.com/x"
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "community",
+     "text": "Shout out to the people who made these 30 days: [tag 5]. You replied, suggested features, and shared. Thank you."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "recap",
+     "text": "Pin the 30-day thread."
+    }
+   ]
+  },
+  {
+   "day": 30,
+   "date": "2027-01-16",
+   "weekday": "Sat",
+   "theme": "What next",
+   "posts": [
+    {
+     "id": "c1",
+     "time": "12:30",
+     "kind": "post",
+     "loop": "ask",
+     "text": "Next 30 days: I'm building [winner from the vote]. Want early access? Reply 'early'."
+    },
+    {
+     "id": "c2",
+     "time": "17:30",
+     "kind": "post",
+     "loop": "take",
+     "text": "Biggest lesson from 30 days posting daily as a PM-builder:\n\nShow the work. People follow progress, not perfection."
+    },
+    {
+     "id": "c3",
+     "time": "21:00",
+     "kind": "reply",
+     "loop": "dm",
+     "text": "DM everyone who replied 'early'."
+    }
+   ]
+  }
+ ]
+}
