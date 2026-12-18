@@ -1,0 +1,128 @@
+{
+  "slug": "output-vs-outcome-vs-impact-product-management-ai-jeff-patton",
+  "type": "voices",
+  "audience": "pro",
+  "keyword": "output vs outcome vs impact product management",
+  "tags": [
+    "jeff patton ai product teams",
+    "what is dancing bearware",
+    "do product teams still need user research with ai",
+    "vibe coding product risks",
+    "feature factory vs outcome product team"
+  ],
+  "title": "Output vs outcome vs impact: why AI makes the gap costlier",
+  "description": "Jeff Patton says AI lets teams do dumb things faster. Output, outcome and impact explained, with a 2.65-million-user case and a two-question team audit.",
+  "date": "2026-12-18",
+  "answer": "Output is what a team ships, outcome is how users' behaviour changes because of it, and impact is the result for the business or the world. AI makes output almost free, so the gap between output and outcome gets costlier. In a December 2026 Lenny's Podcast episode, Jeff Patton said AI lets teams \"do dumb things faster\" unless they still talk to users weekly and check each release's effect.",
+  "why": "If you build, manage or fund products, this is a quick test of whether AI is making your team faster at learning or only faster at shipping.",
+  "sections": [
+    {
+      "h": "What is the difference between output, outcome and impact?",
+      "paras": [
+        "Output is the thing a team ships: a feature, a screen, a release. Outcome is the change in what real users do or can do because of that output. Impact is the benefit that change creates for the business or for society. The three are linked but not the same, and most product confusion comes from treating the first as proof of the other two.",
+        "Jeff Patton, the product coach and author of User Story Mapping, returned to this ladder in a December 2026 conversation with Lenny Rachitsky, covered in [The Hour Brief's Dec 18 edition](/archive/2026-12-18.html#biz-7) and in [our Voices write-up](/voices/product-2026-12-14.html). His point was not new theory. It was that AI has made the old discipline more urgent, because output now costs so little that teams can produce it endlessly without ever learning whether it mattered."
+      ],
+      "list": [
+        "**Output:** \"We shipped the new onboarding flow.\" Measured by delivery: dates, tickets closed, features released.",
+        "**Outcome:** \"New users now finish setup in one session.\" Measured by user behaviour.",
+        "**Impact:** \"Fewer people churn in month one, so revenue grows.\" Measured by business or social results."
+      ]
+    },
+    {
+      "h": "Why does AI make teams \"do dumb things faster\"?",
+      "paras": [
+        "AI makes teams do dumb things faster because it removes the one natural brake on building, which was effort. When a prototype takes a weekend instead of a quarter, the question \"is this worth building?\" no longer gets asked by default. Patton put it bluntly in the episode: AI lets us \"do dumb things faster.\"",
+        "His evidence was a company he worked with earlier in 2026, with about 2.65 million users who used its product daily. Internal teams had warned for a long time that the roadmap could not be finished by year end. Leadership pushed back, cut staff, hired an outside firm and had everything built with Claude. They shipped, and users hated it. In Patton's telling, building was never the constraint. Understanding what those 2.65 million people needed was.",
+        "That is a story about output racing ahead of outcome. Every item on the roadmap was delivered. The thing that failed was the assumption that delivery equals value."
+      ]
+    },
+    {
+      "h": "What is dancing bearware?",
+      "paras": [
+        "Dancing bearware is software that impresses because it exists, not because it is good. Patton borrows the phrase from Alan Cooper, the interaction designer who popularised personas: at the circus nobody praises how well the bear dances, people are shocked it can dance at all.",
+        "Patton says much of the excitement around vibe coding, building software by describing it to an AI, looks like this to him: astonishment that a short prompt produced something that works, followed by a rush to ship it without evidence that anyone wants it. He adds that most people he sees building with AI are building things they would not use themselves.",
+        "He is candid about doing it too. After releasing a Claude plugin for story mapping, he realised he had written it from what he thought people should do, without talking to the people who would use it, and then kept tweaking it because changes were so cheap. Lenny Rachitsky called the pattern \"AI mania\": endless iteration on something nobody needs."
+      ]
+    },
+    {
+      "h": "Do product teams still need to talk to users if AI can read the feedback?",
+      "paras": [
+        "Yes. Patton says a product team still has to do two things, and AI replaces neither: spend real time with the people who use the product, at least weekly, and measure whether each release made a difference, not just whether the headline business metrics moved.",
+        "His test for \"enough\" contact is practical. Can you predict problems before they show up in support tickets? Does what you hear change what the company chooses to build? On measurement, he says he regularly asks proud teams how their latest launch went and gets a blank stare.",
+        "He uses a medical analogy, the SOAP note. Doctors gather subjective information (how the patient says they feel) and objective information (test results), then assess, treat and loop back. Relying on only one is malpractice. An AI agent that digests reviews and tickets gives you data, but \"Claude doesn't feel as strongly as you do when you watch a customer struggle with your product.\" Use the synthesis, he says, but keep your own judgment in the loop."
+      ],
+      "list": [
+        "**Without AI:** slow building forced some thinking before shipping; feedback came after months.",
+        "**With AI:** building is fast, so the thinking and the user contact must be deliberate; feedback can come in days if you ask for it.",
+        "**Unchanged in both:** someone has to feel the user's problem and check the result."
+      ]
+    },
+    {
+      "h": "Is waterfall coming back now that code is cheap?",
+      "paras": [
+        "No, Patton says, and the question misreads both methods. Winston Royce's 1970 paper, the origin of the waterfall diagram, actually warned that the straight-line version is risky and invites failure, and went on to show feedback loops and a recommendation to build the system twice.",
+        "What Patton wants is not months of upfront planning but what he calls \"slow software\": understanding the problem before typing. Thinking things through, he says, takes minutes, not months. That is also why he still defends story mapping: tell the story of who does what, step by step, left to right, then break it down. Claude can draft a map from a description, and the exercise exposed things he had forgotten. The artifact matters less than the shared understanding, and he notes agents suffer the same problem as people: a team of agents can use the same word and define it differently.",
+        "On the user-story template, \"As a, I want, so that\", he is blunt: it is a snowplow turn, fine for learning, embarrassing if you are still doing it two years later."
+      ]
+    },
+    {
+      "h": "How can a team check whether it is a feature factory?",
+      "paras": [
+        "Ask two questions: when did someone on the team last speak to a user, and when did you last check a release for its effect? Patton's practical takeaway is exactly this short audit. If either answer needs a calendar, AI will not rescue the team; it will help it ship the wrong thing sooner.",
+        "He frames the organisational version as doctor versus waiter. A waiter brings what you ordered. A doctor asks where it hurts, because the doctor is accountable for the outcome. Many product managers, he says, are paid as waiters for a feature factory, which is why their career-limiting move is not building what they were told to build. Culture change, he adds, depends on leadership: at Target, a product transformation backslid after the executive sponsor retired.",
+        "For hiring, he looks for people who care about the product and the business, can lead without authority, collaborate and inspire, because such people will learn whatever tools they need. If you are preparing for product roles, our [AI product manager interview questions](/learn/ai-product-manager-interview-questions-with-answers.html) turn this thinking into practice answers, and [what a product manager actually does](/learn/what-is-a-product-manager-and-what-do-they-actually-do.html) covers the basics."
+      ]
+    },
+    {
+      "h": "What should you do with this on Monday?",
+      "paras": [
+        "Pick one live project and write its output, outcome and impact on one line each. If the outcome line is blank or vague, that is your finding. Then book one user conversation this week, and set a date to check the effect of your last release.",
+        "That habit is the same one The Hour Brief is built around: ten minutes a day, with the implication spelled out. For more on where AI is moving the tools, see [AI news today](/today/ai-news-today.html) and the [business news digest](/today/business-news-india-today.html), and the [forward deployed engineer explainer](/learn/what-is-a-forward-deployed-engineer-fde-role-explained.html) for another role AI is reshaping."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is the difference between output and outcome in product management?",
+      "a": "Output is what a team ships, such as a feature or release. Outcome is the change in user behaviour that results. A team can deliver all its output and still produce no outcome."
+    },
+    {
+      "q": "What did Jeff Patton say about AI and product teams?",
+      "a": "In a December 2026 episode of Lenny's Podcast, Patton said the fundamentals of building good products have not changed, and that AI lets teams \"do dumb things faster\" if they skip user contact and measurement."
+    },
+    {
+      "q": "What does dancing bearware mean?",
+      "a": "It is a phrase Patton borrows from Alan Cooper for software that impresses because it works at all, not because it is good, like a bear that dances at a circus."
+    },
+    {
+      "q": "Does vibe coding replace product discovery?",
+      "a": "No. Vibe coding speeds up building, but Patton argues teams still need weekly time with users and a check on whether each release helped them."
+    },
+    {
+      "q": "Who is Jeff Patton?",
+      "a": "Jeff Patton is a product coach and the author of User Story Mapping, a method for telling a product's story step by step to build shared understanding."
+    }
+  ],
+  "brief": [
+    {
+      "title": "Jeff Patton: AI makes teams do dumb things faster, it doesn't fix bad product habits",
+      "url": "/archive/2026-12-18.html#biz-7"
+    },
+    {
+      "title": "AI will build anything you ask. Jeff Patton says that is exactly the problem",
+      "url": "/voices/product-2026-12-14.html"
+    }
+  ],
+  "sources": [
+    {
+      "title": "A grounding conversation on what AI is not changing | Jeff Patton",
+      "url": "https://www.lennysnewsletter.com/p/a-grounding-conversation-on-what",
+      "publisher": "Lenny's Newsletter"
+    },
+    {
+      "title": "A grounding conversation on what AI is not changing | Jeff Patton (episode)",
+      "url": "https://www.youtube.com/watch?v=asPA1ke_c8c",
+      "publisher": "Lenny's Podcast"
+    }
+  ]
+}
