@@ -328,7 +328,59 @@ async function sendRedditDraft(date, { force = false, dry = false } = {}) {
   return { ok: true, sent: it.title };
 }
 
+// Instagram's media for X (owner, 2026-12-18: "free, one tap from Telegram"; X's API is paid, Premium doesn't include it).
+// Each piece goes to the owner's Telegram once a day, after Instagram has made it: the carousel with the 11:00 X slot, the
+// Reel with 15:00, the evening quiz with 19:00. Media first (save it from Telegram), then the X-ready caption with a
+// 'Post on X' button (X intents can't attach media: attach the saved files in X, or schedule in X Pro).
+const XLINK = 'thehourbrief.com/x?v=5';
+const R2 = () => (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
+const X_MEDIA_BY_SLOT = { replies: 'carousel', afternoon: 'reel', score: 'evening' };
+function xCaption(text) {
+  return String(text || '')
+    .replace(/\n*#\S+(\s+#\S+)*\s*$/g, '')                                     // Instagram hashtags at the end
+    .replace(/link in bio/gi, XLINK).replace(/Comment your answer/gi, 'Reply with your answer').replace(/Tell us below/gi, 'Tell me below')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+async function sendXMedia(kind, { date = istToday(), force = false, dry = false } = {}) {
+  if (!process.env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'telegram bot not set up' };
+  const chat = await telegramChat();
+  if (!chat) return { ok: false, skipped: 'telegram not paired yet' };
+  const get = (p) => fetch(`${R2()}/${p}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  let media = [], caption = '', title = '';
+  if (kind === 'carousel') {
+    const m = await get(`social/ig/${date}/meta.json`);
+    if (!m || !Array.isArray(m.slides) || !m.slides.length) return { ok: true, skipped: 'no carousel yet' };
+    media = m.slides.slice(0, 4).map((f) => ({ type: 'photo', media: `${R2()}/social/ig/${date}/${f}` }));   // X takes 4 images
+    caption = xCaption(m.caption); title = '🖼 Today’s carousel for X (first 4 slides; X allows 4 images)';
+  } else if (kind === 'reel') {
+    const m = await get(`shorts/${date}.json`);
+    if (!m || !m.video) return { ok: true, skipped: 'no Reel yet' };
+    media = [{ type: 'video', media: `${R2()}/${m.video}` }];
+    const d = (m.youtube && m.youtube.description) || '';
+    caption = xCaption(`${m.hook || '3 things that mattered today'} 👇\n\n${d.split('\n').filter((l) => /^\d\./.test(l)).join('\n')}\n\nThe full brief, the audio and a 1-minute quiz: ${XLINK}`);
+    title = '🎬 Today’s Reel for X';
+  } else if (kind === 'evening') {
+    const m = await get(`social/ig/${date}/evening.json`);
+    if (!m) return { ok: true, skipped: 'no evening post yet' };
+    media = [m.video ? { type: 'video', media: `${R2()}/social/ig/${date}/${m.video}` } : { type: 'photo', media: `${R2()}/social/ig/${date}/${m.image}` }];
+    caption = xCaption(m.caption); title = '❓ Tonight’s quiz for X (post the answer as a reply later)';
+  } else return { ok: false, error: 'unknown kind' };
+  const key = `kit:xmedia:${kind}:${date}`;
+  if (dry) return { ok: true, dry: true, kind, media: media.map((x) => x.media), caption };
+  if (!(await claim(key, force))) return { ok: true, skipped: 'already sent' };
+  try {
+    await tg('sendMessage', { chat_id: chat, text: `${title}\nSave the ${media.length > 1 ? 'files' : 'file'} below, then tap Post on X and attach ${media.length > 1 ? 'them' : 'it'} (or schedule in X Pro).`, link_preview_options: { is_disabled: true } });
+    if (media.length > 1) await tg('sendMediaGroup', { chat_id: chat, media });
+    else if (media[0].type === 'video') await tg('sendVideo', { chat_id: chat, video: media[0].media, supports_streaming: true });
+    else await tg('sendPhoto', { chat_id: chat, photo: media[0].media });
+    await tgWithButtons(chat, caption, [{ text: '𝕏  Post on X', url: xIntent(caption) }]);
+    return { ok: true, kind, sent: media.length };
+  } catch (e) { await release(key); return { ok: false, kind, error: e.message }; }
+}
+
 async function deliverXSlot({ slot, date = istToday(), force = false, dry = false } = {}) {
+  let xmedia = null;
+  if (X_MEDIA_BY_SLOT[slot]) { try { xmedia = await sendXMedia(X_MEDIA_BY_SLOT[slot], { date, force, dry }); } catch (e) { xmedia = { ok: false, error: e.message }; } }
   let reddit = null;
   if (slot === 'replies') { try { reddit = await sendRedditDraft(date, { force, dry }); } catch (e) { reddit = { ok: false, error: e.message }; } }
   const s = await loadSocial(date);
@@ -769,4 +821,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

@@ -32,7 +32,7 @@
 const crypto = require('crypto');
 const { buildDigest } = require('./_digest');
 const { sendEditionPush, sendReengagementPush, checkPushHealth } = require('./_push');
-const { deliverKit, deliverXSlot, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
+const { deliverKit, deliverXSlot, sendXMedia, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
 const li = require('./_linkedin');
 
 // Which job each Vercel Cron slot runs (see "crons" in vercel.json).
@@ -182,6 +182,7 @@ module.exports = async (req, res) => {
   try {
     switch (job) {
       case 'x': return send(await deliverXSlot({ slot: String(q.slot || ''), dry, force }));
+      case 'xmedia': return send(await sendXMedia(['carousel', 'reel', 'evening'].includes(q.kind) ? q.kind : 'carousel', { dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'channels': return send(await snapshotChannels());
       case 'ig': return send(await startInstagram(['morning', 'evening', 'check'].includes(q.kind) ? q.kind : 'check', { dry }));
       case 'ig-morning': {
