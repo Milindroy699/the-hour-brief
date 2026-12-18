@@ -73,8 +73,8 @@ function brandCard() {
       logo(190),
       h({ flexDirection: 'column', gap: 4 }, [
         wordmark(88),
-        h({ fontFamily: SERIF, fontWeight: 400, fontSize: 40, lineHeight: 1.25, color: C.body, marginTop: 14 }, 'Sixty minutes. Three lanes.'),
-        h({ fontFamily: SERIF, fontWeight: 400, fontSize: 40, lineHeight: 1.25, color: C.soft }, 'Everything that actually mattered today.'),
+        h({ fontFamily: SERIF, fontWeight: 400, fontSize: 40, lineHeight: 1.25, color: C.body, marginTop: 14 }, 'In 7 minutes, by 7 AM.'),
+        h({ fontFamily: SERIF, fontWeight: 400, fontSize: 40, lineHeight: 1.25, color: C.soft }, 'Get your morning hour back.'),
       ]),
     ]),
     h({ gap: 14, marginTop: 52 }, [pill('AI & TECH'), pill('PRODUCT & BUSINESS'), pill('STOCK MARKET'), pill('DAILY QUIZ', C.lav, C.lavBg)]),
