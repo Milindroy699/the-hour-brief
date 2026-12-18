@@ -1,0 +1,896 @@
+{
+ "generated": "2026-12-18",
+ "window": {
+  "start": "2026-11-21",
+  "end": "2026-12-18"
+ },
+ "totals": {
+  "imp": 90,
+  "clk": 0,
+  "pos": 62.8,
+  "page1": 11,
+  "expected": 0.767,
+  "days": 6
+ },
+ "daily": [
+  {
+   "date": "2026-12-11",
+   "imp": 0,
+   "clk": 0
+  },
+  {
+   "date": "2026-12-12",
+   "imp": 3,
+   "clk": 0
+  },
+  {
+   "date": "2026-12-13",
+   "imp": 63,
+   "clk": 4
+  },
+  {
+   "date": "2026-12-14",
+   "imp": 160,
+   "clk": 1
+  },
+  {
+   "date": "2026-12-15",
+   "imp": 140,
+   "clk": 0
+  },
+  {
+   "date": "2026-12-16",
+   "imp": 155,
+   "clk": 2
+  }
+ ],
+ "lessons": [
+  "Fresh, dated searches rank much better (average position 45.9) than broad evergreen ones (74.5). Tie every article to this week's news, use dates and Indian specifics in the title and keyword, and avoid broad head terms big sites already own.",
+  "Google shows what-is-a-forward-deployed-engineer-fde-role-explained, what-is-a-product-manager-and-what-do-they-actually-do often but on page 5 or later: the topic has demand but the search is too broad to win. Write narrower, India-specific versions (e.g. salary in India, interview questions, vs-comparisons) and link them to the broad article.",
+  "The \"today\" pages rank on page 1-2 (average position 14.6). Link to them from every article (markets, AI, business, current affairs), and ask for more pages like them where searches show demand.",
+  "Topic pages (companies, themes) rank around position 28.8. When an article covers a company or theme with a topic page, link it."
+ ],
+ "policy": {
+  "doMore": [
+   "finance",
+   "voices"
+  ],
+  "refreshEvery": 3,
+  "explore": [
+   "weekly"
+  ],
+  "note": "Keep the weekday plan, but when a day allows a choice, pick a topic in a doMore type or from gaps; one day in three, if refresh has a candidate with 10+ impressions, revise it instead (set updated, add sections/FAQs answering its queries)."
+ },
+ "refresh": [
+  {
+   "page": "/today/ai-news-today.html",
+   "group": "today",
+   "slug": null,
+   "imp": 37,
+   "pos": 15.4,
+   "queries": [
+    {
+     "q": "ai news today october 20 2025",
+     "imp": 3,
+     "pos": 50.7
+    },
+    {
+     "q": "ai news today",
+     "imp": 2,
+     "pos": 14
+    },
+    {
+     "q": "\"today ai\"",
+     "imp": 1,
+     "pos": 8
+    },
+    {
+     "q": "ai artificial intelligence news december 16 2025",
+     "imp": 1,
+     "pos": 1
+    },
+    {
+     "q": "ai developments last 24 hours",
+     "imp": 1,
+     "pos": 76
+    },
+    {
+     "q": "ai latest developments this week february",
+     "imp": 1,
+     "pos": 71
+    }
+   ]
+  },
+  {
+   "page": "/today/current-affairs-this-week.html",
+   "group": "today",
+   "slug": null,
+   "imp": 19,
+   "pos": 12.3,
+   "queries": [
+    {
+     "q": "current report",
+     "imp": 1,
+     "pos": 91
+    }
+   ]
+  },
+  {
+   "page": "/today/news-today-india.html",
+   "group": "today",
+   "slug": null,
+   "imp": 5,
+   "pos": 6.2,
+   "queries": [
+    {
+     "q": "top with market with news with in with india with today",
+     "imp": 1,
+     "pos": 8
+    }
+   ]
+  },
+  {
+   "page": "/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html",
+   "group": "learn",
+   "slug": "open-source-vs-closed-ai-models-open-weight-explained-qwen4",
+   "imp": 24,
+   "pos": 34.6,
+   "queries": [
+    {
+     "q": "open source vs open weight vs closed source",
+     "imp": 2,
+     "pos": 12.5
+    },
+    {
+     "q": "open weight models",
+     "imp": 2,
+     "pos": 71.5
+    },
+    {
+     "q": "what is an open model",
+     "imp": 2,
+     "pos": 83.5
+    },
+    {
+     "q": "is qwen open source",
+     "imp": 1,
+     "pos": 73
+    },
+    {
+     "q": "open weight ai model meaning",
+     "imp": 1,
+     "pos": 47
+    },
+    {
+     "q": "open-weight models",
+     "imp": 1,
+     "pos": 75
+    }
+   ]
+  },
+  {
+   "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
+   "group": "learn",
+   "slug": "how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty",
+   "imp": 8,
+   "pos": 13.6,
+   "queries": [
+    {
+     "q": "us fed rate news impact on indian stock market",
+     "imp": 1,
+     "pos": 11
+    }
+   ]
+  },
+  {
+   "page": "/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html",
+   "group": "learn",
+   "slug": "why-is-my-portfolio-down-when-nifty-is-up-small-caps",
+   "imp": 4,
+   "pos": 7,
+   "queries": [
+    {
+     "q": "why nifty is going up but portfolio down",
+     "imp": 2,
+     "pos": 5.5
+    }
+   ]
+  }
+ ],
+ "gaps": [
+  {
+   "q": "funding news",
+   "imp": 4,
+   "pos": 78
+  },
+  {
+   "q": "fde meaning",
+   "imp": 3,
+   "pos": 66.7
+  },
+  {
+   "q": "meta news",
+   "imp": 3,
+   "pos": 61
+  },
+  {
+   "q": "forward deployed engineering services",
+   "imp": 2,
+   "pos": 71
+  }
+ ],
+ "topicsToStrengthen": [
+  {
+   "slug": "anthropic",
+   "name": "Anthropic",
+   "imp": 4,
+   "pos": 21,
+   "queries": [
+    {
+     "q": "anthropic news",
+     "imp": 1,
+     "pos": 63
+    },
+    {
+     "q": "openai challenges anthropic math claims",
+     "imp": 1,
+     "pos": 6
+    }
+   ],
+   "hasAbout": false
+  },
+  {
+   "slug": "crude-oil",
+   "name": "Crude oil",
+   "imp": 4,
+   "pos": 37,
+   "queries": [
+    {
+     "q": "crude oil current news",
+     "imp": 1,
+     "pos": 56
+    },
+    {
+     "q": "crude oil news",
+     "imp": 1,
+     "pos": 24
+    },
+    {
+     "q": "current news on crude oil",
+     "imp": 1,
+     "pos": 65
+    }
+   ],
+   "hasAbout": false
+  },
+  {
+   "slug": "amd",
+   "name": "AMD",
+   "imp": 3,
+   "pos": 28.3,
+   "queries": [
+    {
+     "q": "news amd",
+     "imp": 1,
+     "pos": 59
+    }
+   ],
+   "hasAbout": false
+  }
+ ],
+ "fresh_vs_evergreen": {
+  "fresh": {
+   "imp": 37,
+   "clk": 0,
+   "pos": 45.9,
+   "page1": 22,
+   "expected": 0.639
+  },
+  "evergreen": {
+   "imp": 53,
+   "clk": 0,
+   "pos": 74.5,
+   "page1": 4,
+   "expected": 0.128
+  }
+ },
+ "groups": [
+  {
+   "group": "site",
+   "pages": 10,
+   "imp": 82,
+   "clk": 4,
+   "pos": 5.6,
+   "page1": 100,
+   "expected": 5.295
+  },
+  {
+   "group": "hub",
+   "pages": 1,
+   "imp": 5,
+   "clk": 3,
+   "pos": 2.4,
+   "page1": 100,
+   "expected": 0.75
+  },
+  {
+   "group": "editions",
+   "pages": 20,
+   "imp": 25,
+   "clk": 0,
+   "pos": 10,
+   "page1": 88,
+   "expected": 0.745
+  },
+  {
+   "group": "today",
+   "pages": 4,
+   "imp": 67,
+   "clk": 0,
+   "pos": 14.6,
+   "page1": 7,
+   "expected": 0.66
+  },
+  {
+   "group": "learn",
+   "pages": 11,
+   "imp": 173,
+   "clk": 0,
+   "pos": 54.7,
+   "page1": 5,
+   "expected": 0.654
+  },
+  {
+   "group": "voices",
+   "pages": 1,
+   "imp": 8,
+   "clk": 0,
+   "pos": 8.4,
+   "page1": 100,
+   "expected": 0.2
+  },
+  {
+   "group": "topics",
+   "pages": 3,
+   "imp": 11,
+   "clk": 0,
+   "pos": 28.8,
+   "page1": 0,
+   "expected": 0.022
+  }
+ ],
+ "learnByType": [
+  {
+   "type": "finance",
+   "articles": 2,
+   "shown": 2,
+   "imp": 10,
+   "clk": 0,
+   "pos": 12.8,
+   "page1": 30,
+   "expected": 0.176,
+   "perArticle": 0.088
+  },
+  {
+   "type": "voices",
+   "articles": 3,
+   "shown": 2,
+   "imp": 79,
+   "clk": 0,
+   "pos": 69.4,
+   "page1": 5,
+   "expected": 0.15,
+   "perArticle": 0.05
+  },
+  {
+   "type": "explainer",
+   "articles": 3,
+   "shown": 1,
+   "imp": 1,
+   "clk": 0,
+   "pos": 2,
+   "page1": 100,
+   "expected": 0.15,
+   "perArticle": 0.05
+  },
+  {
+   "type": "markets",
+   "articles": 3,
+   "shown": 1,
+   "imp": 8,
+   "clk": 0,
+   "pos": 13.6,
+   "page1": 0,
+   "expected": 0.064,
+   "perArticle": 0.021
+  },
+  {
+   "type": "ai",
+   "articles": 3,
+   "shown": 2,
+   "imp": 28,
+   "clk": 0,
+   "pos": 33.7,
+   "page1": 0,
+   "expected": 0.056,
+   "perArticle": 0.019
+  },
+  {
+   "type": "product",
+   "articles": 3,
+   "shown": 3,
+   "imp": 47,
+   "clk": 0,
+   "pos": 59.7,
+   "page1": 2,
+   "expected": 0.058,
+   "perArticle": 0.019
+  },
+  {
+   "type": "weekly",
+   "articles": 3,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  }
+ ],
+ "learnByAudience": [
+  {
+   "audience": "-",
+   "articles": 20,
+   "shown": 11,
+   "imp": 173,
+   "clk": 0,
+   "pos": 54.7,
+   "page1": 5,
+   "expected": 0.654,
+   "perArticle": 0.033
+  }
+ ],
+ "pages": [
+  {
+   "page": "/",
+   "group": "site",
+   "sub": "/",
+   "imp": 17,
+   "clk": 3,
+   "pos": 1.8,
+   "expected": 2.55,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/",
+   "group": "hub",
+   "sub": "learn hub",
+   "imp": 5,
+   "clk": 3,
+   "pos": 2.4,
+   "expected": 0.75,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/contact.html",
+   "group": "site",
+   "sub": "/contact.html",
+   "imp": 6,
+   "clk": 0,
+   "pos": 2.8,
+   "expected": 0.6,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/",
+   "group": "site",
+   "sub": "/archive/",
+   "imp": 20,
+   "clk": 0,
+   "pos": 7.1,
+   "expected": 0.6,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/index.html?src=landing-hero",
+   "group": "site",
+   "sub": "/index.html",
+   "imp": 13,
+   "clk": 0,
+   "pos": 7.8,
+   "expected": 0.325,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/topics/",
+   "group": "site",
+   "sub": "/topics/",
+   "imp": 3,
+   "clk": 1,
+   "pos": 2.7,
+   "expected": 0.3,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/index.html",
+   "group": "site",
+   "sub": "/index.html",
+   "imp": 3,
+   "clk": 0,
+   "pos": 3,
+   "expected": 0.3,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/today/ai-news-today.html",
+   "group": "today",
+   "sub": "ai-news-today",
+   "imp": 37,
+   "clk": 0,
+   "pos": 15.4,
+   "expected": 0.296,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/index.html?src=learn-nav",
+   "group": "site",
+   "sub": "/index.html",
+   "imp": 10,
+   "clk": 0,
+   "pos": 8.2,
+   "expected": 0.25,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/leaders.html",
+   "group": "voices",
+   "sub": "voices",
+   "imp": 8,
+   "clk": 0,
+   "pos": 8.4,
+   "expected": 0.2,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/today/news-today-india.html",
+   "group": "today",
+   "sub": "news-today-india",
+   "imp": 5,
+   "clk": 0,
+   "pos": 6.2,
+   "expected": 0.2,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/today/current-affairs-this-week.html",
+   "group": "today",
+   "sub": "current-affairs-this-week",
+   "imp": 19,
+   "clk": 0,
+   "pos": 12.3,
+   "expected": 0.152,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/sun-pharma-organon-acquisition-explained-india-biggest-overseas-pharma-deal.html",
+   "group": "learn",
+   "sub": "explainer",
+   "imp": 1,
+   "clk": 0,
+   "pos": 2,
+   "expected": 0.15,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/podcasts.html",
+   "group": "site",
+   "sub": "/podcasts.html",
+   "imp": 5,
+   "clk": 0,
+   "pos": 7.4,
+   "expected": 0.15,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-10-01.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 2,
+   "clk": 0,
+   "pos": 3.5,
+   "expected": 0.14,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/about.html",
+   "group": "site",
+   "sub": "/about.html",
+   "imp": 4,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.12,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-08-27.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 3,
+   "clk": 0,
+   "pos": 6.3,
+   "expected": 0.12,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/what-is-sip-and-how-does-it-work-in-india.html",
+   "group": "learn",
+   "sub": "finance",
+   "imp": 3,
+   "clk": 0,
+   "pos": 6,
+   "expected": 0.12,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html",
+   "group": "learn",
+   "sub": "voices",
+   "imp": 4,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.12,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
+   "group": "learn",
+   "sub": "markets",
+   "imp": 8,
+   "clk": 0,
+   "pos": 13.6,
+   "expected": 0.064,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html",
+   "group": "learn",
+   "sub": "finance",
+   "imp": 7,
+   "clk": 0,
+   "pos": 15.7,
+   "expected": 0.056,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-09-21.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 5,
+   "expected": 0.05,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-12-06.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 2,
+   "clk": 0,
+   "pos": 7.5,
+   "expected": 0.05,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-12-07.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 2,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.05,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html",
+   "group": "learn",
+   "sub": "ai",
+   "imp": 24,
+   "clk": 0,
+   "pos": 34.6,
+   "expected": 0.048,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-08-16.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 6,
+   "expected": 0.04,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-12-02.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 6,
+   "expected": 0.04,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/quick-commerce-product-manager-interview-questions-swiggy-instamart.html",
+   "group": "learn",
+   "sub": "product",
+   "imp": 1,
+   "clk": 0,
+   "pos": 6,
+   "expected": 0.04,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/what-is-a-forward-deployed-engineer-fde-role-explained.html",
+   "group": "learn",
+   "sub": "voices",
+   "imp": 75,
+   "clk": 0,
+   "pos": 72.7,
+   "expected": 0.03,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-09-06.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.03,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-09-16.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.03,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-11-26.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.03,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-08-28.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.025,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-09-14.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.025,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-10-10.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.025,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-10-12.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 9,
+   "expected": 0.02,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-08-30.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 10,
+   "expected": 0.018,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-10-18.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 10,
+   "expected": 0.018,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/archive/2026-11-14.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 10,
+   "expected": 0.018,
+   "was": null,
+   "moved": null
+  },
+  {
+   "page": "/learn/what-is-a-product-manager-and-what-do-they-actually-do.html",
+   "group": "learn",
+   "sub": "product",
+   "imp": 43,
+   "clk": 0,
+   "pos": 59.6,
+   "expected": 0.017,
+   "was": null,
+   "moved": null
+  }
+ ]
+}
