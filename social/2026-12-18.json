@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-18",
+  "edition": 122,
+  "lane": "ai",
+  "storyId": "ai-3",
+  "storyTitle": "Anthropic's economic index finds AI-exposed industries racing ahead on productivity, with no visible effect yet on jobs or pay",
+  "insight": "Productivity in AI-exposed industries is up over 20%, yet Anthropic's own data shows no visible effect on jobs or pay.",
+  "linkedin": "AI-exposed industries are 20% more productive. Your paycheck hasn't noticed.\n\nAnthropic's Economic Index finds productivity up more than 20% since late 2022, against about 3% elsewhere.\n\nBut its authors say AI adds only 0.3 to 1 point a year to US productivity growth, and jobs and real wages show no visible effect.\n\nIf you expect AI gains to reach wages soon, the data says employers are keeping them, or the gains aren't yet provable.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-18\n\n#AI #Productivity #FutureOfWork",
+  "status": "AI-exposed industries are 20%+ more productive, but Anthropic finds no visible effect on jobs or pay yet. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-18",
+  "push": {
+    "title": "AI's gains haven't hit paychecks",
+    "body": "Productivity is up 20%+ in AI-exposed industries, yet Anthropic sees no effect on jobs or wages."
+  },
+  "page": "Today's edition covers progress outrunning the scrutiny meant to keep pace with it. Leading it: Anthropic's Economic Index finds productivity up more than 20% in AI-exposed industries, with no visible effect yet on jobs or pay.\n\nAI & Tech: Nvidia reportedly halts China shipments of export-compliant chips days before a Senate hearing, and OpenAI pitches Congress on a federal AI agency.\n\nBusiness: Svatantra Microfin's ₹2,115 crore IPO closes, and Indian startups raise $403 million across 27 deals.\n\nMarkets: Nifty IT led the laggards while Wall Street rallied on chips, and chip-backed AI debt tops $200 billion.\n\n#AI #IndianMarkets #Business",
+  "x": "AI-exposed industries are 20% more productive. Pay shows no effect.\n\nAnthropic's index finds no visible effect on jobs or pay so far.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-18",
+  "xpack": {
+    "thread": [
+      "Chip-backed AI debt has passed $200 billion, nearly all of it raised this year. Here's what mattered today 👇",
+      "Nvidia reportedly halted China shipments of chips that meet US export rules. The sources gave no reason. It came days before the Senate hearing on its China sales.",
+      "Anthropic says productivity in AI-exposed industries is up over 20% since late 2022. But it sees no visible effect on jobs or pay yet. The gains are not in paychecks.",
+      "Fitch flags that GPU-backed debt is an emerging risk. Chips can lose value faster than the loans assume. That includes about $98 billion arranged for chips leased to Anthropic.",
+      "Indian startups raised $403 million across 27 deals last week. That's double the week before, in the slowest month for deals. Fintech took about $290 million.",
+      "Nifty IT fell about 2% on Thursday. Infosys lost 2.89% and TCS 2.62%. Midcaps and smallcaps still rallied, so this was about IT, not fear.",
+      "The theme today: big bets on AI, with the proof still catching up. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-18"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Nvidia stopped shipping some China-legal AI chips, and nobody says why.\n\nReuters reports the halt came days before the Senate hearing on its China sales.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-18/ai-1"
+      },
+      {
+        "time": "18:00",
+        "text": "OpenAI wants a federal agency that can limit and inspect its own industry.\n\nAltman and Brockman pitched Congress on it after showing G20 leaders.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-18/ai-2"
+      }
+    ],
+    "poll": {
+      "question": "Which sector was the sharpest laggard on the Nifty on Dec 17, while midcaps and smallcaps rallied?",
+      "options": [
+        "Nifty FMCG",
+        "Nifty IT",
+        "Nifty Auto",
+        "Nifty Metal"
+      ],
+      "answer": "The answer: Nifty IT. It fell about 2% on Dec 17 as Infosys and TCS led the laggards, even as midcaps and smallcaps rallied. https://the-hour-brief.vercel.app/s/2026-12-18/mkt-1"
+    },
+    "replies": {
+      "facts": [
+        "Nvidia is suspending China shipments of its L20 and RTX Pro 6000D chips, which meet US export rules.",
+        "Anthropic's index puts AI at only 0.3 to 1 point a year of US productivity growth since 2025.",
+        "Goodfire raised $200 million at a $2.1 billion valuation, up about 68% in ten months.",
+        "Chip-backed AI debt is past $200 billion, including a $44 billion SpaceX deal.",
+        "Indian startups raised $403 million across 27 deals in the second week of December, up from $202 million.",
+        "The S&P 500 jumped 3.2% to 7,196.60 on Dec 17, and all 11 sectors closed higher.",
+        "Svatantra Microfin's IPO was cut from a planned ₹3,000 crore to ₹2,115 crore.",
+        "NRF says 219.7 million Americans shopped over Thanksgiving weekend, up from 203 million last year."
+      ],
+      "searches": [
+        "Nifty IT",
+        "Nvidia China",
+        "Chip-backed debt",
+        "Anthropic Economic Index"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "finance-2026-12-14",
+    "category": "finance",
+    "title": "Hunt for what is new, then hold on: two Indian investors, two halves of one strategy",
+    "post": "Finding a breakout stock takes one word: new.\n\nIndian investing channel SOIC says look for new earnings power, a new run rate, new capacity or new management, citing Eicher Motors and Page Industries.\n\nThen Deepesh Arora supplies the other half: a yearly in-and-out cycle loses about seven times in ten, a five-year hold about three.\n\nFinding the change is easy. Surviving it is where the money is kept.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=finance-2026-12-14\n\n#Investing #IndianMarkets #PersonalFinance"
+  },
+  "generatedAt": "2026-12-18T01:47:26Z"
+}
