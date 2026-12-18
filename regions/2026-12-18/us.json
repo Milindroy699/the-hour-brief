@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-18",
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "Apple ships its first Houston-assembled Mac minis",
+      "summary": "Apple said on December 15 that Mac mini final assembly has begun at its Houston facility, with the first US-assembled units due to reach customers the week of December 21. The site, which Apple opened earlier this year as part of its US manufacturing push, already builds AI servers; production in China and Vietnam continues alongside it.",
+      "takeaway": "A Mac mini built in Texas is a small volume next to Apple's overall output, but it's the clearest sign yet that its US manufacturing pledge is turning into an actual production line, not just a press release.",
+      "source": { "name": "Apple Newsroom", "url": "https://www.apple.com/newsroom/2026/12/apple-begins-mac-mini-final-assembly-in-houston/" }
+    }
+  ]
+}
