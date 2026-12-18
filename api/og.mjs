@@ -83,8 +83,8 @@ function brandCard() {
     // Store ratings (2026-12-18: 7 App Store + 8 Google Play, all five stars). Update RATINGS when the count changes.
     h({ alignItems: 'center', gap: 14, marginTop: 40 }, [
       h({ gap: 6 }, [0, 1, 2, 3, 4].map(() => ({ type: 'img', props: { src: STAR, width: 34, height: 34 } }))),
-      h({ fontSize: 28, fontWeight: 600, color: C.ink }, RATINGS.avg),
-      h({ fontSize: 26, color: C.soft }, '· ' + RATINGS.count + ' ratings on the App Store & Google Play'),
+      h({ fontSize: 28, fontWeight: 600, color: C.ink }, 'Readers rate it ' + RATINGS.avg),
+      h({ fontSize: 26, color: C.soft }, 'on the App Store & Google Play'),
     ]),
     h({ gap: 14, marginTop: 30 }, [pill('AI & TECH'), pill('PRODUCT & BUSINESS'), pill('STOCK MARKET'), pill('DAILY QUIZ', C.lav, C.lavBg)]),
     h({ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 14, background: C.bar }, undefined),
