@@ -66,6 +66,9 @@ function frame(date, body) {
   ]);
 }
 
+const RATINGS = { avg: '5.0', count: 15 };
+const STAR = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#f5c451" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>').toString('base64');
+
 // The generic brand card (also written to /og-image.png by tools/brand/og.mjs)
 function brandCard() {
   return h({ width: '100%', height: '100%', flexDirection: 'column', justifyContent: 'center', background: C.bg, backgroundImage: 'radial-gradient(circle at 20% 15%, rgba(94,67,243,0.34), rgba(12,13,21,0) 60%)', padding: '0 84px', fontFamily: 'Inter, InterExt', color: C.ink }, [
@@ -77,7 +80,13 @@ function brandCard() {
         h({ fontFamily: SERIF, fontWeight: 400, fontSize: 40, lineHeight: 1.25, color: C.soft }, 'Get your morning hour back.'),
       ]),
     ]),
-    h({ gap: 14, marginTop: 52 }, [pill('AI & TECH'), pill('PRODUCT & BUSINESS'), pill('STOCK MARKET'), pill('DAILY QUIZ', C.lav, C.lavBg)]),
+    // Store ratings (2026-12-18: 7 App Store + 8 Google Play, all five stars). Update RATINGS when the count changes.
+    h({ alignItems: 'center', gap: 14, marginTop: 40 }, [
+      h({ gap: 6 }, [0, 1, 2, 3, 4].map(() => ({ type: 'img', props: { src: STAR, width: 34, height: 34 } }))),
+      h({ fontSize: 28, fontWeight: 600, color: C.ink }, RATINGS.avg),
+      h({ fontSize: 26, color: C.soft }, '· ' + RATINGS.count + ' ratings on the App Store & Google Play'),
+    ]),
+    h({ gap: 14, marginTop: 30 }, [pill('AI & TECH'), pill('PRODUCT & BUSINESS'), pill('STOCK MARKET'), pill('DAILY QUIZ', C.lav, C.lavBg)]),
     h({ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 14, background: C.bar }, undefined),
   ]);
 }

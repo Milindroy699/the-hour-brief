@@ -181,7 +181,7 @@ export function shell({ title, description, url, ld, type, main, section = 'lear
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#0b0a1a">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${CANON}/og-image.png">
+<meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${CANON}/og-image.png?v=3">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Thehourbrief">
 <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
