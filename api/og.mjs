@@ -81,12 +81,12 @@ function brandCard() {
       ]),
     ]),
     // Store ratings (2026-12-18: 7 App Store + 8 Google Play, all five stars). Update RATINGS when the count changes.
-    h({ alignItems: 'center', gap: 14, marginTop: 40 }, [
-      h({ gap: 6 }, [0, 1, 2, 3, 4].map(() => ({ type: 'img', props: { src: STAR, width: 34, height: 34 } }))),
-      h({ fontSize: 28, fontWeight: 600, color: C.ink }, 'Readers rate it ' + RATINGS.avg),
-      h({ fontSize: 26, color: C.soft }, 'on the App Store & Google Play'),
+    h({ alignSelf: 'flex-start', alignItems: 'center', gap: 16, marginTop: 38, padding: '12px 26px 12px 18px', borderRadius: 999, border: '2px solid rgba(245,196,81,0.6)', backgroundImage: 'linear-gradient(135deg, rgba(245,196,81,0.22), rgba(245,196,81,0.06))' }, [
+      h({ gap: 6 }, [0, 1, 2, 3, 4].map(() => ({ type: 'img', props: { src: STAR, width: 40, height: 40 } }))),
+      h({ fontSize: 32, fontWeight: 700, color: C.ink }, 'Readers rate it ' + RATINGS.avg),
+      h({ fontSize: 24, color: C.soft }, 'App Store & Google Play'),
     ]),
-    h({ gap: 14, marginTop: 30 }, [pill('AI & TECH'), pill('PRODUCT & BUSINESS'), pill('STOCK MARKET'), pill('DAILY QUIZ', C.lav, C.lavBg)]),
+    h({ gap: 14, marginTop: 28 }, [pill('AI & TECH'), pill('PRODUCT & BUSINESS'), pill('STOCK MARKET'), pill('DAILY QUIZ', C.lav, C.lavBg)]),
     h({ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 14, background: C.bar }, undefined),
   ]);
 }

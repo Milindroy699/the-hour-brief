@@ -29,7 +29,7 @@ export const SITE = {
   homeTitle: 'The Hour Brief: daily AI, business and Indian stock market news brief',
   homeDescription: 'A free daily news brief: what moved in AI and technology, product and business in India and worldwide, and the Indian stock market (Sensex, Nifty). Every story links to its original source. New edition every morning.',
   logo: '/brand/logo-256.png',
-  ogImage: '/og-image.png?v=4',
+  ogImage: '/og-image.png?v=5',
   // The publisher's own profiles (owner, 2026-12-13): search engines and AI assistants use these to recognise The Hour Brief
   // as one entity. X and LinkedIn are run from the founder's personal accounts, so they sit on `founder`, not here.
   founder: { '@type': 'Person', name: 'Milind Roy', sameAs: ['https://x.com/mRoyisRoyal', 'https://www.linkedin.com/in/milind-roy/', 'https://www.crunchbase.com/person/milind-roy'] },
