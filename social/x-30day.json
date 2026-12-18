@@ -17,7 +17,8 @@
   "win": "Win: something that worked. Keep it specific and modest; people root for honest wins.",
   "fail": "Failure: what broke and what you changed. Failures get more replies than wins; people relate.",
   "lesson": "Lesson: the takeaway in one line. Quotable lines get quote-posted.",
-  "question": "Question: invites replies. Reply to every answer; each reply pushes the post to more people."
+  "question": "Question: invites replies. Reply to every answer; each reply pushes the post to more people.",
+  "brand": "Brand post (social/x-handoff.md): a considered idea for Milind's personal brand, approved and handed to Grok. Judge it by follows and real conversations from PMs, founders and builders, not impressions."
  },
  "daily_news": "Hourly from 8 AM to 9 PM: 8 builder posts (8, 9, 11, 13, 14, 15, 16, 20h) plus the plan's 12:30, 17:30, 19:30 and 21:00 posts. The Telegram news thread (10:00) and evening news post (18:00) fill 10 and 6 PM. Skip the 15:00 news post. Schedule the hourly ones a week ahead with 'Ready to schedule'.",
  "days": [
@@ -328,6 +329,14 @@
      "text": "Day 40 · Added an optional daily reminder notification. Optional is the key word. Never ask on first launch."
     },
     {
+     "id": "c13",
+     "time": "10:30",
+     "kind": "post",
+     "loop": "brand",
+     "text": "Rules I ended up with after 4 months of building a consumer app:\n\nAsk for a review after a good moment (finishing the quiz), not at launch.\nAsk for sign-in after value, not on screen one.\nAsk for notifications after day 1.\n\nSame asks. Different timing. It felt far less pushy.",
+     "ref": "XH-004"
+    },
+    {
      "id": "c7",
      "time": "11:00",
      "kind": "post",
@@ -412,6 +421,14 @@
      "kind": "post",
      "loop": "growth",
      "text": "Distribution I've automated: Telegram, WhatsApp kit, LinkedIn, Instagram x3, YouTube Shorts, podcast on 3 apps, email. Distribution I do by hand: X replies."
+    },
+    {
+     "id": "c13",
+     "time": "10:30",
+     "kind": "post",
+     "loop": "brand",
+     "text": "An AI agent writes every edition of The Hour Brief. I don't write the news.\n\nWhat I do: decide what it covers, how long, in what tone, what it must never do, and which section I check by hand every morning (the stock market, where an error costs readers most).\n\nThat turned out to be the PM job, just with a different teammate. The spec is the product.",
+     "ref": "XH-002"
     },
     {
      "id": "c7",
@@ -507,6 +524,14 @@
      "text": "Day 42 · The quiz now scrolls to the next question automatically. Removing one scroll felt like a new feature."
     },
     {
+     "id": "c13",
+     "time": "10:30",
+     "kind": "post",
+     "loop": "brand",
+     "text": "My first weeks of Google data on a brand-new domain:\n\nPages about today's news: average position ~46.\nBroad evergreen explainers: ~75.\nMy daily \"news today India\" page: position 6.\n\nOn a new site, freshness and specificity win. Big sites already own the broad terms.",
+     "ref": "XH-003"
+    },
+    {
      "id": "c7",
      "time": "11:00",
      "kind": "post",
@@ -600,6 +625,14 @@
      "text": "Day 45 · iOS: background audio for Listen. Now the brief keeps playing with the screen off. Commute-ready."
     },
     {
+     "id": "c13",
+     "time": "10:30",
+     "kind": "post",
+     "loop": "brand",
+     "text": "You can now ask ChatGPT or Claude \"what happened today\" instead of opening a news site.\n\nSo I made The Hour Brief callable: an MCP connector, listed in the official MCP registry. Add it and ask \"what's in today's Hour Brief?\" and you get sourced stories with links back.\n\nBeing crawlable was the old game. Being callable is the new one.",
+     "ref": "XH-005"
+    },
+    {
      "id": "c7",
      "time": "11:00",
      "kind": "post",
@@ -691,6 +724,14 @@
      "kind": "post",
      "loop": "fail",
      "text": "Day 61 · A failed recording only got one retry. Changed it to retry every time playback starts. Assume the network is bad."
+    },
+    {
+     "id": "c13",
+     "time": "10:30",
+     "kind": "post",
+     "loop": "brand",
+     "text": "Four months of building The Hour Brief, and the changes that helped most were deletions.\n\nA 13-minute audio version. A section-reorder screen on first launch. A vertical swipe feed. A 2.5-second \"open in app\" screen.\n\nAll shipped. All removed. The product got better each time.",
+     "ref": "XH-001"
     },
     {
      "id": "c1",
