@@ -274,6 +274,8 @@ Disallow: /substack.html
 Disallow: /DEPLOY.md
 Disallow: /docs/
 Disallow: /landing.html
+Disallow: /learn/signals.json
+Disallow: /learn/signals-history.json
 Disallow: /e/
 Disallow: /s/
 Disallow: /q/

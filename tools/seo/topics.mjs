@@ -59,12 +59,21 @@ export function topicPage(t, list, related) {
     about: { '@type': t.kind === 'company' ? 'Organization' : t.kind === 'institution' ? 'GovernmentOrganization' : 'Thing', name: t.name },
     mainEntity: { '@type': 'ItemList', itemListElement: list.slice(0, 30).map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.headline, url: `${CANON}/archive/${s.date}.html#${s.id}` })) },
     speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.td-answer'] } }, crumbs(t.name, url, ['Topics', '/topics/'])];
+  // Evergreen "what to know" + FAQ, written by the SEO writer for topics Google already shows (learn/signals.json ›
+  // topicsToStrengthen; README › Learning loop). Optional fields in tools/seo/topics.json: about (paragraphs split by a
+  // blank line; **bold** and [text](url) allowed), faq ([{ q, a }]), aboutUpdated (YYYY-MM-DD).
+  const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  const about = t.about ? `<section class="t-about"><h2>${esc(t.name)}: what to know</h2>${String(t.about).split(/\n\s*\n/).map((p) => `<p>${md(p)}</p>`).join('')}${t.aboutUpdated ? `<p class="meta">Updated ${esc(pretty(t.aboutUpdated))}</p>` : ''}</section>` : '';
+  const faq = Array.isArray(t.faq) && t.faq.length ? `<section class="t-faq"><h2>${esc(t.name)}: common questions</h2>${t.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${md(f.a)}</p>`).join('')}</section>` : '';
+  if (faq) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*|\[|\]\([^)]*\)/g, '') } })) });
   const top = list[0];
   const body = `<nav class="meta"><a href="/">The Hour Brief</a> › <a href="/topics/">Topics</a> › ${esc(t.name)}</nav>
 <h1>${esc(t.name)} news: latest updates explained</h1>
 <p class="meta">${list.length} ${list.length === 1 ? 'story' : 'stories'}${latest ? ` · last in the news ${esc(latest)}` : ''} · every story links to its source</p>
 ${top ? `<div class="td-answer"><b>Latest on ${esc(t.name)}</b><p>${esc(top.headline)}.${top.take ? ' ' + esc(top.take) : ''}</p></div>` : ''}
+${about}
 <ul class="s">${list.slice(0, 40).map((s) => storyLi(s, true)).join('\n')}</ul>
+${faq}
 ${related.length ? `<section class="more"><h2>Related</h2>${related.map((r) => `<a href="/topics/${r.slug}.html">${esc(r.name)}</a>`).join('')}</section>` : ''}
 <section class="more"><h2>Every morning</h2><a href="/today/news-today-india.html">Top news today</a><a href="/today/current-affairs-this-week.html">Current affairs this week</a><a href="/today/sensex-nifty-today.html">Sensex &amp; Nifty today</a><a href="/learn/">Learn</a></section>`;
   return shell({ title, desc, url, ld, body, noindex: list.length < MIN_INDEX });

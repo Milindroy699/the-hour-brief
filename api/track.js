@@ -227,10 +227,11 @@ async function searchConsole(days) {
     const r = await (await fetch('https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent('sc-domain:thehourbrief.com') + '/searchAnalytics/query', {
       method: 'POST', headers: { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ startDate: start, endDate: end, dimensions, rowLimit }) })).json();
     if (r.error) throw new Error(r.error.message);
-    return (r.rows || []).map((x) => ({ key: x.keys[0], imp: x.impressions, clk: x.clicks, pos: Math.round(x.position * 10) / 10 }));
+    return (r.rows || []).map((x) => ({ key: x.keys[0], ...(x.keys[1] ? { page: x.keys[1] } : {}), imp: x.impressions, clk: x.clicks, pos: Math.round(x.position * 10) / 10 }));
   };
-  const [daily, queries, pages] = await Promise.all([q(['date'], 100), q(['query'], 50), q(['page'], 50)]);
-  return { start, end, daily, queries, pages };
+  // pairs (2026-12-18): which search lands on which page, for the SEO learning loop (tools/seo/signals.mjs)
+  const [daily, queries, pages, pairs] = await Promise.all([q(['date'], 100), q(['query'], 50), q(['page'], 50), q(['query', 'page'], 300)]);
+  return { start, end, daily, queries, pages, pairs };
 }
 
 async function learnStats(days) {

@@ -1093,6 +1093,28 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     var last7 = (d.daily || []).slice(-7).reduce(function (n, x) { return n + x.view; }, 0);
     var refs = Object.keys(d.refs || {}).sort(function (a, b) { return d.refs[b] - d.refs[a]; });
     seoBox.innerHTML = '';
+    // What's working (2026-12-18): the SEO learning loop's daily output, learn/signals.json (tools/seo/signals.mjs via
+    // .github/workflows/seo-signals.yml). The SEO writer routine reads the same file before choosing each article.
+    var lpBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading what is working…' })]);
+    seoBox.appendChild(h('h3', { text: 'What’s working (learning loop)' }));
+    seoBox.appendChild(lpBox);
+    fetch('/learn/signals.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }).then(function (S) {
+      lpBox.innerHTML = '';
+      lpBox.appendChild(h('p', { class: 'muted', text: 'Updated ' + short(S.generated) + ' from Google Search Console (' + short(S.window.start) + ' to ' + short(S.window.end) + '). The Learn writer reads this every morning: it writes more of what ranks, improves pages close to page 1, and fills searches we have no page for.' }));
+      lpBox.appendChild(h('ol', {}, S.lessons.map(function (t) { return h('li', { text: t }); })));
+      lpBox.appendChild(h('p', { text: 'Write more: ' + (S.policy.doMore.join(', ') || '–') + ' · still testing: ' + (S.policy.explore.join(', ') || '–') + ' · improve an old article every ' + S.policy.refreshEvery + ' days' }));
+      var fe = S.fresh_vs_evergreen;
+      lpBox.appendChild(table(['Kind of page', 'Pages', 'Shown', 'Clicks', 'Avg position', 'On page 1', 'Expected clicks'], S.groups.map(function (g) { return [g.group, g.pages, g.imp, g.clk, g.pos, g.page1 + '%', g.expected]; }), 6));
+      lpBox.appendChild(table(['Search kind', 'Shown', 'Avg position', 'On page 1'], [['Fresh / dated (today, news, 2026, results…)', fe.fresh.imp, fe.fresh.pos, fe.fresh.page1 + '%'], ['Evergreen', fe.evergreen.imp, fe.evergreen.pos, fe.evergreen.page1 + '%']], 1));
+      lpBox.appendChild(h('h3', { text: 'Learn articles by type' }));
+      lpBox.appendChild(table(['Type', 'Articles', 'Shown in Google', 'Avg position', 'Expected clicks per article'], S.learnByType.map(function (a) { return [a.type, a.articles, a.imp, a.pos || '–', a.perArticle]; }), 4));
+      lpBox.appendChild(h('h3', { text: 'Close to page 1 (to improve)' }));
+      lpBox.appendChild(S.refresh.length ? table(['Page', 'Shown', 'Position', 'Searches it shows for'], S.refresh.map(function (r) { return [h('a', { href: r.page, target: '_blank', text: r.page }), r.imp, r.pos, (r.queries || []).map(function (q) { return q.q; }).join(' · ') || '–']; }), 1) : h('p', { class: 'muted', text: 'None yet.' }));
+      lpBox.appendChild(h('h3', { text: 'Searches with no page yet (to write)' }));
+      lpBox.appendChild(S.gaps.length ? table(['Search', 'Shown', 'Position'], S.gaps.map(function (g) { return [g.q, g.imp, g.pos]; }), 1) : h('p', { class: 'muted', text: 'None yet.' }));
+      lpBox.appendChild(h('h3', { text: 'Pages: movement since the last run' }));
+      lpBox.appendChild(table(['Page', 'Kind', 'Shown', 'Position', 'Moved'], S.pages.slice(0, 20).map(function (p) { return [h('a', { href: p.page, target: '_blank', text: p.page.slice(0, 60) }), p.sub, p.imp, p.pos, p.moved == null ? 'new' : (p.moved > 0 ? '▲ ' + p.moved : p.moved < 0 ? '▼ ' + (-p.moved) : '–')]; }), 2));
+    }).catch(function () { lpBox.innerHTML = '<p class="muted">No learning-loop data yet (it runs every morning at 07:10 IST).</p>'; });
     // Google Search Console (2026-12-16; api/track.js action=search): impressions, clicks, position, top searches and pages
     var gscBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading Google Search…' })]);
     seoBox.appendChild(h('h3', { text: 'Google Search (Search Console)' }));

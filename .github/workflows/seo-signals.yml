@@ -1,0 +1,27 @@
+# Daily SEO learning loop (2026-12-18): fetch Google Search Console numbers (api/track.js action=search), score what is
+# working (tools/seo/signals.mjs) and commit learn/signals.json before the 02:15 UTC "SEO writer" routine reads it.
+# Secret: STATS_KEY (the growth page's key).
+name: seo-signals
+on:
+  schedule: [{ cron: '40 1 * * *' }]   # 07:10 IST, after the 7 AM edition, before the SEO writer (02:15 UTC)
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  signals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { token: '${{ secrets.GH_COMMIT_TOKEN || github.token }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Fetch Search Console numbers (28 days)
+        env: { STATS_KEY: '${{ secrets.STATS_KEY }}' }
+        run: |
+          curl -sf --max-time 60 "https://www.thehourbrief.com/api/track?action=search&days=28&key=$STATS_KEY" -o "$RUNNER_TEMP/gsc.json"
+          node -e "const d=require(process.argv[1]); if(!Array.isArray(d.pages)) { console.error('no pages in the reply'); process.exit(1); }" "$RUNNER_TEMP/gsc.json"
+      - run: node tools/seo/signals.mjs "$RUNNER_TEMP/gsc.json"
+      - run: |
+          git config user.name "hour-brief-bot"; git config user.email "bot@users.noreply.github.com"
+          git add learn/signals.json learn/signals-history.json
+          git diff --cached --quiet || { git commit -m "SEO: today's learning-loop signals"; git pull --rebase -q; git push; }

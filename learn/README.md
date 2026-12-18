@@ -64,6 +64,30 @@ Choosing the query (you cannot see search volumes, so use judgement):
 - Never repeat a `keyword` already in `learn/index.json`; to cover a topic again, update the old article (set `updated`) instead of writing a near-copy.
 - Take evergreen topics from `learn/backlog.json` (oldest first) and remove the one you used.
 
+## Learning loop: read `learn/signals.json` first (from 2026-12-18)
+Every morning before you run, `.github/workflows/seo-signals.yml` reads Google Search Console and writes
+`learn/signals.json`: what Google shows us for, at what position, and which kinds of article earn visibility. It is the
+score for your past choices. **Read it before choosing today's topic and follow it:**
+1. **`lessons`**: plain rules learned from our own numbers. Treat them as part of this spec (they beat any general SEO advice).
+2. **Refresh day:** if today's date is divisible by `policy.refreshEvery` (day-of-month % 3 == 0) **and** `refresh` has a
+   Learn article with 10+ impressions, improve that article instead of writing a new one: keep its slug and keyword, set
+   `updated` to today, add a section or FAQ that answers each search in its `queries` list in the searcher's own words,
+   refresh dated numbers, and add internal links (today pages, topic pages, newer Learn articles). Commit as usual.
+   (Today and topic pages in `refresh` are rebuilt by code, not by you; ignore them for refresh days.)
+   If no Learn article qualifies, strengthen the first page in `topicsToStrengthen` instead: in `tools/seo/topics.json`, give
+   that topic an `about` (2-3 short paragraphs: what it is, why it matters to an Indian reader now, what to watch; dated
+   numbers; link a Learn article or today page) , a `faq` of 3-5 `{ "q", "a" }` that answer its `queries` in the searcher's
+   words, and `aboutUpdated` (today). Same rules: sourced facts only, not advice. Then run `node tools/seo/build.mjs --check`
+   if it exists, else just commit `tools/seo/topics.json` (the deploy rebuilds the page).
+3. **New article days:** keep the weekday type, but choose the topic so it scores well:
+   - prefer a search in `gaps` that fits today's type (we are already shown for it, with no page made for it);
+   - prefer types in `policy.doMore`; still write types in `policy.explore` when their weekday comes (that is how we learn);
+   - make it **specific and current**: dated, tied to this week's edition, Indian context in the keyword and title
+     ("… in India", "… for freshers", "… results Q3 FY27", "… vs …"), not a broad head term big sites already own;
+   - when a broad article in `pages` ranks past position 50, write a narrower spin-off of it and link the two both ways.
+4. **Never game it:** no near-duplicate articles, no keyword stuffing, no invented facts to chase a query. If the signals
+   file is missing or older than 3 days, follow the weekday plan as before.
+
 ## Linking (internal links are how new pages get found and ranked)
 - In the body, link 1-3 times to the most relevant fixed pages: `/today/sensex-nifty-today.html` (markets), `/today/ai-news-today.html`
   (AI), `/today/business-news-india-today.html` (business), `/today/news-today-india.html` (current affairs, GD/interview prep).
