@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8">
+<!-- Cohort flyers (A4, black and white). Rendered by flyer.mjs: ?c=traders|business|students|tech. -->
+<style>
+@font-face { font-family: "Space Grotesk"; src: url("../../webfonts/space-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Newsreader"; src: url("../../webfonts/newsreader-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Inter"; src: url("../../webfonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+*{box-sizing:border-box} body{filter:grayscale(1)} html,body{margin:0;width:1055px;height:1491px;overflow:hidden;background:#fff;color:#000;font-family:Inter,sans-serif}
+.pg{position:absolute;inset:0;padding:26px 32px}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:14px;font:700 34px/1 "Space Grotesk";letter-spacing:-.01em}
+.brand svg{width:34px;height:44px} .brand i{width:2px;height:44px;background:#000}
+.tags{font:700 18px/1 "Space Grotesk";letter-spacing:.12em}
+.hero{display:flex;margin-top:22px;height:560px}
+.hl{flex:1;padding-top:14px}
+.aud{display:inline-block;border:2px solid #000;padding:7px 14px;font:700 16px/1 "Space Grotesk";letter-spacing:.14em;text-transform:uppercase}
+h1{margin:22px 0 0;font:700 64px/1.02 "Space Grotesk";letter-spacing:-.035em}
+.sub{margin-top:24px;font:italic 30px/1.25 Newsreader}
+.sub u{text-decoration-thickness:2px;text-underline-offset:6px}
+.ph{width:460px;flex:none;background:url(../../brand/promo/flyer-phone.png) center/contain no-repeat}
+.sec{display:flex;align-items:center;gap:18px;margin:4px 0 16px;font:700 30px/1 "Space Grotesk"} .sec::after{content:"";flex:1;height:2px;background:#000}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:2px solid #000;padding-top:18px}
+.col{padding:0 18px;border-left:2px solid #000} .col:first-child{border-left:0;padding-left:0}
+.col b{display:flex;align-items:center;gap:10px;font:700 25px/1.1 "Space Grotesk";letter-spacing:-.01em}
+.col b span{font-size:30px}
+.col p{margin:10px 0 0;font:400 18px/1.4 Inter}
+.band{margin-top:24px;background:#000;color:#fff;padding:16px 22px}
+.band b{display:block;font:700 30px/1 "Space Grotesk";letter-spacing:.01em}
+.band p{margin:8px 0 0;font:400 20px/1.35 Newsreader}
+.rate{display:flex;align-items:center;gap:14px;margin:20px 0 12px;font:700 19px/1 "Space Grotesk";letter-spacing:.12em} .rate::after{content:"";flex:1;height:2px;background:#000}
+.qs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.q{border:2px solid #000;padding:14px 16px}
+.q .st{font-size:20px;letter-spacing:3px} .q p{margin:8px 0 10px;font:italic 20px/1.3 Newsreader} .q small{font:16px/1 Newsreader}
+.foot{position:absolute;left:24px;right:24px;bottom:18px;height:190px;background:#000;color:#fff;border-radius:6px;display:flex;align-items:center;padding:0 20px 0 30px;gap:22px}
+.foot .l{flex:1} .foot h2{margin:0;font:700 36px/1.05 "Space Grotesk";letter-spacing:-.02em}
+.foot .u{margin-top:12px;display:inline-block;background:#fff;color:#000;font:700 27px/1 "Space Grotesk";padding:9px 14px;border-radius:4px}
+.foot .s{margin-top:10px;font:italic 15px/1.3 Newsreader;color:#ddd}
+.foot .ar{font:700 17px/1.15 "Space Grotesk";letter-spacing:.06em;text-align:right}
+.foot .card{background:#fff;padding:8px;border-radius:6px} .foot .card img{display:block;width:160px;height:160px}
+</style>
+<div class="pg" id="pg"></div>
+<script>
+const C = {
+ traders: { aud:'For traders & investors', h:'Know what moved the market before it opens.', sub:'The market brief you finish <u>before your chai does.</u>',
+  cols:[['📈','Closes & movers','Sensex, Nifty, S&amp;P and Dow with % moves, plus India’s top movers.'],['🌍','World + week ahead','US, Europe and Asia in one line; IPOs, allotments and results to watch.'],['🧠','One principle a day','A trading or investing lesson, plus a weekly Finance roundup.']],
+  why:'No 20 tabs. No tips, no hype. Just what moved, why, and the source for every number.' },
+ business: { aud:'For business owners & professionals', h:'The business news that changes your decisions.', sub:'Walk into every meeting <u>knowing what happened.</u>',
+  cols:[['💼','Business & startups','India and global business in 7 minutes, every story with its source.'],['💡','“What it means”','Every story ends with a one-line takeaway: why it matters to you.'],['🎧','Listen on the go','The audio brief and podcast for your commute, plus a Sunday recap.']],
+  why:'No endless feeds. No 100 headlines. Just what matters, why it matters to you, and where it came from.' },
+ students: { aud:'For students · MBA · CAT · placements', h:'Current affairs for your GD, PI and interviews.', sub:'5 questions a day. <u>Walk in sharper.</u>',
+  cols:[['🔥','Daily quiz & streaks','Five questions on today’s news, badges and a daily streak.'],['🏆','College leagues','Compete with your batch and climb the weekly table.'],['📚','Learn explainers','Plain-English guides for MBA, CAT, GMAT and interview prep.']],
+  why:'Real numbers you can quote in a GD, from sourced stories. Free, no ads, no login.' },
+ tech: { aud:'For engineers & tech folks', h:'AI and tech news, without the hype.', sub:'Your morning AI standup, <u>already written.</u>',
+  cols:[['🤖','AI & Tech daily','Models, chips and big-tech moves, sourced, with what it means.'],['🔌','In Claude & ChatGPT','Add thehourbrief.com/mcp as a connector, or ask the Telegram bot.'],['⚡','Office leagues','A 1-minute daily quiz with your team, and weekly Tech Voices.']],
+  why:'No doomscrolling, no hot takes. What happened, why it matters, and the source.' },
+};
+const k = new URLSearchParams(location.search).get('c') || 'traders', c = C[k];
+document.getElementById('pg').innerHTML = `
+<div class="top"><div class="brand"><svg viewBox="0 0 34 44" fill="none" stroke="#000" stroke-width="3"><path d="M3 2h28M3 42h28M7 2c0 12 20 14 20 20S7 30 7 42M27 2c0 12-20 14-20 20s20 8 20 20"/><path d="M11 38h12l-6-6z" fill="#000"/></svg><i></i>THE HOUR BRIEF</div><div class="tags">FREE · NO ADS · NO LOGIN</div></div>
+<div class="hero"><div class="hl"><span class="aud">${c.aud}</span><h1>${c.h}</h1><div class="sub">${c.sub}</div>
+<div class="sub" style="font:700 24px/1.3 'Space Grotesk';font-style:normal;margin-top:28px">AI, business and markets.<br>In 7 minutes, by 7 AM.</div></div><div class="ph"></div></div>
+<div class="sec">WHAT YOU GET</div>
+<div class="cols">${c.cols.map(x=>`<div class="col"><b><span>${x[0]}</span>${x[1]}</b><p>${x[2]}</p></div>`).join('')}</div>
+<div class="band"><b>WHY READERS SWITCH</b><p>${c.why}</p></div>
+<div class="rate">READERS RATE IT 5.0 ★</div>
+<div class="qs">
+<div class="q"><div class="st">★★★★★</div><p>“Less noise, more signal… The 7-minute format is perfect for busy mornings.”</p><small>— Umesh K., Google Play</small></div>
+<div class="q"><div class="st">★★★★★</div><p>“Keeps me up to date without costing me too much of my time.”</p><small>— App Store review</small></div>
+<div class="q"><div class="st">★★★★★</div><p>“A quick, easy, and engaging way to catch up on important daily news without feeling overwhelmed.”</p><small>— App Store review</small></div></div>
+<div class="foot"><div class="l"><h2>Start tomorrow morning smarter.</h2><div class="u">thehourbrief.com/app</div><div class="s">Free on iPhone, Android and the web · Also on WhatsApp, Telegram, Spotify and Apple Podcasts</div></div>
+<div class="ar">SCAN TO<br>GET THE<br>APP →</div><div class="card"><img src="../../brand/promo/qr-flyer-${k}.svg"></div></div>`;
+</script>
