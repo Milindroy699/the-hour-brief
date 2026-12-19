@@ -1,0 +1,125 @@
+{
+ "slug": "old-vs-new-tax-regime-fy-2026-27-which-saves-more-salaried",
+ "type": "finance",
+ "audience": "investor",
+ "keyword": "old vs new tax regime fy 2026-27 which saves more for salaried",
+ "tags": [
+  "new tax regime vs old tax regime calculator",
+  "tax free income up to 12 lakh",
+  "which tax regime to choose salaried",
+  "section 87A rebate 2026-27",
+  "80C deduction old regime"
+ ],
+ "title": "Old vs new tax regime FY 2026-27: which saves a salaried person more?",
+ "description": "New regime: nil tax up to ₹12 lakh after rebate. Old regime: needs about ₹5.9 lakh of deductions at ₹15 lakh pay to break even. Worked examples inside.",
+ "date": "2026-12-19",
+ "answer": "For FY 2026-27 (assessment year 2027-28), the new tax regime is usually cheaper unless your deductions are large. Income up to ₹12 lakh is tax-free under the new regime after the Section 87A rebate (about ₹12.75 lakh for salaried people with the ₹75,000 standard deduction). At ₹15 lakh pay, the old regime only wins with roughly ₹5.9 lakh of total deductions.",
+ "why": "If you are salaried, choosing the wrong regime can cost you tens of thousands of rupees a year, and most employers ask you to declare your choice in the months before March.",
+ "sections": [
+  {
+   "h": "Which tax regime is better for FY 2026-27?",
+   "paras": [
+    "For most salaried Indians the new tax regime gives the lower bill in FY 2026-27, because its slabs are wider and its rebate removes tax entirely up to ₹12 lakh of taxable income. The old regime wins only when your claimable deductions (home loan interest, Section 80C, health insurance, house rent allowance) add up to a large share of your pay.",
+    "Reports on Budget 2026 say the slabs were left unchanged for FY 2026-27 under both regimes, so the numbers below are the same ones that applied in FY 2025-26. Check the final figures on the [Income Tax Department's website](https://www.incometax.gov.in/) before you file, because several calculator pages still mix up the two years."
+   ]
+  },
+  {
+   "h": "What are the slabs under each regime?",
+   "paras": [
+    "A tax regime is the set of rules, slab rates and allowed deductions under which your income tax is computed. You pick one each year if you are a salaried individual (business owners have stricter switching rules). As reported for FY 2026-27, the slabs for individuals below 60 are:"
+   ],
+   "list": [
+    "New regime: nil up to ₹4 lakh; 5% on ₹4-8 lakh; 10% on ₹8-12 lakh; 15% on ₹12-16 lakh; 20% on ₹16-20 lakh; 25% on ₹20-24 lakh; 30% above ₹24 lakh.",
+    "Old regime: nil up to ₹2.5 lakh; 5% on ₹2.5-5 lakh; 20% on ₹5-10 lakh; 30% above ₹10 lakh.",
+    "Standard deduction for salaried people and pensioners: ₹75,000 in the new regime, ₹50,000 in the old regime.",
+    "Section 87A rebate: up to ₹60,000 in the new regime (income up to ₹12 lakh), but only ₹12,500 in the old regime (income up to ₹5 lakh).",
+    "Health and education cess of 4% is added on top of the tax in both regimes."
+   ]
+  },
+  {
+   "h": "Which deductions can you claim in each regime?",
+   "paras": [
+    "The old regime lets you subtract many deductions before applying the slabs; the new regime drops most of them in exchange for lower rates. The usual old-regime claims are:"
+   ],
+   "list": [
+    "Section 80C (provident fund, ELSS mutual funds, life insurance premiums, tuition fees): up to ₹1.5 lakh.",
+    "Section 80D (health insurance premiums): for example ₹25,000 for a self-and-family policy under 60.",
+    "Interest on a self-occupied home loan: up to ₹2 lakh.",
+    "House rent allowance (HRA) and leave travel allowance, subject to the usual conditions.",
+    "Additional NPS contribution under Section 80CCD(1B): up to ₹50,000.",
+    "New regime: you keep the standard deduction and the employer's NPS contribution under Section 80CCD(2), but not the items above."
+   ]
+  },
+  {
+   "h": "What does the maths look like at ₹15 lakh? A worked example",
+   "paras": [
+    "Take a salaried person under 60 with ₹15 lakh gross pay and no other income. Under the new regime, the ₹75,000 standard deduction leaves ₹14.25 lakh taxable. Tax is ₹20,000 (₹4-8 lakh at 5%) plus ₹40,000 (₹8-12 lakh at 10%) plus ₹33,750 (₹12-14.25 lakh at 15%), which is ₹93,750, or about ₹97,500 with 4% cess.",
+    "Under the old regime, suppose they claim ₹50,000 standard deduction, ₹1.5 lakh under 80C, ₹25,000 for health insurance and ₹2 lakh of home loan interest: ₹4.25 lakh in all. Taxable income is ₹10.75 lakh, so tax is ₹12,500 plus ₹1,00,000 plus ₹22,500, which is ₹1,35,000, or about ₹1,40,400 with cess. The new regime is cheaper by roughly ₹43,000.",
+    "The break-even sits where old-regime tax also equals ₹93,750, which happens at a taxable income of about ₹9.06 lakh. That means total old-regime deductions of roughly ₹5.9 lakh, including the standard deduction. These are illustrations with assumed figures, not a calculation for your own case; surcharge, other income and age change the result."
+   ]
+  },
+  {
+   "h": "Who can still benefit from the old regime?",
+   "paras": [
+    "The old regime tends to make sense for people with a large home loan, high HRA exemption (living in an expensive rented home), and full 80C and 80D use, so that deductions clear that roughly ₹5-6 lakh bar at higher pay. At lower pay the bar is lower in rupees, but the new regime's ₹12 lakh zero-tax zone is hard to beat: a salaried person earning up to about ₹12.75 lakh pays nothing in the new regime.",
+    "Remember what the old regime asks of you: you must actually spend on things like insurance, provident fund or a home loan for the deduction to exist. Locking money into products only to save tax can leave you worse off than paying the tax. To see how a monthly investment fits your plan, read [what a SIP is and how it works](/learn/what-is-sip-and-how-does-it-work-in-india.html)."
+   ]
+  },
+  {
+   "h": "How do you choose, and when can you change?",
+   "paras": [
+    "If you are a salaried employee, you tell your employer which regime to use for TDS (tax deducted at source), and you can still switch regimes when you file your return, because the final choice is made in the income tax return. Since the Income Tax Act, 2025 replaces the 1961 Act from 1 April 2026 for income earned from then on, the section numbers used in forms and payslips may change names even when the rules look familiar; confirm the current numbering on the department's site.",
+    "A practical routine: add up your deductions in November or December, run both calculations with a department or reputable calculator, pick the cheaper one for your declaration, and recheck at filing. For daily context on how markets and money news affect your plans, see [business news in India today](/today/business-news-india-today.html). This is general information, not tax advice; a chartered accountant can look at your actual salary structure."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is income up to ₹12 lakh really tax-free in the new regime?",
+   "a": "Yes for taxable income up to ₹12 lakh, because the Section 87A rebate of up to ₹60,000 cancels the tax. Salaried people with the ₹75,000 standard deduction effectively pay nothing up to about ₹12.75 lakh of gross pay. Above that, normal slab rates apply (with marginal relief just over the limit)."
+  },
+  {
+   "q": "Which regime is the default for FY 2026-27?",
+   "a": "The new tax regime is the default; you must opt for the old regime if you want it. Salaried employees can tell their employer their choice for TDS and make the final selection when filing the return."
+  },
+  {
+   "q": "Can I claim 80C in the new regime?",
+   "a": "No. Section 80C, 80D, HRA and home loan interest on a self-occupied house are available only in the old regime. The new regime allows the standard deduction and employer NPS contribution under Section 80CCD(2)."
+  },
+  {
+   "q": "Did the 2026 Budget change the tax slabs?",
+   "a": "Reports on Budget 2026 say no slab changes were made for FY 2026-27, so the rates match FY 2025-26 under both regimes. Check the department's published figures before filing."
+  },
+  {
+   "q": "Can I switch between regimes every year?",
+   "a": "Salaried individuals without business income can generally choose a regime every year. People with business or professional income have tighter rules on switching back to the old regime."
+  }
+ ],
+ "brief": [
+  {
+   "title": "Today's edition: the day's business, markets and tech in ten minutes",
+   "url": "/archive/2026-12-19.html"
+  },
+  {
+   "title": "Why is my portfolio down when Nifty is up?",
+   "url": "/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Income Tax Slabs FY 2026-27: will rates change from April 1 under new tax rules",
+   "url": "https://www.businesstoday.in/personal-finance/tax/story/income-tax-slabs-fy-2026-27-will-rates-change-from-april-1-under-new-tax-rules-details-523303-2026-04-01",
+   "publisher": "Business Today"
+  },
+  {
+   "title": "Personal income tax slabs, old and new regime",
+   "url": "https://www.tatacapital.com/blog/wealth-services/personal-income-tax-slabs/",
+   "publisher": "Tata Capital"
+  },
+  {
+   "title": "Income Tax Department of India",
+   "url": "https://www.incometax.gov.in/",
+   "publisher": "Income Tax Department, Government of India"
+  }
+ ]
+}
