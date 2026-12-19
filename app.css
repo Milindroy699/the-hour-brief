@@ -1862,3 +1862,8 @@ html.hb-web .masthead-inner .ab-brand, html.hb-web .dk-head .ab-brand { flex: 0 
 :root .quiz .lane-head:empty, :root .quiz .lane-head:has(> .qz-tag-off:only-child) { display: none; }
 html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 @media (prefers-color-scheme: dark) { html.hb-native .quiz h2.qz-sub { color: #dcd8f2; text-shadow: 0 1px 8px rgba(8, 6, 24, 0.55); } }   /* the light colour only on the dark theme: on the day theme it vanished (2026-12-14) */
+/* Challenge under the greeting (2026-12-19): the streak is the first, loudest thing on Home */
+.hm-ach-top { padding: 16px; box-shadow: 0 10px 28px -14px rgba(255, 122, 69, 0.55); }
+.hm-ach-top .hm-ach-ic { width: 58px; height: 58px; border-radius: 16px; }
+.hm-ach-top .hm-ach-ic img { width: 50px; height: 50px; }
+.hm-ach-top .hm-ach-tx b { font-size: 0.95rem; letter-spacing: 0.06em; }

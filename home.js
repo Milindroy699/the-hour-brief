@@ -146,7 +146,7 @@
   function streakStrip(info, hour) {
     if (!quizHere()) return null;
     var earnedToday = Object.keys(info.badges || {}).filter(function (k) { return info.badges[k] === info.date; });
-    var title = '', text = '', pct = -1, play = false, cls = '';
+    var title = '', text = '', pct = -1, play = false, cls = '', plain = false;
     if (info.played && earnedToday.length) {
       title = 'New badge';
       text = 'You earned a badge today. See it in your trophy case.';
@@ -161,8 +161,18 @@
       var left = info.next.goal - info.streak;
       text = left === 1 ? 'One more day to ' + info.next.name + '.' : left + ' more days to ' + info.next.name + '.';
       pct = info.streak / info.next.goal;
-    } else return null;
-    var box = mk('button', 'hm-ach' + cls);
+    } else if (!info.played) {
+      // always there now (owner, 2026-12-19: "Challenge at the top"): no streak yet still gets the quiz one tap away
+      title = info.best ? 'Start a new streak' : 'Today’s challenge';
+      text = '5 questions, about a minute.' + (info.best ? ' Your best is ' + info.best + ' days.' : ' Start your streak today.');
+      play = true; plain = true;
+    } else {
+      title = (info.streak || 1) + '-day streak · safe today';
+      text = 'Quiz done. Come back tomorrow to keep it going.';
+      plain = true;
+    }
+    var box = mk('button', 'hm-ach hm-ach-top' + cls);
+    if (plain) box.dataset.plain = '1';                 // not an "ask": the rating/widget cards may still show
     box.type = 'button';
     var ic = mk('span', 'hm-ach-ic');
     if (info.flame && info.streak) { var im = mk('img'); im.src = info.flame; im.alt = ''; ic.appendChild(im); } else ic.innerHTML = IC.flame;
@@ -175,6 +185,7 @@
     if (play) box.appendChild(mk('span', 'hm-ach-go', 'Play'));
     box.addEventListener('click', function () {
       if (cls) { tap(); try { sessionStorage.setItem('hb-qz-tab', 'badges'); } catch (e) { /* ignore */ } if (HC.tab) HC.tab('quiz'); if (window.HBQuizTab) window.HBQuizTab('badges'); }
+      else if (info.played) { tap(); if (HC.tab) HC.tab('quiz'); }
       else playQuiz();
     });
     return box;
@@ -663,8 +674,10 @@
     h1.appendChild(document.createTextNode((nm ? greeting(hour).replace('.', ', ' + nm + '.') : greeting(hour)) + ' '));
     h1.appendChild(mk('b', '', all.length + (all.length === 1 ? ' story, ' : ' stories, ') + minutes(all) + ' minutes.'));
     hello.appendChild(h1);
-    if (LITE && quizHere() && info.streak >= 1) hello.appendChild(mk('p', 'hm-hello-streak', '🔥 ' + info.streak + '-day streak' + (info.played ? ' · today’s quiz done' : '')));
     scroller.appendChild(hello);
+    // Challenge right under the greeting (owner, 2026-12-19), the streak first thing on opening
+    var strip = streakStrip(info, hour);
+    if (strip) scroller.appendChild(strip);
 
     // "Before the news" (owner, 2026-11-29: moved here from the Brief's first card): the day's reflection, its key word as the
     // title, three lines, tap for the rest
@@ -683,14 +696,12 @@
       bn.addEventListener('click', function () { tap(); openBefore(pw ? pw.textContent.trim() : '', pt.textContent.replace(/\s+/g, ' ').trim(), all); });
       scroller.appendChild(bn);
     }
-    var strip = LITE ? null : streakStrip(info, hour);
-    if (strip) scroller.appendChild(strip);
     // a quiet sign-in reminder for someone anonymous with something worth keeping (account.js decides; once per visit)
     if (!accTried && window.HBAccount) { accTried = true; accCard = window.HBAccount.homeNudge(null); }
     if (accCard && !(window.HBAccount && window.HBAccount.signedIn())) scroller.appendChild(accCard);
     // the rating ask, decided once per visit, never alongside another ask
     // the widget tip first (new in 1.1.8), and then the rating ask never on the same visit
-    var otherAsk = !!strip || !!(accCard && !(window.HBAccount && window.HBAccount.signedIn()));
+    var otherAsk = !!(strip && !strip.dataset.plain) || !!(accCard && !(window.HBAccount && window.HBAccount.signedIn()));
     if (!appBuild) knowBuild();
     var upd = updateCard(otherAsk);                       // a newer app version comes first
     if (upd) scroller.appendChild(upd);
