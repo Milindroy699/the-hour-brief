@@ -1821,7 +1821,7 @@ html.hb-bn-open :is(.tab-bar, .hm-listen, .hb-player, #mob-top) { visibility: hi
 .ab-sections a:hover { background: rgba(var(--hb-primary-rgb, 94, 67, 243), 0.1); color: var(--ink, #17191c); }
 .ab-sections a.on { color: #fff; background: var(--hb-primary, #5e43f3); }
 html.hb-native .ab-sections { display: none; }
-.dk-head { flex-wrap: wrap; }
+.dk-head:has(.dk-sections) { flex-wrap: wrap; }   /* only the website's header wraps (its section links); the app's stays one row (2026-12-19) */
 .dk-head .dk-sections { flex-basis: 100%; order: 9; margin: 6px 0 0; }
 
 /* One header across the website (owner, 2026-12-13): today's brief gets the same dark bar as Voices, Learn, Topics and the
@@ -1867,3 +1867,12 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 .hm-ach-top .hm-ach-ic { width: 58px; height: 58px; border-radius: 16px; }
 .hm-ach-top .hm-ach-ic img { width: 50px; height: 50px; }
 .hm-ach-top .hm-ach-tx b { font-size: 0.95rem; letter-spacing: 0.06em; }
+
+/* One header row everywhere in the app (owner, 2026-12-19: story header split into two rows on a 360px Android):
+   the name never breaks; on narrow phones with a back arrow the logo steps aside so the buttons keep their place. */
+.dk-head, .masthead-inner, .hub-top { flex-wrap: nowrap; }
+.wordmark { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) {
+  .dk-head:has(.ab-back:not([hidden])) .ab-logo, .masthead-inner:has(.ab-back:not([hidden])) .ab-logo, .hub-top:has(.ab-back:not([hidden])) .ab-logo { display: none; }
+  .wordmark { font-size: 18px; }
+}
