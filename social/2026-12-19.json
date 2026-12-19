@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-19",
+  "edition": 123,
+  "lane": "ai",
+  "storyId": "ai-6",
+  "storyTitle": "Google agrees to pay $1 billion to settle FTC claims it rolled out Gemini to children without parental consent",
+  "insight": "Google will pay a record $1 billion over Gemini and kids, and admits nothing. If you have children, that is the price of not asking first.",
+  "linkedin": "Google's record $1 billion fine for Gemini and kids admits nothing.\n\nIt is the largest-ever COPPA settlement, over claims Gemini reached under-13s without parental consent.\n\nParents and schools only now get a way to switch Gemini off, and Google neither admits nor denies wrongdoing.\n\nA fine this size is meant to make asking first cheaper than moving fast.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-19\n\n#AI #Privacy #Tech",
+  "status": "Google will pay a record $1 billion over Gemini and kids, and admits nothing. Is that enough to make AI firms ask first? https://the-hour-brief.vercel.app/e/2026-12-19",
+  "push": {
+    "title": "Google's $1B Gemini fine admits nothing",
+    "body": "Record COPPA settlement over kids using Gemini without parental consent. Parents get a way to switch it off."
+  },
+  "page": "Today's edition leads with a $1 billion question for Google: the company agreed to the largest-ever COPPA settlement over claims it rolled Gemini out to children without parental consent, while neither admitting nor denying wrongdoing.\n\nIn AI & Tech, Nvidia reportedly halted four chip models to China days before a Senate hearing, and Anthropic, OpenAI and Meta jointly disrupted a Russian scheme that used their tools to lure job-seekers.\n\nIn Business, ITC Infotech completed the first tranche of its Happiest Minds buyout, and Atomberg's IPO listed after 126.8 times subscription while OYO parent Prism barely crossed 1.07 times.\n\nIn Markets, the Sensex swung more than 780 points in the closing auction, and Wall Street gained for a third day on a record options expiry.\n\n#AI #Business #Markets",
+  "x": "Google's record $1B Gemini fine admits nothing.\n\nIt's the largest COPPA settlement ever, over kids using Gemini without parental consent.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-19",
+  "xpack": {
+    "thread": [
+      "Wall Street's year-end options expiry was the largest on record, per Citigroup. Here's what mattered today 👇",
+      "Google will pay $1 billion, the largest COPPA settlement ever, over claims it put Gemini in front of under-13s without parental consent. It denies nothing and admits nothing. Parents get a way to switch Gemini off.",
+      "Nvidia reportedly told Chinese customers it is halting four AI chip models. No reason was given. The news came days before a Senate hearing on its China sales.",
+      "Anthropic, OpenAI and Meta jointly shut down a Russian scheme that used their tools to recruit job-seekers with a fake $15,000 bonus. Rivals cooperating suggests misuse is now a shared problem.",
+      "Atomberg's IPO was subscribed 126.8 times. OYO parent Prism's barely crossed 1.07 times. Both listed the same day. Investors are pricing stories, not size.",
+      "The Sensex swung more than 780 points in the closing auction on Friday, then closed up just 0.08%. The real action was in the last few minutes.",
+      "The day in one line: big money moved fast, and the checks are catching up. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-19"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Anthropic is reportedly in talks to borrow $17 billion, secured by the Nvidia chips themselves.\n\nThe loan only works if the chips keep their value.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-19/mkt-3"
+      },
+      {
+        "time": "18:00",
+        "text": "Nvidia quietly stopped shipping four AI chip models to China, and nobody says why.\n\nIt landed days before a Senate hearing on its China sales.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-19/ai-1"
+      }
+    ],
+    "poll": {
+      "question": "By what multiple was Atomberg Technologies' IPO subscribed by its final bidding day?",
+      "options": [
+        "16.8 times",
+        "1.8 times",
+        "12.6 times",
+        "126.8 times"
+      ],
+      "answer": "The answer: 126.8 times. Atomberg's issue was subscribed 126.8 times, while OYO parent Prism's barely crossed 1 time. https://the-hour-brief.vercel.app/s/2026-12-19/biz-5"
+    },
+    "replies": {
+      "facts": [
+        "Google's $1 billion Gemini settlement is the largest ever under the US children's privacy law COPPA.",
+        "Nvidia reportedly halted shipments of four China-bound chips: L20, RTX Pro 5000, RTX Pro 6000D and RTX Pro 5500.",
+        "Anthropic's Claude Conjectures lists 270 biology hypotheses, with up to $100 million in grants for academic researchers.",
+        "Atomberg's IPO was subscribed about 126.8 times; OYO parent Prism's got only about 1.07 times.",
+        "Indian startups raised $410.2 million in the week of December 7 to 13, up 87.3% on the week before, per Inc42.",
+        "Nifty closed at 25,728.55 on Friday, up 0.27%, but both Sensex and Nifty ended the week about 1% lower.",
+        "Apple is committing $8.5 billion to Micron for US-made memory for its in-house 5G modems, starting in 2028.",
+        "Citigroup estimated Friday's quarterly options expiry was the largest on record; the S&P 500 rose 1.46% to 7,301.33."
+      ],
+      "searches": [
+        "Nvidia China",
+        "Gemini FTC",
+        "Atomberg listing",
+        "Sensex closing auction"
+      ]
+    }
+  },
+  "leaders": {
+    "id": "principles-2026-12-14",
+    "category": "principles",
+    "title": "The 400-word wall: is your feed quietly rewriting how you can think?",
+    "post": "Reading comprehension falls off a cliff at about 400 words.\n\nWriter James Marriott says that is about 90 seconds of reading, and he blames the smartphone for the decline.\n\nUS time spent reading for pleasure is down 40% in 20 years, per the American Time Use Survey he cites.\n\nEzra Klein adds the mechanism: we shape the medium, then it shapes us.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-12-14\n\n#Reading #DeepWork #Focus"
+  },
+  "generatedAt": "2026-12-19T01:47:10Z"
+}
