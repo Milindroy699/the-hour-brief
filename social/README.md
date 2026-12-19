@@ -83,19 +83,22 @@ grabbing. same for the mail" + "automate this". The Daily post writer adds two f
 ```
 
 - **hooks**: 4 alternative first lines for the LinkedIn post, each at most 20 words, each a different angle:
-  1. personal: may ONLY use these true facts about the owner: he is a product manager; he builds and runs The Hour Brief
-     alone, a free 7-minute daily news brief on AI, business and markets; an AI agent writes each edition and he directs
-     it. Tie one of these to the article's idea (e.g. "I build a product that summarises the news in 7 minutes. This
-     research made me question whether that's part of the problem."). Never invent an experience, habit, feeling or
-     result ("I couldn't finish…", "I tried this and…").
+  1. reader's voice: the owner shares as a THIRD-PARTY READER of The Hour Brief, never as its builder or founder (owner,
+     2026-12-19: he is employed elsewhere). Never write "I build / run / made / founded / write The Hour Brief" or
+     anything that implies he owns it. Frame it as a reader recommending a source, and let the line speak to the
+     quality of the piece and its research: e.g. "Best thing I read this week, and it cites the actual data.", "This
+     Hour Brief piece does what most takes don't: shows where the idea breaks.", "Rare: a news explainer that gives
+     both sides and the sources." Never invent a personal experience, habit, feeling or result ("I couldn't finish…",
+     "I tried this and…").
   2. a number or surprising specific from the article, first.
   3. a provocation or contrarian line ("You're probably not going to finish this post. Researchers have a name for why.").
   4. a direct question to the reader.
   The `post` itself keeps its own line 1; these are options the owner swaps in.
 - **email**: `subject` at most 50 characters, curiosity first, no clickbait the article doesn't pay off; `preview` at most
-  90 characters; `intro` 60-100 words, plain text, opening with a personal-angle line under the same rule as hook 1, then
+  90 characters; `intro` 60-100 words, plain text, opening with a reader's-voice line under the same rule as hook 1 (recommending the piece and why it is worth reading: its research, sources, balance), then
   the idea and its source (name the creator), the "use it at work" point if the article has one, and end with
   `Read it 👉 https://www.thehourbrief.com/voices/<brief id>.html?src=voices-email` then
   `Daily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email`.
 - Every claim from the article; never a number that isn't in it. No hashtags in hooks or email.
+- Quality lines must be true of the piece: only say "cites the data" / "shows where it breaks" / "gives both sides" when the article actually does (Voices pieces have Sources and an "Our analysis" with where it holds up and where it breaks).
 - Delivered to the owner's Telegram with the Voices pick (api/_kit.js toTelegramLeaders).
