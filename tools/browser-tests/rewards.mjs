@@ -65,12 +65,12 @@ const closeCele = async () => { for (let k = 0; k < 6; k++) { const any = await 
 
 // ---- Tabs and the header ----
 await open();
-let t = await J(`(() => ({ tabs: [...document.querySelectorAll('.qz-seg-btn')].map((b) => [b.textContent, b.getAttribute('aria-selected')]), title: document.querySelector('#quiz .lane-head h2').textContent, tag: getComputedStyle(document.querySelector('#quiz .lane-head .lane-tag')).display, panes: [...document.querySelectorAll('.qz-pane')].map((p) => p.hidden) }))()`);
+let t = await J(`(() => ({ tabs: [...document.querySelectorAll('.qz-seg-btn')].map((b) => [b.textContent, b.getAttribute('aria-selected')]), title: (document.querySelector('#quiz .qz-sub') || document.querySelector('#quiz .lane-head h2')).textContent, tag: getComputedStyle(document.querySelector('#quiz .lane-head .lane-tag')).display, panes: [...document.querySelectorAll('.qz-pane')].map((p) => p.hidden) }))()`);
 check('Challenge has three tabs, Daily quiz selected, and no label above the title', JSON.stringify(t.tabs) === JSON.stringify([['Daily quiz', 'true'], ['Leagues', 'false'], ['Badges', 'false']]) && t.tag === 'none' && JSON.stringify(t.panes) === '[false,true,true]', JSON.stringify(t));
 const quizTitle = t.title;
 for (const [tab, title] of [['leagues', 'Play against your friends, class or team'], ['badges', 'Your trophy case'], ['quiz', quizTitle]]) {
   await c.ev(`document.getElementById('qz-tab-${tab}').click()`); await c.sleep(250);
-  t = await J(`({ title: document.querySelector('#quiz .lane-head h2').textContent, shown: [...document.querySelectorAll('.qz-pane')].filter((p) => !p.hidden).map((p) => p.id) })`);
+  t = await J(`({ title: (document.querySelector('#quiz .qz-sub') || document.querySelector('#quiz .lane-head h2')).textContent, shown: [...document.querySelectorAll('.qz-pane')].filter((p) => !p.hidden).map((p) => p.id) })`);
   check(`the ${tab} tab shows its own pane and the title follows it ("${title}")`, t.title === title && t.shown.length === 1 && t.shown[0] === 'qz-pane-' + tab, JSON.stringify(t));
 }
 await c.ev(`document.getElementById('qz-tab-badges').click()`); await c.sleep(150);
