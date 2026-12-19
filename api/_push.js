@@ -129,6 +129,16 @@ async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
       kv(['SREM', 'push:tokens:android', t]),
       kv(['ZREM', 'push:lastseen', t]),
     ]));
+    // also forget the dead token per device (2026-12-19): owner kit, quiz, update and reminder pushes read
+    // push:device-token, so a reinstalled phone's old token kept failing every day (owner alerts 9/9 on Android).
+    // An owner device whose token died is unpaired too; re-pair from the new install.
+    try {
+      const dead = new Set(invalid);
+      const all = ((await kv(['HGETALL', 'push:device-token'])) || {}).result || [];
+      const gone = [];
+      for (let i = 0; i < all.length; i += 2) if (dead.has(all[i + 1])) gone.push(all[i]);
+      if (gone.length) await Promise.all([kv(['HDEL', 'push:device-token', ...gone]), kv(['SREM', 'push:owner', ...gone])]);
+    } catch (e) { /* best effort */ }
   }
 
   return { total: tokens.length, successCount, failureCount, removed: invalid.length };
