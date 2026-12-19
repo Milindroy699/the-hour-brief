@@ -83,7 +83,7 @@ grabbing. same for the mail" + "automate this". The Daily post writer adds two f
 ```
 
 - **hooks**: 4 alternative first lines for the LinkedIn post, each at most 20 words, each a different angle:
-  1. reader's voice: the owner shares as a THIRD-PARTY READER of The Hour Brief, never as its builder or founder (owner,
+  1. reader's voice (LINKEDIN ONLY; owner, 2026-12-19): the owner shares as a THIRD-PARTY READER of The Hour Brief, never as its builder or founder (owner,
      2026-12-19: he is employed elsewhere). Never write "I build / run / made / founded / write The Hour Brief" or
      anything that implies he owns it. Frame it as a reader recommending a source, and let the line speak to the
      quality of the piece and its research: e.g. "Best thing I read this week, and it cites the actual data.", "This
@@ -95,7 +95,7 @@ grabbing. same for the mail" + "automate this". The Daily post writer adds two f
   4. a direct question to the reader.
   The `post` itself keeps its own line 1; these are options the owner swaps in.
 - **email**: `subject` at most 50 characters, curiosity first, no clickbait the article doesn't pay off; `preview` at most
-  90 characters; `intro` 60-100 words, plain text, opening with a reader's-voice line under the same rule as hook 1 (recommending the piece and why it is worth reading: its research, sources, balance), then
+  90 characters; `intro` 60-100 words, plain text, opening with a catchy line in The Hour Brief's own voice ("we", the publication; the reader's-voice rule is for LinkedIn only), then
   the idea and its source (name the creator), the "use it at work" point if the article has one, and end with
   `Read it 👉 https://www.thehourbrief.com/voices/<brief id>.html?src=voices-email` then
   `Daily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email`.
