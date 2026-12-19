@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- First thing on the page: its background, so the moment between two pages in the app never shows the app's dark frame (a black flash on iPhone switching to and from Voices, owner 2026-11-21). -->
+<script>
+// The phone themes (app and phone website): Dawn by day, Midnight from 8 PM to 6 AM; Newsprint and Markets once a streak
+// badge unlocks them (chosen in You). Set before anything paints. mobile.js applySkin() keeps the same rules and re-checks.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (window.HB_NO_HOME || (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches))) return;
+    var s = localStorage.getItem('hb-skin-v1') || 'auto', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
+    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
+    document.documentElement.setAttribute('data-skin', s);
+    document.documentElement.setAttribute('data-theme', s === 'midnight' || s === 'markets' ? 'dark' : 'light');
+  } catch (e) { /* the phone's own light/dark setting applies */ }
+})();
+</script>
+<style>html{background:#faf9fd}@media (prefers-color-scheme:dark){html{background:#121316}}html[data-skin=dawn]{background:#faf7f4}html[data-skin=midnight]{background:#0e0c20}html[data-skin=newsprint]{background:#f3ede1}html[data-skin=markets]{background:#0b1c17}</style>
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual";</script>
+<script>
+// Arriving on a particular screen (Audio or Challenge from another page's tab bar, or Cards, the saved reading view):
+// keep the page hidden, all but the tab bar, until mobile.js has that screen up. Otherwise the list painted first, then
+// the cards, then Audio or Challenge on top: a visible jitter coming back from Voices (owner, 2026-11-18). mobile.js
+// lifts it (bootDone); the timer is only a safety net.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches)) return;
+    var q = location.search, cards = true;
+    try { cards = sessionStorage.getItem('hb-view-v1') !== 'list'; } catch (e) {}
+    // Home (2026-11-25): a plain open of today's edition lands on Home, whatever the reading view; ?brief=1 is the Brief tab.
+    var home = !location.hash && !/[?&]((quiz|brief)=1|join=|beat=)/.test(q);
+    var screen = /[?&](audio|quiz)=1(&|$)/.test(q) || home || (cards && !location.hash && !/[?&](join|beat)=/.test(q));
+    // Arriving from the loader (a tab, or a link opened in the app: capacitor-bridge appUrlOpen) also counts: keep the
+    // hourglass up until that page's screen has settled instead of showing it build up (owner, 2026-12-06)
+    var fromLoader = false;
+    try { var at0 = +sessionStorage.getItem('hb-loader-at'); fromLoader = app && at0 && Date.now() - at0 < 10000; } catch (e) {}
+    if (!screen && !fromLoader) return;
+    var h = document.documentElement;
+    h.classList.add('hb-boot');
+    setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);   // never hide the page longer (speed audit, 2026-12-13: was 4 s)
+    // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
+    // showLeaving), turning in step with it.
+    h.style.setProperty('--hb-spin-delay', '0ms');
+    // After a tab trip the loader carries on from the same point of its turn (its clock starts at the tap), and mobile.js
+    // keeps it up for at least one turn from then (data-hb-loader-at).
+    try { var at = +sessionStorage.getItem('hb-loader-at'); sessionStorage.removeItem('hb-loader-at'); if (at && Date.now() - at < 10000) { h.classList.add('hb-from-loader'); h.setAttribute('data-hb-loader-at', String(at)); h.style.setProperty('--hb-spin-delay', -(Date.now() - at) + 'ms'); } } catch (e) {}
+    // Start fetching what that screen needs now, not after the page has loaded: the hidden moment is that much shorter.
+    var pre = function (src) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.appendChild(l); };
+    pre('/cards.js');
+    if (home) pre('/home.js');
+    if (/[?&]audio=1(&|$)/.test(q)) pre('/listen.js');
+  } catch (e) {}
+})();
+</script>
+<script>
+// The tab bar from the very first frame (owner, 2026-11-19): mobile.js builds the real one a beat after the page first
+// paints, so arriving here from another tab the bar vanished and came back under the loader. This draws the same markup
+// as soon as <body> exists; mobile.js swaps in the real one (same look) in a single step. Phones and the apps only.
+(function () {
+  try {
+    if (!(window.matchMedia && matchMedia('(max-width: 640px)').matches) || !window.MutationObserver) return;
+    var q = location.search, lit = /[?&]quiz=1(&|$)/.test(q) ? 'quiz' : (/[?&](brief=1|join=|beat=)/.test(q) || location.hash) ? 'today' : 'home';
+    var tabs = [['home','Home','/','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>'], ['today','Today','/?brief=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12.5v13H6.5a2.5 2.5 0 0 1-2.5-2.5V5.5z"/><path d="M16.5 9H20v7a2.5 2.5 0 0 1-2.5 2.5"/><path d="M7.5 9h6M7.5 12h6M7.5 15h3.5"/></svg>'], ['leaders','Voices','/leaders.html','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-3.5 3v-3h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M16.5 8.5h3a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-1v2.5L15 18h-3.5a2 2 0 0 1-1.9-1.4"/></svg>'], ['quiz','Challenge','/?quiz=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>']];
+    var mo = new MutationObserver(function () {
+      if (!document.body) return;
+      mo.disconnect();
+      var nav = document.createElement('nav');
+      nav.className = 'tab-bar';
+      nav.setAttribute('data-early', '');
+      nav.setAttribute('aria-hidden', 'true');
+      nav.innerHTML = '<div class="tab-row">' + tabs.map(function (t) {
+        return '<a class="tab" data-tab="' + t[0] + '" href="' + t[2] + '"' + (t[0] === lit ? ' aria-current="page"' : '') +
+          '><span class="tab-ic">' + t[3] + '</span><span class="tab-lb">' + t[1] + '</span></a>';
+      }).join('') + '</div>';
+      document.body.appendChild(nav);
+    });
+    mo.observe(document.documentElement, { childList: true });
+  } catch (e) { /* mobile.js draws it */ }
+})();
+</script>
+<!-- The root paints the app's background while the body is hidden; without it the app's dark native background showed
+     through and switching screens flashed black (owner, 2026-11-18). -->
+<style>html.hb-boot { background-color: var(--bg, #faf9fd); } html.hb-boot:not(.hb-reveal) body { visibility: hidden; } html.hb-boot .tab-bar { visibility: visible; }</style>
+<!-- iPhone Safari's own "Open in the App Store" banner for website visitors (other browsers get mobile.js's bar) -->
+<script>/* Safari's app banner: "Open" takes an app user to this exact page in the app (app-argument), not just the app's home */document.write('<meta name="apple-itunes-app" content="app-id=6817195056, app-argument=' + location.href.replace(/["<>]/g, encodeURIComponent) + '">');</script>
+<noscript><meta name="apple-itunes-app" content="app-id=6817195056"></noscript>
+<title>The Hour Brief</title>
+<meta name="description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:title" content="The Hour Brief">
+<meta property="og:description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://the-hour-brief.vercel.app/og-image.png?v=5">
+<meta name="twitter:image" content="https://the-hour-brief.vercel.app/og-image.png?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="The Hour Brief" href="../feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f2f3ee;
+    --paper: #ffffff;
+    --paper-2: #e7e9e1;
+    --ink: #17191c;
+    --ink-soft: #52585a;
+    --ink-faint: #838a8a;
+    --line: #d7dad2;
+    --brand: #5b3e96;
+    --brand-soft: #efe9f7;
+    --tag-ai: #206b5a;
+    --tag-ai-soft: #e0ede9;
+    --tag-biz: #a3721f;
+    --tag-biz-soft: #f3e9d5;
+    --tag-mkt: #2c5490;
+    --tag-mkt-soft: #e2e9f2;
+    --up: #2f7a52;
+    --down: #b23b3b;
+    --shadow: 0 1px 2px rgba(23,25,28,0.06), 0 10px 28px rgba(23,25,28,0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131417;
+      --paper: #1b1d21;
+      --paper-2: #24262b;
+      --ink: #edeeec;
+      --ink-soft: #a9adaf;
+      --ink-faint: #757a7c;
+      --line: #2c2f34;
+      --brand: #a487d9;
+      --brand-soft: #241f34;
+      --tag-ai: #4fb59e;
+      --tag-ai-soft: #16241f;
+      --tag-biz: #d9a94e;
+      --tag-biz-soft: #2b2417;
+      --tag-mkt: #7ea2d6;
+      --tag-mkt-soft: #1b2532;
+      --up: #4fb579;
+      --down: #d9645f;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #131417;
+    --paper: #1b1d21;
+    --paper-2: #24262b;
+    --ink: #edeeec;
+    --ink-soft: #a9adaf;
+    --ink-faint: #757a7c;
+    --line: #2c2f34;
+    --brand: #a487d9;
+    --brand-soft: #241f34;
+    --tag-ai: #4fb59e;
+    --tag-ai-soft: #16241f;
+    --tag-biz: #d9a94e;
+    --tag-biz-soft: #2b2417;
+    --tag-mkt: #7ea2d6;
+    --tag-mkt-soft: #1b2532;
+    --up: #4fb579;
+    --down: #d9645f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Masthead band ---- */
+  .masthead-band {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 30px 24px 26px;
+  }
+  .masthead-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    font-family: -apple-system, "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 2.1rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .wordmark span { color: var(--brand); }
+  .tagline {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--bg) 70%, transparent);
+    max-width: 42ch;
+  }
+  .edition {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--bg) 65%, transparent);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+    align-items: start;
+  }
+  .main-col { min-width: 0; }
+  .side-col { position: sticky; top: 72px; }
+  .page:not(:has(> .side-col)) { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; max-width: 720px; }
+    .side-col { position: static; }
+  }
+
+  /* ---- Pause band ---- */
+  .pause-band {
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .pause-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 22px 24px;
+  }
+  .pause-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  .pause-text {
+    margin: 0;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 62ch;
+    text-wrap: balance;
+  }
+  .pause-word {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .pause-attr {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-style: normal;
+    color: var(--ink-faint);
+  }
+  .pause-attr a { color: var(--ink-soft); }
+
+  /* ---- About strip ---- */
+  .about {
+    padding: 22px 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .about p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 66ch;
+  }
+  .about strong { color: var(--ink); }
+  .about .free-line {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---- Subscribe box ---- */
+  .subscribe-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 20px 0 0;
+    box-shadow: var(--shadow);
+  }
+  .subscribe-box .sub-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--tag-mkt);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .subscribe-box p {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .subscribe-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .subscribe-form input[type="email"] {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .subscribe-form input[type="email"]:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .subscribe-form button {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .subscribe-form button:hover { opacity: 0.9; }
+  .subscribe-note {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+  .subscribe-status {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    min-height: 1.1em;
+  }
+  .subscribe-status.ok { color: var(--up); }
+  .subscribe-status.err { color: var(--down); }
+
+  .nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 14px 0;
+  }
+  .nav a {
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--paper);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav a:hover, .nav a:focus-visible { color: var(--ink); border-color: var(--ink-soft); }
+  .nav a.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .nav a:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+  /* ---- Section ---- */
+  section.lane { margin-bottom: 48px; scroll-margin-top: 20px; }
+
+  .lane-head { margin-bottom: 20px; }
+  .lane-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .ai .lane-tag { background: var(--tag-ai-soft); color: var(--tag-ai); }
+  .biz .lane-tag { background: var(--tag-biz-soft); color: var(--tag-biz); }
+  .mkt .lane-tag { background: var(--tag-mkt-soft); color: var(--tag-mkt); }
+
+  .lane-head h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .ai .lane-head h2 { border-left: 4px solid var(--tag-ai); padding-left: 13px; }
+  .biz .lane-head h2 { border-left: 4px solid var(--tag-biz); padding-left: 13px; }
+  .mkt .lane-head h2 { border-left: 4px solid var(--tag-mkt); padding-left: 13px; }
+
+  /* ---- Items ---- */
+  .item {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item:first-of-type { border-top: none; padding-top: 0; }
+  .item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; justify-self: center; }
+  .ai .item .dot { background: var(--tag-ai); }
+  .biz .item .dot { background: var(--tag-biz); }
+  .mkt .item .dot { background: var(--tag-mkt); }
+
+  .item h3 { font-size: 1.03rem; font-weight: 650; margin: 0 0 4px; line-height: 1.35; }
+  .item p { margin: 0; font-size: 0.94rem; line-height: 1.6; color: var(--ink-soft); max-width: 66ch; }
+  .item .src { display: inline-block; margin-top: 8px; font-size: 0.76rem; color: var(--ink-faint); letter-spacing: 0.02em; }
+  .item .src a { color: inherit; text-decoration-color: var(--line); }
+
+  /* ---- Takeaway ---- */
+  .item .takeaway {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .lane-head .lane-takeaway {
+    margin: 14px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .item .takeaway-label,
+  .lane-takeaway .takeaway-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--brand);
+    margin-right: 6px;
+  }
+
+  /* ---- Comments ---- */
+  .comments-section {
+    margin: 48px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .comments-section h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.3rem;
+    margin: 0 0 6px;
+  }
+  .comments-section .comments-sub {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    margin: 0 0 18px;
+  }
+  .comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .comment-form input, .comment-form textarea {
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .comment-form textarea { min-height: 70px; }
+  .comment-form input:focus-visible, .comment-form textarea:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .comment-form button {
+    align-self: flex-start;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .comment-form button:hover { opacity: 0.9; }
+  .comment-form button:disabled { opacity: 0.6; cursor: default; }
+  .comment-status { font-size: 0.82rem; color: var(--ink-faint); min-height: 1.2em; }
+  .comments-list { display: flex; flex-direction: column; gap: 0; }
+  .comment-item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .comment-item:first-child { border-top: none; padding-top: 0; }
+  .comment-alias { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .comment-time { font-size: 0.74rem; color: var(--ink-faint); margin-left: 8px; }
+  .comment-text { margin: 4px 0 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; white-space: pre-wrap; }
+  .comments-empty { font-size: 0.88rem; color: var(--ink-faint); font-style: italic; }
+
+  /* ---- Vote row ---- */
+  .vote-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .vote-btn:hover { border-color: var(--ink-soft); color: var(--ink-soft); }
+  .vote-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .vote-btn.voted-like { border-color: var(--up); color: var(--up); background: color-mix(in srgb, var(--up) 12%, var(--paper)); }
+  .vote-btn.voted-dislike { border-color: var(--down); color: var(--down); background: color-mix(in srgb, var(--down) 12%, var(--paper)); }
+  .vote-btn:disabled { cursor: default; opacity: 0.85; }
+  .vote-count { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Locked / subscriber reader's note ---- */
+  .locked {
+    border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+    background: var(--brand-soft);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 4px;
+  }
+  .locked .locked-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 10px;
+  }
+  .locked ul { margin: 0; padding-left: 18px; }
+  .locked li { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 6px; }
+  .locked li:last-child { margin-bottom: 0; }
+  .locked a { color: var(--ink); font-weight: 600; }
+  .locked .paid-tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+    border-radius: 4px;
+    padding: 1px 6px;
+    vertical-align: middle;
+  }
+  .locked .note { margin-top: 10px; font-size: 0.82rem; color: var(--ink-faint); }
+
+  /* ---- Ticker ---- */
+  .ticker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .ticker .cell { background: var(--paper); padding: 12px 14px; }
+  .ticker .idx { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 4px; }
+  .ticker .val { font-size: 1.15rem; font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .ticker .chg { font-size: 0.8rem; margin-left: 6px; }
+  .chg.up { color: var(--up); }
+  .chg.down { color: var(--down); }
+
+  .movers { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 26px; }
+  .movers .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 6px; display: block; }
+  .movers .row { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 0; font-size: 0.86rem; display: block; }
+
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .callout strong { color: var(--ink); }
+
+  footer.colophon {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    line-height: 1.75;
+  }
+  footer.colophon a { color: var(--ink-soft); }
+  footer.colophon .disclaimer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+
+  @media (max-width: 480px) {
+    .wordmark { font-size: 1.6rem; }
+    .masthead-inner { align-items: flex-start; }
+    .edition { text-align: left; }
+  }
+</style>
+<link rel="stylesheet" href="/mobile.css" media="(max-width: 640px)">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/capacitor-bridge.js"></script>
+<script defer src="/mobile.js"></script>
+<link rel="stylesheet" href="/quiz.css">
+<script defer src="/quiz.js"></script>
+</head>
+<body>
+
+<div class="masthead-band">
+  <div class="masthead-inner">
+    <div>
+      <h1 class="wordmark">The Hour <span>Brief</span></h1>
+      <p class="tagline">AI, business and Indian markets in 7 minutes. Get your morning hour back.</p>
+    </div>
+    <div class="edition">Edition 123<br>Sat, 19 Dec 2026</div>
+  </div>
+</div>
+
+<div class="pause-band">
+  <div class="pause-inner">
+    <span class="pause-label">Before the news</span>
+    <p class="pause-text">There&rsquo;s a Southern African philosophy, <span class="pause-word">ubuntu</span> &mdash; the idea that a person is a person through other people, that one&rsquo;s own wellbeing is bound up with everyone else&rsquo;s. It&rsquo;s a fitting lens for a day that turned on exactly that interdependence: three rival AI labs setting competition aside to jointly dismantle a scheme preying on job-seekers across several continents, a tech giant paying for the gap between what it built and what it owed the children using it, and a research catalog released openly rather than kept proprietary so any lab could chase its leads. Ubuntu was never only about kindness &mdash; it&rsquo;s the harder claim that no one&rsquo;s success is really separable from how well everyone around them is doing.</p>
+  </div>
+</div>
+
+<div class="page" data-edition-date="2026-12-19">
+
+  <div class="main-col">
+
+  <div class="about">
+    <p><strong>The Hour Brief</strong> is a 7-minute morning brief, ready by 7 AM: what moved in AI and technology, what's shaping product and business across India and the rest of the world, and what the Indian stock market did and why. Every item links back to its original source — read the take here, click through for the full story.</p>
+    <p class="free-line">Free to read, no account or sign-up needed. A few items point to stories from paid publications — those are marked and link out; everything else on this page is open.</p>
+  </div>
+
+  <div class="archive-banner" style="background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:0.86rem;color:var(--ink-soft);">🗄️ You are viewing an archived edition from <strong>Dec 19, 2026</strong>. <a href="../" style="color:var(--ink);font-weight:600;">See the latest edition</a></div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#ai">AI &amp; Tech</a>
+    <a href="#biz">Product &amp; Business</a>
+    <a href="#mkt">Stock Market</a>
+    <a href="#quiz">Quiz</a>
+    <a href="./" target="_blank" rel="noopener">Past Editions</a>
+    <a href="../podcasts.html" target="_blank" rel="noopener">Podcasts</a>
+    <a href="../leaders.html" target="_blank" rel="noopener">Voices</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <!-- AI & TECH -->
+  <section class="lane ai" id="ai">
+    <div class="lane-head">
+      <span class="lane-tag">AI &amp; Tech</span>
+      <h2>Nvidia reportedly halts shipments of four AI chip models to China with no reason given, days before a Senate hearing on its export record, as Anthropic opens a free catalog of 270 AI-generated biology hypotheses with up to $100 million in grants attached, even as Anthropic, OpenAI and Meta jointly disrupt a Russian scheme that used their own tools to lure job-seekers into a war, OpenAI says its GPT-6 Cyber model adapted a live exploit where a hardcoded one failed, OpenAI claims an unreleased model proved the decades-old Beal&rsquo;s conjecture pending peer review, and Google agrees to pay $1 billion to settle FTC claims it rolled out Gemini to children without parental consent</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Today&rsquo;s throughline is accountability nobody asked for: rival labs cooperating against misuse, a math proof nobody&rsquo;s peer-reviewed yet, and a settlement over consent nobody got &mdash; progress still outrunning the checks meant to keep pace with it.</p>
+    </div>
+
+    <div class="item" data-story-id="ai-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Nvidia reportedly halts shipments of four AI chip models to China days before a Senate hearing</h3>
+        <p>Reuters reported this week that Nvidia told Chinese customers it is suspending shipments of several AI chips that meet US export rules, including its L20, RTX Pro 5000 and RTX Pro 6000D processors, and has also cancelled planned small-scale December shipments of its newly developed RTX Pro 5500 &mdash; the sources gave no reason for the halt. The move lands days before Commerce Secretary Howard Lutnick was due to testify before the Senate Banking Committee on December 17 amid lawmaker scrutiny of Nvidia&rsquo;s China chip sales.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A chip halt with no stated reason, landing right before its own commerce secretary testifies on the company&rsquo;s China sales, reads less like a routine business call than a company trying to get ahead of a hearing.</p>
+        <span class="src"><a href="https://www.scmp.com/tech/tech-war/article/3378176/nvidia-halts-shipments-four-ai-chip-models-china-amid-us-export-scrutiny-sources" target="_blank" rel="noopener">South China Morning Post &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Anthropic, OpenAI and Meta jointly disrupt a Russian scheme that used their tools to recruit for the war in Ukraine</h3>
+        <p>Anthropic, OpenAI and Meta disclosed this week that they disrupted a Russia-based operation, run from a Moscow-registered software company by at least 52 people, that used AI tools to recruit job-seekers in countries including Zimbabwe, the Democratic Republic of Congo and Ecuador with promises of a $15,000 bonus and $2,500 monthly salary for civilian jobs that didn&rsquo;t exist. Anthropic said recruiters used Claude to write fake job scripts, track recruits and manage payroll, while Meta separately banned the accounts for inauthentic behaviour across WhatsApp and Facebook.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Three competing labs choosing to cooperate, and say so publicly, suggests misuse at this scale is now a shared liability none of them wants to be caught ignoring.</p>
+        <span class="src"><a href="https://www.aljazeera.com/news/2026/12/16/tech-firms-say-they-busted-recruitment-campaign-for-russias-war-in-ukraine" target="_blank" rel="noopener">Al Jazeera &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-3">
+      <span class="dot"></span>
+      <div>
+        <h3>OpenAI says its GPT-6 Cyber model adapted a live exploit against NGINX where a hardcoded one failed</h3>
+        <p>OpenAI said its GPT-6 Cyber model adjusted a heap-corruption exploit against a flaw in NGINX (CVE-2026-123007) while running, using feedback from a live, heavily loaded server, after a prewritten version of the same exploit failed under the same conditions. F5 had already fixed the underlying NGINX Open Source flaw in versions 1.31.9 and 1.30.7; OpenAI&rsquo;s test ran on a single server, and the report doesn&rsquo;t establish a broader success rate.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A model that adapts an attack in real time instead of just running a script is a different kind of capability than the exploit itself &mdash; and a demo on one server isn&rsquo;t proof of how far that generalises.</p>
+        <span class="src"><a href="https://www.unite.ai/openai-shows-gpt-6-cyber-adapting-an-nginx-exploit-at-runtime/" target="_blank" rel="noopener">Unite.AI &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Anthropic launches Claude Conjectures, a free catalog of 270 AI-generated biology hypotheses with $100 million in grants attached</h3>
+        <p>Anthropic published Claude Conjectures on December 17: an open catalog where Claude agents searched public genomics data over about two months and produced tens of thousands of candidate biology discoveries, 270 of which are listed at launch, none peer-reviewed or experimentally confirmed. Anthropic is offering academic and nonprofit researchers &mdash; not for-profit companies &mdash; up to $100 million in total grants to test them, with applications reviewed starting in January.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Publishing untested hypotheses openly, instead of quietly chasing the promising ones in-house, is a bet that Anthropic gets more from the credit for being first than it would from owning any single discovery.</p>
+        <span class="src"><a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener">Anthropic &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-5">
+      <span class="dot"></span>
+      <div>
+        <h3>OpenAI claims an unreleased model proved Beal&rsquo;s conjecture, a $1 million problem open since 1993</h3>
+        <p>OpenAI says an internal, unreleased model produced a 45-page manuscript proving Beal&rsquo;s conjecture &mdash; a generalisation of Fermat&rsquo;s Last Theorem, which the accompanying Lean formal proof yields as a corollary &mdash; along with a separate Lean formalisation posted December 15. The paper hasn&rsquo;t been peer-reviewed and no prize decision has been made; the American Mathematical Society&rsquo;s $1 million award requires refereed publication, which this doesn&rsquo;t yet have.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A verified formal proof is real evidence, but it checks that the logic compiles, not that mathematicians agree the written argument is sound &mdash; which is exactly the gap peer review exists to close.</p>
+        <span class="src"><a href="https://www.unite.ai/openai-releases-model-generated-proof-of-beals-conjecture/" target="_blank" rel="noopener">Unite.AI &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-6">
+      <span class="dot"></span>
+      <div>
+        <h3>Google agrees to pay $1 billion to settle FTC claims it rolled out Gemini to children without parental consent</h3>
+        <p>Google agreed to pay $1 billion &mdash; the largest-ever settlement under the US children&rsquo;s online privacy law COPPA &mdash; over FTC claims it rolled its Gemini chatbot out to under-13 users without parental consent, and separately disabled schools&rsquo; ability to turn off AI tools on student accounts. Under the deal, which still needs court approval and which Google neither admits nor denies wrongdoing in, parents and schools gain a way to switch to AI-free search and to turn Gemini off.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A billion-dollar fine over consent is still cheaper than slowing a product rollout down to ask first &mdash; which is exactly the calculation a fine this size is meant to change.</p>
+        <span class="src"><a href="https://www.thewrap.com/industry-news/public-policy-legal/google-to-pay-1-billion-ftc-settlement-schools-students-opt-out-ai-search/" target="_blank" rel="noopener">TheWrap &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- PRODUCT & BUSINESS -->
+  <section class="lane biz" id="biz">
+    <div class="lane-head">
+      <span class="lane-tag">Product &amp; Business</span>
+      <h2>ITC Infotech completes the first tranche of its buyout of Ashok Soota&rsquo;s stake in Happiest Minds as India&rsquo;s startups raise $410 million across deals in a week, up 87% on the one before, even as the Ministry of Corporate Affairs gives Tata Sons until December 31 to convene the shareholder meeting its listing plan depends on, Svatantra Microfin&rsquo;s IPO closes with allotment due Monday, Atomberg Technologies and OYO parent Prism both list on the exchanges after wildly different demand, and Apple commits $8.5 billion to Micron for US-made memory chips for its own 5G modems</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Two IPOs listing the same day drew wildly different demand, a decade-long ownership fight is finally on a deadline, and even Apple&rsquo;s reshoring push runs through someone else&rsquo;s factory &mdash; scale alone still isn&rsquo;t demand, and self-reliance still needs partners.</p>
+    </div>
+
+    <div class="item" data-story-id="biz-1">
+      <span class="dot"></span>
+      <div>
+        <h3>ITC Infotech completes first tranche of its buyout of Ashok Soota&rsquo;s stake in Happiest Minds</h3>
+        <p>ITC Infotech acquired an 11% stake in Happiest Minds Technologies &mdash; about 1.68 crore shares at &#8377;390 apiece, worth &#8377;653.26 crore &mdash; from promoter entity Ashok Soota Medical Research LLP on December 14, the first tranche of a &#8377;1,329.72 crore deal for a 22.1% promoter stake announced in August. The purchase is the first step toward ITC owning 73.4% of a combined entity once Happiest Minds is merged into ITC Infotech, subject to regulatory and shareholder approval.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Buying the stake in two tranches before the merger even has approval is ITC paying for certainty now and sorting out the paperwork later.</p>
+        <span class="src"><a href="https://www.kotakneo.com/news/stocks/itc-infotech-happiest-minds-stake-acquisition-merger/" target="_blank" rel="noopener">Kotak Neo &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-2">
+      <span class="dot"></span>
+      <div>
+        <h3>India&rsquo;s startups raise $410 million across deals, up 87% week-on-week</h3>
+        <p>Indian startups raised $410.2 million across deals in the week of December 7&ndash;13, up 87.3% from the $219 million raised the week before, per Inc42&rsquo;s weekly tracker. The jump follows a mid-December run that YourStory had already flagged as defying the usual year-end funding lull.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> An 87% jump in a single week says more about how thin the prior week was than about any sudden rush of new money.</p>
+        <span class="src"><a href="https://inc42.com/buzz/from-navi-to-raphe-mphibr-indian-startups-raised-about-410-mn-this-week/" target="_blank" rel="noopener">Inc42 &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Tata Sons told to convene its AGM by December 31 as the listing fight with its own Trusts drags on</h3>
+        <p>The Ministry of Corporate Affairs has given Tata Sons until December 31 to convene the shareholder meeting its RBI-mandated listing plan depends on, after the conglomerate wrote to the RBI on December 10 committing to list within 180 days of that approval. The Tata Trusts have opposed taking Tata Sons public, Noel Tata dissented at the board&rsquo;s November 30 meeting, and the next Bombay High Court hearing on the matter is January 21.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A deadline only matters if the people it&rsquo;s aimed at actually show up to the meeting &mdash; and the Trusts opposing the listing have every incentive not to.</p>
+        <span class="src"><a href="https://www.khaleejtimes.com/indias-tata-sons-to-tell-rbi-it-will-list-within-six-months-of-shareholder-approval-sources-say" target="_blank" rel="noopener">Khaleej Times &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Svatantra Microfin&rsquo;s IPO closes with allotment due Monday, listing Wednesday</h3>
+        <p>Ananya Birla-led Svatantra Microfin&rsquo;s &#8377;2,115 crore IPO closed for subscription yesterday after opening December 16; allotment is scheduled for December 21 and listing on the BSE and NSE for December 23, per the registrar&rsquo;s tentative timeline. The issue was priced at &#8377;104-110 a share, with Birla and her firm Antimatter Media together holding a 59.97% stake in the microfinance lender.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A microfinance lender closing its books on schedule, in a week two other issuers struggled to fill theirs, is itself a small vote of confidence.</p>
+        <span class="src"><a href="https://zerodha.com/ipo/465169/svatantra-microfin" target="_blank" rel="noopener">Zerodha &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-5">
+      <span class="dot"></span>
+      <div>
+        <h3>Atomberg Technologies and OYO parent Prism both list after wildly different demand</h3>
+        <p>Atomberg Technologies&rsquo; &#8377;1,329.57 crore IPO, priced at &#8377;120-127 a share, was subscribed about 126.8 times by its final bidding day and listed on the BSE and NSE on Friday. OYO parent Prism&rsquo;s much larger &#8377;3,350 crore issue, priced at just &#8377;12-13 a share, barely crossed full subscription &mdash; about 1.07 times &mdash; by its own final day, and listed the same day.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A consumer appliance maker drawing over a hundred times the demand of a well-known hospitality brand says investors are pricing in very different stories, not just different sizes of issue.</p>
+        <span class="src"><a href="https://inc42.com/buzz/oyo-parent-prisms-ipo-crosses-full-subscription-on-final-day/" target="_blank" rel="noopener">Inc42 &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-6">
+      <span class="dot"></span>
+      <div>
+        <h3>Apple commits $8.5 billion to Micron for US-made memory chips for its own 5G modems</h3>
+        <p>Apple and Micron expanded their partnership with $8.5 billion in financial commitments for memory chips Micron will make at its Manassas, Virginia plant, destined for Apple&rsquo;s in-house 5G modems &mdash; part of Apple&rsquo;s $600 billion US manufacturing pledge. The LPDDR5X memory starts production in 2028; Micron is separately investing over $1 billion to expand the Virginia facility, taking its total investment there past $3.5 billion.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A deal that doesn&rsquo;t start shipping until 2028 is a hedge against future supply risk, not a near-term fix for anything &mdash; which is exactly what reshoring commitments usually are.</p>
+        <span class="src"><a href="https://9to5mac.com/2026/12/16/apple-5g-modem-memory-micron-virginia/" target="_blank" rel="noopener">9to5Mac &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  <!-- STOCK MARKET -->
+  <section class="lane mkt" id="mkt">
+    <div class="lane-head">
+      <span class="lane-tag">Stock Market</span>
+      <h2>Sensex and Nifty each eke out modest Friday gains after a 780-point swing in the closing auction, with PSU bank, pharma and IT stocks leading and realty lagging, even as Wall Street notches a third straight day of gains on the year&rsquo;s biggest quarterly options expiry, Anthropic reportedly opens talks to borrow $17 billion against its own Nvidia chips, and Atomberg Technologies&rsquo; heavily oversubscribed IPO lists alongside OYO parent Prism&rsquo;s far more modest one</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> A volatile close, a record options expiry and a $17-billion loan against hardware that ages fast can all sit in the same week without saying much about which way the next one goes.</p>
+    </div>
+
+    <div class="ticker">
+      <div class="cell">
+        <div class="idx">Nifty 50 &mdash; last close, Fri 18 Dec</div>
+        <div class="val mono">25,728.55<span class="chg up">+68.30 pts &middot; +0.27%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">S&amp;P 500 &mdash; last close, Fri 18 Dec</div>
+        <div class="val mono">7,301.33<span class="chg up">+1.46%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">Dow Jones &mdash; last close, Fri 18 Dec</div>
+        <div class="val mono">49,574.63<span class="chg up">+1.23%</span></div>
+      </div>
+    </div>
+
+    <div class="movers">
+      <div class="col">
+        <span class="label">This week&rsquo;s close</span>
+        <span class="row mono">Sensex / Nifty, Fri close <span style="color:var(--ink-soft)">83,654.40 / 25,728.55</span></span>
+        <span class="row mono">Both indices <span style="color:var(--down)">down about 1% for the week</span></span>
+      </div>
+      <div class="col">
+        <span class="label">Week ahead to watch</span>
+        <span class="row mono">Svatantra Microfin allotment <span style="color:var(--ink-soft)">Mon 21 Dec</span></span>
+        <span class="row mono">Carlsberg India IPO closes <span style="color:var(--ink-soft)">Mon 21 Dec</span></span>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Sensex and Nifty eke out modest gains after a 780-point swing in the closing auction</h3>
+        <p>The Sensex closed up 67.85 points (0.08%) at 83,654.40 while the Nifty 50 rose 68.30 points (0.27%) to 25,728.55 on Friday, December 18, after the Sensex swung more than 780 points during the closing auction before recovering. Nifty PSU Bank led gainers at about 3.13%, with Pharma and IT also up more than 1%, while Nifty Realty fell about 1.83% and auto and private-bank stocks lagged; for the week, both indices still finished lower.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A swing that sharp in the last few minutes of trading says the day&rsquo;s real story was in the closing auction, not the modest headline number it left behind.</p>
+        <span class="src"><a href="https://www.kotakneo.com/news/market-news/closing-bell-18-december-2026-bse-sensex-and-nifty-50-end-in-the-positive-territory-after-a-volatile-session/" target="_blank" rel="noopener">Kotak Neo &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Wall Street notches a third straight gain on the year&rsquo;s biggest quarterly options expiry</h3>
+        <p>The S&amp;P 500 rose 1.46% to 7,301.33 on Friday, December 18, with the Nasdaq Composite up 1.92% to 24,888.18 and the Dow Jones Industrial Average up 1.23% to 49,574.63 &mdash; a third consecutive daily gain and a 3.33% advance for the week, as quarterly options and futures expired in what Citigroup estimated was the largest such expiration on record.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A rally this broad landing on the day options and futures expire in record volume makes it hard to tell how much was genuine conviction and how much was just positioning unwinding.</p>
+        <span class="src"><a href="https://ceoeconomy.com/article/nyse-market-close-2026-12-18" target="_blank" rel="noopener">CEO Economy &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Anthropic reportedly in talks to borrow $17 billion from Wall Street against its own Nvidia chips</h3>
+        <p>Bloomberg reported Anthropic is in early talks with Goldman Sachs, Apollo and Blackstone to raise about $17 billion in debt secured by the Nvidia chips themselves rather than Anthropic&rsquo;s balance sheet &mdash; the first deal under Nvidia&rsquo;s $500 billion financing partnership announced earlier this year. Anthropic has used this structure before, in a roughly $35 billion package with Apollo and Blackstone for Google TPUs; none of the parties has confirmed the deal, and its size and structure could still change.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Borrowing against the chips instead of the company only works for as long as the chips are worth what the loan assumes &mdash; exactly the risk Fitch flagged in this same kind of debt yesterday.</p>
+        <span class="src"><a href="https://thenextweb.com/news/anthropic-17b-debt-nvidia-chips-goldman-apollo-blackstone" target="_blank" rel="noopener">The Next Web &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Atomberg and OYO&rsquo;s Prism list the same day Carlsberg India&rsquo;s IPO enters its third day of bidding</h3>
+        <p>Atomberg Technologies, subscribed about 126.8 times by its final bidding day, and OYO parent Prism, which barely crossed full subscription at about 1.07 times, both listed on the BSE and NSE on Friday, December 18 &mdash; even as Carlsberg India&rsquo;s &#8377;3,673 crore issue, open since December 17, enters its third day of bidding today ahead of a December 21 close.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Three sizeable IPOs occupying the calendar in the same stretch tests how much fresh capital the market can absorb at once, as much as it tests any one company&rsquo;s story.</p>
+        <span class="src"><a href="https://inc42.com/buzz/atomberg-ipo-subscribed-126-80x-on-day-3-niis-lead-demand/" target="_blank" rel="noopener">Inc42 &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>On reading demand, via Zerodha Varsity:</strong> An IPO&rsquo;s subscription number &mdash; how many times the shares on offer were bid for &mdash; is one of the clearest signals of near-term listing demand available to retail investors, though a high subscription is no guarantee of allotment; Varsity&rsquo;s own IPO chapter walks through exactly how that book-building and allotment process works.
+      <br><span class="src"><a href="https://zerodha.com/varsity/chapter/the-ipo-markets-part-2/" target="_blank" rel="noopener">Zerodha Varsity &rarr;</a></span>
+    </div>
+  </section>
+    <!-- DAILY QUIZ -->
+  <section class="lane quiz" id="quiz" aria-labelledby="quiz-title">
+    <div class="lane-head">
+      <span class="lane-tag">Daily quiz</span>
+      <h2 id="quiz-title">Five questions on today&rsquo;s edition</h2>
+    </div>
+    <div id="quiz-root"></div>
+    <script type="application/json" id="quiz-data">
+{
+  "v": 1,
+  "date": "2026-12-19",
+  "questions": [
+    {
+      "q": "How many AI chip models did Nvidia reportedly halt shipping to China this week?",
+      "options": [
+        "Two",
+        "Six",
+        "Four",
+        "Eight"
+      ],
+      "answer": 2,
+      "why": "Reuters' sources said Nvidia suspended shipments of four chip models, including the L20 and RTX Pro 6000D, with no reason given.",
+      "story": "ai-1"
+    },
+    {
+      "q": "Why did OpenAI say its GPT-6 Cyber model succeeded against NGINX where a hardcoded exploit failed?",
+      "options": [
+        "It had admin credentials",
+        "It adapted the exploit live using server feedback",
+        "It used a different vulnerability entirely",
+        "The server had not been patched in months"
+      ],
+      "answer": 1,
+      "why": "OpenAI said GPT-6 Cyber adjusted a heap-corruption exploit live using feedback from the server, while a hardcoded exploit failed under the same conditions.",
+      "story": "ai-3"
+    },
+    {
+      "q": "Whose stake in Happiest Minds did ITC Infotech just buy, as a first step toward a merger?",
+      "options": [
+        "Ashok Soota",
+        "Kiran Mazumdar-Shaw",
+        "Narayana Murthy",
+        "Azim Premji"
+      ],
+      "answer": 0,
+      "why": "ITC Infotech bought an 11% stake from promoter Ashok Soota's entity on December 14, the first tranche toward a 73.4% holding.",
+      "story": "biz-1"
+    },
+    {
+      "q": "By what multiple was Atomberg Technologies' IPO subscribed by its final bidding day?",
+      "options": [
+        "16.8 times",
+        "1.8 times",
+        "12.6 times",
+        "126.8 times"
+      ],
+      "answer": 3,
+      "why": "Atomberg's issue was subscribed 126.8 times by its last day, while OYO parent Prism's IPO barely crossed 1 time by its own final day.",
+      "story": "biz-5"
+    },
+    {
+      "q": "What coincided with Wall Street's third straight daily gain on Friday, December 18?",
+      "options": [
+        "A rally plus a huge quarterly options expiration",
+        "A surprise Fed rate cut",
+        "Nvidia's blowout earnings report",
+        "The end of a government shutdown"
+      ],
+      "answer": 0,
+      "why": "The S&P 500 rose 1.46% in a third straight gain as quarterly options and futures expired in record volume, per Citigroup.",
+      "story": "mkt-2"
+    }
+  ]
+}
+      </script>
+    <noscript><p>The daily quiz needs JavaScript.</p></noscript>
+  </section>
+  <section class="comments-section" id="comments" data-edition-date="2026-12-19">
+    <h2>Discuss today's edition</h2>
+    <p class="comments-sub">Leave a name (or make one up) and join the conversation. Comments are public and lightly moderated.</p>
+
+    <form class="comment-form" id="comment-form">
+      <input type="text" id="comment-alias" placeholder="Name or alias" maxlength="40" required>
+      <textarea id="comment-text" placeholder="What stood out to you today?" maxlength="500" required></textarea>
+      <button type="submit">Post comment</button>
+      <div class="comment-status" id="comment-status"></div>
+    </form>
+
+    <div class="comments-list" id="comments-list">
+      <p class="comments-empty">Loading comments…</p>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    The Hour Brief is compiled daily from public reporting, newsletters and market data, with every summary linked back to its original source. AI &amp; Tech and Product &amp; Business draw on general technology and business press; Stock Market data covers NSE/BSE and US indices via public market reports. <a href="../about.html" target="_blank" rel="noopener">How this is made →</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <div class="disclaimer contact-us">
+      <strong style="color:var(--ink)">Contact us:</strong> corrections, feedback or app support &mdash; <a href="mailto:milindroy101292@gmail.com">milindroy101292@gmail.com</a> &middot; <a href="/contact.html">Contact page</a>
+    </div>
+    <div class="disclaimer">
+      New edition every morning. <a href="../feed.xml" target="_blank" rel="noopener">Subscribe via RSS</a> to get each edition in your reader of choice (Feedly, NetNewsWire, Reeder, Inoreader, etc.) — no email or account needed.
+    </div>
+    <div class="disclaimer">
+      Nothing here is investment advice. Market figures are for information and discussion only — verify with a live data source before acting, and consult a licensed advisor for anything you're putting money behind.
+    </div>
+    <div class="disclaimer">
+      Written and published automatically each morning. Milind reads the Stock Market section after it publishes and fixes errors; fixes are noted on the story and listed in the <a href="/corrections.html">corrections log</a>.
+    </div>
+    <div class="disclaimer launch-badges" style="margin-top:12px">
+      <a href="https://productsfarm.com/product/the-hour-brief" target="_blank"><img src="https://productsfarm.com/api/badge/the-hour-brief" alt="The Hour Brief on ProductsFarm" width="220" height="48" /></a>
+    </div>
+  </footer>
+
+  </div>
+
+</div>
+<script>
+(function () {
+  var page = document.querySelector('.page');
+  var editionDate = page ? page.getAttribute('data-edition-date') : '';
+
+  // ---- Archive banner accuracy check ----
+  // Only present on archive/<date>.html pages. If this date turns out to still
+  // be the latest edition (not yet superseded), the "archived" framing is
+  // misleading — swap it for a neutral permalink note instead.
+  var archiveBanner = document.querySelector('.archive-banner');
+  if (archiveBanner && editionDate) {
+    fetch('../editions.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.editions || !data.editions.length) return;
+        var latest = data.editions[data.editions.length - 1];
+        if (latest && latest.date === editionDate) {
+          archiveBanner.innerHTML = '📌 This is also today’s latest edition — permanently linked here. <a href="./" target="_blank" rel="noopener">Browse all editions</a>';
+        }
+      })
+      .catch(function () {});
+  }
+
+  // ---- Scrollspy tabs ----
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var spySections = ['ai', 'biz', 'mkt']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+  if (navLinks.length && spySections.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-88px 0px -70% 0px', threshold: 0 });
+    spySections.forEach(function (s) { spy.observe(s); });
+  }
+
+  function voteKey(storyId) { return editionDate + ':' + storyId; }
+  function votedFlagKey(storyId) { return 'hb-voted-' + voteKey(storyId); }
+
+  // ---- Votes ----
+  var voteRows = Array.prototype.slice.call(document.querySelectorAll('.vote-row[data-vote-key]'));
+  if (voteRows.length) {
+    var ids = voteRows.map(function (r) { return voteKey(r.getAttribute('data-vote-key')); });
+    fetch('/api/vote?ids=' + encodeURIComponent(ids.join(',')))
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (counts) {
+        voteRows.forEach(function (row) {
+          var storyId = row.getAttribute('data-vote-key');
+          var c = counts[voteKey(storyId)] || { like: 0, dislike: 0 };
+          setCounts(row, c.like, c.dislike);
+          applyVotedState(row, storyId);
+        });
+      })
+      .catch(function () {});
+
+    voteRows.forEach(function (row) {
+      var storyId = row.getAttribute('data-vote-key');
+      applyVotedState(row, storyId);
+      row.querySelectorAll('.vote-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (localStorage.getItem(votedFlagKey(storyId))) return;
+          var type = btn.getAttribute('data-vote');
+          btn.disabled = true;
+          fetch('/api/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: voteKey(storyId), type: type })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              setCounts(row, data.like, data.dislike);
+              localStorage.setItem(votedFlagKey(storyId), type);
+              applyVotedState(row, storyId);
+            })
+            .catch(function () { btn.disabled = false; });
+        });
+      });
+    });
+  }
+
+  function setCounts(row, like, dislike) {
+    var likeEl = row.querySelector('.vote-like .vote-count');
+    var dislikeEl = row.querySelector('.vote-dislike .vote-count');
+    if (likeEl) likeEl.textContent = like != null ? like : 0;
+    if (dislikeEl) dislikeEl.textContent = dislike != null ? dislike : 0;
+  }
+
+  function applyVotedState(row, storyId) {
+    var voted = localStorage.getItem(votedFlagKey(storyId));
+    row.querySelectorAll('.vote-btn').forEach(function (btn) {
+      var type = btn.getAttribute('data-vote');
+      btn.classList.toggle('voted-' + type, voted === type);
+      btn.disabled = !!voted;
+    });
+  }
+
+  // ---- Comments ----
+  var list = document.getElementById('comments-list');
+  var form = document.getElementById('comment-form');
+  var status = document.getElementById('comment-status');
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderComments(comments) {
+    if (!list) return;
+    if (!comments || !comments.length) {
+      list.innerHTML = '<p class="comments-empty">No comments yet — be the first.</p>';
+      return;
+    }
+    list.innerHTML = comments.map(function (c) {
+      var when = '';
+      try { when = new Date(c.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      return '<div class="comment-item"><span class="comment-alias">' + escapeHtml(c.alias) +
+        '</span><span class="comment-time">' + when + '</span>' +
+        '<p class="comment-text">' + escapeHtml(c.text) + '</p></div>';
+    }).join('');
+  }
+
+  if (list && editionDate) {
+    fetch('/api/comments?date=' + encodeURIComponent(editionDate))
+      .then(function (r) { return r.ok ? r.json() : { comments: [] }; })
+      .then(function (data) { renderComments(data.comments); })
+      .catch(function () { list.innerHTML = '<p class="comments-empty">Couldn\'t load comments right now.</p>'; });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var alias = document.getElementById('comment-alias').value.trim();
+      var text = document.getElementById('comment-text').value.trim();
+      if (!text) return;
+      var btn = form.querySelector('button');
+      btn.disabled = true;
+      status.textContent = 'Posting…';
+      fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: editionDate, alias: alias, text: text })
+      })
+        .then(function (r) {
+          if (r.status === 429) { status.textContent = "You're commenting a bit fast — try again in a bit."; throw new Error('rate limited'); }
+          if (!r.ok) { status.textContent = 'Something went wrong — try again.'; throw new Error('failed'); }
+          return r.json();
+        })
+        .then(function (data) {
+          status.textContent = '';
+          document.getElementById('comment-text').value = '';
+          var empty = list.querySelector('.comments-empty');
+          if (empty) list.innerHTML = '';
+          var when = '';
+          try { when = new Date(data.comment.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+          var el = document.createElement('div');
+          el.className = 'comment-item';
+          el.innerHTML = '<span class="comment-alias">' + escapeHtml(data.comment.alias) +
+            '</span><span class="comment-time">' + when + '</span>' +
+            '<p class="comment-text">' + escapeHtml(data.comment.text) + '</p>';
+          list.insertBefore(el, list.firstChild);
+        })
+        .catch(function () {})
+        .finally(function () { btn.disabled = false; });
+    });
+  }
+})();
+</script>
+</body>
+</html>
