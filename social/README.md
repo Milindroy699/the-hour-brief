@@ -70,3 +70,32 @@ Used by:
   to the story).
 - `api/_linkedin.js`: the `page` text is the LinkedIn Page's morning post (falls back to the
   edition's three lane headlines when missing).
+
+## Voices promo: hooks and email (from 2026-12-20)
+
+Owner, 2026-12-19: "the first sentence needs to be very catchy and needs to come with personal touch or clickbait attention
+grabbing. same for the mail" + "automate this". The Daily post writer adds two fields to `leaders` every day it writes one:
+
+```json
+"leaders": { "id": "...", "category": "...", "title": "...", "post": "...",
+  "hooks": ["...", "...", "...", "..."],
+  "email": { "subject": "...", "preview": "...", "intro": "..." } }
+```
+
+- **hooks**: 4 alternative first lines for the LinkedIn post, each at most 20 words, each a different angle:
+  1. personal: may ONLY use these true facts about the owner: he is a product manager; he builds and runs The Hour Brief
+     alone, a free 7-minute daily news brief on AI, business and markets; an AI agent writes each edition and he directs
+     it. Tie one of these to the article's idea (e.g. "I build a product that summarises the news in 7 minutes. This
+     research made me question whether that's part of the problem."). Never invent an experience, habit, feeling or
+     result ("I couldn't finish…", "I tried this and…").
+  2. a number or surprising specific from the article, first.
+  3. a provocation or contrarian line ("You're probably not going to finish this post. Researchers have a name for why.").
+  4. a direct question to the reader.
+  The `post` itself keeps its own line 1; these are options the owner swaps in.
+- **email**: `subject` at most 50 characters, curiosity first, no clickbait the article doesn't pay off; `preview` at most
+  90 characters; `intro` 60-100 words, plain text, opening with a personal-angle line under the same rule as hook 1, then
+  the idea and its source (name the creator), the "use it at work" point if the article has one, and end with
+  `Read it 👉 https://www.thehourbrief.com/voices/<brief id>.html?src=voices-email` then
+  `Daily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email`.
+- Every claim from the article; never a number that isn't in it. No hashtags in hooks or email.
+- Delivered to the owner's Telegram with the Voices pick (api/_kit.js toTelegramLeaders).

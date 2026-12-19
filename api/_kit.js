@@ -219,6 +219,14 @@ async function toTelegramLeaders(s) {
   if (!chat) return { ok: false, skipped: 'telegram not paired yet (message the bot, then pair)' };
   await tg('sendPhoto', { chat_id: chat, photo: w.image, caption: `WhatsApp status · Voices pick\n\n${w.status}`.slice(0, 1024) });
   await tg('sendMessage', { chat_id: chat, text: `WhatsApp message for chats & groups:\n\n${w.message}`.slice(0, 4096), link_preview_options: { is_disabled: true } });
+  // Voices promo (owner, 2026-12-19): 4 catchy first lines for the LinkedIn post + an email version (social/README.md)
+  const L = s.leaders || {};
+  if (Array.isArray(L.hooks) && L.hooks.length) {
+    await tg('sendMessage', { chat_id: chat, text: `LinkedIn · Voices pick: pick a first line\n\n${L.hooks.map((h, i) => `${i + 1}. ${h}`).join('\n\n')}\n\nThen paste the post below it (drop its own first line).`.slice(0, 4096), link_preview_options: { is_disabled: true } }).catch(() => null);
+  }
+  if (L.email && L.email.intro) {
+    await tg('sendMessage', { chat_id: chat, text: `Email · Voices pick\n\nSubject: ${L.email.subject || ''}\nPreview: ${L.email.preview || ''}\n\n${L.email.intro}`.slice(0, 4096), link_preview_options: { is_disabled: true } }).catch(() => null);
+  }
   return { ok: true };
 }
 
