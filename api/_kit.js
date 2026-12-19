@@ -618,7 +618,7 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
   // Who gets what (owner, 2026-11-22: "push notifications for users to try the quiz on a daily basis"). From the app's own
   // reports (quiz:last = each phone's last played edition and streak, quiz:done:<date> = phones that played today):
   //   played today ................ nothing
-  //   played yesterday ............ nothing now: the 21:00 "keep your streak" push is theirs
+  //   played yesterday ............ "your peers are catching up" with real counts (2026-12-19), then 21:00 last call
   //   played before, not yesterday  "Pick your streak back up"
   //   no play reported ............ "Start your streak today" (plays were reported from 21 Nov 2026, so some may have played before)
   //   a phone we can't match ...... today's quiz, as before (tokens registered before the app sent its device id)
@@ -634,14 +634,18 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     fresh: { payload: { title: 'Start your streak today 🔥', body: (q1 ? `One minute, five questions on today’s news, and your first badge. First question: ${q1}` : 'One minute, five questions on today’s news, and your first badge.').slice(0, 180), url: payload.url }, tokens: [] },
     other: { payload, tokens: [] },
   };
+  const P = peerCounts(L, date);
+  const group = (key, copy) => (groups[key] = groups[key] || { payload: { ...copy, url: payload.url }, tokens: [] });
   let skippedPlayed = 0, skippedStreak = 0;
   for (const tok of tokens) {
     const dev = devOf[tok];
     if (!dev) { groups.other.tokens.push(tok); continue; }
     if (D.has(dev)) { skippedPlayed++; continue; }
     const lastDate = String(L[dev] || '').split('|')[0];
-    if (lastDate === yesterday) { skippedStreak++; continue; }
-    (lastDate ? groups.lapsed : groups.fresh).tokens.push(tok);
+    const lastN = +String(L[dev] || '').split('|')[1] || 1;
+    if (lastDate === yesterday) { group(`streak${lastN}`, urgencyCopy('evening', { n: lastN, k: P.caughtUp(lastN), played: P.playedToday, date })).tokens.push(tok); continue; }
+    if (lastDate) { group(`lapsed${lastN >= 3 ? lastN : ''}`, urgencyCopy('lapsed', { n: lastN, played: P.playedToday })).tokens.push(tok); continue; }
+    groups.fresh.tokens.push(tok);
   }
   const plan = Object.entries(groups).map(([k, g]) => ({ group: k, phones: g.tokens.length, title: g.payload.title, body: g.payload.body }));
   if (dry) return { ok: true, dry: true, date, payload, plan, skippedPlayed, skippedStreak };
@@ -653,7 +657,7 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     let successCount = 0, failureCount = 0;
     for (const g of Object.values(groups)) {
       if (!g.tokens.length) continue;
-      const r = await sendToTokens(g.tokens, { ...g.payload, kind: 'quiz' });
+      const r = await sendToTokens(g.tokens, { ...g.payload, kind: /^streak/.test(Object.keys(groups).find((x) => groups[x] === g) || '') ? 'streak' : 'quiz' });
       successCount += r.successCount || 0; failureCount += r.failureCount || 0;
     }
     if (force) await kv(['SET', key, '1', 'EX', DEDUPE_TTL]).catch(() => {});
@@ -764,6 +768,36 @@ async function sendReminderNudge({ date = istToday(), force = false, dry = false
   return { ok: true, date, due: due.length, sent: r.successCount, failed: r.failureCount };
 }
 
+// ---- Urgency copy from real counts (owner, 2026-12-19: "FOMO pushes", "say your peers are catching up") ----
+// Every number is counted from quiz:last / quiz:done:<date>; small counts fall back to the clock, never to a made-up crowd.
+// Two wordings each, alternating by day so the same line doesn't repeat every evening.
+function peerCounts(L, date) {
+  const today = [];                       // streaks of phones that played today
+  for (const v of Object.values(L)) { const [d, n] = String(v).split('|'); if (d === date) today.push(+n || 1); }
+  return { playedToday: today.length, caughtUp: (n) => today.filter((m) => m >= n).length };
+}
+function urgencyCopy(kind, { n = 0, k = 0, played = 0, date = '' }) {
+  const alt = (+String(date).slice(8, 10) || 0) % 2;
+  const days = n === 1 ? '1-day' : `${n}-day`;
+  if (kind === 'evening') {
+    if (k >= 3) return alt ? { title: `${k} readers just matched your ${days} streak 👀`, body: 'Your peers are catching up. 5 questions keeps you ahead.' }
+      : { title: `Your peers are catching up: ${k} readers on ${n}+ days`, body: 'Play today’s quiz to stay ahead. About a minute.' };
+    if (played >= 5) return alt ? { title: `🔥 Day ${n + 1} is waiting`, body: `${played} readers have already played today. Your streak is next.` }
+      : { title: `${played} readers played today. Have you?`, body: `Keep your ${days} streak alive: 5 questions, about a minute.` };
+    return { title: `Your ${days} streak needs today’s quiz 🔥`, body: '5 questions, about a minute. It resets at midnight.' };
+  }
+  if (kind === 'lastcall') {
+    const tail = k >= 3 ? `${k} readers already matched it today.` : 'It resets at midnight.';
+    return alt ? { title: `⏳ 3 hours left for your ${days} streak`, body: `${tail} 5 questions keeps it alive.` }
+      : { title: `Last call: your ${days} streak ends at midnight`, body: `${tail} One minute is all it takes.` };
+  }
+  if (kind === 'lapsed') {
+    if (n >= 3) return { title: `Your ${n}-day run ended. Start a new one 🔥`, body: played >= 5 ? `${played} readers have played today. Day 1 takes a minute.` : 'Day 1 takes a minute: five questions on today’s news.' };
+    return { title: 'Pick your streak back up 🔥', body: played >= 5 ? `${played} readers have played today. Your turn: five questions, one minute.` : 'Today’s quiz takes a minute: five questions on the morning’s news.' };
+  }
+  return null;
+}
+
 async function sendStreakReminder({ date = istToday(), force = false, dry = false } = {}) {
   const { loadEdition, editionInfo } = require('./_edition');
   if (editionInfo(await loadEdition('latest')).d !== date) return { ok: true, skipped: 'today’s edition is not out' };
@@ -778,8 +812,9 @@ async function sendStreakReminder({ date = istToday(), force = false, dry = fals
     (byStreak[n] = byStreak[n] || []).push(T[dev]);
   }
   const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0);
+  const P = peerCounts(L, date);
   const plan = Object.entries(byStreak).map(([n, toks]) => ({ streak: +n, phones: toks.length,
-    payload: { title: +n >= 2 ? `Keep your ${n}-day streak alive 🔥` : 'Keep your streak going 🔥', body: 'Today’s quiz is waiting: 5 questions, about a minute.', url: `${CANON}/archive/${date}.html#quiz` } }));
+    payload: { ...urgencyCopy('lastcall', { n: +n, k: P.caughtUp(+n), played: P.playedToday, date }), url: `${CANON}/archive/${date}.html#quiz` } }));
   if (dry) return { ok: true, dry: true, date, targets, plan };
   if (!targets) return { ok: true, skipped: 'nobody to remind', date };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
