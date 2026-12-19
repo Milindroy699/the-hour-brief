@@ -7,6 +7,7 @@ export default function middleware(request) {
   const url = new URL(request.url);
   const host = (request.headers.get('host') || url.host).toLowerCase();
   if (host !== 'www.thehourbrief.com' && host !== 'thehourbrief.com') return;   // carry on as normal
-  url.pathname = '/landing.html';
+  // X readers (/x -> /?src=x) get the global wording (landing-x.html, built from landing.html by tools/seo/build.mjs)
+  url.pathname = url.searchParams.get('src') === 'x' ? '/landing-x.html' : '/landing.html';
   return new Response(null, { headers: { 'x-middleware-rewrite': url.toString() } });
 }

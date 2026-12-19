@@ -254,6 +254,11 @@ export function llmsFull(read) {
   return out.join('\n---\n\n');
 }
 
+// landing-x.html (2026-12-19, owner: "i want global followers" on X): the landing page as X readers see it, at /?src=x and
+// /x (middleware.js). Same page, the headline and social card say "AI, business and markets" (no "Indian"); the rest of the
+// site keeps "Indian markets" for search. Rebuilt from landing.html on every deploy so the two never drift.
+export const globalLanding = (html) => html.replace(/AI, business and Indian markets/g, 'AI, business and markets');
+
 export function robots() {
   return `# Rewritten on every deploy by tools/seo/build.mjs; the copy in git is only a starting point.
 # The Hour Brief. Search engines and AI assistants (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and
@@ -274,6 +279,7 @@ Disallow: /substack.html
 Disallow: /DEPLOY.md
 Disallow: /docs/
 Disallow: /landing.html
+Disallow: /landing-x.html
 Disallow: /learn/signals.json
 Disallow: /learn/signals-history.json
 Disallow: /e/
@@ -481,6 +487,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   } catch (e) { log(`seo: related links not added: ${e.message}`); }
   write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices }));
   write('robots.txt', robots());
+  try { write('landing-x.html', globalLanding(read('landing.html'))); } catch (e) { log(`seo: landing-x.html not written: ${e.message}`); }
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
   try { write('widget.json', JSON.stringify(widgetFeed(read('index.html')))); } catch (e) { log(`seo: widget.json not written: ${e.message}`); }
   write('llms-full.txt', llmsFull(read));
