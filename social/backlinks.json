@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-20",
  "rules": [
   "Free tiers only: never enter a card or start a trial that needs one.",
   "Prefer email sign-up. Social login (Google, GitHub, X, LinkedIn) is your call; mark it in Notes.",
@@ -36,33 +36,174 @@
   "telegram_bot": "https://t.me/TheHourBriefNewsBot"
  },
  "directories": [
-  { "id": "podchaser", "name": "Podchaser", "url": "https://www.podchaser.com", "type": "Podcast", "why": "Large podcast database; a claimed show page links to your site and is often cited by AI answers about podcasts.", "how": "Search 'The Hour Brief'. If the show is there, claim it (Claim podcast) using the email in the feed; if not, add it with the feed URL. Fill description (long), website, socials.", "use": ["podcast_feed", "long", "website", "x"] },
-  { "id": "listennotes", "name": "Listen Notes", "url": "https://www.listennotes.com/submit/", "type": "Podcast", "why": "Podcast search engine with public show pages; free submission by RSS.", "how": "Submit the podcast feed URL. Once listed, claim the show to edit the website link.", "use": ["podcast_feed", "website"] },
-  { "id": "playerfm", "name": "Player FM", "url": "https://player.fm/importer/feed", "type": "Podcast", "why": "Free podcast app with indexable series pages.", "how": "Paste the podcast feed URL in the importer. No account needed to add a feed.", "use": ["podcast_feed"] },
-  { "id": "pulsemcp", "name": "PulseMCP", "url": "https://www.pulsemcp.com/submit", "type": "MCP", "why": "The most-read MCP server directory; lists remote servers and links to their docs.", "how": "Submit the MCP endpoint and docs page. It may already pick it up from the official MCP registry; check first.", "use": ["mcp", "mcp_docs", "repo", "short"] },
-  { "id": "glama", "name": "Glama (MCP servers)", "url": "https://glama.ai/mcp/servers", "type": "MCP", "why": "Big MCP catalogue with server pages; indexes GitHub repos and remote servers.", "how": "Use 'Add server'. It may ask for GitHub sign-in to claim (your call). Give the repo URL and the remote endpoint.", "use": ["repo", "mcp", "short"] },
-  { "id": "betalist", "name": "BetaList", "url": "https://betalist.com/submit", "type": "Launch", "why": "Long-running startup directory with a free (slow) review queue and a do-follow listing.", "how": "Free submission (skip the paid 'expedite'). Use tagline, long description, logo and the cover image.", "use": ["tagline", "long", "logo", "cover", "website"] },
-  { "id": "uneed", "name": "Uneed", "url": "https://www.uneed.best/submit-a-tool", "type": "Launch", "why": "Launch directory with a free waiting-list launch date and a permanent listing.", "how": "Pick the free launch (skip paid). Category: News / Productivity.", "use": ["tagline", "short", "long", "logo", "categories"] },
-  { "id": "microlaunch", "name": "Microlaunch", "url": "https://microlaunch.net", "type": "Launch", "why": "Month-long launches for indie products; free tier with a listing page.", "how": "Create an account by email, submit the product with the free plan.", "use": ["tagline", "long", "logo", "cover", "website"] },
-  { "id": "peerlist", "name": "Peerlist Launchpad", "url": "https://peerlist.io/launchpad", "type": "Launch", "why": "Builder community popular in India; weekly launchpad and a project page on your profile.", "how": "Add The Hour Brief as a project on your Peerlist profile, then submit it to the weekly Launchpad.", "use": ["tagline", "short", "long", "logo", "website"] },
-  { "id": "inboxreads", "name": "InboxReads", "url": "https://inboxreads.co/submit", "type": "Newsletter", "why": "Free newsletter directory; fits the daily email edition.", "how": "Submit as a free daily newsletter. Sign-up link: the website (it has the email box).", "use": ["name", "short", "long", "categories", "website"] }
+  {
+   "id": "podchaser",
+   "name": "Podchaser",
+   "url": "https://www.podchaser.com",
+   "type": "Podcast",
+   "why": "Large podcast database; a claimed show page links to your site and is often cited by AI answers about podcasts.",
+   "how": "Search 'The Hour Brief'. If the show is there, claim it (Claim podcast) using the email in the feed; if not, add it with the feed URL. Fill description (long), website, socials.",
+   "use": [
+    "podcast_feed",
+    "long",
+    "website",
+    "x"
+   ]
+  },
+  {
+   "id": "listennotes",
+   "name": "Listen Notes",
+   "url": "https://www.listennotes.com/submit/",
+   "type": "Podcast",
+   "why": "Podcast search engine with public show pages; free submission by RSS.",
+   "how": "Submit the podcast feed URL. Once listed, claim the show to edit the website link.",
+   "use": [
+    "podcast_feed",
+    "website"
+   ]
+  },
+  {
+   "id": "playerfm",
+   "name": "Player FM",
+   "url": "https://player.fm/importer/feed",
+   "type": "Podcast",
+   "why": "Free podcast app with indexable series pages.",
+   "how": "Paste the podcast feed URL in the importer. No account needed to add a feed.",
+   "use": [
+    "podcast_feed"
+   ]
+  },
+  {
+   "id": "pulsemcp",
+   "name": "PulseMCP",
+   "url": "https://www.pulsemcp.com/submit",
+   "type": "MCP",
+   "why": "The most-read MCP server directory; lists remote servers and links to their docs.",
+   "how": "Submit the MCP endpoint and docs page. It may already pick it up from the official MCP registry; check first.",
+   "use": [
+    "mcp",
+    "mcp_docs",
+    "repo",
+    "short"
+   ]
+  },
+  {
+   "id": "glama",
+   "name": "Glama (MCP servers)",
+   "url": "https://glama.ai/mcp/servers",
+   "type": "MCP",
+   "why": "Big MCP catalogue with server pages; indexes GitHub repos and remote servers.",
+   "how": "Use 'Add server'. It may ask for GitHub sign-in to claim (your call). Give the repo URL and the remote endpoint.",
+   "use": [
+    "repo",
+    "mcp",
+    "short"
+   ]
+  },
+  {
+   "id": "betalist",
+   "name": "BetaList",
+   "url": "https://betalist.com/submit",
+   "type": "Launch",
+   "why": "Long-running startup directory with a free (slow) review queue and a do-follow listing.",
+   "how": "Free submission (skip the paid 'expedite'). Use tagline, long description, logo and the cover image.",
+   "use": [
+    "tagline",
+    "long",
+    "logo",
+    "cover",
+    "website"
+   ]
+  },
+  {
+   "id": "uneed",
+   "name": "Uneed",
+   "url": "https://www.uneed.best/submit-a-tool",
+   "type": "Launch",
+   "why": "Launch directory with a free waiting-list launch date and a permanent listing.",
+   "how": "Pick the free launch (skip paid). Category: News / Productivity.",
+   "use": [
+    "tagline",
+    "short",
+    "long",
+    "logo",
+    "categories"
+   ]
+  },
+  {
+   "id": "microlaunch",
+   "name": "Microlaunch",
+   "url": "https://microlaunch.net",
+   "type": "Launch",
+   "why": "Month-long launches for indie products; free tier with a listing page.",
+   "how": "Create an account by email, submit the product with the free plan.",
+   "use": [
+    "tagline",
+    "long",
+    "logo",
+    "cover",
+    "website"
+   ]
+  },
+  {
+   "id": "peerlist",
+   "name": "Peerlist Launchpad",
+   "url": "https://peerlist.io/launchpad",
+   "type": "Launch",
+   "why": "Builder community popular in India; weekly launchpad and a project page on your profile.",
+   "how": "Add The Hour Brief as a project on your Peerlist profile, then submit it to the weekly Launchpad.",
+   "use": [
+    "tagline",
+    "short",
+    "long",
+    "logo",
+    "website"
+   ]
+  },
+  {
+   "id": "inboxreads",
+   "name": "InboxReads",
+   "url": "https://inboxreads.co/submit",
+   "type": "Newsletter",
+   "why": "Free newsletter directory; fits the daily email edition.",
+   "how": "Submit as a free daily newsletter. Sign-up link: the website (it has the email box).",
+   "use": [
+    "name",
+    "short",
+    "long",
+    "categories",
+    "website"
+   ]
+  }
  ],
  "next": [
-  "Feedspot lists (Indian news sites, AI newsletters, business podcasts): ask to be added via their published submission form.",
-  "Goodpods and Castbox: podcast apps that also pull from the feed; claim the show pages.",
-  "Smithery and mcp.so free tier: MCP directories that want the GitHub repo (see your earlier attempts).",
-  "Fazier, TinyLaunch, Launching Next: more free launch directories, once the first batch is done.",
-  "AlternativeTo and SaaSHub: already in review. Add them to sameAs once live."
+  "From the Bing gap report vs Finshots + Inshorts (20 Dec), submit yourself first: Product Hunt, There's An AI For That, AI Agents Directory, Agent Hunter, SaaSHub (in review), Dealroom, StartupsGraph, VentureRadar, BestStartup.in.",
+  "Podcast apps from the same report (claim/submit the feed): Gaana, Goodpods, Podscan, Pocket Casts, Castamatic, GetPodcast, iVoox, Bingepods, Poddtoppen.",
+  "Communities where the competitors get linked (post useful explainers, never spam): Medial, TradingQnA (only on a market thread), Show HN (ycombinator.com), dev.to (the MCP server), Medium/HubPages republish of Learn articles with a canonical link.",
+  "Students (our Learn audience): IIM sites (iimv, iima, iimb), InsideIIM, 2IIM, CivilsDaily, Vajiram, Shankar IAS, ClarityUPSC link Finshots as current-affairs reading. Pitch Learn + the daily quiz to their reading lists and placement/prep clubs.",
+  "Outreach (needs the sending mailbox): Entrackr, Trak.in, TechStory, Laffaz, Dazeinfo, Social Ketchup, The Brand Hopper, Founding Fuel; AI-in-journalism angle for Nieman Lab, IJNet, INMA.",
+  "Lesson from Finshots' anchors: most of its links point at single evergreen explainers (e.g. 'Why did 7-Eleven fail…', 'Labour Codes explained'), not the homepage. Our Learn articles are the linkable asset; pitch those URLs, not the home page.",
+  "Older: Feedspot lists; Smithery and mcp.so; Fazier, TinyLaunch, Launching Next; AlternativeTo (in review)."
  ],
  "journalist": {
-  "where": ["Qwoted (free tier)", "Featured.com (free tier)", "Source of Sources", "#journorequest on X"],
+  "where": [
+   "Qwoted (free tier)",
+   "Featured.com (free tier)",
+   "Source of Sources",
+   "#journorequest on X"
+  ],
   "facts": [
    "Founder of The Hour Brief, a daily news brief on AI, business and Indian markets (since 16 Aug 2026, 120+ daily editions).",
    "Each edition is researched and written by an AI agent directed by one person; the stock market section is reviewed every morning and corrections are logged publicly.",
    "Built and runs the website, iOS and Android apps, a daily AI-voice podcast (Spotify, Apple, Amazon) and a public MCP server listed in the official MCP registry, as a solo builder.",
    "Product manager by background."
   ],
-  "angles": ["AI in journalism / AI-written news and trust", "Solo founders building with AI agents", "News habits and attention in India", "Building in public"],
+  "angles": [
+   "AI in journalism / AI-written news and trust",
+   "Solo founders building with AI agents",
+   "News habits and attention in India",
+   "Building in public"
+  ],
   "never": "Never claim readership, revenue or growth numbers that aren't on the growth page. Leave a number out rather than round it up."
  }
 }
