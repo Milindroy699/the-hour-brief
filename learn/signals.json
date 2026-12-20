@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-19",
+ "generated": "2026-12-20",
  "window": {
-  "start": "2026-11-22",
-  "end": "2026-12-19"
+  "start": "2026-11-23",
+  "end": "2026-12-20"
  },
  "totals": {
-  "imp": 110,
+  "imp": 138,
   "clk": 0,
-  "pos": 68.2,
-  "page1": 6,
-  "expected": 0.569,
-  "days": 7
+  "pos": 69.9,
+  "page1": 7,
+  "expected": 0.668,
+  "days": 8
  },
  "daily": [
   {
@@ -47,17 +47,20 @@
    "date": "2026-12-17",
    "imp": 113,
    "clk": 1
+  },
+  {
+   "date": "2026-12-18",
+   "imp": 135,
+   "clk": 0
   }
  ],
  "lessons": [
-  "Fresh, dated searches rank much better (average position 49.1) than broad evergreen ones (75.7). Tie every article to this week's news, use dates and Indian specifics in the title and keyword, and avoid broad head terms big sites already own.",
-  "Google shows what-is-a-forward-deployed-engineer-fde-role-explained, what-is-a-product-manager-and-what-do-they-actually-do often but on page 5 or later: the topic has demand but the search is too broad to win. Write narrower, India-specific versions (e.g. salary in India, interview questions, vs-comparisons) and link them to the broad article.",
-  "The \"today\" pages rank on page 1-2 (average position 15.3). Link to them from every article (markets, AI, business, current affairs), and ask for more pages like them where searches show demand.",
-  "Topic pages (companies, themes) rank around position 30. When an article covers a company or theme with a topic page, link it."
+  "Fresh, dated searches rank much better (average position 51) than broad evergreen ones (77.4). Tie every article to this week's news, use dates and Indian specifics in the title and keyword, and avoid broad head terms big sites already own.",
+  "Google shows what-is-a-forward-deployed-engineer-fde-role-explained, what-is-a-product-manager-and-what-do-they-actually-do often but on page 5 or later: the topic has demand but the search is too broad to win. Write narrower, India-specific versions (e.g. salary in India, interview questions, vs-comparisons) and link them to the broad article."
  ],
  "policy": {
   "doMore": [
-   "voices",
+   "explainer",
    "finance"
   ],
   "refreshEvery": 3,
@@ -67,92 +70,6 @@
   "note": "Keep the weekday plan, but when a day allows a choice, pick a topic in a doMore type or from gaps; one day in three, if refresh has a candidate with 10+ impressions, revise it instead (set updated, add sections/FAQs answering its queries)."
  },
  "refresh": [
-  {
-   "page": "/today/ai-news-today.html",
-   "group": "today",
-   "slug": null,
-   "imp": 44,
-   "pos": 17.5,
-   "queries": [
-    {
-     "q": "ai news today october 20 2025",
-     "imp": 3,
-     "pos": 50.7
-    },
-    {
-     "q": "ai news today",
-     "imp": 2,
-     "pos": 14
-    },
-    {
-     "q": "\"today ai\"",
-     "imp": 1,
-     "pos": 8
-    },
-    {
-     "q": "ai artificial intelligence news december 16 2025",
-     "imp": 1,
-     "pos": 1
-    },
-    {
-     "q": "ai developments last 24 hours",
-     "imp": 1,
-     "pos": 76
-    },
-    {
-     "q": "ai industry updates last week february",
-     "imp": 1,
-     "pos": 94
-    }
-   ]
-  },
-  {
-   "page": "/today/current-affairs-this-week.html",
-   "group": "today",
-   "slug": null,
-   "imp": 23,
-   "pos": 11.6,
-   "queries": [
-    {
-     "q": "current report",
-     "imp": 1,
-     "pos": 91
-    }
-   ]
-  },
-  {
-   "page": "/today/news-today-india.html",
-   "group": "today",
-   "slug": null,
-   "imp": 6,
-   "pos": 6,
-   "queries": [
-    {
-     "q": "top with market with news with in with india with today",
-     "imp": 1,
-     "pos": 8
-    }
-   ]
-  },
-  {
-   "page": "/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html",
-   "group": "learn",
-   "slug": "why-is-my-portfolio-down-when-nifty-is-up-small-caps",
-   "imp": 7,
-   "pos": 7.3,
-   "queries": [
-    {
-     "q": "why nifty is going up but portfolio down",
-     "imp": 2,
-     "pos": 5.5
-    },
-    {
-     "q": "nifty up but portfolio down",
-     "imp": 1,
-     "pos": 9
-    }
-   ]
-  },
   {
    "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
    "group": "learn",
@@ -210,117 +127,120 @@
      "pos": 75
     }
    ]
+  },
+  {
+   "page": "/learn/what-is-sip-and-how-does-it-work-in-india.html",
+   "group": "learn",
+   "slug": "what-is-sip-and-how-does-it-work-in-india",
+   "imp": 3,
+   "pos": 6,
+   "queries": [
+    {
+     "q": "when did sip start in india",
+     "imp": 3,
+     "pos": 6
+    }
+   ]
+  },
+  {
+   "page": "/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html",
+   "group": "learn",
+   "slug": "pe-ratio-explained-how-to-tell-if-a-stock-is-expensive",
+   "imp": 7,
+   "pos": 15.7,
+   "queries": [
+    {
+     "q": "pe is greater than 50 means",
+     "imp": 1,
+     "pos": 70
+    }
+   ]
+  },
+  {
+   "page": "/learn/quick-commerce-product-manager-interview-questions-swiggy-instamart.html",
+   "group": "learn",
+   "slug": "quick-commerce-product-manager-interview-questions-swiggy-instamart",
+   "imp": 3,
+   "pos": 7.7,
+   "queries": []
+  },
+  {
+   "page": "/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html",
+   "group": "learn",
+   "slug": "what-are-ai-agents-and-how-are-they-different-from-chatbots",
+   "imp": 4,
+   "pos": 28.3,
+   "queries": [
+    {
+     "q": "how is an ai agent different from a chatbot",
+     "imp": 1,
+     "pos": 83
+    }
+   ]
   }
  ],
  "gaps": [
+  {
+   "q": "fde meaning",
+   "imp": 4,
+   "pos": 66.3
+  },
+  {
+   "q": "forward deployed engineering services",
+   "imp": 4,
+   "pos": 69
+  },
   {
    "q": "funding news",
    "imp": 4,
    "pos": 78
   },
   {
-   "q": "fde meaning",
-   "imp": 3,
-   "pos": 66.7
-  },
-  {
-   "q": "forward deployed engineering services",
+   "q": "crude oil news",
    "imp": 2,
-   "pos": 71
-  }
- ],
- "topicsToStrengthen": [
-  {
-   "slug": "anthropic",
-   "name": "Anthropic",
-   "imp": 4,
-   "pos": 21,
-   "queries": [
-    {
-     "q": "anthropic news",
-     "imp": 1,
-     "pos": 63
-    },
-    {
-     "q": "openai challenges anthropic math claims",
-     "imp": 1,
-     "pos": 6
-    }
-   ],
-   "hasAbout": false
+   "pos": 21.5
   },
   {
-   "slug": "amd",
-   "name": "AMD",
-   "imp": 4,
-   "pos": 39,
-   "queries": [
-    {
-     "q": "amd news",
-     "imp": 1,
-     "pos": 71
-    },
-    {
-     "q": "news amd",
-     "imp": 1,
-     "pos": 59
-    }
-   ],
-   "hasAbout": false
+   "q": "crude oil price news",
+   "imp": 2,
+   "pos": 67
   }
  ],
+ "topicsToStrengthen": [],
  "fresh_vs_evergreen": {
   "fresh": {
-   "imp": 31,
+   "imp": 39,
    "clk": 0,
-   "pos": 49.1,
-   "page1": 16,
-   "expected": 0.429
+   "pos": 51,
+   "page1": 18,
+   "expected": 0.522
   },
   "evergreen": {
-   "imp": 79,
+   "imp": 99,
    "clk": 0,
-   "pos": 75.7,
-   "page1": 3,
-   "expected": 0.14
+   "pos": 77.4,
+   "page1": 2,
+   "expected": 0.146
   }
  },
  "groups": [
   {
    "group": "site",
-   "pages": 10,
-   "imp": 84,
+   "pages": 11,
+   "imp": 93,
    "clk": 5,
    "pos": 5.6,
    "page1": 100,
-   "expected": 5.42
-  },
-  {
-   "group": "learn",
-   "pages": 11,
-   "imp": 226,
-   "clk": 0,
-   "pos": 58,
-   "page1": 6,
-   "expected": 0.821
+   "expected": 6.01
   },
   {
    "group": "editions",
-   "pages": 21,
-   "imp": 26,
+   "pages": 25,
+   "imp": 30,
    "clk": 0,
-   "pos": 9.8,
-   "page1": 88,
-   "expected": 0.815
-  },
-  {
-   "group": "today",
-   "pages": 4,
-   "imp": 80,
-   "clk": 0,
-   "pos": 15.3,
-   "page1": 8,
-   "expected": 0.79
+   "pos": 9.2,
+   "page1": 90,
+   "expected": 1.245
   },
   {
    "group": "hub",
@@ -332,6 +252,15 @@
    "expected": 0.75
   },
   {
+   "group": "learn",
+   "pages": 12,
+   "imp": 260,
+   "clk": 0,
+   "pos": 62.5,
+   "page1": 3,
+   "expected": 0.697
+  },
+  {
    "group": "voices",
    "pages": 1,
    "imp": 8,
@@ -339,28 +268,19 @@
    "pos": 8.4,
    "page1": 100,
    "expected": 0.2
-  },
-  {
-   "group": "topics",
-   "pages": 2,
-   "imp": 8,
-   "clk": 0,
-   "pos": 30,
-   "page1": 0,
-   "expected": 0.016
   }
  ],
  "learnByType": [
   {
-   "type": "voices",
+   "type": "explainer",
    "articles": 3,
    "shown": 2,
-   "imp": 123,
+   "imp": 2,
    "clk": 0,
-   "pos": 71.1,
-   "page1": 6,
-   "expected": 0.256,
-   "perArticle": 0.085
+   "pos": 3,
+   "page1": 100,
+   "expected": 0.22,
+   "perArticle": 0.073
   },
   {
    "type": "finance",
@@ -374,37 +294,37 @@
    "perArticle": 0.059
   },
   {
-   "type": "explainer",
-   "articles": 3,
-   "shown": 1,
-   "imp": 1,
-   "clk": 0,
-   "pos": 2,
-   "page1": 100,
-   "expected": 0.15,
-   "perArticle": 0.05
-  },
-  {
    "type": "product",
    "articles": 3,
    "shown": 3,
-   "imp": 53,
+   "imp": 57,
    "clk": 0,
-   "pos": 59.2,
-   "page1": 6,
-   "expected": 0.095,
+   "pos": 60.9,
+   "page1": 5,
+   "expected": 0.097,
    "perArticle": 0.032
   },
   {
    "type": "markets",
    "articles": 3,
-   "shown": 1,
-   "imp": 11,
+   "shown": 2,
+   "imp": 12,
    "clk": 0,
-   "pos": 13.5,
+   "pos": 18.9,
    "page1": 0,
    "expected": 0.088,
    "perArticle": 0.029
+  },
+  {
+   "type": "voices",
+   "articles": 3,
+   "shown": 1,
+   "imp": 151,
+   "clk": 0,
+   "pos": 76,
+   "page1": 0,
+   "expected": 0.06,
+   "perArticle": 0.02
   },
   {
    "type": "ai",
@@ -433,13 +353,13 @@
   {
    "audience": "-",
    "articles": 21,
-   "shown": 11,
-   "imp": 226,
+   "shown": 12,
+   "imp": 260,
    "clk": 0,
-   "pos": 58,
-   "page1": 6,
-   "expected": 0.821,
-   "perArticle": 0.039
+   "pos": 62.5,
+   "page1": 3,
+   "expected": 0.697,
+   "perArticle": 0.033
   }
  ],
  "pages": [
@@ -447,12 +367,12 @@
    "page": "/",
    "group": "site",
    "sub": "/",
-   "imp": 17,
+   "imp": 18,
    "clk": 3,
-   "pos": 1.8,
-   "expected": 2.55,
+   "pos": 1.9,
+   "expected": 2.7,
    "was": 1.8,
-   "moved": 0
+   "moved": -0.1
   },
   {
    "page": "/learn/",
@@ -466,6 +386,28 @@
    "moved": 0
   },
   {
+   "page": "/index.html",
+   "group": "site",
+   "sub": "/index.html",
+   "imp": 7,
+   "clk": 1,
+   "pos": 2.7,
+   "expected": 0.7,
+   "was": 2.8,
+   "moved": 0.1
+  },
+  {
+   "page": "/archive/",
+   "group": "site",
+   "sub": "/archive/",
+   "imp": 27,
+   "clk": 0,
+   "pos": 7.5,
+   "expected": 0.675,
+   "was": 7.1,
+   "moved": -0.4
+  },
+  {
    "page": "/contact.html",
    "group": "site",
    "sub": "/contact.html",
@@ -477,39 +419,6 @@
    "moved": 0
   },
   {
-   "page": "/archive/",
-   "group": "site",
-   "sub": "/archive/",
-   "imp": 20,
-   "clk": 0,
-   "pos": 7.1,
-   "expected": 0.6,
-   "was": 7.1,
-   "moved": 0
-  },
-  {
-   "page": "/index.html",
-   "group": "site",
-   "sub": "/index.html",
-   "imp": 4,
-   "clk": 1,
-   "pos": 2.8,
-   "expected": 0.4,
-   "was": 3,
-   "moved": 0.2
-  },
-  {
-   "page": "/today/ai-news-today.html",
-   "group": "today",
-   "sub": "ai-news-today",
-   "imp": 44,
-   "clk": 0,
-   "pos": 17.5,
-   "expected": 0.352,
-   "was": 15.4,
-   "moved": -2.1
-  },
-  {
    "page": "/index.html?src=landing-hero",
    "group": "site",
    "sub": "/index.html",
@@ -517,8 +426,8 @@
    "clk": 0,
    "pos": 8.1,
    "expected": 0.35,
-   "was": 7.8,
-   "moved": -0.3
+   "was": 8.1,
+   "moved": 0
   },
   {
    "page": "/topics/",
@@ -532,37 +441,26 @@
    "moved": 0
   },
   {
+   "page": "/archive/2026-10-27.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 1,
+   "expected": 0.28,
+   "was": null,
+   "moved": null
+  },
+  {
    "page": "/index.html?src=learn-nav",
    "group": "site",
    "sub": "/index.html",
-   "imp": 10,
+   "imp": 11,
    "clk": 0,
-   "pos": 8.2,
-   "expected": 0.25,
+   "pos": 7.8,
+   "expected": 0.275,
    "was": 8.2,
-   "moved": 0
-  },
-  {
-   "page": "/today/news-today-india.html",
-   "group": "today",
-   "sub": "news-today-india",
-   "imp": 6,
-   "clk": 0,
-   "pos": 6,
-   "expected": 0.24,
-   "was": 6.2,
-   "moved": 0.2
-  },
-  {
-   "page": "/learn/why-is-my-portfolio-down-when-nifty-is-up-small-caps.html",
-   "group": "learn",
-   "sub": "voices",
-   "imp": 7,
-   "clk": 0,
-   "pos": 7.3,
-   "expected": 0.21,
-   "was": 7,
-   "moved": -0.3
+   "moved": 0.4
   },
   {
    "page": "/leaders.html",
@@ -576,17 +474,6 @@
    "moved": 0
   },
   {
-   "page": "/today/current-affairs-this-week.html",
-   "group": "today",
-   "sub": "current-affairs-this-week",
-   "imp": 23,
-   "clk": 0,
-   "pos": 11.6,
-   "expected": 0.184,
-   "was": 12.3,
-   "moved": 0.7
-  },
-  {
    "page": "/learn/sun-pharma-organon-acquisition-explained-india-biggest-overseas-pharma-deal.html",
    "group": "learn",
    "sub": "explainer",
@@ -595,17 +482,6 @@
    "pos": 2,
    "expected": 0.15,
    "was": 2,
-   "moved": 0
-  },
-  {
-   "page": "/podcasts.html",
-   "group": "site",
-   "sub": "/podcasts.html",
-   "imp": 5,
-   "clk": 0,
-   "pos": 7.4,
-   "expected": 0.15,
-   "was": 7.4,
    "moved": 0
   },
   {
@@ -653,6 +529,17 @@
    "moved": 0
   },
   {
+   "page": "/archive/2026-12-18.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 3,
+   "expected": 0.1,
+   "was": null,
+   "moved": null
+  },
+  {
    "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
    "group": "learn",
    "sub": "markets",
@@ -660,8 +547,8 @@
    "clk": 0,
    "pos": 13.5,
    "expected": 0.088,
-   "was": 13.6,
-   "moved": 0.1
+   "was": 13.5,
+   "moved": 0
   },
   {
    "page": "/learn/quick-commerce-product-manager-interview-questions-swiggy-instamart.html",
@@ -671,8 +558,8 @@
    "clk": 0,
    "pos": 7.7,
    "expected": 0.075,
-   "was": 6,
-   "moved": -1.7
+   "was": 7.7,
+   "moved": 0
   },
   {
    "page": "/archive/2026-10-21.html?src=podcast",
@@ -682,8 +569,30 @@
    "clk": 0,
    "pos": 4,
    "expected": 0.07,
+   "was": 4,
+   "moved": 0
+  },
+  {
+   "page": "/learn/tata-sons-ipo-explained-rbi-listing-deadline.html",
+   "group": "learn",
+   "sub": "explainer",
+   "imp": 1,
+   "clk": 0,
+   "pos": 4,
+   "expected": 0.07,
    "was": null,
    "moved": null
+  },
+  {
+   "page": "/learn/what-is-a-forward-deployed-engineer-fde-role-explained.html",
+   "group": "learn",
+   "sub": "voices",
+   "imp": 151,
+   "clk": 0,
+   "pos": 76,
+   "expected": 0.06,
+   "was": 74.9,
+   "moved": -1.1
   },
   {
    "page": "/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html",
@@ -741,17 +650,6 @@
    "moved": 0
   },
   {
-   "page": "/learn/what-is-a-forward-deployed-engineer-fde-role-explained.html",
-   "group": "learn",
-   "sub": "voices",
-   "imp": 116,
-   "clk": 0,
-   "pos": 74.9,
-   "expected": 0.046,
-   "was": 72.7,
-   "moved": -2.2
-  },
-  {
    "page": "/archive/2026-08-16.html",
    "group": "editions",
    "sub": "past edition",
@@ -794,6 +692,17 @@
    "expected": 0.03,
    "was": 7,
    "moved": 0
+  },
+  {
+   "page": "/archive/2026-10-31.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.03,
+   "was": null,
+   "moved": null
   },
   {
    "page": "/archive/2026-11-26.html",
@@ -840,6 +749,17 @@
    "moved": 0
   },
   {
+   "page": "/learn/what-is-a-product-manager-and-what-do-they-actually-do.html",
+   "group": "learn",
+   "sub": "product",
+   "imp": 51,
+   "clk": 0,
+   "pos": 62.9,
+   "expected": 0.02,
+   "was": 61.2,
+   "moved": -1.7
+  },
+  {
    "page": "/archive/2026-10-12.html",
    "group": "editions",
    "sub": "past edition",
@@ -851,15 +771,15 @@
    "moved": 0
   },
   {
-   "page": "/learn/what-is-a-product-manager-and-what-do-they-actually-do.html",
-   "group": "learn",
-   "sub": "product",
-   "imp": 47,
+   "page": "/archive/2026-12-15.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
    "clk": 0,
-   "pos": 61.2,
-   "expected": 0.019,
-   "was": 59.6,
-   "moved": -1.6
+   "pos": 9,
+   "expected": 0.02,
+   "was": null,
+   "moved": null
   },
   {
    "page": "/archive/2026-08-30.html",
