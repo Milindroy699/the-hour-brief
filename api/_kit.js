@@ -406,6 +406,13 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
       const posts = x.thread.map((t) => tagLinks(t, 'x-thread'));
       out.push(await send(`🧵 Today’s X thread (${posts.length} posts)\nPost 1 with the button, then reply to your own post with 2, 3… in order.\n\n1/${posts.length}\n${posts[0]}`, [{ text: '𝕏  Post 1 on X', url: xIntent(posts[0]) }]));
       for (let i = 1; i < posts.length; i++) out.push(await send(`${i + 1}/${posts.length}\n${posts[i]}`));
+      const GOAL = { save: '🔖 Save format', reply: '💬 Reply format', reach: '🚀 Reach format' };
+      for (const f of (Array.isArray(x.formats) ? x.formats : []).slice(0, 3)) {
+        if (!f || !f.text) continue;
+        const id = String(f.id || '').replace(/[^\w-]/g, '').slice(0, 8);
+        const t = tagLinks(f.text, `x-fmt-${id.toLowerCase() || 'na'}`);
+        out.push(await send(`${GOAL[f.goal] || '🧪 Format test'}${id ? ` · ${id}` : ''} · post any time today\n\n${t}`, [{ text: '𝕏  Post on X', url: xIntent(t) }]));
+      }
     } else if (slot === 'replies' || slot === 'evening') {
       if (slot === 'evening') {
         const p2 = x.posts && x.posts[1];

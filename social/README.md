@@ -40,12 +40,13 @@ edition: the intrigue comes from the real facts, never from exaggeration.
     "thread": ["5-7 posts, each <=270 chars counting a link as 23; only the last has a link"],
     "posts": [ { "time": "15:00", "text": "standalone post + its story link" }, { "time": "18:00", "text": "..." } ],
     "poll": { "question": "from the day's quiz", "options": ["2-4 options, <=25 chars each"], "answer": "reply to post under the poll" },
-    "replies": { "facts": ["8 one-sentence facts from the edition, for replies"], "searches": ["4 X searches, <=30 chars"] } },
+    "replies": { "facts": ["8 one-sentence facts from the edition, for replies"], "searches": ["4 X searches, <=30 chars"] },
+    "formats": [ { "id": "S1", "goal": "save|reply|reach", "text": "post built on a hook from social/x-formats.md; one each of save, reply, reach" } ] },
   "generatedAt": "ISO timestamp"
 }
 ```
 
-X plan timetable (IST, Telegram): 9:30 `x` with a Post button · 10:00 thread · 11:00 reply round 1 (facts + X
+X plan timetable (IST, Telegram): 9:30 `x` with a Post button · 10:00 thread + three format tests (xpack.formats, social/x-formats.md) · 11:00 reply round 1 (facts + X
 search buttons) · 15:00 posts[0] · 18:00 posts[1] + poll + reply round 2 · 19:00 scorecard (X visits / app taps /
 installs + the checklist) linking to growth.html#plan, where the owner ticks tasks and logs followers / impressions.
 
