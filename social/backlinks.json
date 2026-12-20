@@ -174,6 +174,151 @@
     "categories",
     "website"
    ]
+  },
+  {
+   "id": "producthunt",
+   "name": "Product Hunt",
+   "url": "https://www.producthunt.com/posts/new",
+   "type": "Launch",
+   "why": "Links to Finshots/Inshorts; the biggest free launch page.",
+   "how": "Create the product page (free). Launch on a weekday at 12:31 PM IST (00:01 PT).",
+   "use": [
+    "tagline",
+    "short",
+    "long",
+    "logo",
+    "cover",
+    "website"
+   ]
+  },
+  {
+   "id": "taaft",
+   "name": "There's An AI For That",
+   "url": "https://theresanaiforthat.com/submit/",
+   "type": "AI",
+   "why": "Large AI-tools directory; the AI-written edition and MCP connector fit.",
+   "how": "Use the free submission (skip paid). Category: News / Research.",
+   "use": [
+    "tagline",
+    "short",
+    "logo",
+    "website",
+    "mcp"
+   ]
+  },
+  {
+   "id": "aiagentsdir",
+   "name": "AI Agents Directory",
+   "url": "https://aiagentsdirectory.com/submit-agent",
+   "type": "AI",
+   "why": "Lists AI agents and MCP servers.",
+   "how": "Submit as an AI news agent + MCP server, free tier.",
+   "use": [
+    "short",
+    "mcp",
+    "mcp_docs",
+    "website"
+   ]
+  },
+  {
+   "id": "dealroom",
+   "name": "Dealroom",
+   "url": "https://app.dealroom.co",
+   "type": "Startup DB",
+   "why": "Startup database that links to company sites.",
+   "how": "Sign up free, claim/create the company profile; add the website and description.",
+   "use": [
+    "short",
+    "website",
+    "founded",
+    "country"
+   ]
+  },
+  {
+   "id": "startupsgraph",
+   "name": "StartupsGraph",
+   "url": "https://startupsgraph.com",
+   "type": "Startup DB",
+   "why": "Indian startup listing with do-follow profile.",
+   "how": "Submit startup (free).",
+   "use": [
+    "short",
+    "long",
+    "logo",
+    "website"
+   ]
+  },
+  {
+   "id": "beststartup",
+   "name": "BestStartup.in",
+   "url": "https://beststartup.in",
+   "type": "Startup DB",
+   "why": "Indian startup blog/directory that links Finshots.",
+   "how": "Use their submit/feature form (free only).",
+   "use": [
+    "short",
+    "long",
+    "website"
+   ]
+  },
+  {
+   "id": "gaana",
+   "name": "Gaana Podcasts",
+   "url": "https://gaana.com",
+   "type": "Podcast",
+   "why": "India's big audio app; Finshots' podcast is listed there.",
+   "how": "Submit the RSS feed via Gaana's podcaster form (search 'Gaana submit podcast').",
+   "use": [
+    "podcast_feed",
+    "website"
+   ]
+  },
+  {
+   "id": "goodpods",
+   "name": "Goodpods",
+   "url": "https://goodpods.com",
+   "type": "Podcast",
+   "why": "Podcast app with indexable show pages.",
+   "how": "Search the show; claim it with the feed email.",
+   "use": [
+    "podcast_feed",
+    "website"
+   ]
+  },
+  {
+   "id": "podscan",
+   "name": "Podscan",
+   "url": "https://podscan.fm",
+   "type": "Podcast",
+   "why": "Podcast database with public show pages.",
+   "how": "Search the show; if missing, add the feed.",
+   "use": [
+    "podcast_feed"
+   ]
+  },
+  {
+   "id": "medial",
+   "name": "Medial",
+   "url": "https://medial.app",
+   "type": "Community",
+   "why": "Indian startup community linking to Finshots.",
+   "how": "Create a profile, add the website, post one useful Learn explainer (not a promo).",
+   "use": [
+    "short",
+    "website"
+   ]
+  },
+  {
+   "id": "showhn",
+   "name": "Show HN",
+   "url": "https://news.ycombinator.com/submit",
+   "type": "Community",
+   "why": "Hacker News links to both competitors.",
+   "how": "Post 'Show HN: a public MCP server for a daily AI-written news brief' with the docs link; answer comments.",
+   "use": [
+    "mcp_docs",
+    "repo"
+   ]
   }
  ],
  "next": [

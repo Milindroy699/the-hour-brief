@@ -304,6 +304,21 @@ const tagLinks = (text, src) => toPublic(text).replace(/https:\/\/www\.thehourbr
 const xSearch = (q) => `https://x.com/search?q=${encodeURIComponent(q)}&f=live`;
 const hasXPack = (s) => !!(s && s.xpack && Array.isArray(s.xpack.thread) && s.xpack.thread.length);
 
+// Backlinks nudge (2026-12-20): until every directory in social/backlinks.json has a status other than empty/Skipped-free
+// "To do", the 19:00 scorecard lists the next 3 open ones. It stops by itself once all are Submitted, Pending or Live.
+async function backlinkNudge() {
+  try {
+    const cfg = await fetch(`${CANON}/social/backlinks.json`, { signal: AbortSignal.timeout(6000) }).then((r) => r.json());
+    const a = ((await kv(['HGETALL', 'bl'])) || {}).result || [];
+    const st = {};
+    for (let i = 0; i + 1 < a.length; i += 2) if (String(a[i]).startsWith('dirs:')) { try { st[String(a[i]).slice(5)] = JSON.parse(a[i + 1]).status || ''; } catch (e) {} }
+    const open = (cfg.directories || []).filter((d) => !st[d.id] || /^(To do|Not started)?$/i.test(st[d.id]));
+    if (!open.length) return '';
+    const done = (cfg.directories || []).length - open.length;
+    return `\n\n🔗 Backlinks to-do: ${done}/${cfg.directories.length} done. Next up (10 min each):\n${open.slice(0, 3).map((d) => `• ${d.name}: ${d.how}`).join('\n')}\nMark each one on the dashboard's Backlinks tab; this reminder stops when all are submitted.`;
+  } catch (e) { return ''; }
+}
+
 async function xScore(date) {
   const [g, plan] = await Promise.all([kv(['HGETALL', `g:${date}`]), kv(['HGETALL', `plan:${date}`])]);
   const t = {}, p = {};
@@ -441,8 +456,8 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
         `All app installs today: ${sc.installs}`, '',
         `${done('x')} morning post  ${done('thread')} thread  ${done('p1')} 15:00  ${done('p2')} 18:00  ${done('poll')} poll`,
         `💬 replies logged: ${replies} / ${replyTarget(date)}`, '',
-        'Tick what you did and log followers and impressions (X › Premium/Analytics, or your profile) on the dashboard:'].join('\n'),
-      [{ text: '📊 Open the dashboard', url: `${CANON}/growth.html#plan` }]));
+        'Tick what you did and log followers and impressions (X › Premium/Analytics, or your profile) on the dashboard:'].join('\n') + (await backlinkNudge()),
+      [{ text: '📊 Open the dashboard', url: `${CANON}/growth.html#plan` }, { text: '🔗 Backlinks tab', url: `${CANON}/growth.html#bl` }]));
     }
     return { ok: true, sent: out.length, ...(dry ? { preview: out } : {}) };
   } catch (e) {
