@@ -95,7 +95,7 @@ grabbing. same for the mail" + "automate this". The Daily post writer adds two f
   4. a direct question to the reader.
   The `post` itself keeps its own line 1; these are options the owner swaps in.
 - **email**: `subject` at most 50 characters, curiosity first, no clickbait the article doesn't pay off; `preview` at most
-  90 characters; `intro` 60-100 words, plain text, opening with a catchy line in The Hour Brief's own voice ("we", the publication; the reader's-voice rule is for LinkedIn only), then
+  90 characters; `intro` 60-100 words, plain text, opening with a catchy line in The Hour Brief's own voice ("we", the publication; the reader's-voice rule is for LinkedIn only). Never claim what the team did or felt ("we've thought about it all week", "we loved this"): open with the article's sharpest fact, question or tension instead, then
   the idea and its source (name the creator), the "use it at work" point if the article has one, and end with
   `Read it 👉 https://www.thehourbrief.com/voices/<brief id>.html?src=voices-email` then
   `Daily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email`.
