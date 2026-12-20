@@ -2,6 +2,9 @@
   "functions": {
     "api/og.mjs": {
       "includeFiles": "{fonts/**,brand/**,node_modules/harfbuzzjs/**}"
+    },
+    "api/podcasts.py": {
+      "excludeFiles": "{brand/**,archive/**,learn/**,voices/**,social/**,mobile/**,tools/**,today/**,regions/**,webfonts/**,fonts/**,*.png,*.mp4}"
     }
   },
   "rewrites": [

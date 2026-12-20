@@ -1,0 +1,6 @@
+# Print/design assets kept in git but never deployed (2026-12-20: the flyers pushed the Python function bundle past 225 MB)
+brand/promo/flyer-*.png
+brand/promo/flyer-phone.png
+brand/promo/x-header-lady-src.png
+brand/promo/x-header-1500x500.png
+brand/promo/*.mp4
