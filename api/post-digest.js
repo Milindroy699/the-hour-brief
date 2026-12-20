@@ -102,6 +102,20 @@ function authorized(req) {
   return given.length === want.length && crypto.timingSafeEqual(given, want);
 }
 
+// Sends today's morning (edition) push if it hasn't gone out yet and today's edition is live. Returns { sent } when it did.
+async function catchUpMorning({ dry = false } = {}) {
+  try {
+    const sentKey = `push:edition-sent:${istToday()}`;
+    const r = await fetch(`${process.env.KV_REST_API_URL}/get/${encodeURIComponent(sentKey)}`, { headers: { Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}` } }).then((x) => x.json()).catch(() => null);
+    if (r && r.result) return { sent: false, already: true };
+    const d = await buildDigest();
+    if (!d || d.date !== istToday()) return { sent: false, skipped: 'edition not out yet' };
+    if (dry) return { sent: false, dry: true, wouldSend: true };
+    const out = await sendEditionPush(d, { payload: await morningPushPayload(d).catch(() => null) });
+    return { sent: !!(out && (out.ok || out.successCount)), out };
+  } catch (e) { return { sent: false, error: e.message }; }
+}
+
 // The morning personal-profile post, then (if its 60-day connection is nearly up) a reconnect link on Telegram.
 async function morningMember({ dry = false, force = false } = {}) {
   let member;
@@ -213,7 +227,14 @@ module.exports = async (req, res) => {
       case 'widget-nudge': return send({ ok: true, push: await sendWidgetNudge({ dry, force }) });
       case 'reminder-nudge': return send({ ok: true, push: await sendReminderNudge({ dry, force }) });
       case 'linkedin-member-auth': return send(await li.authLink('member'));
-      case 'insight': return send({ ok: true, push: await sendInsightPush({ dry, force }) });
+      case 'insight': {
+        // Never miss the morning push, but never stack two (owner, 2026-12-20: "phase the push notifications but dont miss
+        // it"): if today's morning push hasn't gone out (late edition, failed deploy, routine limit), this 18:00 slot sends
+        // it instead, and the quiz/streak push moves to the 19:00 slot (insight is once a day, so the later slot sends it).
+        const morning = await catchUpMorning({ dry });
+        if (morning && morning.sent) return send({ ok: true, morningCatchUp: morning, push: { ok: true, skipped: 'morning push caught up here; quiz push at the next slot' } });
+        return send({ ok: true, push: await sendInsightPush({ dry, force }) });
+      }
       case 'review': return send({ ok: true, review: await sendReviewReminder({ dry, force }) });
       case 'linkedin-morning': return send(await li.postMorning({ dry, force }));
       case 'linkedin-leaders': return send(await li.postLeaders({ dry, force }));
