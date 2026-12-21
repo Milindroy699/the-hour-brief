@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-20",
+ "generated": "2026-12-21",
  "window": {
-  "start": "2026-11-23",
-  "end": "2026-12-20"
+  "start": "2026-11-24",
+  "end": "2026-12-21"
  },
  "totals": {
-  "imp": 138,
+  "imp": 136,
   "clk": 0,
-  "pos": 69.9,
-  "page1": 7,
-  "expected": 0.668,
-  "days": 8
+  "pos": 66.4,
+  "page1": 8,
+  "expected": 0.786,
+  "days": 9
  },
  "daily": [
   {
@@ -52,43 +52,31 @@
    "date": "2026-12-18",
    "imp": 135,
    "clk": 0
+  },
+  {
+   "date": "2026-12-19",
+   "imp": 132,
+   "clk": 0
   }
  ],
  "lessons": [
-  "Fresh, dated searches rank much better (average position 51) than broad evergreen ones (77.4). Tie every article to this week's news, use dates and Indian specifics in the title and keyword, and avoid broad head terms big sites already own.",
-  "Google shows what-is-a-forward-deployed-engineer-fde-role-explained, what-is-a-product-manager-and-what-do-they-actually-do often but on page 5 or later: the topic has demand but the search is too broad to win. Write narrower, India-specific versions (e.g. salary in India, interview questions, vs-comparisons) and link them to the broad article."
+  "Fresh, dated searches rank much better (average position 46.5) than broad evergreen ones (76.3). Tie every article to this week's news, use dates and Indian specifics in the title and keyword, and avoid broad head terms big sites already own."
  ],
  "policy": {
   "doMore": [
-   "explainer",
-   "finance"
+   "markets",
+   "ai"
   ],
   "refreshEvery": 3,
   "explore": [
+   "explainer",
+   "finance",
+   "voices",
    "weekly"
   ],
   "note": "Keep the weekday plan, but when a day allows a choice, pick a topic in a doMore type or from gaps; one day in three, if refresh has a candidate with 10+ impressions, revise it instead (set updated, add sections/FAQs answering its queries)."
  },
  "refresh": [
-  {
-   "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
-   "group": "learn",
-   "slug": "how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty",
-   "imp": 11,
-   "pos": 13.5,
-   "queries": [
-    {
-     "q": "if fed rate increase what will happen to indian stock market",
-     "imp": 1,
-     "pos": 22
-    },
-    {
-     "q": "us fed rate news impact on indian stock market",
-     "imp": 1,
-     "pos": 11
-    }
-   ]
-  },
   {
    "page": "/learn/open-source-vs-closed-ai-models-open-weight-explained-qwen4.html",
    "group": "learn",
@@ -129,118 +117,102 @@
    ]
   },
   {
-   "page": "/learn/what-is-sip-and-how-does-it-work-in-india.html",
+   "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
    "group": "learn",
-   "slug": "what-is-sip-and-how-does-it-work-in-india",
-   "imp": 3,
-   "pos": 6,
+   "slug": "how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty",
+   "imp": 12,
+   "pos": 18,
    "queries": [
     {
-     "q": "when did sip start in india",
-     "imp": 3,
-     "pos": 6
-    }
-   ]
-  },
-  {
-   "page": "/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html",
-   "group": "learn",
-   "slug": "pe-ratio-explained-how-to-tell-if-a-stock-is-expensive",
-   "imp": 7,
-   "pos": 15.7,
-   "queries": [
-    {
-     "q": "pe is greater than 50 means",
+     "q": "fed rate hike impact on indian stock market",
      "imp": 1,
-     "pos": 70
-    }
-   ]
-  },
-  {
-   "page": "/learn/quick-commerce-product-manager-interview-questions-swiggy-instamart.html",
-   "group": "learn",
-   "slug": "quick-commerce-product-manager-interview-questions-swiggy-instamart",
-   "imp": 3,
-   "pos": 7.7,
-   "queries": []
-  },
-  {
-   "page": "/learn/what-are-ai-agents-and-how-are-they-different-from-chatbots.html",
-   "group": "learn",
-   "slug": "what-are-ai-agents-and-how-are-they-different-from-chatbots",
-   "imp": 4,
-   "pos": 28.3,
-   "queries": [
+     "pos": 68
+    },
     {
-     "q": "how is an ai agent different from a chatbot",
+     "q": "if fed rate increase what will happen to indian stock market",
      "imp": 1,
-     "pos": 83
+     "pos": 22
+    },
+    {
+     "q": "us fed rate news impact on indian stock market",
+     "imp": 1,
+     "pos": 11
     }
    ]
   }
  ],
  "gaps": [
   {
+   "q": "forward deployed engineering services",
+   "imp": 5,
+   "pos": 68.6
+  },
+  {
    "q": "fde meaning",
    "imp": 4,
    "pos": 66.3
   },
   {
-   "q": "forward deployed engineering services",
+   "q": "fde role",
    "imp": 4,
-   "pos": 69
-  },
-  {
-   "q": "funding news",
-   "imp": 4,
-   "pos": 78
+   "pos": 81.5
   },
   {
    "q": "crude oil news",
-   "imp": 2,
-   "pos": 21.5
+   "imp": 3,
+   "pos": 17.3
+  },
+  {
+   "q": "crude oil price current news",
+   "imp": 3,
+   "pos": 25.7
   },
   {
    "q": "crude oil price news",
+   "imp": 3,
+   "pos": 67.3
+  },
+  {
+   "q": "fde engineer",
    "imp": 2,
-   "pos": 67
+   "pos": 72.5
   }
  ],
  "topicsToStrengthen": [],
  "fresh_vs_evergreen": {
   "fresh": {
-   "imp": 39,
+   "imp": 45,
    "clk": 0,
-   "pos": 51,
-   "page1": 18,
-   "expected": 0.522
+   "pos": 46.5,
+   "page1": 20,
+   "expected": 0.643
   },
   "evergreen": {
-   "imp": 99,
+   "imp": 91,
    "clk": 0,
-   "pos": 77.4,
+   "pos": 76.3,
    "page1": 2,
-   "expected": 0.146
+   "expected": 0.143
   }
  },
  "groups": [
   {
    "group": "site",
    "pages": 11,
-   "imp": 93,
+   "imp": 104,
    "clk": 5,
-   "pos": 5.6,
-   "page1": 100,
-   "expected": 6.01
+   "pos": 6.5,
+   "page1": 96,
+   "expected": 6.468
   },
   {
    "group": "editions",
-   "pages": 25,
-   "imp": 30,
+   "pages": 34,
+   "imp": 43,
    "clk": 0,
-   "pos": 9.2,
-   "page1": 90,
-   "expected": 1.245
+   "pos": 8.4,
+   "page1": 91,
+   "expected": 1.772
   },
   {
    "group": "hub",
@@ -252,15 +224,6 @@
    "expected": 0.75
   },
   {
-   "group": "learn",
-   "pages": 12,
-   "imp": 260,
-   "clk": 0,
-   "pos": 62.5,
-   "page1": 3,
-   "expected": 0.697
-  },
-  {
    "group": "voices",
    "pages": 1,
    "imp": 8,
@@ -268,74 +231,83 @@
    "pos": 8.4,
    "page1": 100,
    "expected": 0.2
+  },
+  {
+   "group": "learn",
+   "pages": 3,
+   "imp": 39,
+   "clk": 0,
+   "pos": 33,
+   "page1": 0,
+   "expected": 0.145
   }
  ],
  "learnByType": [
   {
-   "type": "explainer",
-   "articles": 3,
-   "shown": 2,
-   "imp": 2,
-   "clk": 0,
-   "pos": 3,
-   "page1": 100,
-   "expected": 0.22,
-   "perArticle": 0.073
-  },
-  {
-   "type": "finance",
-   "articles": 3,
-   "shown": 2,
-   "imp": 10,
-   "clk": 0,
-   "pos": 12.8,
-   "page1": 30,
-   "expected": 0.176,
-   "perArticle": 0.059
-  },
-  {
-   "type": "product",
-   "articles": 3,
-   "shown": 3,
-   "imp": 57,
-   "clk": 0,
-   "pos": 60.9,
-   "page1": 5,
-   "expected": 0.097,
-   "perArticle": 0.032
-  },
-  {
    "type": "markets",
    "articles": 3,
-   "shown": 2,
+   "shown": 1,
    "imp": 12,
    "clk": 0,
-   "pos": 18.9,
+   "pos": 18,
    "page1": 0,
-   "expected": 0.088,
-   "perArticle": 0.029
-  },
-  {
-   "type": "voices",
-   "articles": 3,
-   "shown": 1,
-   "imp": 151,
-   "clk": 0,
-   "pos": 76,
-   "page1": 0,
-   "expected": 0.06,
-   "perArticle": 0.02
+   "expected": 0.096,
+   "perArticle": 0.032
   },
   {
    "type": "ai",
    "articles": 3,
-   "shown": 2,
-   "imp": 28,
+   "shown": 1,
+   "imp": 24,
    "clk": 0,
-   "pos": 33.7,
+   "pos": 34.6,
    "page1": 0,
-   "expected": 0.056,
-   "perArticle": 0.019
+   "expected": 0.048,
+   "perArticle": 0.016
+  },
+  {
+   "type": "explainer",
+   "articles": 4,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
+  {
+   "type": "finance",
+   "articles": 3,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
+  {
+   "type": "voices",
+   "articles": 3,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
+  {
+   "type": "product",
+   "articles": 3,
+   "shown": 1,
+   "imp": 3,
+   "clk": 0,
+   "pos": 79.7,
+   "page1": 0,
+   "expected": 0.001,
+   "perArticle": 0
   },
   {
    "type": "weekly",
@@ -352,14 +324,14 @@
  "learnByAudience": [
   {
    "audience": "-",
-   "articles": 21,
-   "shown": 12,
-   "imp": 260,
+   "articles": 22,
+   "shown": 3,
+   "imp": 39,
    "clk": 0,
-   "pos": 62.5,
-   "page1": 3,
-   "expected": 0.697,
-   "perArticle": 0.033
+   "pos": 33,
+   "page1": 0,
+   "expected": 0.145,
+   "perArticle": 0.007
   }
  ],
  "pages": [
@@ -367,12 +339,23 @@
    "page": "/",
    "group": "site",
    "sub": "/",
-   "imp": 18,
+   "imp": 22,
    "clk": 3,
-   "pos": 1.9,
-   "expected": 2.7,
-   "was": 1.8,
-   "moved": -0.1
+   "pos": 2.4,
+   "expected": 3.3,
+   "was": 1.9,
+   "moved": -0.5
+  },
+  {
+   "page": "/archive/",
+   "group": "site",
+   "sub": "/archive/",
+   "imp": 33,
+   "clk": 0,
+   "pos": 7.5,
+   "expected": 0.825,
+   "was": 7.5,
+   "moved": 0
   },
   {
    "page": "/learn/",
@@ -393,19 +376,8 @@
    "clk": 1,
    "pos": 2.7,
    "expected": 0.7,
-   "was": 2.8,
-   "moved": 0.1
-  },
-  {
-   "page": "/archive/",
-   "group": "site",
-   "sub": "/archive/",
-   "imp": 27,
-   "clk": 0,
-   "pos": 7.5,
-   "expected": 0.675,
-   "was": 7.1,
-   "moved": -0.4
+   "was": 2.7,
+   "moved": 0
   },
   {
    "page": "/contact.html",
@@ -430,17 +402,6 @@
    "moved": 0
   },
   {
-   "page": "/topics/",
-   "group": "site",
-   "sub": "/topics/",
-   "imp": 3,
-   "clk": 1,
-   "pos": 2.7,
-   "expected": 0.3,
-   "was": 2.7,
-   "moved": 0
-  },
-  {
    "page": "/archive/2026-10-27.html",
    "group": "editions",
    "sub": "past edition",
@@ -448,8 +409,8 @@
    "clk": 0,
    "pos": 1,
    "expected": 0.28,
-   "was": null,
-   "moved": null
+   "was": 1,
+   "moved": 0
   },
   {
    "page": "/index.html?src=learn-nav",
@@ -459,8 +420,8 @@
    "clk": 0,
    "pos": 7.8,
    "expected": 0.275,
-   "was": 8.2,
-   "moved": 0.4
+   "was": 7.8,
+   "moved": 0
   },
   {
    "page": "/leaders.html",
@@ -474,15 +435,15 @@
    "moved": 0
   },
   {
-   "page": "/learn/sun-pharma-organon-acquisition-explained-india-biggest-overseas-pharma-deal.html",
-   "group": "learn",
-   "sub": "explainer",
+   "page": "/archive/2026-11-19.html",
+   "group": "editions",
+   "sub": "past edition",
    "imp": 1,
    "clk": 0,
    "pos": 2,
    "expected": 0.15,
-   "was": 2,
-   "moved": 0
+   "was": null,
+   "moved": null
   },
   {
    "page": "/archive/2026-10-01.html",
@@ -518,15 +479,15 @@
    "moved": 0
   },
   {
-   "page": "/learn/what-is-sip-and-how-does-it-work-in-india.html",
-   "group": "learn",
-   "sub": "finance",
-   "imp": 3,
+   "page": "/archive/2026-10-12.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 2,
    "clk": 0,
-   "pos": 6,
-   "expected": 0.12,
-   "was": 6,
-   "moved": 0
+   "pos": 5,
+   "expected": 0.1,
+   "was": 9,
+   "moved": 4
   },
   {
    "page": "/archive/2026-12-18.html",
@@ -536,30 +497,30 @@
    "clk": 0,
    "pos": 3,
    "expected": 0.1,
-   "was": null,
-   "moved": null
+   "was": 3,
+   "moved": 0
   },
   {
    "page": "/learn/how-does-us-fed-rate-hike-affect-indian-stock-market-sensex-nifty.html",
    "group": "learn",
    "sub": "markets",
-   "imp": 11,
+   "imp": 12,
    "clk": 0,
-   "pos": 13.5,
-   "expected": 0.088,
+   "pos": 18,
+   "expected": 0.096,
    "was": 13.5,
-   "moved": 0
+   "moved": -4.5
   },
   {
-   "page": "/learn/quick-commerce-product-manager-interview-questions-swiggy-instamart.html",
-   "group": "learn",
-   "sub": "product",
-   "imp": 3,
+   "page": "/archive/2026-09-05.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
    "clk": 0,
-   "pos": 7.7,
-   "expected": 0.075,
-   "was": 7.7,
-   "moved": 0
+   "pos": 4,
+   "expected": 0.07,
+   "was": null,
+   "moved": null
   },
   {
    "page": "/archive/2026-10-21.html?src=podcast",
@@ -573,37 +534,26 @@
    "moved": 0
   },
   {
-   "page": "/learn/tata-sons-ipo-explained-rbi-listing-deadline.html",
-   "group": "learn",
-   "sub": "explainer",
-   "imp": 1,
+   "page": "/archive/2026-08-25.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 2,
    "clk": 0,
-   "pos": 4,
-   "expected": 0.07,
+   "pos": 6.5,
+   "expected": 0.06,
    "was": null,
    "moved": null
   },
   {
-   "page": "/learn/what-is-a-forward-deployed-engineer-fde-role-explained.html",
-   "group": "learn",
-   "sub": "voices",
-   "imp": 151,
+   "page": "/archive/2026-12-02.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 2,
    "clk": 0,
-   "pos": 76,
+   "pos": 7,
    "expected": 0.06,
-   "was": 74.9,
-   "moved": -1.1
-  },
-  {
-   "page": "/learn/pe-ratio-explained-how-to-tell-if-a-stock-is-expensive.html",
-   "group": "learn",
-   "sub": "finance",
-   "imp": 7,
-   "clk": 0,
-   "pos": 15.7,
-   "expected": 0.056,
-   "was": 15.7,
-   "moved": 0
+   "was": 6,
+   "moved": -1
   },
   {
    "page": "/archive/2026-09-21.html",
@@ -661,17 +611,6 @@
    "moved": 0
   },
   {
-   "page": "/archive/2026-12-02.html",
-   "group": "editions",
-   "sub": "past edition",
-   "imp": 1,
-   "clk": 0,
-   "pos": 6,
-   "expected": 0.04,
-   "was": 6,
-   "moved": 0
-  },
-  {
    "page": "/archive/2026-09-06.html",
    "group": "editions",
    "sub": "past edition",
@@ -694,7 +633,7 @@
    "moved": 0
   },
   {
-   "page": "/archive/2026-10-31.html",
+   "page": "/archive/2026-10-28.html",
    "group": "editions",
    "sub": "past edition",
    "imp": 1,
@@ -703,6 +642,17 @@
    "expected": 0.03,
    "was": null,
    "moved": null
+  },
+  {
+   "page": "/archive/2026-10-31.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 7,
+   "expected": 0.03,
+   "was": 7,
+   "moved": 0
   },
   {
    "page": "/archive/2026-11-26.html",
@@ -716,6 +666,17 @@
    "moved": 0
   },
   {
+   "page": "/archive/2026-08-23.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.025,
+   "was": null,
+   "moved": null
+  },
+  {
    "page": "/archive/2026-08-28.html",
    "group": "editions",
    "sub": "past edition",
@@ -725,6 +686,17 @@
    "expected": 0.025,
    "was": 8,
    "moved": 0
+  },
+  {
+   "page": "/archive/2026-09-03.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.025,
+   "was": null,
+   "moved": null
   },
   {
    "page": "/archive/2026-09-14.html",
@@ -738,6 +710,17 @@
    "moved": 0
   },
   {
+   "page": "/archive/2026-09-27.html",
+   "group": "editions",
+   "sub": "past edition",
+   "imp": 1,
+   "clk": 0,
+   "pos": 8,
+   "expected": 0.025,
+   "was": null,
+   "moved": null
+  },
+  {
    "page": "/archive/2026-10-10.html",
    "group": "editions",
    "sub": "past edition",
@@ -749,26 +732,15 @@
    "moved": 0
   },
   {
-   "page": "/learn/what-is-a-product-manager-and-what-do-they-actually-do.html",
-   "group": "learn",
-   "sub": "product",
-   "imp": 51,
-   "clk": 0,
-   "pos": 62.9,
-   "expected": 0.02,
-   "was": 61.2,
-   "moved": -1.7
-  },
-  {
-   "page": "/archive/2026-10-12.html",
+   "page": "/archive/2026-10-24.html",
    "group": "editions",
    "sub": "past edition",
    "imp": 1,
    "clk": 0,
    "pos": 9,
    "expected": 0.02,
-   "was": 9,
-   "moved": 0
+   "was": null,
+   "moved": null
   },
   {
    "page": "/archive/2026-12-15.html",
@@ -778,8 +750,8 @@
    "clk": 0,
    "pos": 9,
    "expected": 0.02,
-   "was": null,
-   "moved": null
+   "was": 9,
+   "moved": 0
   },
   {
    "page": "/archive/2026-08-30.html",
@@ -793,15 +765,15 @@
    "moved": 0
   },
   {
-   "page": "/archive/2026-10-18.html",
+   "page": "/archive/2026-10-03.html",
    "group": "editions",
    "sub": "past edition",
    "imp": 1,
    "clk": 0,
    "pos": 10,
    "expected": 0.018,
-   "was": 10,
-   "moved": 0
+   "was": null,
+   "moved": null
   }
  ]
 }
