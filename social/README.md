@@ -41,13 +41,13 @@ edition: the intrigue comes from the real facts, never from exaggeration.
     "posts": [ { "time": "15:00", "text": "standalone post + its story link" }, { "time": "18:00", "text": "..." } ],
     "poll": { "question": "from the day's quiz", "options": ["2-4 options, <=25 chars each"], "answer": "reply to post under the poll" },
     "replies": { "facts": ["8 one-sentence facts from the edition, for replies"], "searches": ["4 X searches, <=30 chars"] },
-    "formats": [ { "id": "S1", "goal": "save|reply|reach", "text": "post built on a hook from social/x-formats.md; one each of save, reply, reach" } ] },
+    "formats": [ { "id": "S1", "goal": "save|reply|reach", "text": "native post, NO link, no brand (social/x-formats.md)", "sendsTo": "who forwards it to whom", "reply": "optional self-reply with the link" } ] },
   "generatedAt": "ISO timestamp"
 }
 ```
 
-X plan timetable (IST, Telegram): 9:30 `x` with a Post button · 10:00 thread + three format tests (xpack.formats, social/x-formats.md) · 11:00 reply round 1 (facts + X
-search buttons) · 15:00 posts[0] · 18:00 posts[1] + poll + reply round 2 · 19:00 scorecard (X visits / app taps /
+X plan timetable (IST, Telegram): 9:30 `x` with a Post button · 10:00 thread + native post 1 (xpack.formats, social/x-formats.md) · 11:00 reply round 1 (facts + X
+search buttons) + quote round · 15:00 V2 check, posts[0] (link moved to a self-reply) + native post 2 · 18:00 posts[1] + native post 3 + poll + reply round 2 + quote round · 19:00 scorecard (X visits / app taps /
 installs + the checklist) linking to growth.html#plan, where the owner ticks tasks and logs followers / impressions.
 
 On Sundays the day's LinkedIn post (and the owner's automatic profile post) is `weekly.linkedin`; the recap's

@@ -319,6 +319,25 @@ async function backlinkNudge() {
   } catch (e) { return ''; }
 }
 
+// Native posts (2026-12-21): xpack.formats are personal-account posts with NO link and no brand (X pays creators for
+// Premium views on original posts, and link posts travel less). One per slot: 10:00, 15:00, 18:00. A link, if any,
+// goes in a self-reply (f.reply). Each shows who it is written to be sent to, and the five checks.
+const GOALS = { save: '🔖 Save post', reply: '💬 Conversation post', reach: '🚀 Reach post' };
+async function sendNative(x, i, send) {
+  const f = (Array.isArray(x.formats) ? x.formats : [])[i];
+  if (!f || !f.text) return [];
+  const id = String(f.id || '').replace(/[^\w-]/g, '').slice(0, 8);
+  const t = toPublic(f.text);
+  const reply = f.reply ? tagLinks(f.reply, `x-fmt-${id.toLowerCase() || 'na'}`) : '';
+  const lines = [`${GOALS[f.goal] || '🧪 Post'}${id ? ` · ${id}` : ''} · your own post, no link`, '', t];
+  if (f.sendsTo) lines.push('', `📨 Someone sends this to ${f.sendsTo}`);
+  if (reply) lines.push('', `Then reply to your own post with:\n${reply}`);
+  lines.push('', 'Stay 2 hours after posting and answer every reply with a question ("why?").');
+  return [await send(lines.join('\n'), [{ text: '𝕏  Post on X', url: xIntent(t) }])];
+}
+// Split a post into the text (posted) and its link (a self-reply), since posts with links reach fewer people.
+const splitLink = (t) => { const m = String(t).match(/\n*\s*(https:\/\/\S+)\s*$/); return m ? [String(t).slice(0, m.index).trim(), m[1]] : [String(t), '']; };
+
 async function xScore(date) {
   const [g, plan] = await Promise.all([kv(['HGETALL', `g:${date}`]), kv(['HGETALL', `plan:${date}`])]);
   const t = {}, p = {};
@@ -421,17 +440,12 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
       const posts = x.thread.map((t) => tagLinks(t, 'x-thread'));
       out.push(await send(`🧵 Today’s X thread (${posts.length} posts)\nPost 1 with the button, then reply to your own post with 2, 3… in order.\n\n1/${posts.length}\n${posts[0]}`, [{ text: '𝕏  Post 1 on X', url: xIntent(posts[0]) }]));
       for (let i = 1; i < posts.length; i++) out.push(await send(`${i + 1}/${posts.length}\n${posts[i]}`));
-      const GOAL = { save: '🔖 Save format', reply: '💬 Reply format', reach: '🚀 Reach format' };
-      for (const f of (Array.isArray(x.formats) ? x.formats : []).slice(0, 3)) {
-        if (!f || !f.text) continue;
-        const id = String(f.id || '').replace(/[^\w-]/g, '').slice(0, 8);
-        const t = tagLinks(f.text, `x-fmt-${id.toLowerCase() || 'na'}`);
-        out.push(await send(`${GOAL[f.goal] || '🧪 Format test'}${id ? ` · ${id}` : ''} · post any time today\n\n${t}`, [{ text: '𝕏  Post on X', url: xIntent(t) }]));
-      }
+      out.push(...(await sendNative(x, 0, send)));
     } else if (slot === 'replies' || slot === 'evening') {
       if (slot === 'evening') {
         const p2 = x.posts && x.posts[1];
-        if (p2) { const t = tagLinks(p2.text || p2, 'x'); out.push(await send(`⏰ 18:00 post\n\n${t}`, [{ text: '𝕏  Post on X', url: xIntent(t) }])); }
+        if (p2) { const [t, link] = splitLink(tagLinks(p2.text || p2, 'x')); out.push(await send(`⏰ 18:00 post\n\n${t}${link ? `\n\nThen reply to your own post with:\n${link}` : ''}`, [{ text: '𝕏  Post on X', url: xIntent(t) }])); }
+        out.push(...(await sendNative(x, 2, send)));
         if (x.poll && x.poll.question && Array.isArray(x.poll.options)) {
           out.push(await send(`📊 Today’s quiz as an X poll (in X: new post → the poll icon; 1 day)\n\n${x.poll.question}\n\n${x.poll.options.map((o, i) => `Option ${i + 1}: ${o}`).join('\n')}\n\nAt 19:00 or later, reply to your poll with the answer:\n${tagLinks(x.poll.answer || '', 'x-poll')}`));
         }
@@ -442,11 +456,16 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
       const searches = (r.searches || []).slice(0, 5);
       out.push(await send(`💬 Reply round ${slot === 'replies' ? '1' : '2'} · today’s target: ${target} replies in total\nOpen a search, pick fresh posts from bigger accounts, and add one fact or angle. No links, no “great post”.${facts ? `\n\nFacts to use:\n${facts}` : ''}`,
         searches.map((q) => ({ text: `🔎 ${q}`, url: xSearch(q) }))));
+      const hot = searches.slice(0, 2);
+      if (hot.length) out.push(await send('🚆 Quote round · find a post under 2 hours old that is still climbing, and quote it with one sentence that works alone: a number, a story or "no, and here\'s why". Pick a side. Then stay for the replies.',
+        hot.map((q) => ({ text: `🔥 ${q}`, url: xSearch(`${q} min_faves:50`) }))));
     } else if (slot === 'afternoon') {
       const p1 = x.posts && x.posts[0];
-      if (!p1) return { ok: true, skipped: 'no afternoon post' };
-      const t = tagLinks(p1.text || p1, 'x');
-      out.push(await send(`⏰ 15:00 post\n\n${t}`, [{ text: '𝕏  Post on X', url: xIntent(t) }]));
+      if (!p1 && !(x.formats || [])[1]) return { ok: true, skipped: 'no afternoon post' };
+      if (!p1) { out.push(...(await sendNative(x, 1, send))); return { ok: true, sent: out.length, ...(dry ? { preview: out } : {}) }; }
+      const [t, link] = splitLink(tagLinks(p1.text || p1, 'x'));
+      out.push(await send(`⏰ 15:00 · first check this morning's post. If it has 5x your usual views, skip this one and post a better V2 of it instead: add what the comments said was missing, say it's V2, and link it under the original.\n\nOtherwise post this:\n\n${t}${link ? `\n\nThen reply to your own post with:\n${link}` : ''}`, [{ text: '𝕏  Post on X', url: xIntent(t) }]));
+      out.push(...(await sendNative(x, 1, send)));
     } else if (slot === 'score') {
       const sc = await xScore(date);
       const p = sc.plan, done = (k) => (p[k] === '1' ? '✅' : '⬜');
@@ -456,7 +475,7 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
         `All app installs today: ${sc.installs}`, '',
         `${done('x')} morning post  ${done('thread')} thread  ${done('p1')} 15:00  ${done('p2')} 18:00  ${done('poll')} poll`,
         `💬 replies logged: ${replies} / ${replyTarget(date)}`, '',
-        'Tick what you did and log followers and impressions (X › Premium/Analytics, or your profile) on the dashboard:'].join('\n') + (new Date(`${date}T12:00:00Z`).getUTCDay() === 6 ? await backlinkNudge() : ''),
+        'Tick what you did and log followers and impressions (X › Premium/Analytics, or your profile) on the dashboard:'].join('\n') + (new Date(`${date}T12:00:00Z`).getUTCDay() === 6 ? (await backlinkNudge()) + '\n\n💰 Weekly money check: X Premium active · Creator Studio › Monetization: identity verified, payout account connected, eligibility (followers + verified impressions). Pin your four lines; repost them if they flopped.' : ''),
       [{ text: '📊 Open the dashboard', url: `${CANON}/growth.html#plan` }, { text: '🔗 Backlinks tab', url: `${CANON}/growth.html#bl` }]));
     }
     return { ok: true, sent: out.length, ...(dry ? { preview: out } : {}) };
