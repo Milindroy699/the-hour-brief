@@ -1,0 +1,20 @@
+{
+  "region": "us",
+  "date": "2026-12-21",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "Renesas agrees to buy PLM software maker Aras for $2.25 billion",
+      "summary": "Japan's Renesas said on December 18 it will acquire US product-lifecycle-management software maker Aras Corporation from private equity firm GI Partners for $2.25 billion in cash, plus roughly $20 million in advisory fees. Renesas plans to fund the deal with cash on hand and fold Aras into its Altium electronics-design business; the transaction is expected to close in the first half of 2027.",
+      "takeaway": "A chipmaker paying more than 12 times a software firm's revenue to buy its way into product-lifecycle management shows how much of the real competition in hardware now happens in the design software around the chip, not just the silicon itself.",
+      "source": { "name": "Design News", "url": "https://www.designnews.com/design-engineering/renesas-to-acquire-plm-firm-aras-for-2-25-billion" }
+    },
+    {
+      "lane": "tech",
+      "title": "Meta rolls out new teen-safety controls on Instagram and Facebook",
+      "summary": "Meta began rolling out new safety features for teenage users on Instagram and Facebook this week, its first platform changes under a multistate settlement with state attorneys general over child-safety claims.",
+      "takeaway": "Shipping the safety features only after a settlement, rather than ahead of one, is Meta treating teen-safety design as a legal obligation to satisfy rather than a product problem to solve early.",
+      "source": { "name": "The Boston Globe", "url": "https://www.bostonglobe.com/2026/12/16/business/meta-launches-teen-safety-controls-instagram-facebook-us" }
+    }
+  ]
+}
