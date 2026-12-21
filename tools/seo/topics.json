@@ -289,5 +289,40 @@
     "kind": "topic",
     "match": "Stratechery",
     "added": "2026-12-14"
+  },
+  {
+    "slug": "micron",
+    "name": "Micron",
+    "kind": "topic",
+    "match": "Micron",
+    "added": "2026-12-21"
+  },
+  {
+    "slug": "spacex",
+    "name": "SpaceX",
+    "kind": "topic",
+    "match": "SpaceX",
+    "added": "2026-12-21"
+  },
+  {
+    "slug": "ben-thompson",
+    "name": "Ben Thompson",
+    "kind": "topic",
+    "match": "Ben\\s+Thompson",
+    "added": "2026-12-21"
+  },
+  {
+    "slug": "gpt",
+    "name": "GPT",
+    "kind": "topic",
+    "match": "GPT",
+    "added": "2026-12-21"
+  },
+  {
+    "slug": "softbank",
+    "name": "SoftBank",
+    "kind": "topic",
+    "match": "SoftBank",
+    "added": "2026-12-21"
   }
 ]
