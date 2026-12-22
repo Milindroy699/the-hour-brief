@@ -1,0 +1,138 @@
+{
+ "slug": "apple-self-service-repair-india-product-manager-interview-questions",
+ "type": "product",
+ "audience": "jobs",
+ "keyword": "apple self service repair india product manager interview questions",
+ "tags": [
+  "apple self service repair india explained",
+  "right to repair india product case study",
+  "servify apple genuine parts distributor",
+  "product strategy interview questions with answers",
+  "platform vs marketplace case interview"
+ ],
+ "title": "Apple Self Service Repair in India: 5 product interview questions",
+ "description": "Apple launched Self Service Repair in India on 17 Dec 2026 via Servify. Five product and strategy interview questions on it, with worked answers.",
+ "date": "2026-12-22",
+ "answer": "Apple announced on 17 December 2026 that its Self Service Repair and Genuine Parts Distributor programmes are live in India through partner Servify, starting with select iPhone and Mac models, five years after the US launch in 2022. It is a strong interview case because it mixes right-to-repair pressure, trust, pricing and partner design. A good answer names the goal, one metric, one guardrail and what would change your mind.",
+ "why": "If you are interviewing for a product, strategy or consulting role, a real, dated decision by one of India's most-watched brands gives your answers the specific example most candidates lack.",
+ "sections": [
+  {
+   "h": "What did Apple launch in India, and why is it a good interview case?",
+   "paras": [
+    "On 17 December 2026, Apple said its **Self Service Repair** programme and its **Genuine Parts Distributor** programme are now live in India, both run through partner Servify, according to [Apple's India newsroom](https://apple.com/in/newsroom/2026/12/apple-launches-new-repair-options-in-india) as summarised in The Hour Brief's edition of 22 December 2026. Self Service Repair lets a customer buy the same genuine parts and tools Apple uses in its own stores and repair centres. The distributor programme lets independent repair shops that have no direct Apple service agreement open an account and order genuine parts.",
+    "The rollout begins with select iPhone and Mac models. It arrives five years after the programme's 2022 US launch, and about a week after Apple opened its seventh India retail store, in Hyderabad.",
+    "It works as a case because nothing about it has an obvious answer. Apple is opening up something it long controlled, in a price-sensitive market where a large share of repairs already happen at unauthorised shops. Interviewers like that: you must weigh trust, revenue, regulation and the customer experience at once."
+   ]
+  },
+  {
+   "h": "What is Self Service Repair, in one sentence?",
+   "paras": [
+    "**Self Service Repair** is a programme in which a manufacturer sells genuine spare parts, tools and repair manuals directly to customers and independent shops so they can fix devices themselves instead of going through the manufacturer's service network.",
+    "**Right to repair** is the policy idea behind it: that buyers should be able to fix their own devices, or choose who does, with access to parts, tools and information. India's Department of Consumer Affairs has run a right-to-repair effort for several product categories; check its portal for the current status before quoting it in an interview, since we have not verified the latest rules.",
+    "Reports on the launch disagree on exact part prices, and some outlets note that buying a part yourself is not guaranteed to cost less than Apple's own fitted repair. For that reason, quote any rupee figure only with its source and date."
+   ]
+  },
+  {
+   "h": "Q1. Why would Apple open up repair in India now?",
+   "paras": [
+    "Start with the goal, then the options. Apple's likely goal is to keep repairs inside a trusted, genuine-parts channel as demand for cheaper, third-party repair grows, while reducing the risk that regulators force a looser rule on its own terms. That reading matches the takeaway in the edition: opening repair is Apple getting ahead of right-to-repair pressure before India's regulators have to force the issue.",
+    "Then compare the options, ideally in a short list:"
+   ],
+   "list": [
+    "**Do nothing:** keeps control, but leaves repair demand to grey-market parts and risks a regulator setting the terms.",
+    "**Open to customers and shops through one partner (what Apple did):** brings repairs into a genuine-parts channel, with one company, Servify, handling logistics and accounts.",
+    "**Expand its own service centres only:** protects quality, but is slow and capital-heavy in a country as large as India."
+   ]
+  },
+  {
+   "h": "Q2. What metrics would you track for this programme?",
+   "paras": [
+    "Pick one primary metric and guard it with others. A sensible primary metric is the **share of out-of-warranty repairs done with genuine parts**, because it measures whether the programme pulls repairs away from unverified parts. If you cannot measure the whole market, use a proxy such as genuine-part orders per 1,000 active devices in a city.",
+    "Guardrails matter more than the headline number. Track repair success rate (parts ordered that lead to a working device), return and damage rates, time from order to delivery, and customer complaints about failed self-repairs. A programme that grows orders while failed repairs rise is making Apple's brand worse, not better.",
+    "A line that works well in interviews: \"I would stop treating it as a success if orders grow but failed repairs and returns grow faster.\""
+   ]
+  },
+  {
+   "h": "Q3. Should a customer repair their own iPhone, or go to a service centre?",
+   "paras": [
+    "Frame it as a decision for two different users. For a confident hobbyist or a trained technician, self-repair gives control over timing and a genuine part. For most customers, a repair that goes wrong can cost more than the part saved, and the programme itself is aimed at people with the knowledge and experience to do electronic repairs.",
+    "So a good answer segments users and designs for each, rather than choosing one side:"
+   ],
+   "list": [
+    "**Hobbyist or technician:** needs clear manuals, the right tools and fair pricing; the risk is a damaged device.",
+    "**Independent shop:** needs reliable supply and a clear account process; the risk is dependence on one distributor.",
+    "**Ordinary customer:** needs a trusted, fixed-price repair; the risk is confusion about which route is safe."
+   ]
+  },
+  {
+   "h": "Q4. What are the risks of routing everything through one partner like Servify?",
+   "paras": [
+    "A single partner simplifies logistics, billing and returns, and lets Apple launch without building its own India parts network. The trade-off is concentration: if the partner has stock-outs, delivery delays or weak support, customers blame Apple, not the partner.",
+    "A strong answer proposes safeguards: service-level targets for delivery and support, visible stock status for each part, a clear returns process, and a plan for adding a second partner if targets are missed. Mention that you would review the programme after a fixed period, for example six months, against those targets."
+   ]
+  },
+  {
+   "h": "Q5. How would you decide which cities and models to expand to next?",
+   "paras": [
+    "Treat it like a rollout with a data trigger. The launch covers select iPhone and Mac models, so the next step is a ranked list. Use three inputs: where active devices are concentrated, where unauthorised repair is already common, and how easily parts can be delivered.",
+    "Expand to the next model or city only when the guardrails hold: delivery on time, repair success above your threshold and complaints under control. If they slip, pause and fix the process before adding volume. That \"expand when guardrails hold\" structure is reusable for almost any rollout question."
+   ]
+  },
+  {
+   "h": "How do you structure any product strategy answer in an interview?",
+   "paras": [
+    "Use the same five steps every time: state the goal, name the users, list two or three options, choose one with a metric and a guardrail, and say what evidence would change your mind. Practise it on real news, such as the Swiggy case in our [quick commerce interview questions](/learn/quick-commerce-product-manager-interview-questions-swiggy-instamart.html), and keep up with the day's business stories on [business news India today](/today/business-news-india-today.html).",
+    "The Hour Brief's 7-minute morning edition gives you one fresh, dated example like this every day, plus a take on each story and a quiz, which is a quick way to build a bank of real examples before an interview."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "When did Apple launch Self Service Repair in India?",
+   "a": "Apple said on 17 December 2026 that Self Service Repair and the Genuine Parts Distributor programme are live in India, run through partner Servify. The US programme began in 2022."
+  },
+  {
+   "q": "Which devices does Apple Self Service Repair cover in India?",
+   "a": "The rollout starts with select iPhone and Mac models. Check Apple's India newsroom and Servify's portal for the current list, as it may expand."
+  },
+  {
+   "q": "What is the Genuine Parts Distributor programme?",
+   "a": "It lets independent repair shops that do not have a direct Apple service agreement open an account with Servify and order the genuine parts and tools Apple uses."
+  },
+  {
+   "q": "Is self-repair cheaper than going to Apple?",
+   "a": "Not necessarily. Some reports on the launch say a self-bought part can cost about as much as Apple's own fitted repair, so compare prices on the day before deciding."
+  },
+  {
+   "q": "Is Apple Self Service Repair a good product interview case?",
+   "a": "Yes. It combines right-to-repair pressure, trust, pricing and partner design, so you can show goal-setting, metric choice and trade-off thinking in one answer."
+  }
+ ],
+ "brief": [
+  {
+   "title": "Apple brings its Self Service Repair programme to India",
+   "url": "/archive/2026-12-22.html#biz-7"
+  },
+  {
+   "title": "Sachin Bansal's Navi files for a ₹3,000 crore IPO after swinging to a profit",
+   "url": "/archive/2026-12-22.html#biz-4"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Apple launches new repair options in India",
+   "url": "https://apple.com/in/newsroom/2026/12/apple-launches-new-repair-options-in-india",
+   "publisher": "Apple Newsroom"
+  },
+  {
+   "title": "Apple Partners Servify To Bring Self-Service Repair Option To India",
+   "url": "https://inc42.com/buzz/apple-partners-servify-to-bring-self-service-repair-option-to-india/",
+   "publisher": "Inc42"
+  },
+  {
+   "title": "Apple Self Service Repair Launches in India",
+   "url": "https://gadgets.beebom.com/news/apple-self-service-repair-india-launch",
+   "publisher": "Beebom"
+  }
+ ]
+}
