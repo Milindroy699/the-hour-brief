@@ -88,6 +88,20 @@ score for your past choices. **Read it before choosing today's topic and follow 
 4. **Never game it:** no near-duplicate articles, no keyword stuffing, no invented facts to chase a query. If the signals
    file is missing or older than 3 days, follow the weekday plan as before.
 
+## Topical map: `learn/hubs.json` (from 2026-12-23)
+Five guide hubs (stock market basics, IPOs, AI explained, PM interview prep, MBA GD/PI). Every new article sets
+`"hub": "<hub slug>"` when it fits one, and you add its slug to that hub's `articles` list (in reading order: basics
+before advanced). On new-article days, after the signals rules above, **prefer a topic from a hub's `plan` list** that
+fits today's type (remove it from `plan` when written). Link the hub page once in the body
+(`/learn/<hub slug>.html`). Never force an article into a hub that doesn't fit; leave `hub` out instead.
+
+## Competition check (before choosing a keyword)
+- Prefer queries where `learn/signals.json` shows us at positions 8-30 (striking distance) or in `gaps`.
+- Prefer long, specific questions (4+ words, Indian context, a date or company name) over head terms.
+- If your web search works, search the exact keyword: if the whole first page is Moneycontrol, Economic Times,
+  Groww, Zerodha Varsity, Investopedia or Wikipedia AND none of them is specific to this week's news, pick a narrower
+  angle (a company, a date, "for freshers", "vs") instead. Write down the angle you chose in the commit message.
+
 ## Linking (internal links are how new pages get found and ranked)
 - In the body, link 1-3 times to the most relevant fixed pages: `/today/sensex-nifty-today.html` (markets), `/today/ai-news-today.html`
   (AI), `/today/business-news-india-today.html` (business), `/today/news-today-india.html` (current affairs, GD/interview prep).

@@ -44,7 +44,7 @@ export const SITE = {
 };
 const LANES = [['ai', 'AI & Tech'], ['biz', 'Product & Business'], ['mkt', 'Stock Market']];
 // Other public pages worth a canonical link and a sitemap entry (path from the site root).
-const PAGES = ['about.html', 'developers.html', 'corrections.html', 'podcasts.html', 'leaders.html', 'contact.html', 'privacy.html', 'delete-account.html', 'app.html', 'archive/index.html'];
+const PAGES = ['about.html', 'developers.html', 'corrections.html', 'podcasts.html', 'leaders.html', 'contact.html', 'privacy.html', 'app.html', 'archive/index.html'];
 const NOINDEX = ['share-kit.html', 'growth.html', 'app-analytics.html', 'substack.html'];
 // A correction note inside a story (see DEPLOY.md, "Corrections"): <p class="correction" data-corrected="YYYY-MM-DD">…</p>
 const CORRECTION = /<p class="correction" data-corrected="(\d{4}-\d{2}-\d{2})">([\s\S]*?)<\/p>/g;
@@ -208,7 +208,7 @@ export function stampHead(html, lines) {
 export const noindex = (html) => /<meta name="robots"/.test(html) ? html : html.replace(/<head>\s*\n?/, (m) => `${m}<meta name="robots" content="noindex, nofollow">\n`);
 
 // ---- site files ----
-export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '', voices = [] } = {}) {
+export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '', voices = [], hubs = [] } = {}) {
   const twoDays = now.getTime() - 2 * 864e5;
   const newest = editions.length ? published(editions[editions.length - 1].date, times) : now.toISOString();
   const url = (loc, lastmod, extra = '') => `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
@@ -226,6 +226,7 @@ export function sitemap(editions, { times = {}, now = new Date(), learn = [], to
   // Learn: the daily search articles (tools/seo/learn.mjs writes learn/index.json)
   if (learn.length) rows.push(url(`${CANON}/learn/`, learn[0].updated || learn[0].date));
   for (const a of learn) rows.push(url(`${CANON}/learn/${a.slug}.html`, a.updated || a.date));
+  for (const h of hubs) rows.push(url(`${CANON}/learn/${h.slug}.html`, learn.length ? (learn[0].updated || learn[0].date) : undefined));
   // Voices pages (tools/seo/voices.mjs writes voices/index.json)
   if (voices.length) rows.push(url(`${CANON}/voices/`, voices[0].date));
   for (const v of voices) rows.push(url(`${CANON}/voices/${v.id}.html`, v.date));
@@ -485,7 +486,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       if (block) write(rel, page.replace(/(<div class="disclaimer seo-links">|<\/footer>)/, (m) => block + '\n' + m));
     }
   } catch (e) { log(`seo: related links not added: ${e.message}`); }
-  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices }));
+  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices, hubs: (() => { try { return JSON.parse(read('learn/hubs.json')).hubs || []; } catch (e) { return []; } })() }));
   write('robots.txt', robots());
   try { write('landing-x.html', globalLanding(read('landing.html'))); } catch (e) { log(`seo: landing-x.html not written: ${e.message}`); }
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.

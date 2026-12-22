@@ -51,7 +51,8 @@ export function check(a, file = '') {
   return bad;
 }
 
-function page(a, all) {
+function page(a, all, hubs = []) {
+  const hb = hubOf(a, hubs);
   const url = `${CANON}/learn/${a.slug}.html`, updated = a.updated || a.date, mins = Math.max(3, Math.round(words(a) / 220));
   const related = all.filter((x) => x.slug !== a.slug && x.type === a.type).slice(0, 3)
     .concat(all.filter((x) => x.slug !== a.slug && x.type !== a.type).slice(0, 3)).slice(0, 4);
@@ -59,18 +60,19 @@ function page(a, all) {
     { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.description, datePublished: a.date, dateModified: updated,
       mainEntityOfPage: url, image: `${CANON}/og-image.png`, keywords: [a.keyword, ...(a.tags || [])].join(', '), audience: a.audience ? { '@type': 'Audience', audienceType: { mba: 'MBA aspirants', gmat: 'GMAT and GRE applicants', jobs: 'job seekers and students', pro: 'working professionals', investor: 'retail investors' }[a.audience] } : undefined, articleSection: TOPICS[a.type],
       author: { '@type': 'Organization', name: 'The Hour Brief', url: CANON }, publisher: { '@type': 'Organization', name: 'The Hour Brief', logo: { '@type': 'ImageObject', url: `${CANON}/brand/logo-256.png` } },
-      citation: (a.sources || []).map((s) => s.url), speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.ln-answer'] } },
+      citation: (a.sources || []).map((s) => s.url), publishingPrinciples: `${CANON}/about.html`, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.ln-answer'] } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: (a.faq || []).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'The Hour Brief', item: `${CANON}/` },
       { '@type': 'ListItem', position: 2, name: 'Learn', item: `${CANON}/learn/` },
-      { '@type': 'ListItem', position: 3, name: a.title, item: url }] },
+      ...(hb ? [{ '@type': 'ListItem', position: 3, name: hb.title, item: `${CANON}/learn/${hb.slug}.html` }] : []),
+      { '@type': 'ListItem', position: hb ? 4 : 3, name: a.title, item: url }] },
   ];
   const body = (a.sections || []).map((s) => `<h2>${esc(s.h)}</h2>\n${(s.paras || []).map((p) => `<p>${inline(p)}</p>`).join('\n')}${s.list && s.list.length ? `\n<ul>${s.list.map((li) => `<li>${inline(li)}</li>`).join('')}</ul>` : ''}`).join('\n');
   const brief = (a.brief || []).map((b) => `<li><a href="${esc(b.url)}">${esc(b.title)}</a></li>`).join('');
   return shell({
     title: a.title.length + 17 <= 65 ? `${a.title} | The Hour Brief` : a.title, description: a.description, url, ld, type: 'article',
-    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <a href="/learn/">Learn</a> › <a href="/learn/#${a.type}">${esc(TOPICS[a.type])}</a></nav>
+    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <a href="/learn/">Learn</a> › ${hb ? `<a href="/learn/${hb.slug}.html">${esc(hb.title)}</a>` : `<a href="/learn/#${a.type}">${esc(TOPICS[a.type])}</a>`}</nav>
 <article>
 <p class="ln-kick"><a href="/learn/#${a.type}">${esc(TOPICS[a.type])}</a></p>
 <h1>${esc(a.title)}</h1>
@@ -83,8 +85,9 @@ ${brief ? `<aside class="ln-box"><b>In The Hour Brief</b><ul>${brief}</ul></asid
 <div class="ln-faq">${(a.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${inline(f.a)}</p></details>`).join('\n')}</div>
 <h2>Sources</h2>
 <ol class="ln-src">${(a.sources || []).map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>${s.publisher ? ` · ${esc(s.publisher)}` : ''}</li>`).join('')}</ol>
-<p class="ln-note">Written by The Hour Brief's AI editor from the sources above and checked against them; not investment advice. Spotted an error? <a href="/contact.html">Tell us</a>.</p>
+<p class="ln-note">Written by The Hour Brief's AI editor from the sources above and checked against them; not investment advice. <a href="/about.html">How this is made</a>. Spotted an error? <a href="/contact.html">Tell us</a>.</p>
 </article>
+${hb ? `<aside class="ln-box"><b>Part of the guide: <a href="/learn/${hb.slug}.html">${esc(hb.title)}</a></b><ul>${(hb.articles || []).filter((x) => x !== a.slug).map((x) => all.find((y) => y.slug === x)).filter(Boolean).slice(0, 5).map((y) => `<li><a href="/learn/${y.slug}.html">${esc(y.title)}</a></li>`).join('')}</ul></aside>` : ''}
 ${cta(a.audience)}
 ${related.length ? `<section class="ln-more"><h2>Keep learning</h2><div class="grid">${related.map((r) => card(r)).join('')}</div></section>` : ''}`,
   });
@@ -107,7 +110,7 @@ export function cta(audience) {
 
 const TCOL = { explainer: '#7c5cff', interview: '#e0902a', markets: '#12a38a', finance: '#26a65b', ai: '#a14bd8', product: '#3d7bfd', voices: '#d9577b', weekly: '#b9822e' };
 const card = (a, lead) => `<a class="hcard${lead ? ' lead' : ''}" data-cat="${a.type}" data-d="${a.date}" href="/learn/${a.slug}.html" style="--c:${TCOL[a.type] || '#7c5cff'}"><span class="tag">${esc(TOPICS[a.type] || 'Learn')}</span><h3>${esc(a.title)}</h3>${a.description ? `<p>${esc(a.description)}</p>` : ''}<small>${fmt(a.date)}</small></a>`;
-function hub(all) {
+function hub(all, hubs = []) {
   const url = `${CANON}/learn/`;
   const used = Object.keys(TOPICS).filter((k) => all.some((a) => a.type === k));
   const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Learn · The Hour Brief', url, hasPart: all.slice(0, 50).map((a) => ({ '@type': 'Article', headline: a.title, url: `${CANON}/learn/${a.slug}.html`, datePublished: a.date })) }];
@@ -120,6 +123,7 @@ function hub(all) {
 <h1>The news, explained.</h1>
 <p class="ln-lede">AI and technology, product and business, markets and your money. A new explainer every day, each with a short answer first.</p>
 <section class="wk" id="wk" hidden><div class="wk-head"><h2 id="wk-h">New this week</h2><div class="wk-nav"><button type="button" class="wk-b" data-dir="-1" aria-label="Previous">‹</button><button type="button" class="wk-b" data-dir="1" aria-label="Next">›</button></div></div><div class="wk-rail" id="wk-rail"></div></section>
+${hubs.length ? `<section class="ln-guides"><h2>Guides</h2><ul>${hubs.map((h) => `<li><a href="/learn/${h.slug}.html"><b>${esc(h.title)}</b></a> · ${all.filter((a) => hubOf(a, hubs) === h).length} articles</li>`).join('')}</ul></section>` : ''}
 <div class="find"><input id="q" type="search" placeholder="Search ${all.length} explainers…" aria-label="Search Learn"></div>
 <div class="chips" role="toolbar" aria-label="Filter by topic"><button class="chip" data-f="all" aria-pressed="true">All<i>${all.length}</i></button><button class="chip" data-f="week" aria-pressed="false" hidden>✦ This week<i></i></button>${used.map((k) => `<button class="chip" data-f="${k}" aria-pressed="false">${esc(TOPICS[k])}<i>${all.filter((a) => a.type === k).length}</i></button>`).join('')}</div>
 ${all.length ? `<h2 class="sr">All explainers</h2><div class="grid hub">${all.map((a, n) => card(a, n === 0)).join('')}</div><p class="empty">Nothing matches that yet. Try another word or topic.</p>` : '<p>The first articles are on their way.</p>'}
@@ -223,6 +227,8 @@ main.wide { max-width: 1120px; }
 h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.08; letter-spacing: -0.015em; margin: 6px 0 12px; text-wrap: balance; }
 h2 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height: 1.25; margin: 40px 0 10px; }
 .ln-meta, .ln-lede { color: var(--soft); font-size: 15px; }
+.ln-path { padding-left: 22px; } .ln-path li { margin: 0 0 14px; } .ln-path span { color: var(--soft); font-size: 14px; }
+.ln-guides { margin: 18px 0; } .ln-guides ul { list-style: none; padding: 0; display: grid; gap: 8px; } .ln-guides li { padding: 10px 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 10px; }
 .ln-lede { font-size: 1.08rem; max-width: 62ch; }
 article p, article li { color: #e6e1fb; }
 .ln-answer { margin: 22px 0; padding: 18px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(124,92,255,0.06)); border: 1px solid rgba(180,162,255,0.3); }
@@ -349,6 +355,41 @@ ${TRACK}
 `;
 }
 
+export function loadHubs() {
+  const f = path.join(OUT, 'hubs.json');
+  return fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, 'utf8')).hubs || []) : [];
+}
+// The hub an article belongs to: its own `hub` field, else the hub that lists it.
+export const hubOf = (a, hubs) => hubs.find((h) => h.slug === a.hub) || hubs.find((h) => (h.articles || []).includes(a.slug)) || null;
+
+// A guide hub page (topical map, 2026-12-23): intro, then its articles in reading order, then the newest others in it.
+function hubPage(h, all, hubs) {
+  const url = `${CANON}/learn/${h.slug}.html`;
+  const mine = all.filter((a) => hubOf(a, hubs) === h);
+  const order = (h.articles || []).map((s) => mine.find((a) => a.slug === s)).filter(Boolean).concat(mine.filter((a) => !(h.articles || []).includes(a.slug)));
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: h.title, url, description: h.intro[0], isPartOf: { '@type': 'WebSite', name: 'The Hour Brief', url: `${CANON}/` },
+      hasPart: order.map((a) => ({ '@type': 'Article', headline: a.title, url: `${CANON}/learn/${a.slug}.html`, datePublished: a.date })) },
+    { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: order.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${CANON}/learn/${a.slug}.html`, name: a.title })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'The Hour Brief', item: `${CANON}/` },
+      { '@type': 'ListItem', position: 2, name: 'Learn', item: `${CANON}/learn/` },
+      { '@type': 'ListItem', position: 3, name: h.title, item: url }] },
+  ];
+  const others = hubs.filter((x) => x !== h);
+  return shell({
+    title: h.title.length + 17 <= 65 ? `${h.title} | The Hour Brief` : h.title, description: h.intro[0].slice(0, 158), url, ld, type: 'website',
+    main: `<nav class="ln-crumbs"><a href="/?landing=1">The Hour Brief</a> › <a href="/learn/">Learn</a> › <span>Guide</span></nav>
+<p class="ln-kick">Guide · ${order.length} articles</p>
+<h1>${esc(h.title)}</h1>
+${h.intro.map((p) => `<p class="ln-lede">${inline(p)}</p>`).join('\n')}
+<h2>Read in this order</h2>
+<ol class="ln-path">${order.map((a) => `<li><a href="/learn/${a.slug}.html"><b>${esc(a.title)}</b></a>${a.description ? `<br><span>${esc(a.description)}</span>` : ''}</li>`).join('')}</ol>
+${cta(h.audience)}
+<section class="ln-more"><h2>More guides</h2><ul>${others.map((x) => `<li><a href="/learn/${x.slug}.html">${esc(x.title)}</a></li>`).join('')}</ul></section>`,
+  });
+}
+
 export function loadAll() {
   if (!fs.existsSync(SRC)) return [];
   return fs.readdirSync(SRC).filter((f) => f.endsWith('.json')).map((f) => ({ ...JSON.parse(fs.readFileSync(path.join(SRC, f), 'utf8')), _file: f }))
@@ -362,8 +403,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   slugs.forEach((s, i) => { if (slugs.indexOf(s) !== i) bad.push(`duplicate slug ${s}`); });
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
   if (process.argv.includes('--check')) { console.log(`learn: ${all.length} articles OK`); process.exit(0); }
-  for (const a of all) fs.writeFileSync(path.join(OUT, `${a.slug}.html`), page(a, all));
-  fs.writeFileSync(path.join(OUT, 'index.html'), hub(all));
+  const hubs = loadHubs();
+  for (const a of all) fs.writeFileSync(path.join(OUT, `${a.slug}.html`), page(a, all, hubs));
+  for (const h of hubs) fs.writeFileSync(path.join(OUT, `${h.slug}.html`), hubPage(h, all, hubs));
+  fs.writeFileSync(path.join(OUT, 'index.html'), hub(all, hubs));
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(all.map((a) => ({ slug: a.slug, type: a.type, title: a.title, description: a.description, keyword: a.keyword, date: a.date, updated: a.updated || a.date })), null, 1) + '\n');
-  console.log(`learn: rendered ${all.length} articles + the hub`);
+  console.log(`learn: rendered ${all.length} articles, ${hubs.length} guides + the hub`);
 }
