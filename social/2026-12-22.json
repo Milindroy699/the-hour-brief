@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-22",
+  "edition": 126,
+  "lane": "mkt",
+  "storyId": "mkt-1",
+  "storyTitle": "Sensex, Nifty fall as PSU banks plunge 4.3% and pharma drags on Dr Reddy’s FDA setback",
+  "insight": "Bank of Maharashtra said no material impact but gave no details, and PSU banks fell 4.3%. Vague disclosures get priced as risk.",
+  "linkedin": "PSU banks lost 4.3% on a disclosure that said almost nothing.\n\nBank of Maharashtra told exchanges of a cybersecurity incident and said a preliminary assessment found no material impact, with no details on what happened.\n\nThe Nifty PSU Bank index plunged 4.3% and the Nifty 50 fell 0.65%.\n\nWhen the explanation is thin, investors read the silence as the risk.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-22\n\n#Markets #Banking #India",
+  "status": "A bank said 'no material impact' but gave no details. PSU banks fell 4.3%. Silence got priced as risk. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-22",
+  "push": {
+    "title": "A bank said nothing. PSU banks fell 4.3%.",
+    "body": "Bank of Maharashtra's vague cyber disclosure hit the whole PSU bank index. Silence reads as risk."
+  },
+  "page": "Today's edition opens with a market that read silence as risk. The Nifty 50 fell 0.65% to 25,562.55 as PSU banks plunged 4.3% after Bank of Maharashtra disclosed a cybersecurity incident without saying what happened.\n\nAI & Tech: Anthropic says its next Opus model will refuse to help with LLM pretraining research by default, and it is delaying its next major pretraining run by at least six weeks.\n\nBusiness: Carlsberg India's ₹3,673 crore IPO closed only about 1.1 times subscribed, with institutional buyers at just 0.2 times.\n\nMarkets: Brent crude holds near $90 on Iran's tanker attacks, while Wall Street rallied for a fourth straight session.\n\n#Markets #AI #Business",
+  "x": "A bank said 'no material impact'. PSU banks still fell 4.3%.\n\nBank of Maharashtra gave no details of its cyber incident, and the Nifty PSU Bank index plunged.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-22",
+  "xpack": {
+    "thread": [
+      "One day. Three signals about caution.\n\nPSU banks fell 4.3%. Carlsberg's IPO got a shrug. An AI lab slowed its own research.\n\nHere's what mattered 👇",
+      "Anthropic says its next Opus model will refuse to help with LLM pretraining research by default. It's also delaying its next big pretraining run by at least six weeks.\n\nA lab is limiting its own flagship on purpose.",
+      "The Nifty fell 0.65% to 25,562.55. PSU banks plunged 4.3% after Bank of Maharashtra disclosed a cyber incident.\n\nIt said no material impact but gave no details. Investors priced the silence.",
+      "Carlsberg India's ₹3,673 crore IPO closed only about 1.1 times subscribed. Big institutions were in at just 0.2 times.\n\nEven a debt-free, famous brand struggled to find buyers.",
+      "Micron's revenue jumped 366% to $63.6 billion and beat estimates. Its stock still fell after hours.\n\nThe market isn't doubting the quarter. It's asking how much higher demand can go.",
+      "Databricks raised $4 billion at a $236 billion valuation, up from $190 billion in August. Its revenue run-rate tops $8 billion.\n\nInvestors still pay up for AI data plumbing.",
+      "The day in one line: money is still flowing into AI, but buyers are choosing carefully.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-22"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Micron beat on a 366% revenue jump. The stock fell anyway.\n\nIt guided to about $68 billion next quarter and added $36 billion to buybacks. Still not enough.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-22/biz-8"
+      },
+      {
+        "time": "18:00",
+        "text": "Brent crude is near $90, up 49% this year.\n\nIran stepped up tanker attacks near the Strait of Hormuz, and Goldman says shipping costs stay high until the conflict ends.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-22/mkt-2"
+      }
+    ],
+    "poll": {
+      "question": "What does Anthropic's next Opus model block work on, by default?",
+      "options": [
+        "Image generation",
+        "LLM pretraining research",
+        "Web browsing",
+        "Coding assistance"
+      ],
+      "answer": "The answer: LLM pretraining research. The next Opus blocks pretraining data, tokenizer, architecture and scaling work by default. https://the-hour-brief.vercel.app/s/2026-12-22/ai-1"
+    },
+    "replies": {
+      "facts": [
+        "Anthropic is delaying its next major pretraining run by at least six weeks.",
+        "Databricks is now valued at $236 billion, up from $190 billion in August.",
+        "Samsung's Texas chip plan is now $133 billion, yet TSMC holds about 74% of foundry share.",
+        "Carlsberg India's IPO was subscribed only about 1.1 times, with big institutions at 0.2 times.",
+        "Micron's quarterly revenue was $63.6 billion, up 366% from a year ago.",
+        "Brent crude is near $90, up 49% since the start of the year.",
+        "Navi swung to a ₹130.8 crore half-year profit from a ₹269.4 crore loss.",
+        "India's startups raised about $340 million last week, down 13% from the week before."
+      ],
+      "searches": [
+        "Bank of Maharashtra",
+        "Anthropic Opus",
+        "Carlsberg IPO",
+        "Micron stock"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S3",
+        "goal": "save",
+        "text": "3 questions to ask when a company says 'no material impact':\n\n1. What exactly happened?\n2. What was affected?\n3. When is the next update?\n\nBank of Maharashtra gave none of these. PSU banks fell 4.3%.",
+        "sendsTo": "a friend who invests in bank stocks and reads exchange filings"
+      },
+      {
+        "id": "R4",
+        "goal": "reply",
+        "text": "Popular claim: great earnings lift a stock.\n\nMicron's revenue jumped 366% and beat estimates. The stock still fell after hours.\n\nWho's right?",
+        "sendsTo": "a friend who trades earnings and thinks beats always mean gains"
+      },
+      {
+        "id": "X1",
+        "goal": "reach",
+        "text": "Breaking down Anthropic's Opus restriction in 4 lines:\n\n1. The next Opus refuses pretraining research by default.\n2. That covers data, tokenizers, architectures, scaling.\n3. Its own research models are exempt.\n4. The next pretraining run is delayed six weeks or more.",
+        "sendsTo": "a friend who follows AI labs and would argue about safety"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-22T01:47:26.000Z",
+  "leaders": {
+    "id": "tech-ai-2026-12-21",
+    "category": "tech-ai",
+    "title": "The computer that matters isn't in your pocket: Thompson on the agent as the new hub",
+    "post": "Your phone isn't the hub of the AI era. The agent is.\n\nBen Thompson of Stratechery built a workbench computer from a Raspberry Pi, a mic, a camera and three foot pedals, and says it beats his Mac and iPhone for hands-busy work.\n\nHis point: the real compute lives on a server, so Apple's \"intelligent personal hub\" pitch for the iPhone repeats Microsoft's old mobile mistake.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-12-21\n\n#AI #Apple #Product",
+    "hooks": [
+      "Best thing I read this week on AI hardware, and it comes with a Raspberry Pi and three foot pedals.",
+      "A Raspberry Pi with three foot pedals beats a Mac for hands-busy work, says Ben Thompson.",
+      "Your next computer might not be a computer at all. Apple is betting it's still your phone.",
+      "If the AI agent is the hub, what happens to the phone in your pocket?"
+    ],
+    "email": {
+      "subject": "Your phone isn't the AI hub, says Thompson",
+      "preview": "A Raspberry Pi and three foot pedals beat a Mac for hands-busy work.",
+      "intro": "A Raspberry Pi with a mic, a camera and three foot pedals beats a Mac and an iPhone for hands-busy work. That is Ben Thompson's evidence in Stratechery that the AI agent in the cloud, not the phone, is the new hub, and that Apple is repeating Microsoft's old mobile mistake by calling the iPhone the intelligent personal hub. The piece adds Matt Wolfe's tour of this week's agent launches and Rumman Chowdhury's warning that AI companies define their own safety. Use it at work: ask what is left of your software when an agent can build the screen on demand.\n\nRead it 👉 https://www.thehourbrief.com/voices/tech-ai-2026-12-21.html?src=voices-email\n\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  }
+}
