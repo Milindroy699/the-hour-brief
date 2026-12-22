@@ -9,6 +9,14 @@
   },
   "rewrites": [
     {
+      "source": "/events",
+      "destination": "https://hb-events-phi.vercel.app/events/"
+    },
+    {
+      "source": "/events/:path*",
+      "destination": "https://hb-events-phi.vercel.app/events/:path*"
+    },
+    {
       "source": "/api/account",
       "destination": "/api/league"
     },

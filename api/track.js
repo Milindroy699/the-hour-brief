@@ -216,7 +216,8 @@ async function podcastDownload(req, res) {
 // ---- Channels (growth.html's Channels tab): live Telegram / Instagram numbers, the daily snapshots (chan:<date>, written at
 // 19:00 by post-digest via _kit.snapshotChannels, and YouTube's by .github/workflows/stats.yml), podcast downloads, and
 // the numbers no API gives that the owner logs by hand (plan:<date> wafollowers, spotify). ----
-async function searchConsole(days) {
+// page (2026-12-23): optional URL-substring filter, e.g. '/events/' for Hour Brief Events' SEO dashboard.
+async function searchConsole(days, page) {
   const o = JSON.parse(process.env.GSC_OAUTH || 'null');
   if (!o || !o.refresh_token) throw new Error('GSC_OAUTH not set');
   const t = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -225,13 +226,13 @@ async function searchConsole(days) {
   const end = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), start = new Date(Date.now() + 5.5 * 3600e3 - (days - 1) * 864e5).toISOString().slice(0, 10);
   const q = async (dimensions, rowLimit) => {
     const r = await (await fetch('https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent('sc-domain:thehourbrief.com') + '/searchAnalytics/query', {
-      method: 'POST', headers: { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ startDate: start, endDate: end, dimensions, rowLimit }) })).json();
+      method: 'POST', headers: { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ startDate: start, endDate: end, dimensions, rowLimit, ...(page ? { dimensionFilterGroups: [{ filters: [{ dimension: 'page', operator: 'contains', expression: page }] }] } : {}) }) })).json();
     if (r.error) throw new Error(r.error.message);
     return (r.rows || []).map((x) => ({ key: x.keys[0], ...(x.keys[1] ? { page: x.keys[1] } : {}), imp: x.impressions, clk: x.clicks, pos: Math.round(x.position * 10) / 10 }));
   };
   // pairs (2026-12-18): which search lands on which page, for the SEO learning loop (tools/seo/signals.mjs)
   const [daily, queries, pages, pairs] = await Promise.all([q(['date'], 100), q(['query'], 50), q(['page'], 50), q(['query', 'page'], 300)]);
-  return { start, end, daily, queries, pages, pairs };
+  return { start, end, daily, queries, pages, pairs, ...(page ? { filtered: page } : {}) };
 }
 
 async function learnStats(days) {
@@ -392,7 +393,7 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
-    try { res.status(200).json(await searchConsole(Math.min(Math.max(parseInt(req.query.days, 10) || 28, 1), 90))); }
+    try { res.status(200).json(await searchConsole(Math.min(Math.max(parseInt(req.query.days, 10) || 28, 1), 90), /^\/[a-z0-9/_-]{1,60}$/i.test(String(req.query.page || '')) ? String(req.query.page) : '')); }
     catch (e) { res.status(500).json({ error: 'search failed', detail: e.message }); }
     return;
   }
