@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-22",
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "Google and Anthropic pause work with AI data-provider Mercor after a cyberattack",
+      "summary": "Forbes reported this week that Google and Anthropic have both paused work with Mercor, the AI-training-data startup, after a cyberattack traced to late November that may have exposed data tied to Google and OpenAI projects. Mercor says the incident was contained within 24 hours and most paused projects should resume this week, though it hasn't said what data was compromised.",
+      "takeaway": "Two of Mercor's biggest customers pausing work at the same time shows how much leverage AI labs now hold over the data-labeling vendors they depend on — one breach and the spigot shuts off fast.",
+      "source": { "name": "TechCrunch", "url": "https://techcrunch.com/2026/12/17/mercor-acknowledges-customers-paused-projects-after-security-incident/" }
+    }
+  ]
+}

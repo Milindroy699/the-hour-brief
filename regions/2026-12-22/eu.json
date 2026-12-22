@@ -1,0 +1,13 @@
+{
+  "region": "eu",
+  "date": "2026-12-22",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "European space-tech startups raised €37.8 billion this year, 2.5 times 2025's total",
+      "summary": "Sifted's year-end data shows European space-tech startups raised about €37.8 billion in equity in 2026, roughly 2.5 times the €15 billion raised in 2025, as defence tensions and satellite-launch demand pull in generalist and deeptech investors alike.",
+      "takeaway": "A 2.5x jump in one year for a famously capital-hungry, slow-return sector says investors are betting space infrastructure is now a geopolitical necessity, not just a frontier bet.",
+      "source": { "name": "Sifted", "url": "https://sifted.eu/articles/europes-most-active-deeptech-investors-of-2026" }
+    }
+  ]
+}
