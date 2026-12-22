@@ -287,8 +287,11 @@ Disallow: /e/
 Disallow: /s/
 Disallow: /q/
 Disallow: /l/
+Disallow: /events/api/
+Disallow: /events/admin
 
 Sitemap: ${CANON}/sitemap.xml
+Sitemap: ${CANON}/events/sitemap.xml
 `;
 }
 
@@ -492,7 +495,9 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
   try { write('widget.json', JSON.stringify(widgetFeed(read('index.html')))); } catch (e) { log(`seo: widget.json not written: ${e.message}`); }
   write('llms-full.txt', llmsFull(read));
-  write('llms.txt', llms(editions, latest) + `\n## Full text\n\n- [Every Learn and Voices piece in one file](${CANON}/llms-full.txt)\n` + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
+  write('llms.txt', llms(editions, latest) + `\n## Full text\n\n- [Every Learn and Voices piece in one file](${CANON}/llms-full.txt)\n` +
+    // Hour Brief Events (2026-12-23): business events for marketers, a separate Vercel project proxied at /events.
+    `\n## Business events for marketers\n\n- [Hour Brief Events](${CANON}/events/): conferences, expos, summits and campus fests in India and abroad, filtered by industry, audience and city, with organiser contacts.\n- [Events llms.txt](${CANON}/events/llms.txt) · [Full listing text](${CANON}/events/llms-full.txt) · [MCP server](${CANON}/events/mcp) · [Open data](${CANON}/events/events.json)\n` + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
   return { done, skipped, editions: editions.length };
 }
