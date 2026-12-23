@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-23",
+  "edition": 127,
+  "lane": "ai",
+  "storyId": "ai-2",
+  "storyTitle": "Nvidia leads a chip-stock slide that ends Wall Street’s four-day rally",
+  "insight": "Congress passed a chip-protection bill 331-0, and the chip stocks it protects fell more than 4.5% in a day.",
+  "linkedin": "A 331-0 vote to protect chips just sank chip stocks.\n\nCongress sent its AI chip-export bill to Trump, and the Philadelphia Semiconductor Index fell more than 4.5% on Tuesday.\n\nInvestors fear China will retaliate against US chipmakers; Beijing has threatened countermeasures without naming any targets.\n\nNvidia fell about 4.6%, so for now policy risk moves the chip trade faster than any earnings report.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-23\n\n#AI #Semiconductors #Markets",
+  "status": "A 331-0 vote to protect US chips sent chip stocks down 4.5%. Policy risk is now the AI trade's biggest swing factor. https://the-hour-brief.vercel.app/e/2026-12-23",
+  "push": {
+    "title": "331-0 vote. Chip stocks fell 4.5%.",
+    "body": "A bill meant to protect US chips spooked the stocks it protects. China's reply is the wildcard."
+  },
+  "page": "Today's edition is led by a rare one: Congress sent a sweeping AI chip-export bill to the President after a 331-0 House vote, and chip stocks sold off 4.5% on fears that China retaliates. Nvidia fell about 4.6% and Wall Street's four-day rally ended.\n\nAI & Tech: beyond the bill, a maximum-severity F5 AI Guardrails flaw hit its CISA patch deadline, and AMD ran a 763-billion-parameter model on a single desktop-class chip.\n\nBusiness: Svatantra Microfin lists today, Carlsberg India lists Thursday after a tepid book, and Trane pays $6.75 billion for Baltimore Aircoil.\n\nMarkets: Sensex and Nifty fell for a second day with crude above $90, and SEBI scrapped the extra FPI disclosure framework.\n\n#AI #Markets #India",
+  "x": "Congress voted 331-0 to protect chips. Chip stocks fell 4.5%.\n\nTraders fear China will retaliate against US chipmakers, and Nvidia dropped about 4.6% on Tuesday.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-23",
+  "xpack": {
+    "thread": [
+      "A chip bill passed Congress 331-0. Chip stocks fell more than 4.5% the next day.\n\nHere's what mattered today 👇",
+      "Congress sent its AI chip-export bill to Trump. China says it will \"closely monitor\" it and has warned of countermeasures. The Philadelphia Semiconductor Index fell 4.5% and Nvidia fell 4.6%.\n\nThe bill meant to protect chips is scaring the people who own them.",
+      "Sensex fell 446 points to 82,831.56 and Nifty fell 97.35 to 25,465.20, a second down day. Crude stayed above $90.\n\nDalal Street shrugged at a chip story that hit Wall Street much harder.",
+      "Carlsberg India's ₹3,673 crore IPO was subscribed only about 1.1 times. Big institutions bid just 0.2 times, even after ₹1,101.84 crore from anchors.\n\nIt lists Thursday. It says a lot about risk appetite right now.",
+      "Trane Technologies will pay $6.75 billion for Baltimore Aircoil, a data-center cooling maker with a $1.5 billion order backlog.\n\nAI needs chips. It also needs somebody to keep them cool.",
+      "SEBI scrapped the extra disclosure rule for foreign portfolio investors, the one that made some of them name every owner down to the person.\n\nIt's betting foreign money matters more than the extra surveillance.",
+      "One line for today: policy moved markets faster than any product launch.\n\nFull brief, free: https://the-hour-brief.vercel.app/e/2026-12-23"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Carlsberg India's IPO is a debt-free, famous beer brand. Big institutions still bid only 0.2 times.\n\nThe issue was subscribed about 1.1 times and lists Thursday.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-23/biz-2"
+      },
+      {
+        "time": "18:00",
+        "text": "SEBI just scrapped a rule that made some foreign investors name every owner behind them, down to the person.\n\nIt wants foreign money back more than the extra surveillance.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-23/mkt-3"
+      }
+    ],
+    "poll": {
+      "question": "How much is Trane Technologies paying for data-center cooling maker Baltimore Aircoil?",
+      "options": [
+        "$6.75 billion",
+        "$3.4 billion",
+        "$1.2 billion",
+        "$12.9 billion"
+      ],
+      "answer": "The answer: $6.75 billion. Trane is buying Baltimore Aircoil from Amsted Industries, adding a $1.5 billion order backlog.\nhttps://the-hour-brief.vercel.app/s/2026-12-23/biz-5"
+    },
+    "replies": {
+      "facts": [
+        "The House passed the AI chip-export bill 331-0 on December 21, and the Senate passed it by unanimous consent.",
+        "The Philadelphia Semiconductor Index fell more than 4.5% on Tuesday, and Nvidia dropped about 4.6%.",
+        "The S&P 500 fell 0.42% to 7,318.07 on Tuesday, ending a four-day winning streak.",
+        "Layoffs.fyi counts about 164,700 US tech layoffs in 2026, with AI tied to about two-thirds of them.",
+        "SK Hynix holds 44% of the HBM chip market, Samsung 35% and Micron 21%, per Counterpoint.",
+        "Carlsberg India's ₹3,672.80 crore IPO was subscribed only about 1.1 times, with institutions at about 0.2 times.",
+        "Trane is paying $6.75 billion for Baltimore Aircoil, which has about 3,500 employees and a $1.5 billion backlog.",
+        "FIIs sold ₹2,534 crore of Indian stocks on Tuesday while DIIs bought ₹3,331 crore."
+      ],
+      "searches": [
+        "Nvidia China",
+        "chip export bill",
+        "Nifty today",
+        "Carlsberg IPO"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S5",
+        "goal": "save",
+        "text": "3 rules Carlsberg India's IPO just taught us about IPOs:\n\n1. A famous brand is not the same as demand.\n2. Anchor money is not the same as institutional demand: big funds bid 0.2x after ₹1,101.84 crore of anchors.\n3. A 100% offer-for-sale puts nothing into the company.",
+        "sendsTo": "a friend who applies for IPOs and reads the subscription numbers"
+      },
+      {
+        "id": "R5",
+        "goal": "reply",
+        "text": "Choose one: own the chips that run AI, or own the cooling that keeps them from overheating.\n\nChip stocks fell 4.5% on Tuesday. Trane just paid $6.75 billion for cooling.\n\nYou can't have both.",
+        "sendsTo": "a friend who invests in AI stocks and loves to argue about picks"
+      },
+      {
+        "id": "X6",
+        "goal": "reach",
+        "text": "It took Congress one weekend to pass its AI chip bill.\n\nIt took chip stocks one day to fall more than 4.5%.\n\nSenate: unanimous consent. House: 331-0. Market: not convinced.",
+        "sendsTo": "a friend who follows Nvidia and US-China news and will argue about it"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-23T01:47:25Z",
+  "leaders": {
+    "id": "business-2026-12-21",
+    "category": "business",
+    "title": "Can a reality show manufacture India's next billionaires? Inside The Foundery's formula",
+    "post": "\"Indian billionaires are not creating new billionaires.\" A trailer says so bluntly.\n\nThe Foundery, an eight-part series with mentor Nikhil Kamath, gives founders a few crores, a 30-day clock and an on-camera equity haggle.\n\nIt ends with a pitch and bidding from as many as 200 investors.\n\nThe standard it sets itself: if the companies work, the Foundery works.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=business-2026-12-21\n\n#Startups #India #Founders",
+    "hooks": [
+      "Best thing I read this week on Indian startups, and it admits a trailer is not a result.",
+      "A few crores, 30 days and 200 investors bidding: the formula behind The Foundery.",
+      "Indian billionaires aren't creating new billionaires. Can a reality show change that?",
+      "Would you trade 25% of your company for a few crores and three famous mentors?"
+    ],
+    "email": {
+      "subject": "A 30-day clock and 200 bidding investors",
+      "preview": "Can a reality show manufacture India's next billionaires? The Foundery's formula, tested.",
+      "intro": "\"Indian billionaires are not creating new billionaires.\" That one blunt line from the trailer of The Foundery, an eight-part series with Nikhil Kamath, Kishore Biyani and Ronnie Screwvala, is the problem the show says it wants to fix. Its method: a few crores of funding, a negotiated equity stake, a 30-day clock and a pitch that ends with bidding from as many as 200 investors. We break down the formula, what any founder or investor can borrow from it without a camera, and the caveat that a trailer is not a result.\n\nRead it 👉 https://www.thehourbrief.com/voices/business-2026-12-21.html?src=voices-email\n\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  }
+}
