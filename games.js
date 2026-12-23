@@ -121,6 +121,9 @@
     }
     sh.body.appendChild(grid);
     var hint = mk('p', 'hbg-hint'); hint.hidden = true; sh.body.appendChild(hint);
+    var msg = mk('p', 'hbg-msg'); msg.setAttribute('role', 'status'); sh.body.appendChild(msg);   // shown in the sheet: a page toast sits behind it
+    var msgT = 0;
+    function say(t) { msg.textContent = t; msg.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(function () { msg.classList.remove('on'); }, 1800); }
     var kb = mk('div', 'hbg-kb'), keys = {};
     ['QWERTYUIOP', 'ASDFGHJKL', '↵ZXCVBNM⌫'].forEach(function (line) {
       var kr = mk('div', 'hbg-kr');
@@ -181,7 +184,8 @@
       if (st.done || busy) return;
       if (k === 'BACK') cur = cur.slice(0, -1);
       else if (k === 'ENTER') {
-        if (cur.length < 5) { shake(); toast('Five letters, please'); return; }
+        if (cur.length < 5) { shake(); say(cur.length ? 'Five letters, please (' + cur.length + ' so far)' : 'Type a five-letter word'); return; }
+        if (st.g.indexOf(cur) >= 0) { shake(); say('You tried ' + cur + ' already'); return; }
         var res = score(cur, WORD.w), i = st.g.length;
         st.g.push(cur); cur = '';
         if (res.every(function (x) { return x === 2; })) { st.won = true; st.done = true; use('word_win'); }
@@ -194,6 +198,7 @@
         return;
       } else if (/^[A-Z]$/.test(k) && cur.length < 5) cur += k;
       paintRow(st.g.length, cur);
+      if (cur.length === 5) say('Tap Enter to check');
     }
     st.g.forEach(function (g, i) { paintRow(i, g, score(g, WORD.w)); });
     paintKeys(); paintHint(); paintEnd();
@@ -294,6 +299,7 @@
     var body = mk('div', 'hbg-body');
     ov.appendChild(top); ov.appendChild(body);
     document.body.appendChild(ov);
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) { /* ignore */ }
     document.documentElement.classList.add('hbg-lock');
     var after = null, shut = false;
     function close() {

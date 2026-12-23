@@ -86,6 +86,7 @@ check('the back gesture closes the game', !(await c.ev(`!!document.querySelector
 await open('/', {}, 3600);
 t = await J(`(document.querySelector('.hm-games') || {}).textContent || ''`);
 check('Home shows the games card', /Two new games today/.test(t), t);
+await c.ev(`(() => { const g = document.querySelector(".hm-games"); g.parentNode.scrollLeft = g.offsetLeft - 20; g.scrollIntoView({ block: "center" }); document.querySelectorAll(".hb-thnudge").forEach((x) => x.remove()); })()`); await c.sleep(400);
 await c.shot(`${OUT}/07-home.png`);
 await c.ev(`document.querySelector('.hm-games').click()`); await c.sleep(900);
 check('tapping it opens Challenge on Games', (await c.ev(`(document.querySelector('.qz-seg-btn.on') || {}).textContent`)) === 'Games');

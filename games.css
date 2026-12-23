@@ -87,3 +87,7 @@ html.hbg-lock, html.hbg-lock body { overflow: hidden; }
 .hbg-next { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .hbg-ov, .hbg-cell, .hbg-row, .hbg-chip { animation: none !important; transition: none !important; } }
 .hbg-tab { margin-top: 6px; } .hbg-tab .hbg-h { display: none; }
+.hbg-msg { min-height: 20px; margin: 10px 0 0; font-weight: 700; font-size: 14px; text-align: center; color: var(--ink, #17191c); opacity: 0; transition: opacity .15s; }
+.hbg-msg.on { opacity: 1; }
+.hbg-key:active { transform: scale(.94); filter: brightness(.9); }
+html.hbg-lock #mob-toast { z-index: 2147483200; }

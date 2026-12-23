@@ -208,11 +208,12 @@
   }
   function gamesCard() {
     var L = gamesLeft(), n = (L.word ? 1 : 0) + (L.shuffle ? 1 : 0);
-    var b = mk('button', 'hm-games' + (n ? '' : ' done'));
+    var b = mk('button', 'hm-card hm-games' + (n ? '' : ' done'));
     b.type = 'button';
     var ic = mk('span', 'hm-games-ic');
-    ic.innerHTML = '<i class="s2">H</i><i class="s1">O</i><i>U</i>';
+    ic.innerHTML = '<i class="s2">H</i><i class="s1">O</i><i>U</i><i class="s2">R</i>';
     b.appendChild(ic);
+    b.appendChild(tag('Daily games', 'hm-tag-on'));
     var t = mk('span', 'hm-games-t');
     t.appendChild(mk('b', '', n ? (n === 2 ? 'Two new games today' : 'One game left today') : 'Today\u2019s games: done'));
     t.appendChild(mk('small', '', n === 2 ? 'The Hour Word and Headline Shuffle. Share your score.' : L.word && n ? 'The Hour Word: ' + (L.wordTries ? (6 - L.wordTries) + ' tries left' : 'guess the money word') : n ? 'Headline Shuffle: rebuild a headline' : 'Share your results. New games at 7 AM.'));
@@ -713,7 +714,6 @@
     var strip = streakStrip(info, hour);
     if (strip) scroller.appendChild(strip);
     // the daily games, right under the Challenge (owner, 2026-12-23: games replaced the Leagues tab and get a nudge here)
-    if (quizHere()) scroller.appendChild(gamesCard());
 
     // "Before the news" (owner, 2026-11-29: moved here from the Brief's first card): the day's reflection, its key word as the
     // title, three lines, tap for the rest
@@ -770,6 +770,8 @@
     var fresh = V ? todaysVoice(V) : null;
     if (fresh) mix.appendChild(voiceCard(fresh, true));
     if (quizHere() && !LITE) mix.appendChild(quizCard(info, true));
+    // the daily games as a card in Today's mix, second in line (owner, 2026-12-23: the standalone card crowded the top)
+    if (quizHere()) mix.insertBefore(gamesCard(), mix.children[1] || null);
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
