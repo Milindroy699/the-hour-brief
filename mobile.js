@@ -1108,7 +1108,44 @@
   // (countUses() runs near the top of this file, before these lines: so no var initialisers here, they wouldn't have run yet.)
   var useQ, useT;
   function usePf() { return NATIVE ? (Cap0.getPlatform && Cap0.getPlatform() === 'android' ? 'android' : 'ios') : 'web'; }
+  // ---- Reading streak (owner, 2026-12-23: "a streak for opening the app and reading ... on the home screen ... target
+  // push notifications"): a day counts once the reader opens today's brief (the Brief, the cards, a story's buttons or
+  // the audio). Kept on the device (hb-read-v1: edition dates read + best run); in the app the latest day and run go to
+  // the server (read_day, api/track.js) for the 21:00 "keep your reading streak" push (api/_kit.js sendStreakReminder).
+  var READ_KEY = 'hb-read-v1';   // (used before this line runs: use() can fire first, so markRead reads the key by name)
+  function readStore() { try { return JSON.parse(localStorage.getItem('hb-read-v1') || '{}') || {}; } catch (e) { return {}; } }
+  function dayBefore(d) { return new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10); }
+  function readToday() {                                // the edition date of today's page, or null elsewhere
+    var p = location.pathname, el = document.querySelector('[data-edition-date]');
+    return (p === '/' || p === '/index.html') && el ? el.getAttribute('data-edition-date') : null;
+  }
+  function readStreak() {
+    var st = readStore(), days = st.d || [], set = {}, today = readToday() || (days[days.length - 1] || '');
+    days.forEach(function (d) { set[d] = 1; });
+    var n = 0, d = set[today] ? today : dayBefore(today);
+    while (set[d]) { n++; d = dayBefore(d); }
+    return { n: n, today: !!set[today], best: Math.max(st.best || 0, n), days: days, date: today };
+  }
+  function markRead() {
+    var d = readToday();
+    if (!d) return;
+    var st = readStore();
+    st.d = st.d || [];
+    if (st.d.indexOf(d) >= 0) return;
+    st.d.push(d); st.d.sort(); st.d = st.d.slice(-90);
+    try { localStorage.setItem('hb-read-v1', JSON.stringify(st)); } catch (e) { return; }
+    var r = readStreak();
+    if (r.n > (st.best || 0)) { st.best = r.n; try { localStorage.setItem('hb-read-v1', JSON.stringify(st)); } catch (e) { /* ignore */ } }
+    document.dispatchEvent(new CustomEvent('hb:read', { detail: r }));
+    if (r.n >= 2) setTimeout(function () { toast('\uD83D\uDCD6 ' + r.n + '-day reading streak. See you tomorrow!'); }, 900);
+    var dev; try { dev = localStorage.getItem('hb-device-id-v1'); } catch (e) { dev = null; }
+    if (dev && !/^(localhost|127\.)/.test(location.hostname)) {
+      try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'read_day', deviceId: dev, date: d, streak: r.n }), keepalive: true }).catch(function () {}); } catch (e) { /* next day */ }
+    }
+  }
+  window.HBRead = { streak: readStreak, mark: markRead };
   function use(f) {
+    if (/^(cards_view|audio_play|story_save|story_share|story_vote|source_out)$/.test(f)) markRead();
     if (/^(localhost|127\.)/.test(location.hostname) && !window.HB_COUNT_TEST) return;     // not from test servers (unless a test asks)
     if (!useQ) useQ = [];
     var first = 0;
@@ -1130,7 +1167,7 @@
     window.HBUse = use;
     use('open');
     var p = location.pathname;
-    if (p === '/' || p === '/index.html') use('today');
+    if (p === '/' || p === '/index.html') { use('today'); setTimeout(function () { try { if (!homeMode() || /[?&]brief=1/.test(location.search)) markRead(); } catch (e) { /* not counted */ } }, 0); }   // the website, or a link straight to the Brief
     else if (/^\/archive\/(index\.html)?$/.test(p)) use('past_editions');
     else if (/^\/archive\//.test(p)) use('past_edition_read');
     else if (p === '/leaders.html' || p === '/voices') use('voices');
@@ -1959,6 +1996,7 @@
     // Home closes only once the next screen is up (in the same frame), so the list underneath never flashes between them
     if (name !== 'audio' && name !== 'today' && name !== 'quiz') closeHome();
     if (name === 'today' || name === 'quiz') lastTab = name;
+    if (name === 'today') markRead();
     // Tapping the tab you are already on reopens/stays on it — it does not toggle closed (tried that after removing
     // the X close button; tapping Challenge twice closing back to the list read as a bug, not a feature). Today
     // remains the one way back to the list, same as any other tab bar.

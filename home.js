@@ -191,6 +191,37 @@
     return box;
   }
 
+  // ---- the reading streak (mobile.js HBRead): this week's days as dots, the run, and what keeps it ----
+  function readStrip() {
+    if (!window.HBRead) return null;
+    var r = window.HBRead.streak();
+    if (!r.date) return null;
+    var set = {}; r.days.forEach(function (d) { set[d] = 1; });
+    var b = mk('button', 'hm-read' + (r.today ? ' done' : ''));
+    b.type = 'button';
+    var top = mk('span', 'hm-read-top');
+    top.appendChild(mk('span', 'hm-read-ic', r.today ? '\uD83D\uDCD6' : '\uD83D\uDCD5'));
+    var tx = mk('span', 'hm-read-t');
+    tx.appendChild(mk('b', '', r.n ? r.n + '-day reading streak' : 'Start a reading streak'));
+    tx.appendChild(mk('small', '', r.today ? (r.n >= r.best && r.n > 1 ? 'Your best yet. Read again tomorrow.' : 'Read today. Come back tomorrow to keep it.') : r.n ? 'Open today\u2019s brief to keep it going.' : 'Open today\u2019s brief: day one starts now.'));
+    top.appendChild(tx);
+    if (!r.today) top.appendChild(mk('span', 'hm-read-go', 'Read'));
+    b.appendChild(top);
+    var wk = mk('span', 'hm-read-week');
+    var names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    for (var k = 6; k >= 0; k--) {
+      var d = new Date(Date.parse(r.date + 'T00:00:00Z') - k * 864e5), iso = d.toISOString().slice(0, 10);
+      var dot = mk('span', 'hm-read-d' + (set[iso] ? ' on' : '') + (k === 0 ? ' today' : ''));
+      dot.appendChild(mk('i', '', set[iso] ? '\u2713' : ''));
+      dot.appendChild(mk('small', '', names[d.getUTCDay()]));
+      wk.appendChild(dot);
+    }
+    b.appendChild(wk);
+    b.setAttribute('aria-label', tx.textContent);
+    b.addEventListener('click', function () { tab('today'); });
+    return b;
+  }
+
   // ---- the daily games (games.js): what's left today, read from the device so it works before games.js has loaded ----
   function gamesLeft() {
     var d = (document.querySelector('[data-edition-date]') || { getAttribute: function () { return ''; } }).getAttribute('data-edition-date');
@@ -711,6 +742,8 @@
     hello.appendChild(h1);
     scroller.appendChild(hello);
     // Challenge right under the greeting (owner, 2026-12-19), the streak first thing on opening
+    var rs = readStrip();
+    if (rs) scroller.appendChild(rs);
     var strip = streakStrip(info, hour);
     if (strip) scroller.appendChild(strip);
     // the daily games, right under the Challenge (owner, 2026-12-23: games replaced the Leagues tab and get a nudge here)
@@ -901,6 +934,7 @@
     el.appendChild(listenBtn);
     document.body.appendChild(el);
     document.addEventListener('hb:quiz', function () { if (shown) { chipSync(); draw(true); } });
+    document.addEventListener('hb:read', function () { if (shown) draw(true); });
   }
   function chipSync() {
     var chip = el && el.querySelector('.hm-chip');

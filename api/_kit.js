@@ -864,18 +864,30 @@ async function sendStreakReminder({ date = istToday(), force = false, dry = fals
     if (d !== yesterday || D.has(dev) || !T[dev]) continue;
     (byStreak[n] = byStreak[n] || []).push(T[dev]);
   }
-  const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0);
+  // Reading streaks (owner, 2026-12-23): phones that read yesterday's brief (a run of 2+) and not today's, and that the
+  // quiz last call above doesn't already reach, get one "keep your reading streak" push in the same 21:00 slot.
+  const [rlast, rdone] = await Promise.all([kv(['HGETALL', 'read:last']), kv(['SMEMBERS', `read:done:${date}`])]);
+  const RL = pairs(rlast), RD = new Set((rdone && rdone.result) || []), quizTok = new Set([].concat(...Object.values(byStreak)));
+  const byRead = {};
+  for (const [dev, v] of Object.entries(RL)) {
+    const [d, n] = String(v).split('|');
+    if (d !== yesterday || +n < 2 || RD.has(dev) || !T[dev] || quizTok.has(T[dev])) continue;
+    (byRead[n] = byRead[n] || []).push(T[dev]);
+  }
+  const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0) + Object.values(byRead).reduce((a, b) => a + b.length, 0);
   const P = peerCounts(L, date);
-  const plan = Object.entries(byStreak).map(([n, toks]) => ({ streak: +n, phones: toks.length,
-    payload: { ...urgencyCopy('lastcall', { n: +n, k: P.caughtUp(+n), played: P.playedToday, date }), url: `${CANON}/archive/${date}.html#quiz` } }));
-  if (dry) return { ok: true, dry: true, date, targets, plan };
+  const plan = Object.entries(byStreak).map(([n, toks]) => ({ streak: +n, phones: toks.length, toks, kind: 'streak',
+    payload: { ...urgencyCopy('lastcall', { n: +n, k: P.caughtUp(+n), played: P.playedToday, date }), url: `${CANON}/archive/${date}.html#quiz` } }))
+    .concat(Object.entries(byRead).map(([n, toks]) => ({ reading: +n, phones: toks.length, toks, kind: 'readstreak',
+      payload: { title: `Keep your ${n}-day reading streak 📖`, body: 'Today’s brief is waiting: a few minutes before midnight keeps it going.', url: `${CANON}/?brief=1&src=push-read` } })));
+  if (dry) return { ok: true, dry: true, date, targets, plan: plan.map(({ toks, ...p }) => p) };
   if (!targets) return { ok: true, skipped: 'nobody to remind', date };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
   const key = `push:streak-sent:${date}`;
   if (!(await claim(key, force))) return { ok: true, skipped: 'already sent', date };
   try {
     let sent = 0;
-    for (const p of plan) { const r = await sendToTokens(byStreak[p.streak], { ...p.payload, kind: 'streak' }); sent += r.successCount || 0; }
+    for (const p of plan) { const r = await sendToTokens(p.toks, { ...p.payload, kind: p.kind }); sent += r.successCount || 0; }
     await kv(['SET', key, String(sent), 'EX', DEDUPE_TTL]);
     return { ok: true, date, targets, sent };
   } catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }

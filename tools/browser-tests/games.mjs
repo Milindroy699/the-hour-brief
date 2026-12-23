@@ -16,6 +16,8 @@ const check = (n, ok, x = '') => { ok ? pass++ : fail++; console.log((ok ? 'PASS
 const c = await launch(9389, { home: true });
 await c.send('Network.enable');
 await c.send('Network.setBlockedURLs', { urls: ['*clarity.ms*', '*/_vercel/insights*', '*/api/track*'] });
+const HTML = fs.readFileSync(path.resolve(import.meta.dirname, '../../index.html'), 'utf8');
+const DATE = (HTML.match(/data-edition-date="(\d{4}-\d{2}-\d{2})"/) || [])[1];
 const J = async (e) => JSON.parse(await c.ev(`JSON.stringify(${e})`));
 const BASE = `(() => { window.__shared = []; navigator.share = (p) => { window.__shared.push(p); return Promise.resolve(); };
   const f = window.fetch; window.fetch = (u, o) => { u = String(u); if (u.indexOf('/api/') >= 0 || u.indexOf('/social/') >= 0) return Promise.resolve(new Response('{}', { status: 200 })); return f(u, o); }; })();`;
@@ -90,6 +92,17 @@ await c.ev(`(() => { const g = document.querySelector(".hm-games"); g.parentNode
 await c.shot(`${OUT}/07-home.png`);
 await c.ev(`document.querySelector('.hm-games').click()`); await c.sleep(900);
 check('tapping it opens Challenge on Games', (await c.ev(`(document.querySelector('.qz-seg-btn.on') || {}).textContent`)) === 'Games');
+
+// the reading streak on Home: two days read before today, today not yet; opening the Brief counts today
+const dd = (n) => new Date(Date.parse(DATE + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+await open('/', { 'hb-read-v1': JSON.stringify({ d: [dd(2), dd(1)], best: 2 }) }, 3600);
+t = await J(`({ t: (document.querySelector('.hm-read') || {}).textContent || '', on: document.querySelectorAll('.hm-read-d.on').length })`);
+check('Home shows a 2-day reading streak, two days ticked, asks to read today', /2-day reading streak/.test(t.t) && /keep it going/.test(t.t) && t.on === 2, JSON.stringify(t));
+await c.ev(`document.querySelectorAll('.hb-thnudge').forEach((x) => x.remove()); document.querySelector('.hm-read').scrollIntoView({ block: 'center' })`); await c.sleep(200);
+await c.shot(`${OUT}/08-read-streak.png`);
+await c.ev(`document.querySelector('.hm-read').click()`); await c.sleep(900);
+t = await J(`({ st: JSON.parse(localStorage.getItem('hb-read-v1')), r: HBRead.streak() })`);
+check('opening the Brief counts today: a 3-day streak, best 3', t.r.n === 3 && t.r.today && t.st.best === 3, JSON.stringify(t));
 
 // archive pages don't get the games
 const arch = fs.readdirSync(path.resolve(import.meta.dirname, '../../archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f)).sort().pop();

@@ -1906,3 +1906,21 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 .hm-games-go { align-self: flex-start; margin: 12px 16px 16px; padding: 8px 16px; border-radius: 999px; background: #6d4bd8; color: #fff; font-weight: 700; font-size: 13.5px; }
 .hm-games.done .hm-games-go { background: transparent; color: #6d4bd8; border: 1.5px solid #6d4bd8; }
 :root[data-theme="dark"] .hm-games-go { background: #8b6cf6; color: #0e0c20; } :root[data-theme="dark"] .hm-games.done .hm-games-go { background: transparent; color: #b9a5ff; border-color: #b9a5ff; }
+
+/* Home: the reading streak (home.js readStrip) */
+.hm-read { display: flex; flex-direction: column; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 10px; padding: 14px 16px; border-radius: 20px; text-align: left; font: inherit;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(18, 19, 22, 0.05); box-sizing: border-box; }
+.hm-read-top { display: flex; align-items: center; gap: 12px; }
+.hm-read-ic { font-size: 26px; line-height: 1; }
+.hm-read-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-read-t b { font-size: 16px; } .hm-read-t small { font-size: 13px; color: var(--ink-soft); line-height: 1.35; }
+.hm-read-go { flex: none; padding: 8px 16px; border-radius: 999px; background: #6d4bd8; color: #fff; font-weight: 700; font-size: 13.5px; }
+:root[data-theme="dark"] .hm-read-go { background: #8b6cf6; color: #0e0c20; }
+.hm-read-week { display: flex; justify-content: space-between; gap: 4px; }
+.hm-read-d { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hm-read-d i { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 14px/1 system-ui, sans-serif; font-style: normal;
+  background: var(--paper-2, #efedf3); color: transparent; }
+.hm-read-d.on i { background: linear-gradient(135deg, #6d4bd8, #8b6cf6); color: #fff; }
+.hm-read-d.today:not(.on) i { box-shadow: inset 0 0 0 2px #6d4bd8; }
+.hm-read-d small { font-size: 11px; font-weight: 700; color: var(--ink-faint); }
+.hm-read-d.today small { color: var(--ink); }
