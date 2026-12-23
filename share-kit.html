@@ -34,6 +34,11 @@
   .ktabs button { flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--soft); font-weight: 600; font-size: .92rem; }
   .ktabs button[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); }
   .ktabs button.sun::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #e8b04b; vertical-align: middle; }
+  .piece { margin: 18px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+  .piece h3 { margin: 0 0 2px; font-size: 1rem; }
+  .piece .when { margin: 0 0 10px; color: var(--soft); font-size: .88rem; }
+  .piece textarea { min-height: 9em; background: var(--bg); }
+  .piece .lbl { display: block; margin: 12px 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
   .kpane > h2:first-child, .kpane > div > h2:first-child { margin-top: 14px; }
 </style>
 </head>
@@ -45,6 +50,7 @@
   <!-- One tab per channel (owner, 2026-11-22). The URL hash picks one (#whatsapp, #linkedin, #x, #shorts, #reddit, #substack,
        #telegram); the last one used is remembered. A dot marks a tab with something only on Sundays (the weekly recap). -->
   <nav class="ktabs" role="tablist" aria-label="Channels" id="ktabs">
+    <button type="button" role="tab" data-tab="quiz">Quiz &amp; games</button>
     <button type="button" role="tab" data-tab="whatsapp">WhatsApp</button>
     <button type="button" role="tab" data-tab="linkedin">LinkedIn</button>
     <button type="button" role="tab" data-tab="x">X</button>
@@ -54,8 +60,21 @@
     <button type="button" role="tab" data-tab="substack">Substack</button>
     <button type="button" role="tab" data-tab="telegram">Telegram</button>
     <button type="button" role="tab" data-tab="promo">Promo video</button>
+    <button type="button" role="tab" data-tab="templates">Templates</button>
   </nav>
   <p class="ok" id="status" role="status" aria-live="polite"></p>
+
+  <section class="kpane" id="p-quiz" role="tabpanel" hidden>
+    <h2>Today’s quiz + games</h2>
+    <p class="meta" id="qz-meta">Loading today’s quiz…</p>
+    <div id="qz-kit"></div>
+  </section>
+
+  <section class="kpane" id="p-templates" role="tabpanel" hidden>
+    <h2>Templates for your network</h2>
+    <p class="meta">Evergreen pieces to send now and then: what The Hour Brief is, the quiz and games, a Learn article, what’s new, the app. Each has a WhatsApp, X and LinkedIn (reader’s voice) version. One of them also comes to Telegram every Saturday.</p>
+    <div id="tpl-kit"></div>
+  </section>
 
   <section class="kpane" id="p-whatsapp" role="tabpanel" hidden>
     <div id="social" hidden>
@@ -201,7 +220,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var status = $('status'), timer;
   // ---- Channel tabs ----
-  var TABS = ['whatsapp', 'linkedin', 'x', 'instagram', 'shorts', 'reddit', 'substack', 'telegram', 'promo'];
+  var TABS = ['quiz', 'whatsapp', 'linkedin', 'x', 'instagram', 'shorts', 'reddit', 'substack', 'telegram', 'promo', 'templates'];
   var kitSocial = null;
   function showTab(name, focus) {
     if (TABS.indexOf(name) < 0) name = 'whatsapp';
@@ -229,6 +248,64 @@
   if (TABS.indexOf(firstTab) < 0) { try { firstTab = localStorage.getItem('hb-kit-tab') || 'whatsapp'; } catch (e) { firstTab = 'whatsapp'; } }
   showTab(firstTab);
   window.addEventListener('hashchange', function () { var t = location.hash.slice(1); if (TABS.indexOf(t) >= 0) showTab(t); });
+
+  // ---- Quiz & games + Templates (2026-12-23: "update the growth kit so that i can send the quiz to the folks") ----
+  var WWW = 'https://www.thehourbrief.com';
+  function piece(host, title, when, variants) {
+    var box = document.createElement('div'); box.className = 'piece';
+    var h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
+    if (when) { var w = document.createElement('p'); w.className = 'when'; w.textContent = when; box.appendChild(w); }
+    variants.forEach(function (v) {
+      if (!v.text) return;
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = v.label; box.appendChild(l);
+      var ta = document.createElement('textarea'); ta.readOnly = true; ta.value = v.text; ta.setAttribute('aria-label', title + ', ' + v.label); box.appendChild(ta);
+      var row = document.createElement('div'); row.className = 'row';
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'primary'; c.textContent = 'Copy'; c.addEventListener('click', function () { copy(v.text + (v.reply ? '' : '')); }); row.appendChild(c);
+      var a = document.createElement('a'); a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener';
+      if (v.kind === 'wa') { a.textContent = 'Open WhatsApp'; a.href = 'https://wa.me/?text=' + encodeURIComponent(v.text); }
+      else if (v.kind === 'x') { a.textContent = 'Post on X'; a.href = 'https://x.com/intent/post?text=' + encodeURIComponent(v.text); }
+      else if (v.kind === 'li') { a.textContent = 'Open LinkedIn'; a.href = 'https://www.linkedin.com/feed/?shareActive=true&text=' + encodeURIComponent(v.text); }
+      if (a.href) row.appendChild(a);
+      if (navigator.share && v.kind === 'wa') { var sh = document.createElement('button'); sh.type = 'button'; sh.textContent = 'Share…'; sh.addEventListener('click', function () { navigator.share({ text: v.text }).catch(function () {}); }); row.appendChild(sh); }
+      box.appendChild(row);
+      if (v.reply) { var rp = document.createElement('p'); rp.className = 'hint'; rp.textContent = 'Then reply to your own post with: ' + v.reply; box.appendChild(rp);
+        var rc = document.createElement('button'); rc.type = 'button'; rc.textContent = 'Copy the reply'; rc.style.marginTop = '6px'; rc.addEventListener('click', function () { copy(v.reply); }); box.appendChild(rc); }
+    });
+    host.appendChild(box);
+  }
+  // today's quiz from the edition itself (index.html: the www "/" is the landing page)
+  fetch('/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+    var m = /<script[^>]*id="quiz-data"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+    var d = m ? JSON.parse(m[1]) : null, qs = (d && d.questions) || [];
+    if (!qs.length) { $('qz-meta').textContent = 'No quiz in today’s edition yet.'; return; }
+    var q = qs[0], L = 'ABCD', opts = q.options.map(function (o, i) { return L[i] + ') ' + o; }).join('\n');
+    var link = function (src) { return WWW + '/?quiz=1&src=' + src; };
+    $('qz-meta').textContent = d.date + ' · ' + qs.length + ' questions + The Hour Word + Headline Shuffle. Nothing here gives the answer away.';
+    var host = $('qz-kit');
+    piece(host, 'Send the quiz to a friend', 'One person at a time works best: “I got 4/5, beat me.”', [
+      { label: 'WhatsApp · a friend', kind: 'wa', text: '🧠 *Today’s 1-minute news quiz*\n\nQ1. ' + q.q + '\n\n' + opts + '\n\nThink you know? Play all ' + qs.length + ' questions (+ 2 quick word games) and send me your score 👇\n' + link('wa-quiz') }]);
+    piece(host, 'Drop it in a group', 'Friends, your batch, office or society group: people answer in the chat.', [
+      { label: 'WhatsApp · group', kind: 'wa', text: 'Quiz time, group 🧠 ' + qs.length + ' questions on today’s news, about a minute.\n\nFirst one: ' + q.q + '\n\nPlay here and post your score in the chat. Let’s see who reads the news 😄\n' + link('wa-group-quiz') }]);
+    piece(host, 'The quiz on X', 'Native post, no link; the link goes in your own reply.', [
+      { label: 'X post', kind: 'x', text: ('Today’s 1-minute news quiz.\n\nQ1: ' + q.q + '\n\n' + opts + '\n\nReply with your answer before you check.').slice(0, 280), reply: 'All ' + qs.length + ' questions + the answer: ' + link('x-quiz') }]);
+    piece(host, 'The quiz on LinkedIn', 'In your reader’s voice.', [
+      { label: 'LinkedIn', kind: 'li', text: 'A 1-minute check on today’s news. Can you answer this?\n\n' + q.q + '\n\n' + opts + '\n\nThe Hour Brief puts out ' + qs.length + ' questions like this every morning, plus two quick word games built from the headlines. Answer in the comments, then check: ' + link('li-quiz') }]);
+    piece(host, 'Invite friends to the games', 'For people who play daily word games.', [
+      { label: 'WhatsApp', kind: 'wa', text: 'New daily word game 🔤 Guess today’s five-letter money or tech word in six tries, then rebuild a scrambled headline against the clock. Same puzzle for everyone, share your squares 👇\n' + WWW + '/?quiz=1&g=word&src=wa-games' },
+      { label: 'X post', kind: 'x', text: 'New daily word game for people who follow markets and tech:\n\n🔤 Guess the day’s money word in 6 tries\n📰 Rebuild a scrambled headline against the clock\n\nSame puzzle for everyone. Post your squares.', reply: 'Play: ' + WWW + '/?quiz=1&g=word&src=x-games' }]);
+  }).catch(function () { $('qz-meta').textContent = 'Could not load today’s quiz. Try again in a minute.'; });
+  // evergreen templates (social/templates.json) with the newest Learn article filled in
+  Promise.all([fetch('/social/templates.json', { cache: 'no-store' }).then(function (r) { return r.json(); }), fetch('/learn/index.json').then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (res) {
+    var list = (res[0] && res[0].templates) || [], learn = res[1] && res[1][0];
+    list.forEach(function (t) {
+      var path = (t.link || '/').replace('{learn_url}', learn ? '/learn/' + learn.slug + '.html' : '/learn/');
+      var fill = function (s, ch) { return String(s || '').replace(/\{learn_title\}/g, learn ? learn.title : '').replace(/\{link\}/g, WWW + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'src=tpl-' + t.id + '-' + ch); };
+      piece($('tpl-kit'), t.title, 'When: ' + t.when, [
+        { label: 'WhatsApp', kind: 'wa', text: fill(t.wa, 'wa') },
+        { label: 'X', kind: 'x', text: fill(t.x, 'x'), reply: t.xReply ? fill(t.xReply, 'x') : '' },
+        { label: 'LinkedIn (as a reader)', kind: 'li', text: fill(t.li, 'li') }]);
+    });
+  }).catch(function () { $('tpl-kit').textContent = 'Could not load the templates.'; });
   function say(msg) { status.textContent = msg; clearTimeout(timer); timer = setTimeout(function () { status.textContent = ''; }, 2500); }
   // The day's vertical video (tools/video/short.mjs, published by .github/workflows/short.yml). Hidden until it exists.
   function loadShort(date) {

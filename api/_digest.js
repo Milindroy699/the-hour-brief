@@ -26,7 +26,7 @@ async function buildDigest() {
   // edition + quiz links in the channels use the app address (owner 2026-12-13: a WhatsApp tap on www opened Safari and
   // the App Store banner; the installed apps only claim the vercel.app address until 1.2.0). Learn stays on www (search).
   const editionUrl = `${SITE_URL}/e/${info.d}`;
-  const quizUrl = `${SITE_URL}/archive/${info.d}.html?utm_source=digest&utm_medium=channel#quiz`;
+  const quizUrl = `${SITE_URL}/?quiz=1&utm_source=digest&utm_medium=channel`;   // today's Challenge: the quiz + the two games (2026-12-23)
   const chEdition = editionUrl.replace(SITE_URL, CANON), chQuiz = quizUrl.replace(SITE_URL, CANON);   // WhatsApp/Telegram text only
   const head = `The Hour Brief · Edition ${info.n}`;
   const when = prettyDate(info.d);
@@ -39,14 +39,14 @@ async function buildDigest() {
   let learn = null;
   try { const r = await fetch(`${CANON}/learn/index.json`); if (r.ok) { const a = await r.json(); learn = Array.isArray(a) && a[0] && a[0].slug ? a[0] : null; } } catch (e) { /* no Learn line */ }
   const learnUrl = (src) => learn ? `${SITE_URL}/learn/${learn.slug}.html?utm_source=${src}&utm_medium=channel` : '';
-  const quizLine = n ? `Today’s ${n}-question quiz — about a minute` : '';
+  const quizLine = n ? `Today’s ${n}-question quiz + 2 word games, about a minute each` : '';
 
   const telegram = [
     `📰 <b>${esc(head)}</b>`,
     `<i>${esc(when)}</i>`,
     '',
     ...lanes.flatMap(([icon, name, t]) => [`${icon} <b>${esc(name)}</b>`, esc(t), '']),
-    ...(n ? [`🧠 <b>${esc(quizLine)}</b>`, `<a href="${esc(chQuiz)}">Play the quiz</a>`, ''] : []),
+    ...(n ? [`🧠 <b>${esc(quizLine)}</b>`, `<a href="${esc(chQuiz)}">Play now and challenge a friend</a>`, ''] : []),
     `📖 <a href="${esc(chEdition + '?src=telegram')}">Read the full edition</a>`,
     ...(learn ? [`🎓 Learn: <a href="${esc(learnUrl('telegram'))}">${esc(learn.title)}</a>`] : []),
     `📱 <a href="${esc(SITE_URL + '/app?src=telegram')}">Get the free app</a>: the brief at 8am, audio and the daily quiz`,

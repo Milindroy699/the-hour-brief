@@ -394,7 +394,15 @@
     b.addEventListener('click', function () { use('games_open'); onOpen(); });
     return b;
   }
+  function reportDone() {          // both games done today: tell the server so the evening push doesn't nudge this phone
+    if (wordState().done !== true || !(SHUF ? shufState().done : true)) return;
+    var dev; try { dev = localStorage.getItem('hb-device-id-v1'); if (!dev || localStorage.getItem('hb-games-rep') === DATE) return; } catch (e) { return; }
+    if (/^(localhost|127\.)/.test(location.hostname)) return;
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'games_done', deviceId: dev, date: DATE }), keepalive: true })
+      .then(function (r) { if (r.ok) { try { localStorage.setItem('hb-games-rep', DATE); } catch (e) { /* again later */ } } }).catch(function () { /* next time */ });
+  }
   function drawCards() {
+    reportDone();
     cardsEl.textContent = '';
     var w = wordState(), ws = streak('word');
     cardsEl.appendChild(card('The Hour Word', 'Guess today’s money word in 6 tries', w.done ? (w.won ? 'Solved in ' + w.g.length + '/6' : 'The word was ' + WORD.w) + (ws ? ' · 🔥 ' + ws : '') : (w.g.length ? w.g.length + ' of 6 tries used' : null),

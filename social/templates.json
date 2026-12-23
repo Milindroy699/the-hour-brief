@@ -1,0 +1,65 @@
+{
+ "_note": "Evergreen share templates for the owner's own network (share-kit.html Templates tab; one rotates into Saturday's Telegram, api/_kit.js networkTemplate). {link} is replaced with the template's path on www, tagged ?src=tpl-<id>-<channel>. {learn_title}/{learn_url} come from the newest learn/index.json article. Only true facts: no invented numbers, no claims about who builds it. LinkedIn copy is in the reader's voice (owner-reader-voice rule). X copy says 'markets', not 'Indian markets'.",
+ "templates": [
+  {
+   "id": "intro",
+   "title": "What The Hour Brief is",
+   "when": "Any time: a friend asks what you read, or a group talks about keeping up with news",
+   "link": "/",
+   "wa": "If you want to keep up with business, markets and AI without doom-scrolling: The Hour Brief lands every morning at 7 AM. About 15 stories, every one with a source and a one-line takeaway, done in under 10 minutes. Free, no sign-up.\n\nRead today's: {link}",
+   "x": "A news habit that's easy to keep: one brief at 7 AM.\n\nBusiness, markets, AI. Every story sourced, every story with a one-line takeaway. Under 10 minutes, then done.\n\nNo feed. No doom-scroll.",
+   "xReply": "Today's edition: {link}",
+   "li": "A small habit that has made my mornings better: reading one short brief instead of scrolling five apps.\n\nThe Hour Brief lands at 7 AM with business, markets and AI news. Every story has its source and a one-line takeaway, so you know why it matters, not just what happened. It takes under 10 minutes.\n\nIf you're trying to stay informed without the noise, it's worth a look: {link}"
+  },
+  {
+   "id": "quiz",
+   "title": "The daily quiz + games (challenge your friends)",
+   "when": "Groups with friends, batchmates or colleagues who like a challenge",
+   "link": "/?quiz=1",
+   "wa": "Daily challenge for this group 🧠\n\nThe Hour Brief puts out a 5-question quiz on the day's news every morning, plus two quick word games (The Hour Word and Headline Shuffle). About a minute each.\n\nPlay today's and post your score here 👇\n{link}",
+   "x": "A daily news quiz is the quickest test of whether you actually read the news or just saw headlines.\n\n5 questions. 1 minute. Same for everyone.\n\nTry today's and see.",
+   "xReply": "Today's quiz: {link}",
+   "li": "A fun one for teams and study groups: a 5-question quiz on the day's business and tech news, new every morning, plus two quick word games built from the headlines.\n\nIt's a good 1-minute check of whether you really read the news or only saw it scroll past.\n\nTry today's: {link}"
+  },
+  {
+   "id": "games",
+   "title": "The Hour Word + Headline Shuffle",
+   "when": "Friends who play daily word games",
+   "link": "/?quiz=1&g=word",
+   "wa": "New daily word game for you 🔤\n\nThe Hour Word: guess the day's five-letter money or tech word in six tries. Then Headline Shuffle: put one of today's headlines back in order, against the clock.\n\nSame puzzle for everyone. Share your squares here 👇\n{link}",
+   "x": "New daily word game for people who follow markets and tech:\n\n🔤 Guess the day's money word in 6 tries\n📰 Rebuild a scrambled headline against the clock\n\nSame puzzle for everyone. Post your squares.",
+   "xReply": "Play: {link}",
+   "li": "If you play a daily word game with your morning coffee, here's one built from the day's business news: guess the five-letter money or tech word in six tries, then rebuild a scrambled headline against the clock.\n\nIt takes two minutes and you learn the day's biggest story along the way: {link}"
+  },
+  {
+   "id": "learn",
+   "title": "A Learn article (newest)",
+   "when": "Someone in your network is prepping for interviews, MBA/CAT, or asks a markets question",
+   "link": "{learn_url}",
+   "wa": "Useful read if you're prepping or just curious: {learn_title}\n\nPlain English, with sources, and connected to what's in the news this week.\n\n{link}",
+   "x": "Saving this explainer for anyone who asked about it this week: {learn_title}\n\nPlain English, sourced, tied to this week's news.",
+   "xReply": "{link}",
+   "li": "Sharing an explainer I found useful this week: {learn_title}\n\nIt's written in plain English, with sources, and ties the concept to what's actually in the news. Handy for interview prep, MBA/CAT GD-PI, or anyone who wants the 'why' behind the headline.\n\n{link}"
+  },
+  {
+   "id": "update",
+   "title": "What's new (December 2026)",
+   "when": "Occasionally, to people who tried it once and may have drifted off",
+   "link": "/?src=update",
+   "wa": "The Hour Brief app got a few nice updates 👇\n\n🔤 Two daily games on the day's news (The Hour Word + Headline Shuffle)\n📖 A reading streak on the home screen\n🌙 Day and Night themes\n🧠 The 5-question daily quiz, still there\n\nWorth another look: {link}",
+   "x": "Small things that make a daily habit stick:\n\n🔤 a word game built from the day's news\n📖 a reading streak you can see\n🧠 a 1-minute quiz\n🌙 a night theme\n\nAll in one free morning brief.",
+   "xReply": "{link}",
+   "li": "The daily brief I read every morning added a few things this month: two quick word games built from the day's headlines, a reading streak on the home screen, and a night theme.\n\nSmall touches, but they're the kind that turn 'I should read the news' into an actual habit. Free, and done in under 10 minutes: {link}"
+  },
+  {
+   "id": "app",
+   "title": "Get the app",
+   "when": "Someone already reads it on the web",
+   "link": "/app.html",
+   "wa": "Tip if you read The Hour Brief: the app is free on iPhone and Android. Home-screen widget, the morning brief at 7:30 as a notification, the quiz, games and the audio version in one place.\n\n{link}",
+   "x": "If you read your news on a phone anyway: one morning notification, one brief, done in 10 minutes. The widget shows the day's top story on your home screen.",
+   "xReply": "Free on iPhone and Android: {link}",
+   "li": "A simple way to keep up with business news on a busy schedule: one morning brief, read on the phone in under 10 minutes. The app adds a home-screen widget, the audio version for the commute, and a daily quiz.\n\nFree on iPhone and Android: {link}"
+  }
+ ]
+}

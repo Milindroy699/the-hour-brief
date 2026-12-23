@@ -39,13 +39,17 @@ function beforeTags(text, block) {
 // The Substack (owner, 2026-12-03): offered with the app links on every post draft and post, LinkedIn and WhatsApp alike.
 const SUBSTACK_PROFILE = 'https://substack.com/@thehourbrief';
 const substackLine = `📝 Read us on Substack: ${SUBSTACK_PROFILE}`;
-const withApp = (text, src) => beforeTags(toPublic(text), `${appBlock(src)}\n${substackLine}`);
+// The daily quiz + games, offered on every post too (owner, 2026-12-23: "add the quiz thing on your linkedin, whatsapp,
+// telegram and other channel posts").
+const quizLink = (src) => `${SITE_URL}/?quiz=1${src ? `&src=${encodeURIComponent(src)}` : ''}`;
+const quizBlock = (src) => `🧠 Today’s 1-minute quiz + 2 word games: ${quizLink(src + '-quiz')}`;
+const withApp = (text, src) => beforeTags(toPublic(text), `${quizBlock(src)}\n${appBlock(src)}\n${substackLine}`);
 // The WhatsApp channel, offered on everything posted to WhatsApp (status and chat messages), above the app links.
 const WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
 const channelLine = '🟢 Follow on WhatsApp for the brief every morning: ' + WA_CHANNEL;
 // WhatsApp used the app address so a tap opened the installed app; the owner asked for www everywhere (2026-12-23).
 const appStories = (t) => String(t);
-const withWhatsApp = (text, src) => beforeTags(appStories(toPublic(text)), `${channelLine}\n${appBlock(src)}\n${substackLine}`);
+const withWhatsApp = (text, src) => beforeTags(appStories(toPublic(text)), `${quizBlock(src)}\n${channelLine}\n${appBlock(src)}\n${substackLine}`);
 // Deep links: the day's post is about one story (s.storyId), so its link should open that story, not the top of the edition.
 // The routine writes the texts with an edition link (/e/<date>); this turns it into the story's link (/s/<date>/<id>, which
 // the app opens directly when installed, and the website scrolls to) and tags it with the channel (?src=) for the growth report.
@@ -445,6 +449,7 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
       out.push(await send(`🧵 Today’s X thread (${posts.length} posts)\nPost 1 with the button, then reply to your own post with 2, 3… in order.\n\n1/${posts.length}\n${posts[0]}`, [{ text: '𝕏  Post 1 on X', url: xIntent(posts[0]) }]));
       for (let i = 1; i < posts.length; i++) out.push(await send(`${i + 1}/${posts.length}\n${posts[i]}`));
       out.push(...(await sendNative(x, 0, send)));
+      try { out.push(...(await sendQuizPack(date, send))); } catch (e) { /* the thread went out; the pack is extra */ }
     } else if (slot === 'replies' || slot === 'evening') {
       if (slot === 'evening') {
         const p2 = x.posts && x.posts[1];
@@ -481,12 +486,59 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
         `💬 replies logged: ${replies} / ${replyTarget(date)}`, '',
         'Tick what you did and log followers and impressions (X › Premium/Analytics, or your profile) on the dashboard:'].join('\n') + (new Date(`${date}T12:00:00Z`).getUTCDay() === 6 ? (await backlinkNudge()) + '\n\n💰 Weekly money check: X Premium active · Creator Studio › Monetization: identity verified, payout account connected, eligibility (followers + verified impressions). Pin your four lines; repost them if they flopped.' : ''),
       [{ text: '📊 Open the dashboard', url: `${CANON}/growth.html#plan` }, { text: '🔗 Backlinks tab', url: `${CANON}/growth.html#bl` }]));
+      if (new Date(`${date}T12:00:00Z`).getUTCDay() === 6) { try { out.push(...(await networkTemplate(date, send))); } catch (e) { /* extra */ } }
     }
     return { ok: true, sent: out.length, ...(dry ? { preview: out } : {}) };
   } catch (e) {
     if (!dry && !force) await release(key);
     return { ok: false, error: e.message };
   }
+}
+
+// ---- The daily quiz pack (owner, 2026-12-23: "share today's quiz ... over a whatsapp message, send it to telegram ...
+// the daily X quiz to telegram, whatsapp format as well"): today's first question, ready for WhatsApp (channel, groups,
+// a friend) and X, never with the answer. Sent in the 10:00 slot; share-kit.html's Quiz tab builds the same from the page.
+const waShare = (text) => `https://wa.me/?text=${encodeURIComponent(toPublic(text))}`;
+async function quizPack(date) {
+  const { loadEdition, editionInfo } = require('./_edition');
+  const html = await loadEdition('latest');
+  if (!html || editionInfo(html).d !== date) return null;
+  const m = /<script[^>]*id="quiz-data"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+  let qs = []; try { qs = m ? (JSON.parse(m[1]).questions || []) : []; } catch (e) { qs = []; }
+  const q = qs[0];
+  if (!q || !q.q || !Array.isArray(q.options)) return null;
+  const L = 'ABCD';
+  const opts = q.options.map((o, i) => `${L[i]}) ${o}`).join('\n');
+  const link = (src) => `${SITE_URL}/?quiz=1&src=${src}`;
+  return {
+    n: qs.length,
+    wa: `🧠 *Today’s 1-minute news quiz*\n\nQ1. ${q.q}\n\n${opts}\n\nThink you know? Play all ${qs.length} questions (+ 2 quick word games) and send me your score 👇\n${link('wa-quiz')}`,
+    waGroup: `Quiz time, group 🧠 ${qs.length} questions on today’s news, about a minute.\n\nFirst one: ${q.q}\n\nPlay here and post your score in the chat. Let’s see who reads the news 😄\n${link('wa-group-quiz')}`,
+    x: `Today’s 1-minute news quiz.\n\nQ1: ${q.q}\n\n${opts}\n\nReply with your answer before you check.`.slice(0, 280),
+    xReply: `All ${qs.length} questions + the answer: ${link('x-quiz')}`,
+  };
+}
+async function sendQuizPack(date, send) {
+  const p = await quizPack(date);
+  if (!p) return [];
+  const out = [];
+  out.push(await send(`🧠 Quiz pack 1/3 · WhatsApp (channel, status or a friend). No answer in it.\n\n${p.wa}`, [{ text: '🟢 Send on WhatsApp', url: waShare(p.wa) }]));
+  out.push(await send(`🧠 Quiz pack 2/3 · WhatsApp groups (friends, batch, office)\n\n${p.waGroup}`, [{ text: '🟢 Send to a group', url: waShare(p.waGroup) }]));
+  out.push(await send(`🧠 Quiz pack 3/3 · X post (native, link in your own reply)\n\n${p.x}\n\nThen reply to your own post with:\n${p.xReply}`, [{ text: '𝕏  Post on X', url: xIntent(p.x) }]));
+  return out;
+}
+// One evergreen template a week for the owner's own network (social/templates.json), Saturdays with the score message.
+async function networkTemplate(date, send) {
+  let d; try { d = await (await fetch(`${CANON}/social/templates.json`, { cache: 'no-store' })).json(); } catch (e) { return []; }
+  const list = (d && d.templates) || [];
+  if (!list.length) return [];
+  const week = Math.floor(Date.parse(date + 'T00:00:00Z') / (7 * 864e5));
+  const t = list[week % list.length];
+  let learn = null; try { const a = await (await fetch(`${CANON}/learn/index.json`)).json(); learn = a && a[0]; } catch (e) { /* none */ }
+  const fill = (s, ch) => String(s || '').replace(/\{learn_title\}/g, learn ? learn.title : '').replace(/\{link\}/g, `${SITE_URL}${(t.link || '/').replace('{learn_url}', learn ? `/learn/${learn.slug}.html` : '/learn/')}${(t.link || '').indexOf('?') >= 0 ? '&' : '?'}src=tpl-${t.id}-${ch}`);
+  const wa = fill(t.wa, 'wa'), x = fill(t.x, 'x'), li = fill(t.li, 'li');
+  return [await send(`📣 This week’s share for your network · ${t.title}\nWhen: ${t.when}\n\nWhatsApp:\n${wa}\n\nX:\n${x}\n(reply: ${fill(t.xReply, 'x')})\n\nLinkedIn (as a reader):\n${li}\n\nMore templates: share kit → Templates.`,
+    [{ text: '🟢 WhatsApp', url: waShare(wa) }, { text: '𝕏  Post', url: xIntent(x) }, { text: '🧰 Share kit', url: `${CANON}/share-kit.html#templates` }])];
 }
 
 // ---- Channel numbers (growth.html's Channels tab) ----
@@ -677,8 +729,8 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
   //   a phone we can't match ...... today's quiz, as before (tokens registered before the app sent its device id)
   const yesterday = new Date(Date.parse(date + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
   const pairsOf = (r) => { const a = (r && r.result) || [], o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
-  const [tokens, last, devTok, done] = await Promise.all([allTokens(), kv(['HGETALL', 'quiz:last']), kv(['HGETALL', 'push:device-token']), kv(['SMEMBERS', `quiz:done:${date}`])]);
-  const L = pairsOf(last), T = pairsOf(devTok), D = new Set((done && done.result) || []);
+  const [tokens, last, devTok, done, gdone] = await Promise.all([allTokens(), kv(['HGETALL', 'quiz:last']), kv(['HGETALL', 'push:device-token']), kv(['SMEMBERS', `quiz:done:${date}`]), kv(['SMEMBERS', `games:done:${date}`])]);
+  const L = pairsOf(last), T = pairsOf(devTok), D = new Set((done && done.result) || []), G = new Set((gdone && gdone.result) || []);
   const devOf = {};
   for (const [dev, tok] of Object.entries(T)) devOf[tok] = dev;
   const q1 = /^Today’s quiz/.test(payload.title) ? payload.body : '';     // the first question, when today has a quiz
@@ -688,12 +740,16 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     other: { payload, tokens: [] },
   };
   const P = peerCounts(L, date);
-  const group = (key, copy) => (groups[key] = groups[key] || { payload: { ...copy, url: payload.url }, tokens: [] });
+  const group = (key, copy) => (groups[key] = groups[key] || { payload: { url: payload.url, ...copy }, tokens: [] });
   let skippedPlayed = 0, skippedStreak = 0;
   for (const tok of tokens) {
     const dev = devOf[tok];
     if (!dev) { groups.other.tokens.push(tok); continue; }
-    if (D.has(dev)) { skippedPlayed++; continue; }
+    if (D.has(dev)) {          // quiz done today: the two games, unless they're done too (2026-12-23)
+      if (G.has(dev)) { skippedPlayed++; continue; }
+      group('games', { url: `${CANON}/?quiz=1&g=word&src=push-games`, title: 'Quiz done ✅ Two games left 🎮', body: 'The Hour Word and Headline Shuffle: a minute each, on today’s news. Beat your friends’ squares.' }).tokens.push(tok);
+      continue;
+    }
     const lastDate = String(L[dev] || '').split('|')[0];
     const lastN = +String(L[dev] || '').split('|')[1] || 1;
     if (lastDate === yesterday) { group(`streak${lastN}`, urgencyCopy('evening', { n: lastN, k: P.caughtUp(lastN), played: P.playedToday, date })).tokens.push(tok); continue; }
@@ -710,7 +766,7 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     let successCount = 0, failureCount = 0;
     for (const g of Object.values(groups)) {
       if (!g.tokens.length) continue;
-      const r = await sendToTokens(g.tokens, { ...g.payload, kind: /^streak/.test(Object.keys(groups).find((x) => groups[x] === g) || '') ? 'streak' : 'quiz' });
+      const r = await sendToTokens(g.tokens, { ...g.payload, kind: ((k) => (/^streak/.test(k) ? 'streak' : k === 'games' ? 'games' : 'quiz'))(Object.keys(groups).find((x) => groups[x] === g) || '') });
       successCount += r.successCount || 0; failureCount += r.failureCount || 0;
     }
     if (force) await kv(['SET', key, '1', 'EX', DEDUPE_TTL]).catch(() => {});
@@ -893,6 +949,26 @@ async function sendStreakReminder({ date = istToday(), force = false, dry = fals
   } catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
 }
 
+// ---- The games launch push (owner, 2026-12-23: "make sure we do some push notifications based outreach"): once, to every
+// phone, in the 09:45 slot between 24 and 27 Dec 2026 (the first slot that runs sends it; claim key = once ever). Phones
+// already pushed in that slot today (update / widget / reminder nudges) are skipped.
+async function sendGamesLaunch({ date = istToday(), force = false, dry = false, skip = [] } = {}) {
+  if (!force && (date < '2026-12-24' || date > '2026-12-27')) return { ok: true, skipped: 'outside the launch window', date };
+  const key = 'push:games-launch';
+  if (!dry && !force && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent' };
+  const pairs = (r) => { const a = (r && r.result) || [], o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  const [tokens, devTok] = await Promise.all([allTokens(), kv(['HGETALL', 'push:device-token'])]);
+  const T = pairs(devTok), skipTok = new Set(skip.map((d) => T[Array.isArray(d) ? d[0] : d]).filter(Boolean));
+  const to = tokens.filter((t) => !skipTok.has(t));
+  const payload = { kind: 'games', title: 'New: two daily games 🎮', body: 'The Hour Word and Headline Shuffle, made from today’s news. A minute each. Can you beat your friends?', url: `${CANON}/?quiz=1&g=word&src=push-games-launch` };
+  if (dry) return { ok: true, dry: true, phones: to.length, payload };
+  if (!to.length) return { ok: true, skipped: 'no phones' };
+  if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
+  if (!(await claim(key, force))) return { ok: true, skipped: 'already sent' };
+  try { const r = await sendToTokens(to, payload); await kv(['SET', key, String(r.successCount || 0)]); return { ok: true, sent: r.successCount || 0, failed: r.failureCount || 0 }; }
+  catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
+}
+
 // ---- One-time pairing of the owner's phone ----
 // The owner relaunches the app; the one device that checked in within the last few minutes (and has a push token)
 // becomes the owner device and gets a confirmation push. Refuses if more than one device is that fresh.
@@ -921,4 +997,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { quizPack, sendGamesLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

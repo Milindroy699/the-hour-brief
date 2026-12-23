@@ -32,7 +32,7 @@
 const crypto = require('crypto');
 const { buildDigest } = require('./_digest');
 const { sendEditionPush, sendReengagementPush, checkPushHealth } = require('./_push');
-const { deliverKit, deliverXSlot, sendXMedia, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
+const { sendGamesLaunch, deliverKit, deliverXSlot, sendXMedia, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
 const li = require('./_linkedin');
 
 // Which job each Vercel Cron slot runs (see "crons" in vercel.json).
@@ -206,7 +206,9 @@ module.exports = async (req, res) => {
         let widgetNudge; try { widgetNudge = await sendWidgetNudge({ dry, force, skip: (updateNudge && updateNudge.nudged) || [] }); } catch (e) { widgetNudge = { ok: false, error: e.message }; }
         const pushed = [...((updateNudge && updateNudge.nudged) || []), ...((widgetNudge && widgetNudge.nudged) || [])];
         let reminderNudge; try { reminderNudge = await sendReminderNudge({ dry, force, skip: pushed }); } catch (e) { reminderNudge = { ok: false, error: e.message }; }
-        return send({ ...ig, liCarousel, updateNudge, widgetNudge, reminderNudge });
+        const pushed2 = [...pushed, ...((reminderNudge && reminderNudge.nudged) || [])];
+        let gamesLaunch; try { gamesLaunch = await sendGamesLaunch({ dry, skip: pushed2 }); } catch (e) { gamesLaunch = { ok: false, error: e.message }; }
+        return send({ ...ig, liCarousel, updateNudge, widgetNudge, reminderNudge, gamesLaunch });
       }
       case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
@@ -225,6 +227,7 @@ module.exports = async (req, res) => {
       case 'push-check': return send(await checkPushHealth());
       case 'update-nudge': return send({ ok: true, push: await sendUpdateNudge({ dry, force }) });
       case 'widget-nudge': return send({ ok: true, push: await sendWidgetNudge({ dry, force }) });
+      case 'games-launch': return send({ ok: true, push: await sendGamesLaunch({ dry, force }) });
       case 'reminder-nudge': return send({ ok: true, push: await sendReminderNudge({ dry, force }) });
       case 'linkedin-member-auth': return send(await li.authLink('member'));
       case 'insight': {
