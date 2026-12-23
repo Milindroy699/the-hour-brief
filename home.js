@@ -589,9 +589,11 @@
   // "Before the news", opened (owner, 2026-11-29: "expanded as a card on click ... with a nice aesthetic background and from
   // there allow them to go back or read today's cards"): full screen over Home, the day's sky moving behind, the word large,
   // the whole reflection, then Back or Read today's cards. Closes on Back, the ×, Escape or the phone's back gesture.
+  // the sky follows the theme (owner, 2026-12-23: Day is the default at any hour; Night shows the night sky)
+  function skyNow() { var t = document.documentElement.getAttribute('data-theme'); return t ? (t === 'dark' ? 'night' : 'morning') : (new Date().getHours() >= 6 && new Date().getHours() < 20 ? 'morning' : 'night'); }
   function openBefore(word, text, all) {
     if (document.querySelector('.hm-bn')) return;
-    var hour = new Date().getHours(), sky = hour >= 6 && hour < 20 ? 'morning' : 'night';
+    var sky = skyNow();
     var sh = mk('section', 'hm-bn hm-bn-' + sky);
     sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Before the news');
     sh.style.setProperty('--hm-bg', 'url(/brand/motion/' + sky + '.jpg)');
@@ -719,7 +721,7 @@
       w.type = 'button';
       // the owner's Veo sky: morning by day, night after 8 PM (the same hours as the themes)
       // the sky moving, like the Reels (owner, 2026-11-29: "make the cloud moving just like you did for instagram")
-      var sky = hour >= 6 && hour < 20 ? 'morning' : 'night';
+      var sky = skyNow();
       w.style.setProperty('--hm-bg', 'url(/brand/motion/' + sky + '.jpg)');
       skyVideo(w, '/brand/motion/' + sky + '.mp4', '/brand/motion/' + sky + '.jpg');
       w.appendChild(tag('This week · ' + wk.range, 'hm-tag-gold'));

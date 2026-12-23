@@ -1457,6 +1457,8 @@ html.hb-you-open, html.hb-you-open body { overflow: hidden; }
 .you-theme.locked .you-th-t b { color: var(--ink-soft); }
 .you-sw { flex: none; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(127, 127, 127, 0.25); }
 .you-sw svg { width: 20px; height: 20px; fill: none; }
+.you-sw-dawn { background: radial-gradient(circle at 70% 30%, #fbd9b4 0 22%, transparent 23%), linear-gradient(135deg, #fff7ec, #efe3fb); }
+.you-sw-midnight { background: radial-gradient(circle at 68% 32%, #f4efd8 0 14%, transparent 15%), linear-gradient(160deg, #2e2766, #0e0c20); }
 .you-sw-auto { background: linear-gradient(135deg, #fbd9b4 0%, #efe3fb 49%, #2e2766 51%, #0e0c20 100%); }
 .you-sw-newsprint { background: repeating-linear-gradient(0deg, rgba(27, 27, 31, 0.07) 0 1px, transparent 1px 4px), #f3ede1; color: #1b1b1f; }
 .you-sw-markets { background: repeating-linear-gradient(90deg, rgba(158, 230, 200, 0.2) 0 1px, transparent 1px 10px), linear-gradient(180deg, #123528, #0b1c17); color: #e8f3ee; }
@@ -1876,3 +1878,18 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
   .dk-head:has(.ab-back:not([hidden])) .ab-logo, .masthead-inner:has(.ab-back:not([hidden])) .ab-logo, .hub-top:has(.ab-back:not([hidden])) .ab-logo { display: none; }
   .wordmark { font-size: 18px; }
 }
+
+/* Theme prompt (mobile.js themeNudge): after 8 PM, offers Night to readers still on the default Day */
+.hb-thnudge { position: fixed; left: 12px; right: 12px; bottom: calc(var(--hb-tab-h, 64px) + 14px + env(safe-area-inset-bottom, 0px)); z-index: 2147483000;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 14px 12px; border-radius: 18px;
+  background: linear-gradient(160deg, #2e2766, #15132e); color: #f4f1ff; box-shadow: 0 12px 34px rgba(14, 12, 32, 0.35); animation: hb-thn-in .32s ease-out; }
+.hb-thnudge.out { opacity: 0; transform: translateY(14px); transition: opacity .25s, transform .25s; }
+.hb-thn-ic { font-size: 26px; line-height: 1; }
+.hb-thn-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hb-thn-t b { font-size: 15px; }
+.hb-thn-t small { font-size: 12.5px; color: #c9c3ee; line-height: 1.35; }
+.hb-thn-row { display: flex; gap: 8px; width: 100%; }
+.hb-thn-row button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: inherit; font: 600 13.5px/1 inherit; font-family: inherit; }
+.hb-thn-row .hb-thn-yes { background: #f4f1ff; color: #1b1838; border-color: #f4f1ff; }
+@keyframes hb-thn-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hb-thnudge { animation: none; } }

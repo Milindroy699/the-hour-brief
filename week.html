@@ -10,8 +10,8 @@
   try {
     var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
     if (window.HB_NO_HOME || (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches))) return;
-    var s = localStorage.getItem('hb-skin-v1') || 'auto', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
-    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
+    var s = localStorage.getItem('hb-skin-v1') || 'dawn', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
+    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets' && s !== 'dawn' && s !== 'midnight')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
     document.documentElement.setAttribute('data-skin', s);
     document.documentElement.setAttribute('data-theme', s === 'midnight' || s === 'markets' ? 'dark' : 'light');
   } catch (e) { /* the phone's own light/dark setting applies */ }

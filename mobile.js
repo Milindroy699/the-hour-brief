@@ -1869,8 +1869,12 @@
   // leaders.html's heads apply the same rules before the first paint; this keeps them current (dusk and dawn while open).
   // html[data-skin] picks the backgrounds, html[data-theme] (light/dark) the colours every screen already has.
   var SKIN_KEY = 'hb-skin-v1';
+  // Owner, 2026-12-23: Day is the default for everyone; Night and Day-and-night are choices in You, and a prompt after
+  // 8 PM offers Night (themeNudge below) until the reader picks a theme themselves.
   var SKINS = [
-    { id: 'auto', name: 'Day and night', sub: 'Dawn by day, Midnight after 8 PM' },
+    { id: 'dawn', name: 'Day', sub: 'Light and warm, all day' },
+    { id: 'midnight', name: 'Night', sub: 'Dark, easy on the eyes' },
+    { id: 'auto', name: 'Day and night', sub: 'Day until 8 PM, then Night' },
     { id: 'newsprint', name: 'Newsprint', sub: 'Cream paper, ink and rules', badge: 'streak7', badgeName: 'Week warrior', goal: 7 },
     { id: 'markets', name: 'Markets', sub: 'Deep green with a chart grid', badge: 'streak30', badgeName: 'Month master', goal: 30 }
   ];
@@ -1878,10 +1882,10 @@
   function quizStore() { try { return JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}; } catch (e) { return {}; } }
   function skinUnlocked(sk) { return !sk.badge || !!(quizStore().b || {})[sk.badge]; }
   function skinChoice() {
-    var s = 'auto';
-    try { s = localStorage.getItem(SKIN_KEY) || 'auto'; } catch (e) { /* default */ }
+    var s = 'dawn';
+    try { s = localStorage.getItem(SKIN_KEY) || 'dawn'; } catch (e) { /* default */ }
     var sk = SKINS.filter(function (x) { return x.id === s; })[0];
-    return sk && skinUnlocked(sk) ? s : 'auto';
+    return sk && skinUnlocked(sk) ? s : 'dawn';
   }
   function applySkin() {
     var h = document.documentElement;
@@ -1896,6 +1900,36 @@
     document.dispatchEvent(new CustomEvent('hb:skin'));
   }
   function setSkin(id) { try { localStorage.setItem(SKIN_KEY, id); } catch (e) { /* this visit only */ } applySkin(); }
+  function skinPicked() { try { return !!localStorage.getItem(SKIN_KEY); } catch (e) { return true; } }
+  // The theme prompts: after 8 PM, a reader still on the default Day gets one bar offering Night (once a night, three
+  // nights at most); by day, from the third open, one quiet tip that themes live in You. Either stops once they pick.
+  var NUDGE_KEY = 'hb-theme-nudge-v1';
+  function themeNudge() {
+    if (!skinsOn() || skinPicked() || document.querySelector('.hb-thnudge')) return;
+    var st = {}; try { st = JSON.parse(localStorage.getItem(NUDGE_KEY) || '{}') || {}; } catch (e) { return; }
+    var now = new Date(), hr = now.getHours(), night = hr >= 20 || hr < 5;
+    var day = new Date(now.getTime() - (hr < 5 ? 864e5 : 0)).toDateString();
+    var save = function () { try { localStorage.setItem(NUDGE_KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } };
+    if (st.opens !== day) { st.opens = day; st.n = (st.n || 0) + 1; save(); }
+    if (night && (st.nights || 0) < 3 && st.last !== day) {
+      st.last = day; st.nights = (st.nights || 0) + 1; save();
+      var bar = mk('div', 'hb-thnudge');
+      bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Switch to Night theme');
+      bar.innerHTML = '<span class="hb-thn-ic" aria-hidden="true">\uD83C\uDF19</span><span class="hb-thn-t"><b>It\u2019s late. Switch to Night?</b><small>Easier on your eyes. Change it any time in You \u2192 Theme.</small></span>';
+      var row = mk('span', 'hb-thn-row');
+      var yes = mk('button', 'hb-thn-yes', 'Night'), auto = mk('button', 'hb-thn-auto', 'Every night'), no = mk('button', 'hb-thn-no', 'Keep Day');
+      [yes, auto, no].forEach(function (b) { b.type = 'button'; row.appendChild(b); });
+      bar.appendChild(row);
+      var close = function () { bar.classList.add('out'); setTimeout(function () { bar.remove(); }, 260); };
+      yes.addEventListener('click', function () { setSkin('midnight'); use('theme_nudge_night'); close(); toast('Night is on. You \u2192 Theme switches it back.'); });
+      auto.addEventListener('click', function () { setSkin('auto'); use('theme_nudge_auto'); close(); toast('Night after 8 PM, Day in the morning.'); });
+      no.addEventListener('click', function () { setSkin('dawn'); use('theme_nudge_day'); close(); toast('Staying on Day. You \u2192 Theme has Night any time.'); });
+      document.body.appendChild(bar);
+      use('theme_nudge_seen');
+      return;
+    }
+    if (!night && st.n >= 3 && !st.tip) { st.tip = 1; save(); setTimeout(function () { toast('Tip: Night and Day-and-night themes are in You \u2192 Theme.'); }, 4000); }
+  }
   window.HBSkin = { list: SKINS, unlocked: skinUnlocked, choice: skinChoice, set: setSkin, apply: applySkin };
   function isFeed() { return !!document.querySelector('section.lane'); }          // an edition page (today's or an archived one)
   var INFO_TITLES = { '/about.html': 'About', '/privacy.html': 'Privacy', '/contact.html': 'Contact us', '/week.html': 'This week', '/delete-account.html': 'Delete account' };
@@ -2531,6 +2565,7 @@
   function start() {
     loadAccount();
     applySkin();
+    setTimeout(themeNudge, 2500);                     // after the first screen has settled
     setInterval(applySkin, 60000);                    // dusk and dawn arrive while the app is open
     document.addEventListener('visibilitychange', function () { if (!document.hidden) applySkin(); });
     document.addEventListener('hb:quiz', applySkin);  // a streak badge may have just unlocked a theme

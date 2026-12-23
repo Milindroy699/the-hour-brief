@@ -1,0 +1,361 @@
+/* games.js — the daily games on the Challenge screen, beside the quiz (owner, 2026-12-23: "add more games which can
+ * improve engagement and retention ... fun, simple and easy to share so that social competition also draws more crowd").
+ *
+ *   The Hour Word     guess the day's five-letter money/tech word in six tries. The word comes from a fixed list, and a
+ *                     word that appears in today's headlines wins, so the hint ("it's in today's story on …") sends
+ *                     players into the brief.
+ *   Headline Shuffle  one of today's headlines, its words shuffled; tap them back into order. Time and slips are the score.
+ *
+ * Both are the same for everyone on a given edition (seeded by the edition date), kept on the device (hb-games-v1),
+ * and end with a spoiler-free share text (coloured squares + a link back to the Challenge). Loaded by quiz.js on today's
+ * page only; the section sits inside #quiz so it moves with it onto mobile.js's Challenge screen.
+ */
+(function () {
+  'use strict';
+  if (window.HBGames) return;
+  var quiz = document.getElementById('quiz');
+  var pageEl = document.querySelector('[data-edition-date]');
+  var DATE = pageEl && pageEl.getAttribute('data-edition-date');
+  if (!quiz || !DATE) return;
+
+  var KEY = 'hb-games-v1';
+  var SITE = 'https://www.thehourbrief.com';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- helpers ----------
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* this visit only */ } }
+  function use(f) { try { if (window.HBUse) window.HBUse(f); } catch (e) { /* not counted */ } }
+  function toast(m) { if (window.HBToast) window.HBToast(m); }
+  function haptic(ok) { try { var H = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Haptics; if (H) H.impact({ style: ok ? 'LIGHT' : 'MEDIUM' }); else if (navigator.vibrate) navigator.vibrate(ok ? 8 : [20, 40, 20]); } catch (e) { /* none */ } }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function pretty(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function prevDay(d) { return new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10); }
+  function streak(game) {
+    var g = load()[game] || {}, n = 0, d = DATE;
+    if (!(g[d] && g[d].won)) d = prevDay(d);                         // today not solved yet: yesterday's run still counts
+    while (g[d] && g[d].won) { n++; d = prevDay(d); }
+    return n;
+  }
+  function nextIn() {                                                // the next edition lands at 7 AM IST (01:30 UTC)
+    var now = Date.now(), t = new Date(); t.setUTCHours(1, 30, 0, 0);
+    if (t.getTime() <= now) t = new Date(t.getTime() + 864e5);
+    var m = Math.max(1, Math.round((t.getTime() - now) / 6e4));
+    return (m >= 60 ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm';
+  }
+  function share(text, url) {
+    var Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {};
+    var native = Cap && Cap.isNativePlatform && Cap.isNativePlatform();
+    var payload = { title: 'The Hour Brief games', text: text, url: url, dialogTitle: 'Share your result' };
+    var done = function () { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text + '\n' + url).then(function () { toast('Copied. Paste it in your group chat.'); }); };
+    var p;
+    try { if (native && P.Share) p = P.Share.share(payload); else if (navigator.share) p = navigator.share(payload); else p = done(); }
+    catch (e) { p = done(); }
+    if (p && p.catch) p.catch(function () { /* cancelled */ });
+  }
+  function link(game) { return SITE + '/?quiz=1&g=' + game + '&utm_source=share&utm_medium=' + game; }
+
+  // ---------- today's headlines (the brief on this page) ----------
+  var HEADS = [].slice.call(document.querySelectorAll('section.lane:not(.quiz) .item[data-story-id] h3'))
+    .map(function (h) { var a = h.closest('.item'); return { t: h.textContent.replace(/\s+/g, ' ').trim(), id: a && a.getAttribute('data-story-id') }; })
+    .filter(function (h, i, all) { return h.t && all.findIndex(function (x) { return x.t === h.t; }) === i; });
+
+  function storyEl(id) { return document.querySelector('.item[data-story-id="' + id + '"]'); }
+
+  // ---------- The Hour Word ----------
+  // Five-letter words a reader of a money/tech brief knows. Plain English only, no names, no plurals that end in a
+  // lazy S unless the word is common that way. Order matters: the date picks by index, so add new words at the END.
+  var WORDS = ('STOCK BONDS YIELD RALLY TRADE PRICE SHARE ASSET BOARD BRAND CHIPS CLOUD CRASH DEBTS DRONE '
+    + 'EQUITY FUNDS GAINS GRANT HEDGE INDEX LEASE LOANS MARGIN MERGE MONEY OFFER PANIC PLANT POWER PROFIT '
+    + 'QUOTA RATES REPOS RISKS SALES SCALE SHIFT SLUMP SPEND STAKE STEEL SURGE TARIFF TOKEN TREND VALUE WAGES '
+    + 'BOOST BUYER CAPEX CARRY CYCLE DEALS DEPOT FIRMS FLOAT GROSS GROWTH HIKES ISSUE LEDGER LIMIT '
+    + 'MODEL NERVE OWNER PATCH PEAKS PILOT QUANT RATIO RIVAL ROBOT RUPEE SAVER SHOCK SKILL SOLAR '
+    + 'SPACE SPLIT STORE SWING TAXES THEME TOTAL TRUST UNION VAULT VOTER WORTH AUDIT BASIS BLOCK BUDGET CHAIN '
+    + 'CODER CREDIT CROWN DEMAND DRAFT EXPORT FIBER FIELD FINAL FORCE GLOBE GUARD HOUSE INPUT LABOR '
+    + 'LAYER LEVER LOCAL MEDIA METAL MINER NOTES ORDER PANEL PATENT PHONE PIVOT PRIME RAISE RANGE '
+    + 'REIGN RETAIL SCORE SHORT SIGNAL SLICE SMART SPARK STACK STATE SUPPLY SWAPS TABLE TIGER TRACK '
+    + 'TRIAL UNITS USAGE VALVE VENUE VIRAL WATER WHALE ZONES').split(/\s+/).filter(function (w) { return /^[A-Z]{5}$/.test(w); });
+  var WORD_SEED = hash('word:' + DATE);
+  function wordOfDay() {
+    var text = HEADS.map(function (h) { return h.t.toUpperCase(); }).join(' | ');
+    var hits = WORDS.filter(function (w) { return new RegExp('\\b' + w + '\\b').test(text); });
+    var pool = hits.length ? hits : WORDS;
+    var w = pool[WORD_SEED % pool.length];
+    var head = null;
+    if (hits.length) HEADS.some(function (h) { if (new RegExp('\\b' + w + '\\b', 'i').test(h.t)) { head = h; return true; } return false; });
+    return { w: w, head: head };
+  }
+  var WORD = wordOfDay();
+  var ROWS = 6;
+  function score(guess, ans) {                                     // 2 = right spot, 1 = in the word, 0 = not in it
+    var r = [0, 0, 0, 0, 0], left = {};
+    for (var i = 0; i < 5; i++) { if (guess[i] === ans[i]) r[i] = 2; else left[ans[i]] = (left[ans[i]] || 0) + 1; }
+    for (var j = 0; j < 5; j++) if (r[j] !== 2 && left[guess[j]]) { r[j] = 1; left[guess[j]]--; }
+    return r;
+  }
+  var SQ = ['⬜', '🟨', '🟪'];             // ⬜ 🟨 🟪 (brand violet for "right spot")
+  function wordState() { var g = load().word || {}; return g[DATE] || { g: [] }; }
+  function wordSave(st) { var all = load(); all.word = all.word || {}; all.word[DATE] = st; save(all); }
+  function wordShareText(st) {
+    var lines = ['The Hour Word · ' + pretty(DATE) + ' · ' + (st.won ? st.g.length : 'X') + '/' + ROWS];
+    st.g.forEach(function (g) { lines.push(score(g, WORD.w).map(function (x) { return SQ[x]; }).join('')); });
+    var s = streak('word'); if (s >= 2) lines.push('🔥 ' + s + '-day streak');
+    lines.push(st.won ? 'Can you do it in fewer?' : 'Beat me to it?');
+    return lines.join('\n');
+  }
+
+  function openWord() {
+    var st = wordState(), cur = '', busy = false;
+    if (!st.g.length && !st.done) use('word_start');
+    var sh = sheet('The Hour Word', 'hbg-word');
+    var sub = mk('p', 'hbg-sub', 'Guess today’s five-letter word in six tries. It’s about money, markets or tech.');
+    sh.body.appendChild(sub);
+    var grid = mk('div', 'hbg-grid'); grid.setAttribute('role', 'grid'); grid.setAttribute('aria-label', 'Guesses');
+    var rows = [];
+    for (var r = 0; r < ROWS; r++) {
+      var row = mk('div', 'hbg-row'); row.setAttribute('role', 'row'); var cells = [];
+      for (var c = 0; c < 5; c++) { var cell = mk('span', 'hbg-cell'); cell.setAttribute('role', 'gridcell'); row.appendChild(cell); cells.push(cell); }
+      grid.appendChild(row); rows.push({ el: row, cells: cells });
+    }
+    sh.body.appendChild(grid);
+    var hint = mk('p', 'hbg-hint'); hint.hidden = true; sh.body.appendChild(hint);
+    var kb = mk('div', 'hbg-kb'), keys = {};
+    ['QWERTYUIOP', 'ASDFGHJKL', '↵ZXCVBNM⌫'].forEach(function (line) {
+      var kr = mk('div', 'hbg-kr');
+      line.split('').forEach(function (ch) {
+        var k = mk('button', 'hbg-key' + (ch === '↵' || ch === '⌫' ? ' wide' : ''), ch === '↵' ? 'Enter' : ch);
+        k.type = 'button';
+        if (ch === '⌫') k.setAttribute('aria-label', 'Delete');
+        k.addEventListener('click', function () { press(ch === '↵' ? 'ENTER' : ch === '⌫' ? 'BACK' : ch); });
+        kr.appendChild(k); if (/[A-Z]/.test(ch)) keys[ch] = k;
+      });
+      kb.appendChild(kr);
+    });
+    sh.body.appendChild(kb);
+    var end = mk('div', 'hbg-end'); end.hidden = true; sh.body.appendChild(end);
+
+    function paintKeys() {
+      var best = {};
+      st.g.forEach(function (g) { score(g, WORD.w).forEach(function (x, i) { best[g[i]] = Math.max(best[g[i]] == null ? -1 : best[g[i]], x); }); });
+      Object.keys(keys).forEach(function (ch) { keys[ch].className = keys[ch].className.replace(/ s[012]/g, '') + (best[ch] != null ? ' s' + best[ch] : ''); });
+    }
+    function paintRow(i, word, res, animate) {
+      rows[i].cells.forEach(function (cell, j) {
+        cell.textContent = word[j] || '';
+        cell.classList.toggle('full', !!word[j]);
+        if (res) {
+          var set = function () { cell.className = 'hbg-cell full s' + res[j]; cell.setAttribute('aria-label', word[j] + ', ' + ['not in the word', 'in the word, wrong spot', 'right spot'][res[j]]); };
+          if (animate && !reduce) { cell.style.animationDelay = (j * 120) + 'ms'; cell.classList.add('flip'); setTimeout(set, j * 120 + 160); } else set();
+        }
+      });
+    }
+    function paintHint() {
+      var n = st.g.length;
+      if (st.done || n < 3) { hint.hidden = true; return; }
+      hint.hidden = false; hint.textContent = '';
+      if (WORD.head && n >= 3) {
+        hint.appendChild(document.createTextNode('Hint: it’s in one of today’s headlines. '));
+        if (n >= 4) {
+          var a = mk('a', '', 'Read the story →'); a.href = '#' + (WORD.head.id || '');
+          a.addEventListener('click', function (e) { e.preventDefault(); close(); var t = WORD.head.id && storyEl(WORD.head.id); if (window.HBQuizPage && HBQuizPage.close) HBQuizPage.close(); if (t) setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); });
+          hint.appendChild(a);
+        }
+      } else hint.textContent = 'Hint: it starts with ' + WORD.w[0] + '.';
+    }
+    function paintEnd() {
+      if (!st.done) { end.hidden = true; kb.hidden = false; return; }
+      kb.hidden = true; end.hidden = false; end.textContent = '';
+      end.appendChild(mk('p', 'hbg-big', st.won ? ['Genius!', 'Brilliant!', 'Sharp!', 'Nice!', 'Solid.', 'Phew!'][st.g.length - 1] : 'The word was ' + WORD.w + '.'));
+      var s = streak('word');
+      end.appendChild(mk('p', 'hbg-meta', (st.won ? 'Solved in ' + st.g.length + '/6' : 'Not this time') + (s ? ' · 🔥 ' + s + '-day streak' : '') + ' · next word in ' + nextIn()));
+      if (WORD.head) end.appendChild(mk('p', 'hbg-meta', 'From today’s story: “' + WORD.head.t + '”'));
+      var b = mk('button', 'hbg-share', 'Share with friends'); b.type = 'button';
+      b.addEventListener('click', function () { use('word_share'); share(wordShareText(st), link('word')); });
+      end.appendChild(b);
+      end.appendChild(nextGame('word'));
+    }
+    function shake() { var el = rows[st.g.length].el; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); haptic(false); }
+    function press(k) {
+      if (st.done || busy) return;
+      if (k === 'BACK') cur = cur.slice(0, -1);
+      else if (k === 'ENTER') {
+        if (cur.length < 5) { shake(); toast('Five letters, please'); return; }
+        var res = score(cur, WORD.w), i = st.g.length;
+        st.g.push(cur); cur = '';
+        if (res.every(function (x) { return x === 2; })) { st.won = true; st.done = true; use('word_win'); }
+        else if (st.g.length >= ROWS) st.done = true;
+        if (st.done) use('word_done');
+        wordSave(st);
+        busy = true;
+        paintRow(i, st.g[i], res, true);
+        setTimeout(function () { busy = false; paintKeys(); paintHint(); paintEnd(); haptic(true); if (st.won) rows[i].el.classList.add('win'); drawCards(); }, reduce ? 0 : 760);
+        return;
+      } else if (/^[A-Z]$/.test(k) && cur.length < 5) cur += k;
+      paintRow(st.g.length, cur);
+    }
+    st.g.forEach(function (g, i) { paintRow(i, g, score(g, WORD.w)); });
+    paintKeys(); paintHint(); paintEnd();
+    function onKey(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter') { e.preventDefault(); press('ENTER'); }
+      else if (e.key === 'Backspace') { e.preventDefault(); press('BACK'); }
+      else if (/^[a-z]$/i.test(e.key)) press(e.key.toUpperCase());
+    }
+    document.addEventListener('keydown', onKey);
+    var close = sh.onClose(function () { document.removeEventListener('keydown', onKey); });
+  }
+
+  // ---------- Headline Shuffle ----------
+  function shuffleOfDay() {
+    var ok = HEADS.filter(function (h) { var n = h.t.split(' ').length; return n >= 6 && n <= 12; });
+    if (!ok.length) return null;
+    var h = ok[hash('shuffle:' + DATE) % ok.length];
+    var words = h.t.split(' '), r = rng(hash('order:' + DATE)), order = words.map(function (_, i) { return i; });
+    for (var tries = 0; tries < 8; tries++) {
+      for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; }
+      if (order.some(function (x, k) { return x !== k; }) && order[0] !== 0) break;
+    }
+    return { head: h, words: words, order: order };
+  }
+  var SHUF = shuffleOfDay();
+  function shufState() { var g = load().shuffle || {}; return g[DATE] || { n: 0, slips: 0, marks: [] }; }
+  function shufSave(st) { var all = load(); all.shuffle = all.shuffle || {}; all.shuffle[DATE] = st; save(all); }
+  function clock(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function shufShareText(st) {
+    var lines = ['Headline Shuffle · ' + pretty(DATE), (st.slips ? '✅ ' : '⭐ ') + clock(st.ms) + ' · ' + (st.slips ? st.slips + ' slip' + (st.slips > 1 ? 's' : '') : 'no slips')];
+    lines.push(st.marks.map(function (m) { return m ? '🟥' : '🟪'; }).join(''));
+    var s = streak('shuffle'); if (s >= 2) lines.push('🔥 ' + s + '-day streak');
+    lines.push('Can you beat my time?');
+    return lines.join('\n');
+  }
+  function openShuffle() {
+    if (!SHUF) return;
+    var st = shufState();
+    var sh = sheet('Headline Shuffle', 'hbg-shuf');
+    sh.body.appendChild(mk('p', 'hbg-sub', 'One of today’s headlines, scrambled. Tap the words in the right order. The clock starts on your first tap.'));
+    var line = mk('div', 'hbg-line'); line.setAttribute('aria-live', 'polite');
+    var slots = SHUF.words.map(function () { var s = mk('span', 'hbg-slot'); line.appendChild(s); return s; });
+    sh.body.appendChild(line);
+    var stat = mk('p', 'hbg-meta hbg-clock'); sh.body.appendChild(stat);
+    var pool = mk('div', 'hbg-pool'); sh.body.appendChild(pool);
+    var end = mk('div', 'hbg-end'); end.hidden = true; sh.body.appendChild(end);
+    var t0 = 0, tick = 0, chips = [];
+    SHUF.order.forEach(function (wi) {
+      var b = mk('button', 'hbg-chip', SHUF.words[wi]); b.type = 'button'; b.dataset.i = wi;
+      b.addEventListener('click', function () { tap(b, wi); });
+      pool.appendChild(b); chips.push(b);
+    });
+    function fill() {
+      slots.forEach(function (s, i) { s.textContent = i < st.n ? SHUF.words[i] : ''; s.classList.toggle('on', i < st.n); s.classList.toggle('next', i === st.n && !st.done); });
+      chips.forEach(function (b) { b.disabled = +b.dataset.i < st.n || !!st.done; b.classList.toggle('used', +b.dataset.i < st.n); });
+      stat.textContent = st.done ? '' : (st.n ? clock(Date.now() - t0) + ' · ' : '') + st.slips + ' slip' + (st.slips === 1 ? '' : 's');
+    }
+    function tap(b, wi) {
+      if (st.done) return;
+      if (!t0) { t0 = Date.now() - (st.ms || 0); if (!st.n) use('shuffle_start'); tick = setInterval(fill, 500); }
+      var want = SHUF.words[st.n];
+      if (wi === st.n || SHUF.words[wi] === want) {                 // the same word twice in a headline: either copy works
+        if (wi !== st.n) { var other = chips.filter(function (c) { return +c.dataset.i === st.n; })[0]; if (other) { other.dataset.i = wi; } b.dataset.i = st.n; }
+        st.marks.push(st.lastSlip ? 1 : 0); st.lastSlip = 0; st.n++; haptic(true);
+        if (st.n >= SHUF.words.length) { st.done = true; st.ms = Date.now() - t0; clearInterval(tick); use('shuffle_done'); }
+      } else { st.slips++; st.lastSlip = 1; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); haptic(false); }
+      st.ms = Date.now() - t0;
+      shufSave(st); fill(); if (st.done) { paintEnd(); drawCards(); }
+    }
+    function paintEnd() {
+      if (!st.done) return;
+      pool.hidden = true; end.hidden = false; end.textContent = '';
+      end.appendChild(mk('p', 'hbg-big', st.slips ? 'Done in ' + clock(st.ms) : 'Flawless. ' + clock(st.ms)));
+      var s = streak('shuffle');
+      end.appendChild(mk('p', 'hbg-meta', st.slips + ' slip' + (st.slips === 1 ? '' : 's') + (s ? ' · 🔥 ' + s + '-day streak' : '') + ' · new headline in ' + nextIn()));
+      if (SHUF.head.id) {
+        var a = mk('button', 'hbg-link', 'Read the story →'); a.type = 'button';
+        a.addEventListener('click', function () { close(); if (window.HBQuizPage && HBQuizPage.close) HBQuizPage.close(); var t = storyEl(SHUF.head.id); if (t) setTimeout(function () { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); });
+        end.appendChild(a);
+      }
+      var b = mk('button', 'hbg-share', 'Share with friends'); b.type = 'button';
+      b.addEventListener('click', function () { use('shuffle_share'); share(shufShareText(st), link('shuffle')); });
+      end.appendChild(b);
+      end.appendChild(nextGame('shuffle'));
+    }
+    fill(); paintEnd();
+    var close = sh.onClose(function () { clearInterval(tick); if (!st.done && t0) { st.ms = Date.now() - t0; shufSave(st); } });
+  }
+
+  // ---------- the full-screen sheet both games use ----------
+  function sheet(title, cls) {
+    var ov = mk('div', 'hbg-ov ' + cls); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title);
+    var top = mk('div', 'hbg-top');
+    var x = mk('button', 'hbg-x'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
+    top.appendChild(mk('h2', 'hbg-title', title)); top.appendChild(x);
+    var body = mk('div', 'hbg-body');
+    ov.appendChild(top); ov.appendChild(body);
+    document.body.appendChild(ov);
+    document.documentElement.classList.add('hbg-lock');
+    var after = null, shut = false;
+    function close() {
+      if (shut) return; shut = true;
+      ov.classList.add('out'); document.documentElement.classList.remove('hbg-lock');
+      document.removeEventListener('keydown', esc); window.removeEventListener('popstate', pop);
+      if (after) after();
+      setTimeout(function () { ov.remove(); }, 220);
+      if (history.state && history.state.hbg) { try { history.back(); } catch (e) { /* ignore */ } }
+    }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    function pop() { if (!shut) { shut = true; ov.remove(); document.documentElement.classList.remove('hbg-lock'); document.removeEventListener('keydown', esc); if (after) after(); } }
+    x.addEventListener('click', close);
+    document.addEventListener('keydown', esc);
+    try { history.pushState({ hbg: 1 }, ''); window.addEventListener('popstate', pop); } catch (e) { /* no back gesture */ }
+    return { body: body, onClose: function (f) { after = f; return close; } };
+  }
+  function nextGame(from) {
+    var box = mk('div', 'hbg-next');
+    var other = from === 'word' ? (SHUF && !shufState().done ? ['Headline Shuffle', openShuffle] : null) : (!wordState().done ? ['The Hour Word', openWord] : null);
+    var quizDone = !!((function () { try { return (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}').r || {})[DATE]; } catch (e) { return null; } })());
+    if (other) {
+      var b = mk('button', 'hbg-link', 'Next: ' + other[0] + ' →'); b.type = 'button';
+      b.addEventListener('click', function () { var ov = document.querySelector('.hbg-ov'); if (ov) ov.querySelector('.hbg-x').click(); setTimeout(other[1], 240); });
+      box.appendChild(b);
+    } else if (!quizDone) box.appendChild(mk('p', 'hbg-meta', 'Today’s quiz is waiting above. Five questions, one minute.'));
+    else box.appendChild(mk('p', 'hbg-meta', 'All of today’s games done. See you tomorrow at 7 AM.'));
+    return box;
+  }
+
+  // ---------- the section on the Challenge screen ----------
+  var sec = mk('div', 'hbg'); sec.id = 'hb-games';
+  var cardsEl = mk('div', 'hbg-cards');
+  sec.appendChild(mk('h3', 'hbg-h', 'More daily games'));
+  sec.appendChild(cardsEl);
+  function card(name, blurb, st, onOpen, extra) {
+    var b = mk('button', 'hbg-card'); b.type = 'button';
+    var ic = mk('span', 'hbg-ic'); ic.innerHTML = extra.icon; b.appendChild(ic);
+    var tx = mk('span', 'hbg-ct'); tx.appendChild(mk('b', '', name)); tx.appendChild(mk('small', '', st || blurb)); b.appendChild(tx);
+    b.appendChild(mk('span', 'hbg-go', extra.go));
+    b.addEventListener('click', function () { use('games_open'); onOpen(); });
+    return b;
+  }
+  function drawCards() {
+    cardsEl.textContent = '';
+    var w = wordState(), ws = streak('word');
+    cardsEl.appendChild(card('The Hour Word', 'Guess today’s money word in 6 tries', w.done ? (w.won ? 'Solved in ' + w.g.length + '/6' : 'The word was ' + WORD.w) + (ws ? ' · 🔥 ' + ws : '') : (w.g.length ? w.g.length + ' of 6 tries used' : null),
+      openWord, { icon: '<i class="t s2">H</i><i class="t s1">O</i><i class="t">U</i>', go: w.done ? 'Share' : w.g.length ? 'Resume' : 'Play' }));
+    if (SHUF) {
+      var s = shufState(), ss = streak('shuffle');
+      cardsEl.appendChild(card('Headline Shuffle', 'Put today’s headline back in order', s.done ? 'Done in ' + clock(s.ms) + ' · ' + s.slips + ' slip' + (s.slips === 1 ? '' : 's') + (ss ? ' · 🔥 ' + ss : '') : null,
+        openShuffle, { icon: '<i class="c">AI</i><i class="c">chip</i>', go: s.done ? 'Share' : 'Play' }));
+    }
+  }
+  drawCards();
+  var root = document.getElementById('quiz-root');
+  if (root && root.parentNode === quiz) root.parentNode.insertBefore(sec, root.nextSibling); else quiz.appendChild(sec);   // after the quiz: the quiz stays first
+  var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/games.css'; document.head.appendChild(css);
+
+  window.HBGames = { word: openWord, shuffle: openShuffle, redraw: drawCards };
+  if (/^(localhost|127\.)/.test(location.hostname)) window.HBGames._test = { word: WORD.w, shuffle: SHUF && SHUF.head.t };   // browser tests only
+  // a shared link (?g=word / ?g=shuffle) opens that game straight away, once the Challenge screen is up
+  var g = (location.search.match(/[?&]g=(word|shuffle)\b/) || [])[1];
+  if (g) setTimeout(function () { (g === 'word' ? openWord : openShuffle)(); }, 900);
+})();

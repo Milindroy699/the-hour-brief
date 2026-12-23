@@ -2046,4 +2046,8 @@
   syncScores();
   handleJoinParam();
   demo();
+  // the daily games (games.js) sit under the quiz on today's edition only
+  if (/^\/(index\.html)?$/.test(location.pathname) && !document.querySelector('script[src="/games.js"]')) {
+    var gs = document.createElement('script'); gs.src = '/games.js'; gs.async = true; document.head.appendChild(gs);
+  }
 })();
