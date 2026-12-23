@@ -168,6 +168,11 @@
       });
       kb.appendChild(kr);
     });
+    var check = mk('button', 'hbg-check', 'Check word'); check.type = 'button'; check.disabled = true;
+    check.addEventListener('click', function () { press('ENTER'); });
+    kb.insertBefore(check, kb.firstChild);
+    function paintCheck() { check.disabled = cur.length < 5; check.textContent = !cur.length ? 'Type a five-letter word' : cur.length < 5 ? (5 - cur.length) + ' more letter' + (cur.length === 4 ? '' : 's') : 'Check ' + cur + ' \u2192'; var ent = kb.querySelector('.hbg-key.wide'); if (ent) ent.classList.toggle('ready', cur.length === 5); }
+    paintCheck();
     sh.body.appendChild(kb);
     var end = mk('div', 'hbg-end'); end.hidden = true; sh.body.appendChild(end);
 
@@ -222,7 +227,7 @@
         if (cur.length < 5) { shake(); say(cur.length ? 'Five letters, please (' + cur.length + ' so far)' : 'Type a five-letter word'); return; }
         if (st.g.indexOf(cur) >= 0) { shake(); say('You tried ' + cur + ' already'); return; }
         var res = score(cur, WORD.w), i = st.g.length;
-        st.g.push(cur); cur = '';
+        st.g.push(cur); cur = ''; paintCheck();
         if (res.every(function (x) { return x === 2; })) { st.won = true; st.done = true; use('word_win'); }
         else if (st.g.length >= ROWS) st.done = true;
         if (st.done) use('word_done');
@@ -233,7 +238,7 @@
         return;
       } else if (/^[A-Z]$/.test(k) && cur.length < 5) cur += k;
       paintRow(st.g.length, cur);
-      if (cur.length === 5) say('Tap Enter to check');
+      paintCheck();
     }
     st.g.forEach(function (g, i) { paintRow(i, g, score(g, WORD.w)); });
     paintKeys(); paintHint(); paintEnd();

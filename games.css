@@ -127,3 +127,21 @@ html.hbg-lock #mob-toast { z-index: 2147483200; }
 .hbg-shuf .hbg-chip { box-shadow: 0 2px 0 rgba(94, 67, 243, .25); }
 .hbg-ov [hidden] { display: none !important; }
 .hbg-res { margin-top: 4px; }
+.hbg-check { display: block; width: 100%; min-height: 50px; margin-bottom: 6px; border: 0; border-radius: 14px; background: #6d4bd8; color: #fff; font: 800 16px/1 'Space Grotesk', system-ui, sans-serif; letter-spacing: .04em; touch-action: manipulation; transition: opacity .15s, transform .1s; }
+.hbg-check:disabled { background: var(--paper-2, #e7e9e1); color: var(--ink-faint, #838a8a); }
+.hbg-check:not(:disabled):active { transform: scale(.98); }
+:root[data-theme="dark"] .hbg-check:not(:disabled) { background: #8b6cf6; color: #0e0c20; }
+.hbg-key.wide.ready { background: #6d4bd8; color: #fff; }
+
+/* Fit The Hour Word to one screen (2026-12-23: on an iPhone 14 the bottom key row with Enter fell below the fold):
+   the tiles size from the height left after the header, the line, the Check button and the keyboard. */
+.hbg-word .hbg-body { padding-bottom: 8px; }
+.hbg-word .hbg-sub { margin: 0 0 10px; font-size: 13.5px; }
+.hbg-word .hbg-cell { width: min(13vw, 54px, calc((100dvh - 385px) / 6.6)); height: min(13vw, 54px, calc((100dvh - 385px) / 6.6)); min-width: 34px; min-height: 34px;
+  font-size: clamp(17px, min(6vw, calc((100dvh - 385px) / 14)), 26px); border-radius: 9px; }
+.hbg-word .hbg-grid, .hbg-word .hbg-row { gap: 5px; }
+.hbg-word .hbg-kb { padding-top: 10px; gap: 6px; }
+.hbg-word .hbg-key { height: 48px; }
+.hbg-word .hbg-check { min-height: 44px; margin-bottom: 4px; }
+.hbg-word .hbg-msg { min-height: 0; margin: 6px 0 0; }
+.hbg-word .hbg-msg:not(.on) { height: 0; margin: 0; }

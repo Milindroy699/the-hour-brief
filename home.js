@@ -200,10 +200,10 @@
     var b = mk('button', 'hm-read' + (r.today ? ' done' : ''));
     b.type = 'button';
     var top = mk('span', 'hm-read-top');
-    top.appendChild(mk('span', 'hm-read-ic', r.today ? '\uD83D\uDCD6' : '\uD83D\uDCD5'));
+    var ric = mk('span', 'hm-read-ic'); ric.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'; top.appendChild(ric);
     var tx = mk('span', 'hm-read-t');
     tx.appendChild(mk('b', '', r.n ? r.n + '-day reading streak' : 'Start a reading streak'));
-    tx.appendChild(mk('small', '', r.today ? (r.n >= r.best && r.n > 1 ? 'Your best yet. Read again tomorrow.' : 'Read today. Come back tomorrow to keep it.') : r.n ? 'Open today\u2019s brief to keep it going.' : 'Open today\u2019s brief: day one starts now.'));
+    tx.appendChild(mk('small', '', r.today ? (r.n >= r.best && r.n > 1 ? 'Your best yet. Read again tomorrow.' : 'Done for today. Come back tomorrow.') : r.n ? 'Read today\u2019s brief to keep it going.' : 'Read today\u2019s brief to start.'));
     top.appendChild(tx);
     if (!r.today) top.appendChild(mk('span', 'hm-read-go', 'Read'));
     b.appendChild(top);
@@ -244,11 +244,15 @@
     var ic = mk('span', 'hm-games-ic');
     ic.innerHTML = '<i class="s2">H</i><i class="s1">O</i><i>U</i><i class="s2">R</i>';
     b.appendChild(ic);
-    b.appendChild(tag('Daily games', 'hm-tag-on'));
     var t = mk('span', 'hm-games-t');
-    t.appendChild(mk('b', '', n ? (n === 2 ? 'Two new games today' : 'One game left today') : 'Today\u2019s games: done'));
-    t.appendChild(mk('small', '', n === 2 ? 'The Hour Word and Headline Shuffle. Share your score.' : L.word && n ? 'The Hour Word: ' + (L.wordTries ? (6 - L.wordTries) + ' tries left' : 'guess the money word') : n ? 'Headline Shuffle: rebuild a headline' : 'Share your results. New games at 7 AM.'));
+    t.appendChild(mk('b', '', n ? (n === 2 ? 'Two quick games on today\u2019s news' : 'One game left today') : 'Both games done'));
+    t.appendChild(mk('small', '', n ? 'A minute each. Share your score with friends.' : 'Share your results. New games at 7 AM.'));
     b.appendChild(t);
+    var li = mk('span', 'hm-games-list');
+    [['\uD83D\uDD24', 'The Hour Word', L.word ? (L.wordTries ? (6 - L.wordTries) + ' tries left' : 'New') : 'Done'], ['\uD83D\uDCF0', 'Headline Shuffle', L.shuffle ? 'New' : 'Done']].forEach(function (g) {
+      var row = mk('span'); row.appendChild(document.createTextNode(g[0] + '  ' + g[1])); row.appendChild(mk('em', g[2] === 'Done' ? 'ok' : '', g[2] === 'Done' ? '\u2713 Done' : g[2])); li.appendChild(row);
+    });
+    b.appendChild(li);
     b.appendChild(mk('span', 'hm-games-go', n ? 'Play' : 'Share'));
     b.addEventListener('click', function () { if (window.HBUse) window.HBUse('games_open'); openGames(n === 1 ? (L.word ? 'word' : 'shuffle') : null); });
     return b;

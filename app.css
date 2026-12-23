@@ -1894,33 +1894,47 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 @keyframes hb-thn-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hb-thnudge { animation: none; } }
 
-/* Home: the daily games card in Today's mix (home.js gamesCard) */
-.hm-games-ic { display: flex; align-items: center; justify-content: center; gap: 6px; height: 150px; background: linear-gradient(135deg, #2e2766, #5e43f3 60%, #e3b341 140%); }
-.hm-games-ic i { width: 40px; height: 46px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font: 800 22px/1 'Space Grotesk', system-ui, sans-serif; font-style: normal;
-  background: rgba(255, 255, 255, 0.92); color: #1b1838; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
-.hm-games-ic i.s2 { background: #6d4bd8; color: #fff; } .hm-games-ic i.s1 { background: #e3b341; color: #1b1406; }
-.hm-games-ic i:nth-child(2) { transform: rotate(-6deg); } .hm-games-ic i:nth-child(4) { transform: rotate(5deg); }
-.hm-games .hm-tag-on { margin: 14px 16px 0; align-self: flex-start; }
-.hm-games-t { display: flex; flex-direction: column; gap: 6px; padding: 8px 16px 0; flex: 1; }
-.hm-games-t b { font: 700 19px/1.25 'Newsreader', Georgia, serif; } .hm-games-t small { font-size: 13.5px; color: var(--ink-soft); line-height: 1.4; }
-.hm-games-go { align-self: flex-start; margin: 12px 16px 16px; padding: 8px 16px; border-radius: 999px; background: #6d4bd8; color: #fff; font-weight: 700; font-size: 13.5px; }
-.hm-games.done .hm-games-go { background: transparent; color: #6d4bd8; border: 1.5px solid #6d4bd8; }
-:root[data-theme="dark"] .hm-games-go { background: #8b6cf6; color: #0e0c20; } :root[data-theme="dark"] .hm-games.done .hm-games-go { background: transparent; color: #b9a5ff; border-color: #b9a5ff; }
+/* Home: the daily games card in Today's mix (home.js gamesCard): same size and rhythm as the story cards beside it */
+.hm-mix .hm-games { display: block; padding: 0; -webkit-appearance: none; appearance: none; }
+.hm-games-ic { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; height: 150px; box-sizing: border-box;
+  background: radial-gradient(90% 120% at 100% 0%, rgba(227, 179, 65, .55), transparent 55%), linear-gradient(150deg, #2e2766, #5e43f3); }
+.hm-games-ic i { flex: none; width: 46px; height: 52px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font: 800 24px/1 'Space Grotesk', system-ui, sans-serif; font-style: normal;
+  background: #fff; color: #1b1838; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); }
+.hm-games-ic i.s2 { background: #8b6cf6; color: #fff; } .hm-games-ic i.s1 { background: #e3b341; color: #1b1406; }
+.hm-games-ic i:nth-child(2) { transform: rotate(-6deg) translateY(-3px); } .hm-games-ic i:nth-child(4) { transform: rotate(6deg) translateY(2px); }
+.hm-games .hm-tag { display: inline-block; margin: 16px 18px 0; }
+.hm-games-t { display: block; padding: 16px 18px 0; }
+.hm-games-t b { display: block; font: 700 21px/1.25 'Newsreader', Georgia, serif; }
+.hm-games-t small { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-soft); line-height: 1.45; }
+.hm-games-list { display: block; padding: 12px 18px 0; }
+.hm-games-list span { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; font-weight: 600; }
+.hm-games-list span:first-child { border-top: 0; }
+.hm-games-list em { margin-left: auto; font-style: normal; font-size: 12.5px; font-weight: 700; color: #6d4bd8; }
+.hm-games-list em.ok { color: var(--ink-faint); }
+.hm-games-go { display: inline-block; margin: 10px 18px 18px; padding: 9px 20px; border-radius: 999px; background: #6d4bd8; color: #fff; font-weight: 700; font-size: 14px; }
+.hm-games.done .hm-games-go { background: transparent; color: #6d4bd8; box-shadow: inset 0 0 0 1.5px #6d4bd8; }
+:root[data-theme="dark"] .hm-games-go { background: #8b6cf6; color: #0e0c20; } :root[data-theme="dark"] .hm-games.done .hm-games-go { background: transparent; color: #b9a5ff; box-shadow: inset 0 0 0 1.5px #b9a5ff; }
+:root[data-theme="dark"] .hm-games-list em { color: #b9a5ff; }
 
-/* Home: the reading streak (home.js readStrip) */
-.hm-read { display: flex; flex-direction: column; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 10px; padding: 14px 16px; border-radius: 20px; text-align: left; font: inherit;
-  color: var(--ink); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(18, 19, 22, 0.05); box-sizing: border-box; }
-.hm-read-top { display: flex; align-items: center; gap: 12px; }
-.hm-read-ic { font-size: 26px; line-height: 1; }
-.hm-read-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.hm-read-t b { font-size: 16px; } .hm-read-t small { font-size: 13px; color: var(--ink-soft); line-height: 1.35; }
+/* Home: the reading streak (home.js readStrip). Every row has an explicit width: iOS Safari doesn't stretch a
+   <button>'s flex children the way Chrome does (owner's iPhone, 2026-12-23: the dots sat left with a blank right side). */
+.hm-read { display: block; width: calc(100% - 32px); margin: 4px 16px 12px; padding: 14px 16px 12px; border-radius: 20px; text-align: left; font: inherit;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(18, 19, 22, 0.05); box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+.hm-read-top { display: flex; align-items: center; gap: 12px; width: 100%; }
+.hm-read-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #efeafd; color: #6d4bd8; }
+.hm-read-ic svg { width: 22px; height: 22px; }
+.hm-read.done .hm-read-ic { background: linear-gradient(135deg, #6d4bd8, #8b6cf6); color: #fff; }
+:root[data-theme="dark"] .hm-read-ic { background: #241f45; color: #b9a5ff; }
+.hm-read-t { flex: 1; min-width: 0; display: block; }
+.hm-read-t b { display: block; font-size: 16px; line-height: 1.25; }
+.hm-read-t small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-soft); line-height: 1.35; }
 .hm-read-go { flex: none; padding: 8px 16px; border-radius: 999px; background: #6d4bd8; color: #fff; font-weight: 700; font-size: 13.5px; }
 :root[data-theme="dark"] .hm-read-go { background: #8b6cf6; color: #0e0c20; }
-.hm-read-week { display: flex; justify-content: space-between; gap: 4px; }
-.hm-read-d { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.hm-read-d i { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 14px/1 system-ui, sans-serif; font-style: normal;
+.hm-read-week { display: grid; grid-template-columns: repeat(7, 1fr); width: 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.hm-read-d { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.hm-read-d i { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 800 13px/1 system-ui, sans-serif; font-style: normal;
   background: var(--paper-2, #efedf3); color: transparent; }
 .hm-read-d.on i { background: linear-gradient(135deg, #6d4bd8, #8b6cf6); color: #fff; }
-.hm-read-d.today:not(.on) i { box-shadow: inset 0 0 0 2px #6d4bd8; }
+.hm-read-d.today:not(.on) i { background: transparent; box-shadow: inset 0 0 0 2px #6d4bd8; }
 .hm-read-d small { font-size: 11px; font-weight: 700; color: var(--ink-faint); }
-.hm-read-d.today small { color: var(--ink); }
+.hm-read-d.today small { color: #6d4bd8; }
