@@ -66,9 +66,9 @@ const closeCele = async () => { for (let k = 0; k < 6; k++) { const any = await 
 // ---- Tabs and the header ----
 await open();
 let t = await J(`(() => ({ tabs: [...document.querySelectorAll('.qz-seg-btn')].map((b) => [b.textContent, b.getAttribute('aria-selected')]), title: (document.querySelector('#quiz .qz-sub') || document.querySelector('#quiz .lane-head h2')).textContent, tag: getComputedStyle(document.querySelector('#quiz .lane-head .lane-tag')).display, panes: [...document.querySelectorAll('.qz-pane')].map((p) => p.hidden) }))()`);
-check('Challenge has three tabs, Daily quiz selected, and no label above the title', JSON.stringify(t.tabs) === JSON.stringify([['Daily quiz', 'true'], ['Leagues', 'false'], ['Badges', 'false']]) && t.tag === 'none' && JSON.stringify(t.panes) === '[false,true,true]', JSON.stringify(t));
+check('Challenge has three tabs, Daily quiz selected, and no label above the title', JSON.stringify(t.tabs) === JSON.stringify([['Daily quiz', 'true'], ['Games', 'false'], ['Badges', 'false']]) && t.tag === 'none' && JSON.stringify(t.panes) === '[false,true,true]', JSON.stringify(t));
 const quizTitle = t.title;
-for (const [tab, title] of [['leagues', 'Play against your friends, class or team'], ['badges', 'Your trophy case'], ['quiz', quizTitle]]) {
+for (const [tab, title] of [['games', 'Two quick games on today’s news'], ['badges', 'Your trophy case'], ['quiz', quizTitle]]) {
   await c.ev(`document.getElementById('qz-tab-${tab}').click()`); await c.sleep(250);
   t = await J(`({ title: (document.querySelector('#quiz .qz-sub') || document.querySelector('#quiz .lane-head h2')).textContent, shown: [...document.querySelectorAll('.qz-pane')].filter((p) => !p.hidden).map((p) => p.id) })`);
   check(`the ${tab} tab shows its own pane and the title follows it ("${title}")`, t.title === title && t.shown.length === 1 && t.shown[0] === 'qz-pane-' + tab, JSON.stringify(t));
@@ -78,13 +78,13 @@ await c.ev(`document.getElementById('qz-tab-badges').focus()`);
 await c.ev(`document.getElementById('qz-tab-badges').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`); await c.sleep(200);
 t = await J(`document.querySelector('.qz-seg-btn.on').textContent`);
 check('arrow keys move between the tabs (Badges → Daily quiz wraps round)', t === 'Daily quiz', t);
-await c.ev(`document.getElementById('qz-tab-leagues').click()`); await c.sleep(200);
+await c.ev(`document.getElementById('qz-tab-games').click()`); await c.sleep(200);
 await c.goto(B + '/?quiz=1', 1800);
 t = await J(`document.querySelector('.qz-seg-btn.on').textContent`);
-check('the chosen tab is remembered for the session (a reload stays on Leagues)', t === 'Leagues', t);
+check('the chosen tab is remembered for the session (a reload stays on Games)', t === 'Games', t);
 await open({ query: '?quiz=1&join=ABCDEF' });
 t = await J(`document.querySelector('.qz-seg-btn.on').textContent`);
-check('a league invite link (?join=) opens on the Leagues tab', t === 'Leagues', t);
+check('a league invite link (?join=) opens on the Games tab, where its leagues are', t === 'Games', t);
 
 // ---- Result tiers ----
 const TIERS = [[N, 'perfect', 'Perfect'], [N - 1, 'sharp', 'Sharp'], [Math.ceil(N / 2), 'solid', 'Solid'], [1, 'keepgoing', 'Keep going'], [0, 'keepgoing', 'Keep going']];
@@ -196,7 +196,7 @@ check('every story picture loads', t.length === 0, JSON.stringify(t));
 // ---- Feature counts ----
 await open();
 await c.ev(`document.getElementById('qz-tab-badges').click()`); await c.sleep(200);
-await c.ev(`document.getElementById('qz-tab-leagues').click()`); await c.sleep(200);
+await c.ev(`document.getElementById('qz-tab-games').click()`); await c.sleep(200);
 await c.ev(`document.querySelector('.quiz-opt').click()`); await c.sleep(3600);
 t = await J(`window.__uses`);
 check('the counts sent include opening, Challenge, the Badges tab and starting the quiz', ['open', 'today', 'challenge_open', 'badges_view', 'quiz_start'].every((u) => t.includes(u)), JSON.stringify(t));

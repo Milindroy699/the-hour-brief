@@ -319,7 +319,7 @@
       var b = mk('button', 'hbg-link', 'Next: ' + other[0] + ' →'); b.type = 'button';
       b.addEventListener('click', function () { var ov = document.querySelector('.hbg-ov'); if (ov) ov.querySelector('.hbg-x').click(); setTimeout(other[1], 240); });
       box.appendChild(b);
-    } else if (!quizDone) box.appendChild(mk('p', 'hbg-meta', 'Today’s quiz is waiting above. Five questions, one minute.'));
+    } else if (!quizDone) box.appendChild(mk('p', 'hbg-meta', 'Today’s quiz is waiting: five questions, one minute.'));
     else box.appendChild(mk('p', 'hbg-meta', 'All of today’s games done. See you tomorrow at 7 AM.'));
     return box;
   }
@@ -327,7 +327,7 @@
   // ---------- the section on the Challenge screen ----------
   var sec = mk('div', 'hbg'); sec.id = 'hb-games';
   var cardsEl = mk('div', 'hbg-cards');
-  sec.appendChild(mk('h3', 'hbg-h', 'More daily games'));
+  sec.appendChild(mk('h3', 'hbg-h', 'Today\u2019s games'));
   sec.appendChild(cardsEl);
   function card(name, blurb, st, onOpen, extra) {
     var b = mk('button', 'hbg-card'); b.type = 'button';
@@ -349,13 +349,16 @@
     }
   }
   drawCards();
-  var root = document.getElementById('quiz-root');
-  if (root && root.parentNode === quiz) root.parentNode.insertBefore(sec, root.nextSibling); else quiz.appendChild(sec);   // after the quiz: the quiz stays first
+  var pane = document.getElementById('qz-pane-games'), root = document.getElementById('quiz-root');
+  if (pane) { sec.classList.add('hbg-tab'); pane.insertBefore(sec, pane.firstChild); }          // the Games tab (phones and the app)
+  else if (root && root.parentNode) root.parentNode.insertBefore(sec, root.nextSibling); else quiz.appendChild(sec);   // the website: after the quiz
   var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/games.css'; document.head.appendChild(css);
 
   window.HBGames = { word: openWord, shuffle: openShuffle, redraw: drawCards };
   if (/^(localhost|127\.)/.test(location.hostname)) window.HBGames._test = { word: WORD.w, shuffle: SHUF && SHUF.head.t };   // browser tests only
   // a shared link (?g=word / ?g=shuffle) opens that game straight away, once the Challenge screen is up
   var g = (location.search.match(/[?&]g=(word|shuffle)\b/) || [])[1];
-  if (g) setTimeout(function () { (g === 'word' ? openWord : openShuffle)(); }, 900);
+  if (g) setTimeout(function () { if (window.HBQuizTab) window.HBQuizTab('games'); (g === 'word' ? openWord : openShuffle)(); }, 900);
+  // for Home's nudge: what is left to play today
+  window.HBGames.left = function () { var n = []; if (!wordState().done) n.push('word'); if (SHUF && !shufState().done) n.push('shuffle'); return n; };
 })();

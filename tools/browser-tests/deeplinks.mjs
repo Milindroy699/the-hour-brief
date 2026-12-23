@@ -66,7 +66,7 @@ check('/q/<date>/<score> opens that edition\'s quiz with the friend\'s score to 
 t = await tap(`${SITE}/l/ABCDEF?n=Bandra%20Office`);
 await waitFor(`!!document.querySelector('.qz-join .quiz-friend')`, 4000);
 s = await J(`(() => ({ tab: (document.querySelector('.qz-seg-btn.on') || {}).textContent || null, join: (document.querySelector('.qz-join .quiz-friend') || {}).textContent || '', page: document.documentElement.classList.contains('hb-quiz-page') }))()`);
-check('/l/<code> opens Challenge on Leagues with the invite to join that league', t.startsWith('/?join=ABCDEF') && s.join.indexOf('Bandra Office') >= 0 && (s.tab === null || s.tab === 'Leagues'), JSON.stringify({ t, s }));
+check('/l/<code> opens Challenge on Games with the invite to join that league', t.startsWith('/?join=ABCDEF') && s.join.indexOf('Bandra Office') >= 0 && (s.tab === null || s.tab === 'Games'), JSON.stringify({ t, s }));
 t = await tap(`${SITE}/week.html?d=${TODAY}&src=linkedin`);
 s = await J(`({ title: document.getElementById('title') && document.getElementById('title').textContent, back: !!document.querySelector('.ab-back, [aria-label^="Back"]') })`);
 check('the weekly recap link opens the recap page, with a way back', t.startsWith('/week.html?d=' + TODAY) && s.back, JSON.stringify({ t, s }));

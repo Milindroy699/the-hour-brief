@@ -86,3 +86,4 @@ html.hbg-lock, html.hbg-lock body { overflow: hidden; }
 :root[data-theme="dark"] .hbg-link { color: #b9a5ff; }
 .hbg-next { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .hbg-ov, .hbg-cell, .hbg-row, .hbg-chip { animation: none !important; transition: none !important; } }
+.hbg-tab { margin-top: 6px; } .hbg-tab .hbg-h { display: none; }

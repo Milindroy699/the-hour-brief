@@ -191,20 +191,52 @@
     return box;
   }
 
+  // ---- the daily games (games.js): what's left today, read from the device so it works before games.js has loaded ----
+  function gamesLeft() {
+    var d = (document.querySelector('[data-edition-date]') || { getAttribute: function () { return ''; } }).getAttribute('data-edition-date');
+    var g = {}; try { g = JSON.parse(localStorage.getItem('hb-games-v1') || '{}') || {}; } catch (e) { /* none played */ }
+    var w = (g.word || {})[d], sh = (g.shuffle || {})[d];
+    return { word: !(w && w.done), shuffle: !(sh && sh.done), wordTries: w && w.g ? w.g.length : 0 };
+  }
+  function inLeague() { try { return ((JSON.parse(localStorage.getItem('hb-league-v1') || '{}') || {}).leagues || []).length > 0; } catch (e) { return false; } }
+  function openGames(which) {
+    tap();
+    try { sessionStorage.setItem('hb-qz-tab', 'games'); } catch (e) { /* ignore */ }
+    if (HC.tab) HC.tab('quiz');
+    if (window.HBQuizTab) window.HBQuizTab('games');
+    if (which && window.HBGames && window.HBGames[which]) setTimeout(window.HBGames[which], 260);
+  }
+  function gamesCard() {
+    var L = gamesLeft(), n = (L.word ? 1 : 0) + (L.shuffle ? 1 : 0);
+    var b = mk('button', 'hm-games' + (n ? '' : ' done'));
+    b.type = 'button';
+    var ic = mk('span', 'hm-games-ic');
+    ic.innerHTML = '<i class="s2">H</i><i class="s1">O</i><i>U</i>';
+    b.appendChild(ic);
+    var t = mk('span', 'hm-games-t');
+    t.appendChild(mk('b', '', n ? (n === 2 ? 'Two new games today' : 'One game left today') : 'Today\u2019s games: done'));
+    t.appendChild(mk('small', '', n === 2 ? 'The Hour Word and Headline Shuffle. Share your score.' : L.word && n ? 'The Hour Word: ' + (L.wordTries ? (6 - L.wordTries) + ' tries left' : 'guess the money word') : n ? 'Headline Shuffle: rebuild a headline' : 'Share your results. New games at 7 AM.'));
+    b.appendChild(t);
+    b.appendChild(mk('span', 'hm-games-go', n ? 'Play' : 'Share'));
+    b.addEventListener('click', function () { if (window.HBUse) window.HBUse('games_open'); openGames(n === 1 ? (L.word ? 'word' : 'shuffle') : null); });
+    return b;
+  }
+
   function quizCard(info, small) {
     var b = mk('button', small ? 'hm-card hm-qz hm-qz-sm' : 'hm-qzbig');
     b.type = 'button';
     var done = info.played;
     b.appendChild(tag(done ? 'Today’s challenge · done' : 'Today’s challenge', 'hm-tag-on'));
-    b.appendChild(mk('span', 'hm-qz-t', done ? 'You scored ' + done.s + ' of ' + done.t + '. See how your league did.' : (info.n || 5) + ' questions on today’s edition. Can you get them all?'));
+    var gl = gamesLeft(), gN = (gl.word ? 1 : 0) + (gl.shuffle ? 1 : 0), toLeague = done && inLeague() && !gN;
+    b.appendChild(mk('span', 'hm-qz-t', done ? 'You scored ' + done.s + ' of ' + done.t + '. ' + (gN ? 'Now try today\u2019s games.' : toLeague ? 'See how your league did.' : 'Share it with a friend.') : (info.n || 5) + ' questions on today’s edition. Can you get them all?'));
     var sub = done ? (info.streak >= 2 ? 'Your streak is ' + info.streak + ' days.' : 'Come back tomorrow to start a streak.') : (info.streak >= 1 ? 'Keeps your ' + info.streak + '-day streak going.' : 'Play daily to build a streak.');
     // the lighter Home has no separate streak card: the next badge goes here
     if (LITE && !small && info.next && info.next.goal > info.streak && info.streak >= 1) sub += ' ' + (info.next.goal - info.streak) + ' more ' + (info.next.goal - info.streak === 1 ? 'day' : 'days') + ' to ' + info.next.name + '.';
     b.appendChild(mk('span', 'hm-qz-s', sub));
-    b.appendChild(mk('span', 'hm-qz-go', done ? 'See the league' : 'Play'));
+    b.appendChild(mk('span', 'hm-qz-go', done ? (gN ? 'Play games' : toLeague ? 'See the league' : 'See games') : 'Play'));
     if (window.HBQuizBg) window.HBQuizBg(b); else b.classList.add('qz-vid', 'qz-still');   // the Veo quiz loop behind it (quiz.js)
     b.addEventListener('click', function () {
-      if (done) { try { sessionStorage.setItem('hb-qz-tab', 'leagues'); } catch (e) { /* ignore */ } tab('quiz'); if (window.HBQuizTab) window.HBQuizTab('leagues'); }
+      if (done) openGames();
       else playQuiz();
     });
     return b;
@@ -680,6 +712,8 @@
     // Challenge right under the greeting (owner, 2026-12-19), the streak first thing on opening
     var strip = streakStrip(info, hour);
     if (strip) scroller.appendChild(strip);
+    // the daily games, right under the Challenge (owner, 2026-12-23: games replaced the Leagues tab and get a nudge here)
+    if (quizHere()) scroller.appendChild(gamesCard());
 
     // "Before the news" (owner, 2026-11-29: moved here from the Brief's first card): the day's reflection, its key word as the
     // title, three lines, tap for the rest
@@ -755,7 +789,8 @@
     if (all.length) nudge(IC.cards, 'Swipe today’s ' + all.length + ' cards', function () { openStory(all[0].dataset.storyId); });
     if (quizHere()) {
       if (!info.played) nudge(IC.quiz, 'Your quiz is waiting', playQuiz, true);
-      else nudge(IC.league, 'See your league', function () { try { sessionStorage.setItem('hb-qz-tab', 'leagues'); } catch (e) { /* ignore */ } tab('quiz'); if (window.HBQuizTab) window.HBQuizTab('leagues'); });
+      else if (gamesLeft().word || gamesLeft().shuffle) nudge(IC.league, 'Play today\u2019s games', function () { openGames(); }, true);
+      else if (inLeague()) nudge(IC.league, 'See your league', function () { openGames(); });
     }
     nudge(IC.listen, 'Listen to today’s brief', function () { listen(); });
     nudge(IC.week, 'This week in one read', function () { go('/week.html?src=app-home'); });

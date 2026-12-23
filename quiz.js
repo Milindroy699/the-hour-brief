@@ -1598,6 +1598,7 @@
     var act = document.activeElement, keep = act && lgBox.contains(act) && act.getAttribute('data-k');
     var sel = keep && typeof act.selectionStart === 'number' ? [act.selectionStart, act.selectionEnd] : null;
     lgBox.textContent = '';
+    lgBox.hidden = !st.leagues.length && !/[?&]join=/.test(location.search) && !lgMsg;   // Games replaced the Leagues tab: only members see leagues
     lgBox.appendChild(el('h3', 'qz-lg-title', 'Leagues'));
     if (!st.leagues.length) {
       lgBox.appendChild(el('p', 'qz-lg-intro', 'Play the daily quiz against your friends, your class or your team. Start a league and share the link or its code. No accounts: everyone gets a fun generated name.'));
@@ -1877,10 +1878,12 @@
 
   // ---------- Daily quiz | Leagues | Badges ----------
   var panes = null, segBtns = {}, curTab = 'quiz', headTag = null, headTitle = null;
-  var TAB_NAMES = [['quiz', 'Daily quiz'], ['leagues', 'Leagues'], ['badges', 'Badges']];
+  // Owner, 2026-12-23: the Leagues tab became Games (The Hour Word, Headline Shuffle; games.js). Leagues live at the foot of
+  // Games, shown only to readers already in one or arriving on a ?join= link; 'leagues' still opens this tab.
+  var TAB_NAMES = [['quiz', 'Daily quiz'], ['games', 'Games'], ['badges', 'Badges']];
   // The header above the tabs follows the tab (owner, 2026-11-22: "Badges" under a "Daily quiz" heading didn't read as one
   // screen): the title says what this tab is.
-  var TAB_TITLES = { leagues: 'Play against your friends, class or team', badges: 'Your trophy case' };
+  var TAB_TITLES = { games: 'Two quick games on today\u2019s news', badges: 'Your trophy case' };
   function buildTabs() {
     var head = section.querySelector('.lane-head');
     headTag = head && head.querySelector('.lane-tag');
@@ -1921,19 +1924,21 @@
     // the title as a small line under the tabs (owner 2026-12-14: the big heading wasted space)
     if (head && headTitle) { headTitle.classList.add('qz-sub'); seg.insertAdjacentElement('afterend', headTitle); }
     (headTitle && headTitle.parentNode === seg.parentNode ? headTitle : seg).insertAdjacentElement('afterend', panes.quiz);
-    panes.quiz.insertAdjacentElement('afterend', panes.leagues);
-    panes.leagues.insertAdjacentElement('afterend', panes.badges);
+    panes.quiz.insertAdjacentElement('afterend', panes.games);
+    panes.games.insertAdjacentElement('afterend', panes.badges);
     panes.quiz.appendChild(streakBox);
     panes.quiz.appendChild(root);
     panes.quiz.appendChild(pastBox);
-    panes.leagues.appendChild(joinBox);
-    panes.leagues.appendChild(lgBox);
+    panes.games.appendChild(joinBox);
+    panes.games.appendChild(lgBox);
     var want = 'quiz';
     try { want = sessionStorage.getItem('hb-qz-tab') || 'quiz'; } catch (e) { /* ignore */ }
-    if (/[?&]join=/.test(location.search)) want = 'leagues';
+    if (want === 'leagues') want = 'games';
+    if (/[?&]join=/.test(location.search) || /[?&]g=/.test(location.search)) want = 'games';
     setTab(panes[want] ? want : 'quiz', false, true);
   }
   function setTab(name, scroll, quiet) {
+    if (name === 'leagues') name = 'games';
     if (!panes || !panes[name]) return;
     curTab = name;
     TAB_NAMES.forEach(function (t) {

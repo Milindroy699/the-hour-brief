@@ -33,7 +33,9 @@ async function open(p = '/?quiz=1', store = {}, wait = 3200) {
 await open();
 let t = await J(`({ sec: !!document.getElementById('hb-games'), cards: [...document.querySelectorAll('.hbg-card')].map((b) => b.textContent), inQuiz: !!document.querySelector('#quiz #hb-games') })`);
 check('two game cards under the quiz', t.sec && t.inQuiz && t.cards.length === 2 && /The Hour Word/.test(t.cards[0]) && /Headline Shuffle/.test(t.cards[1]), JSON.stringify(t));
-await c.ev(`document.getElementById('hb-games').scrollIntoView()`); await c.sleep(300);
+await c.ev(`document.getElementById('qz-tab-games').click()`); await c.sleep(300);
+t = await J(`({ inPane: !!document.querySelector('#qz-pane-games #hb-games'), shown: !document.getElementById('qz-pane-games').hidden, leagues: document.querySelector('.qz-leagues').hidden })`);
+check('the Games tab holds the games; leagues hidden for a reader in none', t.inPane && t.shown && t.leagues, JSON.stringify(t));
 await c.shot(`${OUT}/01-cards.png`);
 
 // The Hour Word: two wrong guesses, then the answer
@@ -79,6 +81,14 @@ check('?g=word opens The Hour Word', t.ov, JSON.stringify(t));
 await c.shot(`${OUT}/06-word-night.png`);
 await c.ev(`history.back()`); await c.sleep(400);
 check('the back gesture closes the game', !(await c.ev(`!!document.querySelector('.hbg-ov')`)));
+
+// Home: the games card under the Challenge opens the Games tab
+await open('/', {}, 3600);
+t = await J(`(document.querySelector('.hm-games') || {}).textContent || ''`);
+check('Home shows the games card', /Two new games today/.test(t), t);
+await c.shot(`${OUT}/07-home.png`);
+await c.ev(`document.querySelector('.hm-games').click()`); await c.sleep(900);
+check('tapping it opens Challenge on Games', (await c.ev(`(document.querySelector('.qz-seg-btn.on') || {}).textContent`)) === 'Games');
 
 // archive pages don't get the games
 const arch = fs.readdirSync(path.resolve(import.meta.dirname, '../../archive')).filter((f) => /^\d{4}-\d{2}-\d{2}\.html$/.test(f)).sort().pop();
