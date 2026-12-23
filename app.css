@@ -1889,7 +1889,7 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 .hb-thn-t b { font-size: 15px; }
 .hb-thn-t small { font-size: 12.5px; color: #c9c3ee; line-height: 1.35; }
 .hb-thn-row { display: flex; gap: 8px; width: 100%; }
-.hb-thn-row button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: inherit; font: 600 13.5px/1 inherit; font-family: inherit; }
+.hb-thn-row button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.22); background: transparent; color: inherit; font-family: inherit; font-weight: 600; font-size: 13.5px; line-height: 1; }
 .hb-thn-row .hb-thn-yes { background: #f4f1ff; color: #1b1838; border-color: #f4f1ff; }
 @keyframes hb-thn-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hb-thnudge { animation: none; } }

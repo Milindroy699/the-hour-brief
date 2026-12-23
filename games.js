@@ -357,16 +357,23 @@
     try { history.pushState({ hbg: 1 }, ''); window.addEventListener('popstate', pop); } catch (e) { /* no back gesture */ }
     return { body: body, onClose: function (f) { after = f; return close; } };
   }
+  function ghost(icon, title, line) {
+    var b = mk('button', 'hbg-ghost'); b.type = 'button';
+    b.appendChild(mk('span', 'hbg-ghost-ic', icon));
+    var t = mk('span', 'hbg-ghost-t'); t.appendChild(mk('b', '', title)); t.appendChild(mk('small', '', line)); b.appendChild(t);
+    b.appendChild(mk('span', 'hbg-ghost-go', '\u2192'));
+    return b;
+  }
   function nextGame(from) {
     var box = mk('div', 'hbg-next');
     var other = from === 'word' ? (SHUF && !shufState().done ? ['Headline Shuffle', openShuffle] : null) : (!wordState().done ? ['The Hour Word', openWord] : null);
     var quizDone = !!((function () { try { return (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}').r || {})[DATE]; } catch (e) { return null; } })());
     if (other) {
-      var b = mk('button', 'hbg-ghost', 'Play next: ' + other[0] + ' →'); b.type = 'button';
+      var b = ghost(other[0] === 'The Hour Word' ? '\uD83D\uDD24' : '\uD83D\uDCF0', 'Play next: ' + other[0], other[0] === 'The Hour Word' ? 'Guess today\u2019s money word in six tries' : 'Rebuild one of today\u2019s headlines');
       b.addEventListener('click', function () { var ov = document.querySelector('.hbg-ov'); if (ov) ov.querySelector('.hbg-x').click(); setTimeout(other[1], 240); });
       box.appendChild(b);
     } else if (!quizDone) {
-      var q = mk('button', 'hbg-ghost', 'Play today’s quiz →'); q.type = 'button';
+      var q = ghost('\uD83E\uDDE0', 'Play today\u2019s quiz', 'Five questions, one minute. Keeps your streak.');
       q.addEventListener('click', function () { var ov = document.querySelector('.hbg-ov'); if (ov) ov.querySelector('.hbg-x').click(); setTimeout(function () { if (window.HBQuizTab) window.HBQuizTab('quiz'); if (window.HBQuizPlay) window.HBQuizPlay(); }, 240); });
       box.appendChild(q);
     }
