@@ -43,8 +43,8 @@ const withApp = (text, src) => beforeTags(toPublic(text), `${appBlock(src)}\n${s
 // The WhatsApp channel, offered on everything posted to WhatsApp (status and chat messages), above the app links.
 const WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
 const channelLine = '🟢 Follow on WhatsApp for the brief every morning: ' + WA_CHANNEL;
-// WhatsApp: story/edition links on the app address so a tap opens the installed app (www isn't claimed until 1.2.0)
-const appStories = (t) => String(t).replace(/https:\/\/www\.thehourbrief\.com(?=\/(?:e\/|archive\/|index\.html|leaders\.html|\?|#)|\/?(?=[\s)]|$))/g, CANON);
+// WhatsApp used the app address so a tap opened the installed app; the owner asked for www everywhere (2026-12-23).
+const appStories = (t) => String(t);
 const withWhatsApp = (text, src) => beforeTags(appStories(toPublic(text)), `${channelLine}\n${appBlock(src)}\n${substackLine}`);
 // Deep links: the day's post is about one story (s.storyId), so its link should open that story, not the top of the edition.
 // The routine writes the texts with an edition link (/e/<date>); this turns it into the story's link (/s/<date>/<id>, which
@@ -138,6 +138,10 @@ async function telegramChat() {
   return r && r.result;
 }
 async function tg(method, payload) {
+  // Owner, 2026-12-23: nothing sent to Telegram shows the vercel.app address; every copyable text uses www.thehourbrief.com.
+  // (Button URLs are left alone: they're for the owner to tap, not to post.)
+  for (const k of ['text', 'caption']) if (typeof payload[k] === 'string') payload[k] = toPublic(payload[k]);
+  if (Array.isArray(payload.media)) payload.media = payload.media.map((m) => (m && typeof m.caption === 'string' ? { ...m, caption: toPublic(m.caption) } : m));
   const r = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
