@@ -162,10 +162,9 @@
       text = left === 1 ? 'One more day to ' + info.next.name + '.' : left + ' more days to ' + info.next.name + '.';
       pct = info.streak / info.next.goal;
     } else if (!info.played) {
-      // always there now (owner, 2026-12-19: "Challenge at the top"): no streak yet still gets the quiz one tap away
-      title = info.best ? 'Start a new streak' : 'Today’s challenge';
-      text = '5 questions, about a minute.' + (info.best ? ' Your best is ' + info.best + ' days.' : ' Start your streak today.');
-      play = true; plain = true;
+      // no quiz streak to keep: no card (owner, 2026-12-25: the reading streak is on Home already, and "Start a new streak"
+      // crowded it). The quiz stays one tap away in Today's mix and the "Your quiz is waiting" nudge.
+      return null;
     } else {
       title = (info.streak || 1) + '-day streak · safe today';
       text = 'Quiz done. Come back tomorrow to keep it going.';

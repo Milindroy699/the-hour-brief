@@ -214,7 +214,7 @@ check('quiz played today: the quiz card shows the score and leads to the word ga
 check('and the nudge becomes "Play today’s Hour Word"', t.nudge.indexOf('Play today’s Hour Word') >= 0 && t.nudge.indexOf('Your quiz is waiting') < 0, t.nudge.join('|'));
 check('a streak in progress shows how far to the next badge', /2-day streak/i.test(t.ach) && /One more day to On a roll/.test(t.ach), t.ach);
 await open({});
-check('no streak, nothing played: the Challenge card sits under the greeting and the reading streak, with Play', await c.ev(`(() => { const a = document.querySelector('.hm-ach'); return !!a && (a.previousElementSibling.classList.contains('hm-hello') || (a.previousElementSibling.classList.contains('hm-read') && a.previousElementSibling.previousElementSibling.classList.contains('hm-hello'))) && /Play/.test(a.textContent); })()`));
+check('no streak, nothing played: no "Start a new streak" card, only the reading streak; the quiz waits in the nudges', await c.ev(`(() => !document.querySelector('.hm-ach') && !!document.querySelector('.hm-read') && [...document.querySelectorAll('.hm-nudge')].some((b) => /Your quiz is waiting/.test(b.textContent)))()`));
 
 // ---------- 7. the desktop website is unchanged ----------
 await open({ width: 1280, height: 900, wait: 2000 });
