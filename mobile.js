@@ -1303,6 +1303,14 @@
       fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
     } catch (e) { /* not counted */ }
   }
+  function voicesRead() {
+    try {
+      var d = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10), dev = localStorage.getItem('hb-device-id-v1');
+      if (!dev || localStorage.getItem('hb-voices-rd') === d || /^(localhost|127\.)/.test(location.hostname)) return;
+      localStorage.setItem('hb-voices-rd', d);
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'voices_read', deviceId: dev }), keepalive: true }).catch(function () {});
+    } catch (e) { /* not counted */ }
+  }
   function countUses() {
     window.HBUse = use;
     use('open');
@@ -1312,6 +1320,8 @@
     else if (/^\/archive\//.test(p)) use('past_edition_read');
     else if (p === '/leaders.html' || p === '/voices') use('voices');
     else if (p === '/week.html') use('weekly');
+    // a Voices reader, counted once a day per device (app-analytics.html › Users by activity, 2026-12-25)
+    if (p === '/leaders.html' || p === '/voices') voicesRead();
     var art = function () { if (/^#a=/.test(location.hash) && (p === '/leaders.html' || p === '/voices')) use('voices_article'); };
     art();
     window.addEventListener('hashchange', art);

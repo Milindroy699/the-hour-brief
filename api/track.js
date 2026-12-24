@@ -27,7 +27,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
 // app_link_*: visits to the smart app link (/app), by platform it sent them to.
 // push_*: the app's notification permission state and token errors, reported once per launch (diagnostics).
-const ALLOWED_EVENTS = new Set(['listen_play', 'app_link_ios', 'app_link_android', 'app_link_desktop', 'push_perm_granted', 'push_perm_denied', 'push_perm_other', 'push_reg_error', 'push_open', 'push_recv', 'reminder_state', 'quiz_done', 'read_day', 'games_done', 'nav_fail_loaded', 'nav_fail_loading',
+const ALLOWED_EVENTS = new Set(['listen_play', 'app_link_ios', 'app_link_android', 'app_link_desktop', 'push_perm_granted', 'push_perm_denied', 'push_perm_other', 'push_reg_error', 'push_open', 'push_recv', 'reminder_state', 'quiz_done', 'read_day', 'games_done', 'voices_read', 'nav_fail_loaded', 'nav_fail_loading',
   // the website (mobile.js): one visit a day per browser by kind, and the phone "Get the app" bar
   'web_open_ios', 'web_open_android', 'web_open_desktop', 'install_nudge_shown', 'install_nudge_tap',
   // growth: a tap on a podcast-app link (place = which app), and the app prompts' views (place = where)
@@ -50,7 +50,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_later', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'privacy_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored',
   'theme_nudge_seen', 'theme_nudge_night', 'theme_nudge_auto', 'theme_nudge_day',
-  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy', 'gift_fab', 'gift_fab_hide']);
+  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy', 'gift_fab', 'gift_fab_hide', 'gift_fab_move']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
@@ -283,6 +283,27 @@ async function igStyle() {
   return { plan: parse(planRaw), posts: items.map((x, i) => ({ date: x[1], kind: x[0], post: parse(r[i * 2]), stats: parse(r[i * 2 + 1]) })).filter((x) => x.post) };
 }
 
+const ACTIVITIES = [['quiz', 'quiz_done'], ['read', 'read_day'], ['voices', 'voices_read'], ['games', 'games_done']];
+async function activityUsers() {
+  const today = istToday(), dates = [];
+  for (let t = Date.parse('2026-11-15T00:00:00Z'); ; t += 864e5) { const d = new Date(t).toISOString().slice(0, 10); dates.push(d); if (d >= today) break; }
+  const last = (n) => dates.slice(-n);
+  const cmds = [];
+  for (const [, ev] of ACTIVITIES) {
+    const k = (ds) => ds.map((d) => `event:${ev}:devices:${d}`);
+    cmds.push(['SUNION', ...k(dates)], ['SUNION', ...k(last(30))], ['SUNION', ...k(last(7))], ['SCARD', `event:${ev}:devices:${today}`]);
+    for (const d of dates) cmds.push(['EXISTS', `event:${ev}:devices:${d}`]);
+  }
+  const r = await pipeline(cmds), out = {};
+  let i = 0;
+  for (const [id] of ACTIVITIES) {
+    const all = r[i++] || [], d30 = r[i++] || [], d7 = r[i++] || [], now = Number(r[i++]) || 0;
+    const ex = dates.map(() => r[i++]);
+    out[id] = { all: all.length, d30: d30.length, d7: d7.length, today: now, since: dates[ex.findIndex((x) => Number(x) === 1)] || null };
+  }
+  return out;
+}
+
 async function appStats(n, end) {
   const dates = [], now = endAt(end);
   for (let i = n - 1; i >= 0; i--) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
@@ -428,6 +449,18 @@ module.exports = async (req, res) => {
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
     try { res.status(200).json(await channels(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 90))); }
     catch (e) { res.status(500).json({ error: 'channels failed', detail: e.message }); }
+    return;
+  }
+  // Users by activity + the gift referral list (app-analytics.html, 2026-12-25): distinct phones/browsers that ever played the
+  // quiz, read a brief, read Voices or played The Hour Word, from the event:<name>:devices:<date> sets (counted per device id)
+  if (req.method === 'GET' && req.query && req.query.action === 'users') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    try {
+      const [users, gifts] = await Promise.all([activityUsers(), require('./_gift').list()]);
+      res.status(200).json({ users, gifts });
+    } catch (e) { res.status(500).json({ error: 'users failed', detail: e.message }); }
     return;
   }
   if (req.method === 'GET' && req.query && req.query.action === 'gifts') {   // the Christmas gift links (api/_gift.js), growth.html › Gifts

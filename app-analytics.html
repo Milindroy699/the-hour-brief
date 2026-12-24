@@ -207,7 +207,7 @@
     ['quiz_review', 'Open the answers after the quiz', 'Challenge'], ['quiz_retake_start', 'Practice retake', 'Challenge'], ['quiz_share', 'Share a quiz score', 'Challenge'], ['league_create', 'Start a league', 'Challenge', 1],
     ['league_join', 'Join a league', 'Challenge', 1], ['league_invite', 'Send a league invite', 'Challenge'], ['badges_view', 'Badges tab', 'Challenge'],
     ['menu', 'Open the Menu', 'Settings'], ['you', 'Open You', 'Settings', 1], ['theme_set', 'Pick a theme', 'Settings'], ['theme_nudge_seen', 'Night prompt shown', 'Settings'], ['theme_nudge_night', 'Night prompt: Night', 'Settings'], ['theme_nudge_auto', 'Night prompt: Every night', 'Settings'], ['theme_nudge_day', 'Night prompt: Keep Day', 'Settings'],
-    ['games_open', 'Open daily games', 'Games', 1], ['word_start', 'Word game started', 'Games', 1], ['word_done', 'Word game finished', 'Games', 1], ['word_win', 'Word game solved', 'Games'], ['word_share', 'Word game shared', 'Games', 1], ['games_record', 'Word record opened', 'Games', 1], ['games_badges', 'Word badge nudge tapped', 'Games', 1], ['shuffle_start', 'Headline Shuffle started (retired)', 'Games', 1], ['shuffle_done', 'Headline Shuffle solved (retired)', 'Games', 1], ['shuffle_share', 'Headline Shuffle shared', 'Games', 1], ['gift_open', 'Gift sheet opened', 'Gift', 1], ['gift_home', 'Gift card tapped on Home', 'Gift', 1], ['gift_made', 'Gift link made', 'Gift', 1], ['gift_send_wa', 'Gift sent on WhatsApp', 'Gift', 1], ['gift_send_share', 'Gift shared', 'Gift', 1], ['gift_send_copy', 'Gift link copied', 'Gift', 1], ['gift_fab', 'Floating gift tapped', 'Gift', 1], ['gift_fab_hide', 'Floating gift hidden', 'Gift', 1], ['sections', 'Sections', 'Settings'], ['text_size', 'Text size', 'Settings'], ['reminder', 'Daily reminder', 'Settings', 1],
+    ['games_open', 'Open daily games', 'Games', 1], ['word_start', 'Word game started', 'Games', 1], ['word_done', 'Word game finished', 'Games', 1], ['word_win', 'Word game solved', 'Games'], ['word_share', 'Word game shared', 'Games', 1], ['games_record', 'Word record opened', 'Games', 1], ['games_badges', 'Word badge nudge tapped', 'Games', 1], ['shuffle_start', 'Headline Shuffle started (retired)', 'Games', 1], ['shuffle_done', 'Headline Shuffle solved (retired)', 'Games', 1], ['shuffle_share', 'Headline Shuffle shared', 'Games', 1], ['gift_open', 'Gift sheet opened', 'Gift', 1], ['gift_home', 'Gift card tapped on Home', 'Gift', 1], ['gift_made', 'Gift link made', 'Gift', 1], ['gift_send_wa', 'Gift sent on WhatsApp', 'Gift', 1], ['gift_send_share', 'Gift shared', 'Gift', 1], ['gift_send_copy', 'Gift link copied', 'Gift', 1], ['gift_fab', 'Floating gift tapped', 'Gift', 1], ['gift_fab_hide', 'Floating gift hidden', 'Gift', 1], ['gift_fab_move', 'Floating gift moved', 'Gift', 1], ['sections', 'Sections', 'Settings'], ['text_size', 'Text size', 'Settings'], ['reminder', 'Daily reminder', 'Settings', 1],
     ['channel_out', 'Follow WhatsApp / Telegram', 'Follow'], ['podcast_out', 'Open a podcast app', 'Follow']
   ];
   var FN = {}; F.forEach(function (f) { FN[f[0]] = f[1]; });
@@ -332,6 +332,48 @@
 
   // ---------- sections ----------
   function card(title, question) { return h('section', { class: 'card' }, [h('h2', { text: title }), h('p', { class: 'q', text: question })]); }
+
+  // ---------- users by activity + referral (2026-12-25, owner: "total quiz playing users, total story reading users, total
+  // voice reading users, total game playing users" and who sent gifts). Distinct devices, all platforms; /api/track?action=users
+  var U = null;
+  var ACT = [['quiz', 'Quiz players', 'finished a daily quiz'], ['read', 'Story readers', 'read a day\u2019s brief'], ['voices', 'Voices readers', 'opened Voices'], ['games', 'Game players', 'finished The Hour Word']];
+  var shortD = function (d) { if (!d) return ''; var p = d.split('-'); return +p[2] + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1] - 1]; };
+  function usersCard() {
+    var c = card('Users by activity', 'Different people (one per phone or browser) who have ever done each thing, across iPhone, Android and the website. Not affected by the filters above.');
+    if (!U) { c.appendChild(h('p', { class: 'muted', text: 'Loading…' })); return c; }
+    c.appendChild(h('div', { class: 'kpis' }, ACT.map(function (a) {
+      var x = U.users[a[0]] || {};
+      return kpi(a[1], fmt(x.all || 0), '', h('span', { text: x.since ? 'since ' + shortD(x.since) + ' · 30 days: ' + fmt(x.d30) + ' · 7 days: ' + fmt(x.d7) + ' · today: ' + fmt(x.today) : 'counting starts today' }));
+    })));
+    c.appendChild(h('p', { class: 'muted', style: 'font-size:.8rem;margin:0', text: 'Each count starts on the day the app began recording it per device: quiz from 21 Nov, brief reading from 23 Dec, The Hour Word from 25 Dec, Voices from 25 Dec. A person on two devices counts twice.' }));
+    return c;
+  }
+  function referralCard() {
+    var c = card('Referral: Christmas gifts', 'Who wrapped a gift link with their name, and how many friends unwrapped it and went on to read a brief.');
+    if (!U) { c.appendChild(h('p', { class: 'muted', text: 'Loading…' })); return c; }
+    var g = U.gifts || { gifts: [] };
+    c.appendChild(h('div', { class: 'kpis' }, [
+      kpi('Gift links made', fmt(g.total || 0), '', h('span', { text: 'one per person' })),
+      kpi('Friends who unwrapped', fmt(g.opens || 0), '', h('span', { text: 'a tap on the present' })),
+      kpi('Started reading', fmt(g.joined || 0), '', h('span', { text: 'read a brief after unwrapping' })),
+      kpi('Unwraps per link', g.total ? dec(g.opens / g.total) : '–', '', h('span', { text: 'average' }))
+    ]));
+    var when = function (t) { var x = new Date(t + 5.5 * 3600 * 1000).toISOString(); return shortD(x.slice(0, 10)) + ', ' + x.slice(11, 16) + ' IST'; };
+    var rows = (g.gifts || []).map(function (x) {
+      return h('tr', {}, [h('td', { style: 'text-align:left', text: x.name || '(no name)' }), h('td', { text: when(x.made) }), h('td', { text: fmt(x.opens) }), h('td', { text: fmt(x.joined) }),
+        h('td', {}, [h('a', { href: 'https://www.thehourbrief.com/g/' + x.code, target: '_blank', rel: 'noopener', text: x.code })])]);
+    });
+    var t = h('table', {}, [h('thead', {}, [h('tr', {}, ['Name on the gift', 'Made', 'Unwrapped', 'Started reading', 'Link'].map(function (x, i) { return h('th', { text: x, style: i ? '' : 'text-align:left' }); }))]),
+      h('tbody', {}, rows.length ? rows : [h('tr', {}, [h('td', { colspan: '5', class: 'muted', style: 'text-align:left', text: 'No gift links yet.' })])])]);
+    c.appendChild(h('div', { class: 'scroll' }, [t]));
+    return c;
+  }
+  function loadUsers() {
+    fetch('/api/track?action=users&key=' + encodeURIComponent(key), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) { U = d; render(); })
+      .catch(function () { /* the rest of the page still works */ });
+  }
 
   function growth(P) {
     var c = card('Is it growing?', TODAY() ? 'Today so far, next to yesterday’s full day. The chart shows the last 14 days, ending on today so far.' : 'People who opened the app or the website each day, and how many phones installed the app.');
@@ -576,7 +618,7 @@
     var P = periods();
     var y = window.scrollY;
     app.textContent = '';
-    [growth, habit, landing, platforms, comeBack, numbers].forEach(function (fn) { app.appendChild(fn(P)); });
+    [usersCard, referralCard, growth, habit, landing, platforms, comeBack, numbers].forEach(function (fn) { app.appendChild(fn(P)); });
     window.scrollTo(0, y);
   }
   function syncFilters() {
@@ -607,6 +649,7 @@
     if (!key) { askKey(); return; }
     document.getElementById('filters').hidden = false;
     app.classList.add('loading');
+    loadUsers();
     fetch('/api/track?action=app&days=' + Math.max(S.days * 2, 14) + (S.end ? '&end=' + S.end : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (r) { if (r.status === 401) throw new Error('key'); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (d) { data = d; app.classList.remove('loading'); render(); stamp(); })
