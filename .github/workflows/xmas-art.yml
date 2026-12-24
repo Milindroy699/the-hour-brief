@@ -1,0 +1,46 @@
+name: Christmas art
+
+# Clay Christmas pictures for the gift sheet, the gift page and the loader (tools/social/xmas-art.mjs), cut out to transparent
+# PNGs. Kept as a run artifact; nothing is published from here.
+on:
+  workflow_dispatch:
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Make the pictures
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: node tools/social/xmas-art.mjs xmas-art/raw
+      - name: Cut out the backgrounds
+        run: |
+          pip install -q "rembg[cpu,cli]" pillow
+          mkdir -p xmas-art/cut
+          for f in xmas-art/raw/*.png; do rembg i -m isnet-general-use "$f" "xmas-art/cut/$(basename "$f")" || echo "cut failed $f"; done
+          python - <<'PY'
+          import glob
+          from PIL import Image
+          for f in glob.glob('xmas-art/cut/*.png'):
+              im = Image.open(f).convert('RGBA')
+              bb = im.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox()
+              if bb: im = im.crop(bb)
+              im.thumbnail((640, 640))
+              im.save(f, optimize=True)
+              print(f, im.size)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xmas-art
+          path: xmas-art
+          retention-days: 14
