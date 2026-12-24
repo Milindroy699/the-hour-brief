@@ -166,6 +166,7 @@
     <button type="button" role="tab" id="t-x30" aria-controls="p-x30" data-tab="x30">X 30 days</button>
     <button type="button" role="tab" id="t-bl" aria-controls="p-bl" data-tab="bl">Backlinks</button>
     <button type="button" role="tab" id="t-channels" aria-controls="p-channels" data-tab="channels">Channels</button>
+    <button type="button" role="tab" id="t-gifts" aria-controls="p-gifts" data-tab="gifts">Gifts</button>
     <button type="button" role="tab" id="t-analytics" aria-controls="p-analytics" data-tab="analytics">Analytics</button>
     <button type="button" role="tab" id="t-seo" aria-controls="p-seo" data-tab="seo">SEO</button>
     <button type="button" role="tab" id="t-voices" aria-controls="p-voices" data-tab="voices">Voices</button>
@@ -176,6 +177,7 @@
   <div class="panel" role="tabpanel" id="p-x30" aria-labelledby="t-x30" hidden><section class="plan" id="x30"><p class="muted">Loading…</p></section></div>
   <div class="panel" role="tabpanel" id="p-bl" aria-labelledby="t-bl" hidden><section class="plan" id="bl"><p class="muted">Loading…</p></section></div>
   <div class="panel" role="tabpanel" id="p-channels" aria-labelledby="t-channels" hidden><div id="channels"><p class="muted">Loading…</p></div></div>
+  <div class="panel" role="tabpanel" id="p-gifts" aria-labelledby="t-gifts" hidden><div id="gifts"><p class="muted">Loading…</p></div></div>
   <div class="panel" role="tabpanel" id="p-analytics" aria-labelledby="t-analytics" hidden>
   <div class="panel-head">
     <p class="sub" id="sub">Website visitors, where they came from, and how many get the app.</p>
@@ -965,7 +967,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     });
   });
   if (location.hash === '#features') { location.replace('/app-analytics.html'); return; }
-  var firstTab = (location.hash.match(/^#(ops|plan|channels|analytics|seo|voices|runbook)$/) || [])[1];
+  var firstTab = (location.hash.match(/^#(ops|plan|channels|gifts|analytics|seo|voices|runbook)$/) || [])[1];
   // a link to another tab (#plan from the Telegram scorecard) while the page is already open, or a new #key=
   window.addEventListener('hashchange', function () {
     var t = (location.hash.match(/^#(ops|plan|channels|analytics|seo|voices|runbook)$/) || [])[1];
@@ -1245,6 +1247,25 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       .catch(function () { chBox.innerHTML = '<p class="err">Could not load the channel numbers. Try again in a minute.</p>'; });
   }
 
+  // Gifts (2026-12-25): who wrapped a Christmas gift link, and how many friends unwrapped it / went on to read
+  var gfData = null;
+  function loadGifts() {
+    var box = document.getElementById('gifts');
+    fetch('/api/track?action=gifts&key=' + encodeURIComponent(key), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) {
+        gfData = d; box.innerHTML = '';
+        box.appendChild(h('p', { text: d.total + (d.total === 1 ? ' gift link' : ' gift links') + ' made · ' + d.opens + ' unwrapped by friends · ' + d.joined + ' of them went on to read a brief.' }));
+        var when = function (t) { var x = new Date(t + 5.5 * 3600 * 1000).toISOString(); return x.slice(8, 10) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+x.slice(5, 7) - 1] + ' ' + x.slice(11, 16) + ' IST'; };
+        box.appendChild(table(['Name on the gift', 'Made', 'Unwrapped', 'Started reading', 'Link'], d.gifts.map(function (g) {
+          var a = h('a', { href: 'https://www.thehourbrief.com/g/' + g.code, text: g.code, target: '_blank', rel: 'noopener' });
+          return [g.name || '(no name)', when(g.made), g.opens, g.joined, a];
+        }), 2));
+        box.appendChild(h('p', { class: 'muted', text: 'Unwrapped counts a friend\u2019s tap on the present (not page views or link previews). The sender\u2019s own phone never counts.' }));
+      })
+      .catch(function () { box.innerHTML = '<p class="err">Could not load the gifts. Try again in a minute.</p>'; });
+  }
+
   // Refresh: every tab's numbers again, from the server (owner, 2026-11-22). Also on its own when the page comes back into
   // view after five minutes or more, so a tab left open overnight isn't showing yesterday.
   var refreshBtn = document.getElementById('refresh'), updEl = document.getElementById('upd'), hiddenAt = 0;
@@ -1256,7 +1277,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
   function refreshAll() {
     if (!key) return;
     refreshBtn.disabled = true; refreshBtn.textContent = 'Refreshing…';
-    opsData = null; planData = null; chData = null; seoData = null; vxData = null; x30 = null; x30Fill = {}; blCfg = null;
+    opsData = null; planData = null; chData = null; gfData = null; seoData = null; vxData = null; x30 = null; x30Fill = {}; blCfg = null;
     load();
   }
   refreshBtn.addEventListener('click', refreshAll);
@@ -1267,6 +1288,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
   function load() {
     if (!key) { askKey(); return; }
     if (!chData) loadChannels();
+    if (!gfData) loadGifts();
     if (!seoData) loadSeo();
     if (!vxData) loadVoices();
     document.getElementById('gate').textContent = '';

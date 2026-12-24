@@ -77,7 +77,20 @@
     '.hm-gift .hm-gift-s{display:block;font-size:.88rem;line-height:1.45;color:#d6d0f5}',
     '.hm-gift .hm-go{color:#f7d878}',
     '.hm-gift .gf-snow i{opacity:.5}',
-    '@media (prefers-reduced-motion:reduce){.gf-snow i,.gf-box{animation:none}}',
+    // the floating gift (owner, 2026-12-25: "the gift box as a floating icon for the next couple of days")
+    '.gf-fab{position:fixed;left:14px;bottom:calc(var(--hb-tab-h,0px) + 14px);z-index:9985;width:62px;height:62px;padding:0;border:0;border-radius:50%;cursor:pointer;',
+    'background:radial-gradient(circle at 50% 30%,#3a2a7a,#14102e);box-shadow:0 10px 26px rgba(20,14,50,.38),0 0 0 3px rgba(242,201,76,.55);-webkit-tap-highlight-color:transparent;animation:gf-fabin .5s cubic-bezier(.2,1.4,.4,1) both}',
+    '.gf-fab .gf-box{position:absolute;left:50%;top:50%;margin:-27px 0 0 -32px;transform:scale(.62);animation:gf-wig 3.2s ease-in-out infinite}',
+    '.gf-fab:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(242,201,76,.7);animation:gf-ring 2.4s ease-out infinite}',
+    '.gf-fab-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:2px solid var(--bg,#fff);background:#5b5670;color:#fff;font:700 12px/18px var(--hb-sans,system-ui);text-align:center}',
+    '.gf-fab-tip{position:absolute;left:70px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:8px 12px;border-radius:12px;background:#1a1440;color:#fff;font:600 .85rem/1.2 var(--hb-sans,system-ui);box-shadow:0 8px 20px rgba(20,14,50,.3);animation:gf-tip 5s ease both;pointer-events:none}',
+    '.gf-fab-tip:before{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:#1a1440}',
+    '@keyframes gf-fabin{from{transform:scale(0) rotate(-30deg)}}',
+    '@keyframes gf-wig{0%,70%,100%{transform:scale(.62) rotate(0)}75%{transform:scale(.62) rotate(-12deg)}80%{transform:scale(.62) rotate(10deg)}85%{transform:scale(.62) rotate(-6deg)}90%{transform:scale(.62) rotate(3deg)}}',
+    '@keyframes gf-ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.45);opacity:0}}',
+    '@keyframes gf-tip{0%{opacity:0;transform:translate(-6px,-50%)}8%,85%{opacity:1;transform:translate(0,-50%)}100%{opacity:0}}',
+    'html.hb-deck-open .gf-fab,html.hb-quiz-page .gf-fab,html.hb-hub-open .gf-fab,html.hb-lock .gf-fab,html.hbg-lock .gf-fab,body:has(.rd-sheet-bg) .gf-fab,body:has(> .hb-getapp) .gf-fab,body:has(.hb-thnudge) .gf-fab,body:has(.hb-you) .gf-fab{display:none}',
+    '@media (prefers-reduced-motion:reduce){.gf-snow i,.gf-box,.gf-fab .gf-box,.gf-fab:before{animation:none}}',
   ].join('');
   function css() { if (document.getElementById('gf-css')) return; var s = mk('style'); s.id = 'gf-css'; s.textContent = CSS; document.head.appendChild(s); }
   function snow(host, n) {
@@ -211,6 +224,28 @@
     return b;
   }
 
+  // ---------- the floating gift (25-27 Dec) ----------
+  var FAB_X = 'hb-gift-fab-x';
+  function fabDays() { var d = istDate(); return d >= '2026-12-25' && d <= '2026-12-27'; }
+  function fab() {
+    if (!fabDays() || document.querySelector('.gf-fab')) return;
+    try { if (localStorage.getItem(FAB_X)) return; } catch (e) { /* show */ }
+    css();
+    var b = mk('button', 'gf-fab'); b.type = 'button';
+    b.setAttribute('aria-label', 'Gift The Hour Brief to a friend');
+    b.appendChild(boxEl());
+    var x = mk('span', 'gf-fab-x', '\u00D7'); x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Hide the gift button');
+    b.appendChild(x);
+    var seen; try { seen = sessionStorage.getItem('hb-gift-fab-tip'); sessionStorage.setItem('hb-gift-fab-tip', '1'); } catch (e) { seen = 1; }
+    if (!seen) { var tip = mk('span', 'gf-fab-tip', '\uD83C\uDF84 Gift a friend'); b.appendChild(tip); setTimeout(function () { tip.remove(); }, 5200); }
+    b.addEventListener('click', function (e) {
+      if (e.target === x) { e.stopPropagation(); try { localStorage.setItem(FAB_X, '1'); } catch (er) { /* this visit */ } b.remove(); use('gift_fab_hide'); return; }
+      use('gift_fab'); open(b);
+    });
+    document.body.appendChild(b);
+  }
+  if (document.body) fab(); else document.addEventListener('DOMContentLoaded', fab);
+
   // ---------- links in ----------
   try {
     var q = new URLSearchParams(location.search), v = (q.get('gift') || '').toUpperCase();
@@ -227,5 +262,5 @@
     }
   } catch (e) { /* old browser */ }
 
-  window.HBGift = { open: open, card: card, season: season };
+  window.HBGift = { open: open, card: card, season: season, fab: fab };
 })();

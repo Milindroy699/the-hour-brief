@@ -121,4 +121,18 @@ async function handle(req, res, body, { limited }) {
   return bad('unknown action');
 }
 
-module.exports = { handle, info, cleanFirst };
+// Every gift link and how far it went, newest first (growth.html › Gifts, via /api/track?action=gifts with the stats key).
+// Names and counts only: no device ids leave the server.
+async function list() {
+  const map = flat(await kv(['HGETALL', 'gift:dev']));
+  const codes = [...new Set(Object.values(map))].filter((c) => CODE_RE.test(c));
+  const rows = await Promise.all(codes.map(async (c) => {
+    const [meta, o, j] = await Promise.all([kv(['HGETALL', `gift:${c}`]), kv(['SCARD', `gift:${c}:o`]), kv(['SCARD', `gift:${c}:j`])]);
+    const m = flat(meta);
+    return m.t ? { code: c, name: m.name || '', made: parseInt(m.t, 10) || 0, opens: parseInt(val(o), 10) || 0, joined: parseInt(val(j), 10) || 0 } : null;
+  }));
+  const gifts = rows.filter(Boolean).sort((a, b) => b.made - a.made);
+  return { gifts, total: gifts.length, opens: gifts.reduce((n, g) => n + g.opens, 0), joined: gifts.reduce((n, g) => n + g.joined, 0) };
+}
+
+module.exports = { handle, info, cleanFirst, list };

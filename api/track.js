@@ -50,7 +50,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_later', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'privacy_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored',
   'theme_nudge_seen', 'theme_nudge_night', 'theme_nudge_auto', 'theme_nudge_day',
-  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy']);
+  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy', 'gift_fab', 'gift_fab_hide']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
@@ -428,6 +428,14 @@ module.exports = async (req, res) => {
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
     try { res.status(200).json(await channels(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 90))); }
     catch (e) { res.status(500).json({ error: 'channels failed', detail: e.message }); }
+    return;
+  }
+  if (req.method === 'GET' && req.query && req.query.action === 'gifts') {   // the Christmas gift links (api/_gift.js), growth.html › Gifts
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    try { res.status(200).json(await require('./_gift').list()); }
+    catch (e) { res.status(500).json({ error: 'gifts failed', detail: e.message }); }
     return;
   }
   if (req.method === 'GET' && req.query && req.query.action === 'ops') {
