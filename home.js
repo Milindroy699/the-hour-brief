@@ -812,6 +812,9 @@
     if (quizHere() && !LITE) mix.appendChild(quizCard(info, true));
     // the daily games as a card in Today's mix, second in line (owner, 2026-12-23: the standalone card crowded the top)
     if (quizHere()) mix.insertBefore(gamesCard(), mix.children[1] || null);
+    // Christmas and New Year (2026-12-25): "Gift The Hour Brief to a friend", first in line (gift.js)
+    var gc = window.HBGift && window.HBGift.card();
+    if (gc) mix.insertBefore(gc, mix.firstChild);
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
@@ -942,7 +945,8 @@
     document.body.appendChild(el);
     document.addEventListener('hb:quiz', function () { if (shown) { chipSync(); draw(true); } });
     document.addEventListener('hb:read', function () { if (shown) draw(true); });
-    document.addEventListener('hb:games', function () { if (shown) draw(true); });   // games.js loaded or a result saved: the word card's streak and badge rows
+    document.addEventListener('hb:games', function () { if (shown) draw(true); });
+    document.addEventListener('hb:gift', function () { if (shown) draw(true); });   // gift.js loaded: its festive card   // games.js loaded or a result saved: the word card's streak and badge rows
   }
   function chipSync() {
     var chip = el && el.querySelector('.hm-chip');

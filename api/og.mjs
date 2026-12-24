@@ -144,6 +144,30 @@ function leagueCard(q) {
   ]);
 }
 
+// The Christmas gift link's preview (2026-12-25, /g/<code>): "<Name> sent you a gift", with a wrapped box drawn in boxes
+function giftBox(size) {
+  const u = size / 300, red = '#d6453d', dark = '#a8302a', gold = '#f2c94c';
+  return h({ position: 'relative', width: 300 * u, height: 320 * u, flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end' }, [
+    h({ position: 'absolute', top: 0, left: 66 * u, width: 84 * u, height: 66 * u, borderRadius: 44 * u, border: `${16 * u}px solid ${gold}`, transform: 'rotate(-24deg)' }, undefined),
+    h({ position: 'absolute', top: 0, left: 150 * u, width: 84 * u, height: 66 * u, borderRadius: 44 * u, border: `${16 * u}px solid ${gold}`, transform: 'rotate(24deg)' }, undefined),
+    h({ position: 'relative', width: 300 * u, height: 74 * u, borderRadius: 14 * u, background: red, justifyContent: 'center' }, [h({ width: 46 * u, height: 74 * u, background: gold }, undefined)]),
+    h({ position: 'relative', width: 268 * u, height: 196 * u, borderRadius: `0 0 ${16 * u}px ${16 * u}px`, background: dark, justifyContent: 'center' }, [h({ width: 46 * u, height: 196 * u, background: gold }, undefined)]),
+  ]);
+}
+function giftCard(q) {
+  const name = clip(q.get('name'), 24);
+  return frame('', [
+    h({ alignItems: 'center', justifyContent: 'space-between', width: '100%' }, [
+      h({ flexDirection: 'column', width: 700 }, [
+        h({ fontFamily: LABEL, fontSize: 28, fontWeight: 700, color: '#f2c94c', letterSpacing: 3 }, 'A CHRISTMAS GIFT'),
+        h({ fontFamily: SERIF, fontSize: name && name.length > 12 ? 70 : 84, fontWeight: 500, lineHeight: 1.05, marginTop: 12, letterSpacing: -2 }, `${name || 'A friend'} sent you a gift`),
+        h({ fontSize: 32, fontWeight: 400, color: C.body, marginTop: 22, lineHeight: 1.35 }, 'Tap to unwrap a free 7-minute morning brief on AI, business and markets, plus a daily quiz and a word game.'),
+      ]),
+      giftBox(300),
+    ]),
+  ]);
+}
+
 // WhatsApp/Instagram status card, 1080x1920 (9:16) — the daily post kit's image (see social/README.md).
 // WhatsApp draws its own UI over roughly the top and bottom 220px, so everything that matters sits between.
 const SW = 1080;
@@ -237,7 +261,7 @@ export default async function handler(req, res) {
     const q = new URL(req.url, 'http://localhost').searchParams;
     const type = q.get('type');
     const pic = type === 'push' ? await pushPic(q) : null;
-    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
+    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'gift' ? giftCard(q) : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
     const [w, ht] = type === 'status' ? [SW, SH] : type === 'push' ? [PW, PH] : [W, H];
     const svg = await satori(card, { width: w, height: ht, fonts: loadFonts() });
     const png = new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().asPng();

@@ -29,6 +29,10 @@
       "destination": "/api/league"
     },
     {
+      "source": "/g/:code",
+      "destination": "/api/share?t=g&code=:code"
+    },
+    {
       "source": "/ep/:date/:file",
       "destination": "/api/track?ep=:date&f=:file"
     },
@@ -113,7 +117,7 @@
       ]
     },
     {
-      "source": "/:share(e|s|q|l)/:path*",
+      "source": "/:share(e|s|q|l|g)/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",

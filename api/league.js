@@ -193,6 +193,7 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   body = body || {};
   if (body.op === 'account') return require('./_account').handle(req, res, body, limited);   // accounts (api/_account.js)
+  if (body.op === 'gift') return require('./_gift').handle(req, res, body, { limited, ipHash });   // Christmas gift links (api/_gift.js)
   const mid = String(body.mid || '');
   if (!MID_RE.test(mid)) return bad('invalid request');
 
@@ -275,3 +276,4 @@ module.exports = async (req, res) => {
 };
 
 module.exports.cleanName = cleanName;
+module.exports.BLOCK = BLOCK;

@@ -1001,6 +1001,25 @@ async function sendGamesLaunch({ date = istToday(), force = false, dry = false, 
   catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
 }
 
+// The Christmas gift campaign (gift.js, 2026-12-25): one push to every phone, once, in the 09:45 slot between 26 Dec and
+// 1 Jan, skipping phones that got another targeted push in the same slot. Opens the gift sheet.
+async function sendGiftLaunch({ date = istToday(), force = false, dry = false, skip = [] } = {}) {
+  if (!force && (date < '2026-12-26' || date > '2027-01-01')) return { ok: true, skipped: 'outside the gift window', date };
+  const key = 'push:gift-launch';
+  if (!dry && !force && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent' };
+  const pairs = (r) => { const a = (r && r.result) || [], o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  const [tokens, devTok] = await Promise.all([allTokens(), kv(['HGETALL', 'push:device-token'])]);
+  const T = pairs(devTok), skipTok = new Set(skip.map((d) => T[Array.isArray(d) ? d[0] : d]).filter(Boolean));
+  const to = tokens.filter((t) => !skipTok.has(t));
+  const payload = { kind: 'gift', label: 'Christmas gift', title: 'Gift The Hour Brief to a friend 🎁', body: 'Wrap a gift link with your name. Your friend taps to unwrap the brief, the quiz and The Hour Word.', url: `${CANON}/?gift=new&src=push-gift-launch` };
+  if (dry) return { ok: true, dry: true, phones: to.length, payload };
+  if (!to.length) return { ok: true, skipped: 'no phones' };
+  if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
+  if (!(await claim(key, force))) return { ok: true, skipped: 'already sent' };
+  try { const r = await sendToTokens(to, payload); await kv(['SET', key, String(r.successCount || 0)]); return { ok: true, sent: r.successCount || 0, failed: r.failureCount || 0 }; }
+  catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
+}
+
 // ---- One-time pairing of the owner's phone ----
 // The owner relaunches the app; the one device that checked in within the last few minutes (and has a push token)
 // becomes the owner device and gets a confirmation push. Refuses if more than one device is that fresh.
@@ -1029,4 +1048,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

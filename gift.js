@@ -1,0 +1,231 @@
+/* gift.js — "Gift The Hour Brief" (owner, 2026-12-25: "a campaign to refer or share hour brief with a friend …
+ * christmas present as referral"). A reader wraps a gift link (/g/<code>) with their first name and sends it on
+ * WhatsApp or anywhere. The friend gets a present to unwrap (api/_giftpage.js); every friend who unwraps it shows up
+ * here as a present under the reader's tree, and the reader gets a push for a new one (api/_gift.js).
+ *   HBGift.open()      the gift sheet: wrap a link, send it, see the presents under your tree
+ *   HBGift.card()      Home's festive card in Today's mix (24 Dec – 6 Jan), or null outside the season
+ *   ?gift=new / ?gift=me opens the sheet; ?gift=<CODE> (a friend's gift) is remembered so their first read counts
+ * Kept on the device: hb-gift-v1 { code, name, url }; the server also maps the device to its code (gift:dev).
+ */
+(function () {
+  'use strict';
+  var KEY = 'hb-gift-v1', FROM = 'hb-gift-from', SITE = 'https://www.thehourbrief.com';
+  var CODE_RE = /^[A-Z2-9]{6}$/;
+  function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* full */ } }
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function use(f) { if (window.HBUse) window.HBUse(f); }
+  function toast(m) { if (window.HBToast) window.HBToast(m); }
+  function dev() {
+    try {
+      var d = localStorage.getItem('hb-device-id-v1');
+      if (!d) { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('d' + Date.now() + Math.random().toString(36).slice(2)); localStorage.setItem('hb-device-id-v1', d); }
+      return d;
+    } catch (e) { return ''; }
+  }
+  function myName() { try { return (localStorage.getItem('hb-name-v1') || '').replace(/^"|"$/g, '').split(' ')[0]; } catch (e) { return ''; } }
+  function istDate() { return new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); }
+  function season() { var d = istDate(); return d >= '2026-12-24' && d <= '2027-01-06'; }
+  function api(body) {
+    body.op = 'gift'; body.dev = dev();
+    return fetch('/api/league', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'Something went wrong.'); return j; }); });
+  }
+  function shareText(g) {
+    return '\uD83C\uDF81 I\u2019m gifting you The Hour Brief this Christmas: a free 7-minute morning brief on AI, business and markets, plus a daily quiz and a word game. Unwrap it here: ' + g.url;
+  }
+
+  // ---------- the look (kept here so the feature is one file) ----------
+  var CSS = [
+    '.gf-hero{position:relative;margin:-4px 0 14px;padding:18px 16px 16px;border-radius:20px;overflow:hidden;color:#fff;text-align:center;',
+    'background:radial-gradient(120% 90% at 50% 0%,#3a2a7a 0%,#1a1440 60%,#0f0c26 100%)}',
+    '.gf-hero h3{margin:8px 0 4px;font:600 1.3rem/1.2 var(--hb-serif,Georgia,serif)}',
+    '.gf-hero p{margin:0;font-size:.9rem;line-height:1.45;color:#d6d0f5}',
+    '.gf-snow{position:absolute;inset:0;pointer-events:none}',
+    '.gf-snow i{position:absolute;top:-6px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.7;animation:gf-fall linear infinite}',
+    '@keyframes gf-fall{to{transform:translateY(240px)}}',
+    '.gf-box{position:relative;display:inline-block;width:64px;height:58px;margin-top:4px;animation:gf-bob 2.2s ease-in-out infinite}',
+    '@keyframes gf-bob{50%{transform:translateY(-4px) rotate(-2deg)}}',
+    '.gf-box b{position:absolute;left:5px;right:5px;bottom:0;height:36px;border-radius:0 0 6px 6px;background:linear-gradient(135deg,#c2332c,#8f221d)}',
+    '.gf-box s{position:absolute;left:0;right:0;bottom:33px;height:14px;border-radius:4px;background:#e04a41}',
+    '.gf-box b:after,.gf-box s:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:#f2c94c}',
+    '.gf-box u{position:absolute;bottom:45px;width:18px;height:13px;border:4px solid #f2c94c;border-radius:50%}',
+    '.gf-box u:first-of-type{left:13px;transform:rotate(-24deg)}.gf-box u:last-of-type{right:13px;transform:rotate(24deg)}',
+    '.gf-lbl{display:block;margin:0 0 6px;font-size:.85rem;font-weight:600;color:var(--ink-soft)}',
+    '.gf-in{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:500 1rem/1 var(--hb-sans,system-ui)}',
+    '.gf-err{margin:8px 0 0;color:#c2332c;font-size:.85rem}',
+    '.gf-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;',
+    'background:linear-gradient(180deg,#f7d878,#e8b93a);color:#2b1d00;font:700 1rem/1 var(--hb-sans,system-ui);text-decoration:none;cursor:pointer}',
+    '.gf-go.wa{background:#25d366;color:#05371b}',
+    '.gf-row{display:flex;gap:8px;margin-top:8px}',
+    '.gf-row .rd-btn{flex:1;min-height:46px;display:inline-flex;align-items:center;justify-content:center}',
+    '.gf-url{display:block;margin:2px 0 0;padding:11px 12px;border-radius:12px;background:var(--wash,rgba(124,92,255,.08));font:600 .92rem/1.2 var(--hb-sans,system-ui);color:var(--brand,#5b3e96);word-break:break-all}',
+    '.gf-tree{margin:18px 0 4px;padding:14px;border-radius:16px;border:1px solid var(--line)}',
+    '.gf-tree h4{margin:0 0 2px;font:600 1rem/1.3 var(--hb-sans,system-ui)}',
+    '.gf-tree p{margin:0;font-size:.88rem;color:var(--ink-soft);line-height:1.45}',
+    '.gf-gifts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:26px;line-height:1}',
+    '.gf-gifts span{display:inline-block;animation:gf-in .5s cubic-bezier(.2,1.4,.4,1) both}',
+    '@keyframes gf-in{from{transform:scale(.2) translateY(10px);opacity:0}}',
+    '.gf-gifts em{font-style:normal;font-size:.9rem;font-weight:700;color:var(--ink-soft);align-self:center}',
+    '.gf-edit{margin-top:10px;padding:0;border:0;background:none;color:var(--brand,#5b3e96);font:600 .85rem/1.2 var(--hb-sans,system-ui);cursor:pointer;text-decoration:underline}',
+    // Home's card in Today's mix
+    '.hm-card.hm-gift{background:radial-gradient(120% 100% at 80% 0%,#3a2a7a 0%,#1a1440 55%,#0f0c26 100%)!important;color:#fff;position:relative;overflow:hidden}',
+    '.hm-gift .hm-card-t{color:#fff}',
+    '.hm-card.hm-gift{gap:10px;padding:18px;border-color:transparent}',
+    '.hm-gift .gf-stage{flex:1;align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;min-height:110px}',
+    '.hm-gift .gf-stage .gf-box{transform:scale(1.7)}',
+    '.hm-gift .hm-gift-s{display:block;font-size:.88rem;line-height:1.45;color:#d6d0f5}',
+    '.hm-gift .hm-go{color:#f7d878}',
+    '.hm-gift .gf-snow i{opacity:.5}',
+    '@media (prefers-reduced-motion:reduce){.gf-snow i,.gf-box{animation:none}}',
+  ].join('');
+  function css() { if (document.getElementById('gf-css')) return; var s = mk('style'); s.id = 'gf-css'; s.textContent = CSS; document.head.appendChild(s); }
+  function snow(host, n) {
+    var w = mk('span', 'gf-snow'); w.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < n; i++) { var f = mk('i'); f.style.cssText = 'left:' + (Math.random() * 100) + '%;animation-duration:' + (5 + Math.random() * 6) + 's;animation-delay:-' + (Math.random() * 8) + 's;transform:scale(' + (.5 + Math.random()) + ')'; w.appendChild(f); }
+    host.insertBefore(w, host.firstChild);
+  }
+  function boxEl() { var b = mk('span', 'gf-box'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<u></u><u></u><s></s><b></b>'; return b; }
+
+  // ---------- the sheet ----------
+  var bg = null, prev = null;
+  function close() { if (!bg) return; bg.remove(); bg = null; document.removeEventListener('keydown', esc); if (prev && prev.focus) prev.focus(); }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  function open(returnTo) {
+    css(); close();
+    prev = returnTo || document.activeElement;
+    use('gift_open');
+    bg = mk('div', 'rd-sheet-bg');
+    var box = mk('div', 'rd-sheet gf-sheet');
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Gift The Hour Brief');
+    var body = mk('div');
+    box.appendChild(body);
+    var x = mk('button', 'rd-btn rd-close', 'Close'); x.type = 'button'; x.addEventListener('click', close);
+    box.appendChild(x);
+    bg.appendChild(box);
+    bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(bg);
+    draw(body);
+  }
+  function hero(body, title, sub) {
+    var h = mk('div', 'gf-hero');
+    h.appendChild(boxEl());
+    h.appendChild(mk('h3', '', title));
+    h.appendChild(mk('p', '', sub));
+    snow(h, 18);
+    body.appendChild(h);
+  }
+  function draw(body) {
+    body.innerHTML = '';
+    var g = get(KEY);
+    if (!g || !g.code) return wrapForm(body, '');
+    hero(body, 'Your gift is wrapped \uD83C\uDF84', 'Send it to friends. Each one who unwraps it lands under your tree, and you\u2019ll get a ping.');
+    body.appendChild(mk('span', 'gf-lbl', 'Your gift link (from ' + g.name + ')'));
+    body.appendChild(mk('span', 'gf-url', g.url.replace(/^https:\/\//, '')));
+    var wa = mk('a', 'gf-go wa', 'Send on WhatsApp');
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText(g)); wa.target = '_blank'; wa.rel = 'noopener';
+    wa.addEventListener('click', function () { use('gift_send_wa'); });
+    body.appendChild(wa);
+    var row = mk('div', 'gf-row');
+    var sh = mk('button', 'rd-btn', 'Share\u2026'); sh.type = 'button';
+    sh.addEventListener('click', function () { use('gift_send_share'); shareOut(g); });
+    var cp = mk('button', 'rd-btn', 'Copy link'); cp.type = 'button';
+    cp.addEventListener('click', function () { use('gift_send_copy'); copy(shareText(g)); });
+    row.appendChild(sh); row.appendChild(cp);
+    body.appendChild(row);
+    var tree = mk('div', 'gf-tree');
+    tree.appendChild(mk('h4', '', '\uD83C\uDF84 Under your tree'));
+    var p = mk('p', '', 'Checking\u2026');
+    tree.appendChild(p);
+    var gifts = mk('div', 'gf-gifts');
+    tree.appendChild(gifts);
+    body.appendChild(tree);
+    var ed = mk('button', 'gf-edit', 'Change the name on the tag'); ed.type = 'button';
+    ed.addEventListener('click', function () { body.innerHTML = ''; wrapForm(body, g.name); });
+    body.appendChild(ed);
+    api({ a: 'mine', code: g.code }).then(function (s) {
+      var n = s.opens || 0, j = s.joined || 0;
+      p.textContent = n ? (n === 1 ? '1 friend has unwrapped your gift' : n + ' friends have unwrapped your gift') + (j ? ' \u00B7 ' + j + ' started reading' : '') + '.'
+        : 'No one has unwrapped it yet. Send it to a friend or two.';
+      for (var i = 0; i < Math.min(n, 12); i++) { var s1 = mk('span', '', '\uD83C\uDF81'); s1.style.animationDelay = (i * 0.08) + 's'; gifts.appendChild(s1); }
+      if (n > 12) gifts.appendChild(mk('em', '', '+' + (n - 12)));
+      if (s.name && s.name !== g.name) { g.name = s.name; put(KEY, g); }
+    }).catch(function () { p.textContent = 'Couldn\u2019t check right now. Your link still works.'; });
+  }
+  function wrapForm(body, name) {
+    hero(body, 'Give The Hour Brief this Christmas', 'Send a friend a present to unwrap: the free 7-minute morning brief, the quiz and The Hour Word.');
+    var l = mk('label', 'gf-lbl', 'Your first name, for the gift tag');
+    l.setAttribute('for', 'gf-name');
+    body.appendChild(l);
+    var inp = mk('input', 'gf-in'); inp.id = 'gf-name'; inp.maxLength = 24; inp.autocomplete = 'given-name'; inp.placeholder = 'e.g. Priya';
+    inp.value = name || myName();
+    body.appendChild(inp);
+    var err = mk('p', 'gf-err'); err.hidden = true; err.setAttribute('role', 'alert');
+    body.appendChild(err);
+    var go = mk('button', 'gf-go', '\uD83C\uDF81 Wrap my gift'); go.type = 'button';
+    body.appendChild(go);
+    body.appendChild(mk('p', 'rd-sheet-note', 'Only your first name goes on the gift. Friends see \u201C' + (inp.value || 'Your name') + ' sent you a gift\u201D.'));
+    var note = body.lastChild;
+    inp.addEventListener('input', function () { note.textContent = 'Only your first name goes on the gift. Friends see \u201C' + (inp.value.trim().split(' ')[0] || 'Your name') + ' sent you a gift\u201D.'; });
+    function submit() {
+      var v = inp.value.trim();
+      if (!v) { err.textContent = 'Type your first name.'; err.hidden = false; inp.focus(); return; }
+      go.disabled = true; go.textContent = 'Wrapping\u2026'; err.hidden = true;
+      api({ a: 'new', name: v }).then(function (s) {
+        put(KEY, { code: s.code, name: s.name, url: s.url });
+        use('gift_made');
+        draw(body);
+      }).catch(function (e) { err.textContent = e.message; err.hidden = false; go.disabled = false; go.textContent = '\uD83C\uDF81 Wrap my gift'; });
+    }
+    go.addEventListener('click', submit);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    setTimeout(function () { if (!inp.value) inp.focus({ preventScroll: true }); }, 80);
+  }
+  function copy(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast('Gift link copied'); }, function () { /* blocked */ });
+  }
+  function shareOut(g) {
+    var Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {}, native = Cap && Cap.isNativePlatform && Cap.isNativePlatform();
+    var text = shareText(g).replace(' ' + g.url, ''), payload = { title: 'A gift for you', text: text, url: g.url, dialogTitle: 'Send your gift' };
+    var p;
+    try { if (native && P.Share) p = P.Share.share(payload); else if (navigator.share) p = navigator.share(payload); else copy(shareText(g)); }
+    catch (e) { copy(shareText(g)); }
+    if (p && p.catch) p.catch(function () { /* cancelled */ });
+  }
+
+  // ---------- Home's card ----------
+  function card() {
+    if (!season()) return null;
+    css();
+    var g = get(KEY);
+    var b = mk('button', 'hm-card hm-gift'); b.type = 'button';
+    snow(b, 12);
+    var t = mk('span', 'hm-tag hm-tag-gold', 'Christmas gift');
+    b.appendChild(t);
+    b.appendChild(mk('span', 'hm-card-t', g && g.code ? 'Send your gift to another friend' : 'Gift The Hour Brief to a friend'));
+    b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree.' : 'They get a present to unwrap: the brief, the quiz and The Hour Word.'));
+    var st = mk('span', 'gf-stage'); st.appendChild(boxEl()); b.appendChild(st);
+    b.appendChild(mk('span', 'hm-go', g && g.code ? 'Open your gift' : 'Wrap a gift \uD83C\uDF81'));
+    b.addEventListener('click', function () { use('gift_home'); open(b); });
+    return b;
+  }
+
+  // ---------- links in ----------
+  try {
+    var q = new URLSearchParams(location.search), v = (q.get('gift') || '').toUpperCase();
+    if (v === 'NEW' || v === 'ME') {
+      setTimeout(function () { open(); }, 700);
+    } else if (CODE_RE.test(v)) {
+      var mine = get(KEY);
+      if (!(mine && mine.code === v)) { var f = get(FROM); if (!f || f.c !== v) put(FROM, { c: v, t: Date.now() }); }
+    }
+    if (v) {
+      q.delete('gift');
+      var qs = q.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+  } catch (e) { /* old browser */ }
+
+  window.HBGift = { open: open, card: card, season: season };
+})();

@@ -294,6 +294,11 @@
     piece(host, 'The Hour Word (the daily word game)', 'Its own link: ' + WWW + '/?quiz=1&g=word', [
       { label: 'WhatsApp', kind: 'wa', text: '🔤 *The Hour Word*\n\nGuess today’s five-letter word about money, markets or tech in six tries. Same word for everyone today, a new one tomorrow.\n\nPlay and send me your squares 🟪🟨⬜ 👇\n' + WWW + '/?quiz=1&g=word&src=wa-word' },
       { label: 'X post', kind: 'x', text: 'Today’s Hour Word is up 🔤\n\nOne five-letter word about money, markets or tech. Six tries. Same word for everyone.\n\nPost your squares below 🟪🟨⬜', reply: 'Play: ' + WWW + '/?quiz=1&g=word&src=x-word' }]);
+    // the Christmas gift campaign (gift.js, 2026-12-25): your own gift link is made in the app (You → Gift The Hour Brief);
+    // these ask readers to make and send theirs
+    piece(host, 'Christmas: gift The Hour Brief (24 Dec – 6 Jan)', 'Make your own gift link in the app first (Home → Christmas gift card). These invite readers to send theirs.', [
+      { label: 'WhatsApp · channel or group', kind: 'wa', text: '🎁 *Gift The Hour Brief this Christmas*\n\nWrap a gift link with your name and send it to a friend. They tap to unwrap a free 7-minute morning brief on AI, business and markets, plus the daily quiz and The Hour Word.\n\nEvery friend who unwraps it lands under your tree 🎄\n\nWrap yours 👇\n' + WWW + '/?gift=new&src=wa-gift' },
+      { label: 'X post', kind: 'x', text: 'You can now gift The Hour Brief 🎁\n\nWrap a link with your name, send it to a friend, and they unwrap a 7-minute morning brief on AI, business and markets, plus a daily quiz and a word game.', reply: 'Wrap yours: ' + WWW + '/?gift=new&src=x-gift' }]);
   }).catch(function () { $('qz-meta').textContent = 'Could not load today’s quiz. Try again in a minute.'; });
   // evergreen templates (social/templates.json) with the newest Learn article filled in
   Promise.all([fetch('/social/templates.json', { cache: 'no-store' }).then(function (r) { return r.json(); }), fetch('/learn/index.json').then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (res) {

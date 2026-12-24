@@ -809,6 +809,7 @@
 
   // ---- Save for later (bookmarks; a list on this device only) ----
   var SAVED_KEY = 'hb-saved-v1';
+  var GIFT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9zM3 7h18v4H3zM12 7v14M12 7S10.5 3 8 3.6C5.6 4.2 7 7 9 7M12 7s1.5-4 4-3.4C18.4 4.2 17 7 15 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var STAR_SVG = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
     'stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
   function loadSaved() {
@@ -1272,6 +1273,14 @@
     var dev; try { dev = localStorage.getItem('hb-device-id-v1'); } catch (e) { dev = null; }
     if (dev && !/^(localhost|127\.)/.test(location.hostname)) {
       try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'read_day', deviceId: dev, date: d, streak: r.n }), keepalive: true }).catch(function () {}); } catch (e) { /* next day */ }
+      // a friend who unwrapped a gift (gift.js / api/_giftpage.js) and has now read a brief: counted once for the sender
+      try {
+        var gf = JSON.parse(localStorage.getItem('hb-gift-from') || 'null');
+        if (gf && gf.c && !gf.j && Date.now() - (gf.t || 0) < 30 * 864e5) {
+          gf.j = 1; localStorage.setItem('hb-gift-from', JSON.stringify(gf));
+          fetch('/api/league', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'gift', a: 'join', code: gf.c, dev: dev }), keepalive: true }).catch(function () {});
+        }
+      } catch (e) { /* none */ }
     }
   }
   window.HBRead = { streak: readStreak, mark: markRead };
@@ -1953,6 +1962,7 @@
       }]);
     }
     group('Reading', reading);
+    group('Share', [['gift', GIFT_SVG, 'Gift The Hour Brief', giftSeason() ? 'Send a friend a Christmas present to unwrap' : 'Send a friend a gift link', function (b) { closeYou(); withGift(function (G) { G.open(b); }); }]]);
     var bell = document.getElementById('cap-remind');
     if (bell) group('Reminder', [['reminder', ICON.bell, 'Daily reminder', bell.getAttribute('data-summary') || 'A morning nudge on this device', function () { closeYou(); bell.click(); }]]);
     var pods = PODCASTS.filter(function (p) { return p[2]; });
@@ -2029,6 +2039,22 @@
     sc.onerror = function () { homeLoad = 0; var q = homeQueue; homeQueue = []; q.forEach(function (e) { if (e.fail) e.fail(); }); };
     document.head.appendChild(sc);
   }
+  // Gift The Hour Brief (gift.js, 2026-12-25): loaded on today's edition over Christmas and New Year, and wherever a ?gift=
+  // link lands; Home's festive card and the You row open its sheet
+  var giftQueue = [], giftLoad = 0;
+  function withGift(fn) {
+    if (window.HBGift) { fn(window.HBGift); return; }
+    if (fn) giftQueue.push(fn);
+    if (giftLoad) return;
+    giftLoad = 1;
+    var sc = document.createElement('script');
+    sc.src = '/gift.js'; sc.async = true;
+    sc.onload = function () { var q = giftQueue; giftQueue = []; q.forEach(function (f) { if (window.HBGift) f(window.HBGift); }); document.dispatchEvent(new CustomEvent('hb:gift')); };
+    sc.onerror = function () { giftLoad = 0; giftQueue = []; };
+    document.head.appendChild(sc);
+  }
+  function giftSeason() { var d = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); return d >= '2026-12-24' && d <= '2027-01-06'; }
+  try { if (/[?&]gift=/.test(location.search) || (giftSeason() && /^\/(index\.html)?$/.test(location.pathname))) withGift(null); } catch (e) { /* none */ }
   function openHome() { withHome(function (H) { H.open(); syncTabs(); }); }
   function closeHome() { if (window.HBHome) window.HBHome.close(); }
 

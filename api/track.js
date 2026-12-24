@@ -50,7 +50,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_later', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'privacy_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored',
   'theme_nudge_seen', 'theme_nudge_night', 'theme_nudge_auto', 'theme_nudge_day',
-  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move']);
+  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
@@ -601,7 +601,7 @@ module.exports = async (req, res) => {
     }
     jobs.push(kv(['INCR', `event:${event}:${today}`]));
     if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `open_${body.platform}`, '1']));
-    if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android') && /^(morning|quiz|streak|readstreak|games|comeback|owner|reminder|update)$/.test(String(body.kind || ''))) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `${body.kind}|open_${body.platform}`, '1']));
+    if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android') && /^(morning|quiz|streak|readstreak|games|gift|timer|comeback|owner|reminder|update)$/.test(String(body.kind || ''))) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `${body.kind}|open_${body.platform}`, '1']));
     // shown on the phone (iPhone: the notification extension reports each push it receives, app 1.1.8+)
     if (event === 'push_recv' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `recv_${body.platform}`, '1']));
     if (deviceId) jobs.push(kv(['SADD', `event:${event}:devices:${today}`, deviceId]));

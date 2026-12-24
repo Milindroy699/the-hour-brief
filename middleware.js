@@ -10,7 +10,7 @@ export default function middleware(request) {
   // links into today's edition itself (2026-12-23): the quiz, the games, a league invite, the Brief. Shared quiz and game
   // links used to land on the landing page instead of the game they promised.
   const p = url.searchParams;
-  if (p.has('quiz') || p.has('g') || p.has('join') || p.has('beat') || p.has('brief') || p.has('audio')) return;
+  if (p.has('quiz') || p.has('g') || p.has('join') || p.has('beat') || p.has('brief') || p.has('audio') || p.has('gift')) return;
   // X readers (/x -> /?src=x) get the global wording (landing-x.html, built from landing.html by tools/seo/build.mjs)
   url.pathname = url.searchParams.get('src') === 'x' ? '/landing-x.html' : '/landing.html';
   return new Response(null, { headers: { 'x-middleware-rewrite': url.toString() } });

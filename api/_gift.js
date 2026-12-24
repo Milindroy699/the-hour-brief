@@ -1,0 +1,124 @@
+// Christmas gift links (2026-12-25): a reader makes a gift link (/g/<code>) with their first name and sends it to a
+// friend. The friend's page shows a wrapped present to tap open ("<Name> sent you a gift"), which unwraps into the
+// brief, the quiz and The Hour Word. The sender sees how many friends unwrapped their gift and joined, like presents
+// under a tree, and gets one push when a new friend opens it.
+// Routed through api/league.js (POST {op:'gift', a:...}) so it adds no Vercel function.
+// Stored (all expire 180 days after the last write):
+//   gift:<code>      hash { dev, name, t }       who made it (device id) and the first name they typed
+//   gift:dev         hash device id -> code       one gift link per phone, reused when they make it again
+//   gift:<code>:o    set of device ids that opened it (the sender's own device is never counted)
+//   gift:<code>:j    set of device ids that went on to read a brief after opening it
+// No phone numbers, emails or full names: a first name of letters only.
+const crypto = require('crypto');
+const { kv, sendToTokens } = require('./_push');
+const { CANON } = require('./_edition');
+
+const TTL = String(180 * 86400);
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_RE = /^[A-Z2-9]{6}$/;
+const DEV_RE = /^[A-Za-z0-9-]{8,64}$/;
+
+function cleanFirst(raw) {
+  const { BLOCK } = require('./league');
+  const n = String(raw || '').replace(/\s+/g, ' ').trim().split(' ')[0].slice(0, 24);
+  if (!n || !/^[\p{L}][\p{L}'.-]{0,23}$/u.test(n)) return '';
+  if (BLOCK.test(n)) return '';
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+const newCode = () => Array.from(crypto.randomBytes(6), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
+const val = (r) => (r && r.result) || null;
+function flat(r) {
+  const out = {}, a = val(r) || [];
+  for (let i = 0; i + 1 < a.length; i += 2) out[a[i]] = a[i + 1];
+  return out;
+}
+
+// Public facts for the gift page (api/share.js): the sender's first name and how many friends unwrapped it.
+async function info(code) {
+  if (!CODE_RE.test(String(code || ''))) return null;
+  const [meta, opens] = await Promise.all([kv(['HGETALL', `gift:${code}`]), kv(['SCARD', `gift:${code}:o`])]);
+  const m = flat(meta);
+  if (!m.t) return null;
+  return { code, name: m.name || '', opens: parseInt(val(opens), 10) || 0 };
+}
+
+async function stat(code, dev) {
+  const [meta, o, j] = await Promise.all([kv(['HGETALL', `gift:${code}`]), kv(['SCARD', `gift:${code}:o`]), kv(['SCARD', `gift:${code}:j`])]);
+  const m = flat(meta);
+  if (!m.t || m.dev !== dev) return null;
+  return { code, name: m.name || '', opens: parseInt(val(o), 10) || 0, joined: parseInt(val(j), 10) || 0, url: `https://www.thehourbrief.com/g/${code}` };
+}
+
+// One push to the sender when a new friend unwraps their gift, at most one every 30 minutes per gift.
+async function tellSender(code, meta, opens) {
+  if (!meta.dev) return;
+  const ok = val(await kv(['SET', `gift:${code}:pushed`, '1', 'NX', 'EX', '1800']));
+  if (!ok) return;
+  const tok = val(await kv(['HGET', 'push:device-token', meta.dev]));
+  if (!tok) return;
+  const n = opens === 1 ? 'A friend unwrapped your gift' : `${opens} friends have unwrapped your gift`;
+  await sendToTokens([tok], {
+    title: `🎁 ${n}`,
+    body: 'Your Hour Brief gift was opened. Send one to another friend?',
+    url: `${CANON}/?gift=me&src=push-gift`,
+    label: 'Your gift',
+    kind: 'gift',
+  }).catch((e) => console.warn('gift push failed:', e && e.message));
+}
+
+async function handle(req, res, body, { limited }) {
+  const bad = (msg, code = 400) => res.status(code).json({ error: msg });
+  const a = String(body.a || '');
+  const dev = String(body.dev || '');
+  if (!DEV_RE.test(dev)) return bad('missing device');
+  const code = String(body.code || '').toUpperCase();
+
+  if (a === 'new') {
+    const name = cleanFirst(body.name);
+    if (!name) return bad('Type your first name (letters only).');
+    const mine = val(await kv(['HGET', 'gift:dev', dev]));
+    if (mine && CODE_RE.test(mine)) {
+      await Promise.all([kv(['HSET', `gift:${mine}`, 'name', name]), kv(['EXPIRE', `gift:${mine}`, TTL])]);
+      return res.status(200).json(await stat(mine, dev));
+    }
+    if (await limited(req, 'gift-new', 12)) return bad('Too many gift links from here today. Try tomorrow.', 429);
+    for (let i = 0; i < 5; i++) {
+      const c = newCode();
+      const took = val(await kv(['HSETNX', `gift:${c}`, 't', String(Date.now())]));
+      if (took !== 1) continue;
+      await Promise.all([
+        kv(['HSET', `gift:${c}`, 'dev', dev, 'name', name]),
+        kv(['EXPIRE', `gift:${c}`, TTL]),
+        kv(['HSET', 'gift:dev', dev, c]),
+      ]);
+      return res.status(200).json(await stat(c, dev));
+    }
+    return bad('Could not make a link. Try again.', 500);
+  }
+
+  if (!CODE_RE.test(code)) return bad('bad code');
+
+  if (a === 'mine') {   // the sender's own numbers, for the gift sheet
+    const s = await stat(code, dev);
+    return s ? res.status(200).json(s) : bad('not found', 404);
+  }
+
+  if (a === 'open' || a === 'join') {
+    if (await limited(req, 'gift-open', 200)) return res.status(200).json({ ok: true });
+    const meta = flat(await kv(['HGETALL', `gift:${code}`]));
+    if (!meta.t) return bad('not found', 404);
+    if (meta.dev === dev) return res.status(200).json({ ok: true, own: true });
+    const set = a === 'open' ? `gift:${code}:o` : `gift:${code}:j`;
+    const added = val(await kv(['SADD', set, dev])) === 1;
+    await kv(['EXPIRE', set, TTL]);
+    if (a === 'open' && added) {
+      const opens = parseInt(val(await kv(['SCARD', set])), 10) || 1;
+      await tellSender(code, meta, opens);
+    }
+    return res.status(200).json({ ok: true, fresh: added });
+  }
+
+  return bad('unknown action');
+}
+
+module.exports = { handle, info, cleanFirst };

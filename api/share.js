@@ -1,5 +1,5 @@
 // Share landing pages: /e/<date> (edition), /s/<date>/<id> (story), /q/<date>/<score> (quiz challenge),
-// /l/<code> (league invite). Crawlers read the Open Graph tags; people are redirected straight on.
+// /l/<code> (league invite), /g/<code> (a Christmas gift, its own page). Crawlers read the Open Graph tags; people are redirected straight on.
 const { CANON, SITE_URL, DATE_RE, ID_RE, CODE_RE, LANE_LABEL, esc, clip, loadEdition, editionInfo, storyInfo } = require('./_edition');
 
 function page({ title, description, image, alt, landing, dest, note = '', src = 'share-page', hold = false }) {
@@ -91,6 +91,17 @@ module.exports = async (req, res) => {
   if (t === 'tgbot') return require('./_tgbot')(req, res);
   const date = String(q.date || '');
   let meta = null;
+
+  // a Christmas gift link (2026-12-25): its own page with the present to unwrap (api/_giftpage.js)
+  if (t === 'g') {
+    const code = String(q.code || '').toUpperCase();
+    if (!/^[A-Z2-9]{6}$/.test(code)) { res.status(404).setHeader('Content-Type', 'text/plain; charset=utf-8').send('Not found'); return; }
+    const g = await require('./_gift').info(code).catch(() => null);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=600');
+    res.status(200).send(require('./_giftpage').giftPage(g, code));
+    return;
+  }
 
   if (t === 'e' && (DATE_RE.test(date) || date === 'latest')) {
     const info = editionInfo(await loadEdition(date));

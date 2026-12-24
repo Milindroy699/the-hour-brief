@@ -14,7 +14,7 @@ const REPO = path.resolve(import.meta.dirname, '../..');
 const SITE = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-site-'));
 const copy = (rel) => { const s = path.join(REPO, rel), d = path.join(SITE, rel); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.cpSync(s, d, { recursive: true }); };
 ['index.html', 'leaders.html', 'week.html', 'about.html', 'privacy.html', 'contact.html', 'corrections.html', 'podcasts.html', 'sw.js', 'editions.json', 'leaders-data.json',
-  'mobile.js', 'cards.js', 'listen.js', 'quiz.js', 'home.js', 'games.js', 'games.css', 'capacitor-bridge.js', 'mobile.css', 'reader.css', 'app.css', 'quiz.css', 'webfonts', 'fonts', 'brand/backgrounds', 'brand/stories',
+  'mobile.js', 'cards.js', 'listen.js', 'quiz.js', 'home.js', 'games.js', 'games.css', 'gift.js', 'capacitor-bridge.js', 'mobile.css', 'reader.css', 'app.css', 'quiz.css', 'webfonts', 'fonts', 'brand/backgrounds', 'brand/stories',
   'brand/rewards', 'brand/logo-128.png', 'brand/logo-256.png', 'brand/icon-192.png', 'brand/favicon-32.png', 'brand/apple-touch-icon.png', 'archive'].forEach(copy);
 const { server } = await start({ port: 8796, audioDir: fs.mkdtempSync(path.join(os.tmpdir(), 'hb-noaudio-')), root: SITE });
 const B = 'http://127.0.0.1:8796';
