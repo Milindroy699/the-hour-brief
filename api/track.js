@@ -463,6 +463,14 @@ module.exports = async (req, res) => {
     } catch (e) { res.status(500).json({ error: 'users failed', detail: e.message }); }
     return;
   }
+  // The 9 AM sprint push, sent now to the owner's own paired phones only (push:owner), to try it (owner, 2026-12-25)
+  if (req.method === 'POST' && req.query && req.query.action === 'sprint-test') {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    try { res.status(200).json(await require('./_kit').sendSprintPush({ owner: true, dry: req.query.dry === '1' })); }
+    catch (e) { res.status(500).json({ error: 'sprint test failed', detail: e.message }); }
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'gifts') {   // the Christmas gift links (api/_gift.js), growth.html › Gifts
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');

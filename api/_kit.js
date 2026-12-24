@@ -1025,13 +1025,16 @@ async function sendGiftLaunch({ date = istToday(), force = false, dry = false, s
 // 09:00 IST cron slot; the five minutes run from the moment it is sent. How each phone shows it: _push.sendSprint.
 const SPRINT_NATIVE = '1.2.1';   // the app build with the native countdowns (Android notification clock, iPhone Live Activity)
 const vge = (a, b) => { const x = String(a || '').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) > y[i]; } return true; };
-async function sendSprintPush({ date = istToday(), force = false, dry = false } = {}) {
+async function sendSprintPush({ date = istToday(), force = false, dry = false, owner = false } = {}) {
   const key = `push:timer:${date}`;
-  if (!force && !dry && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
+  if (owner) force = true;   // a test to the owner's own phones: never blocks or uses up the day's real send
+  if (!owner && !force && !dry && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
   const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
   const [on, tokens, pf, ver, lat] = await Promise.all([hash('timer:on'), hash('push:device-token'), hash('device:platform'), hash('device:version'), hash('timer:lat')]);
   const targets = [];
-  for (const [dev, v] of Object.entries(on)) {
+  const owners = owner ? (((await kv(['SMEMBERS', 'push:owner']).catch(() => null)) || {}).result || []) : null;
+  const pick = owners ? Object.fromEntries(owners.map((d) => [d, '1|owner'])) : on;
+  for (const [dev, v] of Object.entries(pick)) {
     if (!/^1\|/.test(v) || !tokens[dev]) continue;
     const p = pf[dev] === 'ios' ? 'ios' : 'android', native = vge(ver[dev], SPRINT_NATIVE);
     targets.push({ token: tokens[dev], pf: p, native, lat: p === 'ios' && native ? lat[dev] || '' : '' });
@@ -1046,11 +1049,11 @@ async function sendSprintPush({ date = istToday(), force = false, dry = false } 
     end,
   };
   const split = { live: targets.filter((t) => t.lat).length, countdown: targets.filter((t) => t.pf === 'android' && t.native).length };
-  if (dry) return { ok: true, dry: true, date, phones: targets.length, ...split, payload };
+  if (dry) return { ok: true, dry: true, date, owner, phones: targets.length, ...split, versions: owner ? targets.map((t) => t.pf + (t.native ? ' 1.2.1+' : ' older')) : undefined, payload };
   if (!targets.length) return { ok: true, skipped: 'nobody joined', date };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
-  if (!(await claim(key, force))) return { ok: true, skipped: 'already sent' };
-  try { const r = await sendSprint(targets, payload); await kv(['EXPIRE', key, String(3 * 86400)]).catch(() => null); return { ok: true, date, phones: targets.length, ...r }; }
+  if (!owner && !(await claim(key, force))) return { ok: true, skipped: 'already sent' };
+  try { const r = await sendSprint(targets, payload); if (!owner) await kv(['EXPIRE', key, String(3 * 86400)]).catch(() => null); return { ok: true, date, phones: targets.length, ...r }; }
   catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
 }
 
