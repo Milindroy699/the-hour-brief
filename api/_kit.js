@@ -1061,7 +1061,9 @@ async function sendSprintPush({ date = istToday(), force = false, dry = false, o
 // The owner relaunches the app; the one device that checked in within the last few minutes (and has a push token)
 // becomes the owner device and gets a confirmation push. Refuses if more than one device is that fresh.
 async function pairOwnerPhone({ withinMs = 3 * 60 * 1000, dry = false } = {}) {
-  const fresh = ((await kv(['ZRANGEBYSCORE', 'device:lastseen', String(Date.now() - withinMs), '+inf'])) || {}).result || [];
+  // phones already paired don't count (pairing a second phone right after using the first one)
+  const paired = new Set(((await kv(['SMEMBERS', 'push:owner'])) || {}).result || []);
+  const fresh = (((await kv(['ZRANGEBYSCORE', 'device:lastseen', String(Date.now() - withinMs), '+inf'])) || {}).result || []).filter((d) => !paired.has(d));
   if (!fresh.length) return { ok: false, error: 'no device opened the app in the last few minutes' };
   const toks = ((await kv(['HMGET', 'push:device-token', ...fresh])) || {}).result || [];
   const withToken = fresh.map((d, i) => ({ device: d, token: toks[i] })).filter((x) => x.token);

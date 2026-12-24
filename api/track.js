@@ -470,7 +470,7 @@ module.exports = async (req, res) => {
     try {
       const K = require('./_kit');
       // ?pair=1: first pair the one phone that opened the app in the last 3 minutes as the owner's (_kit.pairOwnerPhone)
-      const pair = req.query.pair === '1' ? await K.pairOwnerPhone({ dry: req.query.dry === '1' }) : undefined;
+      const pair = req.query.pair === '1' ? await K.pairOwnerPhone({ dry: req.query.dry === '1', withinMs: (Math.min(10, Math.max(1, +req.query.mins || 3))) * 60 * 1000 }) : undefined;
       if (pair && !pair.ok) { res.status(200).json({ ok: false, pair }); return; }
       res.status(200).json({ ...(pair ? { pair } : {}), ...(await K.sendSprintPush({ owner: true, dry: req.query.dry === '1' })) });
     }
