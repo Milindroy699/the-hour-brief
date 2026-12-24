@@ -12,7 +12,7 @@
 //   TELEGRAM_BOT_TOKEN (+ the owner's chat id in Redis kit:telegram-chat or TELEGRAM_OWNER_CHAT_ID),
 //   FIREBASE_* (push, shared with _push.js).
 const { CANON, SITE_URL, toPublic } = require('./_edition');
-const { kv, allTokens, sendToTokens } = require('./_push');
+const { kv, allTokens, sendToTokens, sendSprint } = require('./_push');
 
 const DEDUPE_TTL = String(8 * 86400);   // 8 days: growth.html's Daily run board reads these as the week's record
 
@@ -1020,6 +1020,40 @@ async function sendGiftLaunch({ date = istToday(), force = false, dry = false, s
   catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
 }
 
+// ---- The 9 AM sprint (owner, 2026-12-25: "do a 5 min countdown timer at 9 am" + "some nice banner") ----
+// Only phones that joined it (timer.js → event timer_state → timer:on deviceId -> '1|date'). Sent once a day from the
+// 09:00 IST cron slot; the five minutes run from the moment it is sent. How each phone shows it: _push.sendSprint.
+const SPRINT_NATIVE = '1.2.1';   // the app build with the native countdowns (Android notification clock, iPhone Live Activity)
+const vge = (a, b) => { const x = String(a || '').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) > y[i]; } return true; };
+async function sendSprintPush({ date = istToday(), force = false, dry = false } = {}) {
+  const key = `push:timer:${date}`;
+  if (!force && !dry && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
+  const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  const [on, tokens, pf, ver, lat] = await Promise.all([hash('timer:on'), hash('push:device-token'), hash('device:platform'), hash('device:version'), hash('timer:lat')]);
+  const targets = [];
+  for (const [dev, v] of Object.entries(on)) {
+    if (!/^1\|/.test(v) || !tokens[dev]) continue;
+    const p = pf[dev] === 'ios' ? 'ios' : 'android', native = vge(ver[dev], SPRINT_NATIVE);
+    targets.push({ token: tokens[dev], pf: p, native, lat: p === 'ios' && native ? lat[dev] || '' : '' });
+  }
+  const end = Date.now() + 5 * 60 * 1000;
+  const by = new Date(end + 5.5 * 3600 * 1000), hm = `${by.getUTCHours() % 12 || 12}:${String(by.getUTCMinutes()).padStart(2, '0')}`;
+  const payload = {
+    title: 'Your 5-minute sprint starts now ⏱',
+    body: `The brief, the quiz and The Hour Word, done by ${hm}. Tap to start.`,
+    url: `${CANON}/?timer=1&end=${end}&src=push-timer`,
+    image: `${CANON}/api/og?type=timer&v=1`,
+    end,
+  };
+  const split = { live: targets.filter((t) => t.lat).length, countdown: targets.filter((t) => t.pf === 'android' && t.native).length };
+  if (dry) return { ok: true, dry: true, date, phones: targets.length, ...split, payload };
+  if (!targets.length) return { ok: true, skipped: 'nobody joined', date };
+  if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
+  if (!(await claim(key, force))) return { ok: true, skipped: 'already sent' };
+  try { const r = await sendSprint(targets, payload); await kv(['EXPIRE', key, String(3 * 86400)]).catch(() => null); return { ok: true, date, phones: targets.length, ...r }; }
+  catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
+}
+
 // ---- One-time pairing of the owner's phone ----
 // The owner relaunches the app; the one device that checked in within the last few minutes (and has a push token)
 // becomes the owner device and gets a confirmation push. Refuses if more than one device is that fresh.
@@ -1048,4 +1082,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { sendSprintPush, quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

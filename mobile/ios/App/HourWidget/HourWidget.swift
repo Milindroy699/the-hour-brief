@@ -7,6 +7,7 @@
 import WidgetKit
 import SwiftUI
 import UIKit
+import ActivityKit
 
 private let site = "https://the-hour-brief.vercel.app"
 private let art = "https://pub-1dafea4a948540db8413a044895e083c.r2.dev/social/art/"
@@ -263,6 +264,13 @@ struct SkyBackground: ViewModifier {
 }
 
 @main
+struct HourWidgets: WidgetBundle {
+    var body: some Widget {
+        HourWidget()
+        if #available(iOS 16.2, *) { SprintActivityWidget() }
+    }
+}
+
 struct HourWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "HourBriefToday", provider: Provider()) { entry in BriefView(entry: entry) }
@@ -277,5 +285,90 @@ extension WidgetConfiguration {
     func contentMarginsDisabledIfAvailable() -> some WidgetConfiguration {
         if #available(iOSApplicationExtension 17.0, *) { return self.contentMarginsDisabled() }
         return self
+    }
+}
+
+
+// ---- The 9 AM sprint's Live Activity (owner, 2026-12-25: "do a 5 min countdown timer at 9 am", on both platforms) ----
+// The five minutes counting down on the lock screen and in the Dynamic Island. Started by the app when a sprint begins
+// (timer.js → hbSprint → SprintLive in SceneDelegate.swift), or by the 09:00 push itself (push-to-start, api/_push.js
+// sendSprint). SprintAttributes must match the app's copy in SceneDelegate.swift field for field.
+struct SprintAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable { var done: Int; var total: Int }
+    var endEpoch: Double
+    var title: String
+}
+
+@available(iOS 16.2, *)
+struct SprintActivityWidget: Widget {
+    private static let gold = Color(red: 0xF2 / 255, green: 0xC9 / 255, blue: 0x4C / 255)
+    private static func end(_ a: SprintAttributes) -> Date { Date(timeIntervalSince1970: a.endEpoch) }
+    private static func link(_ a: SprintAttributes) -> URL {
+        URL(string: "\(site)/?timer=1&end=\(Int(a.endEpoch * 1000))&src=live-activity")!
+    }
+    private static func clock(_ a: SprintAttributes, _ size: CGFloat) -> some View {
+        Text(timerInterval: Date()...max(Date(), end(a)), countsDown: true)
+            .font(.system(size: size, weight: .bold, design: .rounded))
+            .monospacedDigit()
+            .foregroundColor(.white)
+    }
+    private static func steps(_ s: SprintAttributes.ContentState) -> some View {
+        HStack(spacing: 6) {
+            ForEach(0..<max(1, s.total), id: \.self) { i in
+                Capsule().fill(i < s.done ? gold : Color.white.opacity(0.22)).frame(width: 22, height: 6)
+            }
+        }
+    }
+
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: SprintAttributes.self) { ctx in
+            HStack(alignment: .center, spacing: 14) {
+                ZStack {
+                    Circle().stroke(Color.white.opacity(0.16), lineWidth: 6)
+                    Circle().trim(from: 0, to: 0.75).stroke(SprintActivityWidget.gold, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
+                    Image(systemName: "timer").font(.system(size: 20, weight: .semibold)).foregroundColor(SprintActivityWidget.gold)
+                }
+                .frame(width: 50, height: 50)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(ctx.isStale ? "TIME\u{2019}S UP" : "THE 9 AM SPRINT").font(.system(size: 11, weight: .bold)).tracking(1.4).foregroundColor(SprintActivityWidget.gold)
+                    Text("Brief · Quiz · The Hour Word").font(.system(size: 14, weight: .semibold)).foregroundColor(Ink.text).lineLimit(1)
+                    SprintActivityWidget.steps(ctx.state)
+                }
+                Spacer(minLength: 4)
+                if ctx.isStale {
+                    Text("Open").font(.system(size: 15, weight: .bold)).foregroundColor(Ink.soft)
+                } else {
+                    SprintActivityWidget.clock(ctx.attributes, 34).frame(maxWidth: 96, alignment: .trailing).multilineTextAlignment(.trailing)
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(Ink.top)
+            .activitySystemActionForegroundColor(.white)
+            .widgetURL(SprintActivityWidget.link(ctx.attributes))
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label("Sprint", systemImage: "timer").font(.system(size: 14, weight: .semibold)).foregroundColor(SprintActivityWidget.gold)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    SprintActivityWidget.clock(ctx.attributes, 26).frame(maxWidth: 90, alignment: .trailing).multilineTextAlignment(.trailing)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text("Brief · Quiz · The Hour Word").font(.system(size: 13, weight: .medium)).foregroundColor(Ink.soft)
+                        Spacer()
+                        SprintActivityWidget.steps(ctx.state)
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "timer").foregroundColor(SprintActivityWidget.gold)
+            } compactTrailing: {
+                SprintActivityWidget.clock(ctx.attributes, 14).frame(maxWidth: 44).multilineTextAlignment(.trailing)
+            } minimal: {
+                Image(systemName: "timer").foregroundColor(SprintActivityWidget.gold)
+            }
+            .widgetURL(SprintActivityWidget.link(ctx.attributes))
+            .keylineTint(SprintActivityWidget.gold)
+        }
     }
 }

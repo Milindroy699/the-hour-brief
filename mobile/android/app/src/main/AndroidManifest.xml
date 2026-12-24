@@ -80,6 +80,14 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- The 9 AM sprint (2026-12-25): Capacitor's push service, extended to draw the sprint push with a counting-down
+             clock (TimerMessagingService → SprintNotify). The plugin's own service is removed so only one gets FCM messages. -->
+        <service android:name="com.capacitorjs.plugins.pushnotifications.MessagingService" tools:node="remove" />
+        <service android:name=".TimerMessagingService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <!-- FCM background/killed-state notification appearance; matches the LocalNotifications icon/color. -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_thb" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/colorAccent" />

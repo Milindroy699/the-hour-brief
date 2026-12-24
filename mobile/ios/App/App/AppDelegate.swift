@@ -12,6 +12,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         FirebaseApp.configure()
         Messaging.messaging().delegate = self
+        SprintLive.watchTokens()   // the 9 AM sprint's Live Activity push-to-start token (SceneDelegate.swift)
         // Override point for customization after application launch.
         // Listen plays through an <audio> element in the WKWebView; without this, playback stops the moment the
         // screen locks or the app backgrounds, even with the "audio" Background Mode declared in Info.plist.

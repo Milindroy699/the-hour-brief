@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import WebKit
 import WidgetKit
+import ActivityKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -19,6 +20,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // The home-screen widget catches up whenever the app comes to the front (2026-12-06: it could stay on yesterday)
     func sceneDidBecomeActive(_ scene: UIScene) {
         if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }
+        SprintLive.tidy()
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -38,6 +40,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class MainViewController: CAPBridgeViewController {
     private var navigationGuard: NavigationGuard?
     private var themeHandler: ThemeHandler?
+    private var sprintHandler: SprintHandler?
 
     func applyPageBackground(_ color: UIColor) {
         webView?.backgroundColor = color
@@ -70,6 +73,10 @@ class MainViewController: CAPBridgeViewController {
         theme.controller = self
         themeHandler = theme
         webView?.configuration.userContentController.add(theme, name: "hbTheme")
+        // The 9 AM sprint (timer.js): start / update / end the Live Activity, and hand over its push-to-start token
+        let sprint = SprintHandler()
+        sprintHandler = sprint
+        webView?.configuration.userContentController.addScriptMessageHandler(sprint, contentWorld: .page, name: "hbSprint")
         guard let webView = webView, let capacitorDelegate = webView.navigationDelegate else { return }
         let guardDelegate = NavigationGuard(wrapping: capacitorDelegate)
         navigationGuard = guardDelegate                  // the web view holds its navigation delegate weakly
@@ -122,5 +129,91 @@ final class NavigationGuard: NSObject, WKNavigationDelegate {
     override func forwardingTarget(for aSelector: Selector!) -> Any? {
         if let inner = inner, inner.responds(to: aSelector) { return inner }
         return super.forwardingTarget(for: aSelector)
+    }
+}
+
+
+// ---- The 9 AM sprint's Live Activity (2026-12-25) ----
+// Must match HourWidget.swift's SprintAttributes field for field (ActivityKit matches the type by name; the push that starts
+// one from the server names it "SprintAttributes" and sends endEpoch/title and done/total as JSON).
+struct SprintAttributes: ActivityAttributes {
+    public struct ContentState: Codable, Hashable { var done: Int; var total: Int }
+    var endEpoch: Double
+    var title: String
+}
+
+enum SprintLive {
+    static let tokenKey = "hb.sprint.lat"
+
+    // iOS 17.2+: the token that lets the 09:00 push start the countdown by itself (sent to the server by timer.js)
+    static func watchTokens() {
+        if #available(iOS 17.2, *) {
+            Task {
+                for await data in Activity<SprintAttributes>.pushToStartTokenUpdates {
+                    let hex = data.map { String(format: "%02x", $0) }.joined()
+                    UserDefaults.standard.set(hex, forKey: tokenKey)
+                }
+            }
+        }
+    }
+
+    static func start(end: Double, done: Int, total: Int) {
+        guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let endDate = Date(timeIntervalSince1970: end)
+        guard endDate > Date() else { return }
+        let state = SprintAttributes.ContentState(done: done, total: total)
+        // the push may have started this very sprint already: keep that one, just bring it up to date
+        if let same = Activity<SprintAttributes>.activities.first(where: { abs($0.attributes.endEpoch - end) < 3 }) {
+            Task { await same.update(ActivityContent(state: state, staleDate: endDate)) }
+            return
+        }
+        for a in Activity<SprintAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+        _ = try? Activity.request(attributes: SprintAttributes(endEpoch: end, title: "The 9 AM sprint"),
+                                  content: ActivityContent(state: state, staleDate: endDate), pushType: nil)
+    }
+
+    static func update(done: Int, total: Int) {
+        guard #available(iOS 16.2, *) else { return }
+        for a in Activity<SprintAttributes>.activities {
+            let end = Date(timeIntervalSince1970: a.attributes.endEpoch)
+            Task { await a.update(ActivityContent(state: .init(done: done, total: total), staleDate: end)) }
+        }
+    }
+
+    static func end(done: Int?, total: Int) {
+        guard #available(iOS 16.2, *) else { return }
+        for a in Activity<SprintAttributes>.activities {
+            let final = done.map { SprintAttributes.ContentState(done: $0, total: total) } ?? a.content.state
+            Task { await a.end(ActivityContent(state: final, staleDate: nil), dismissalPolicy: .after(Date().addingTimeInterval(60))) }
+        }
+    }
+
+    // A sprint that ran out while the app was closed: clear it off the lock screen when the app comes back
+    static func tidy() {
+        guard #available(iOS 16.2, *) else { return }
+        for a in Activity<SprintAttributes>.activities where Date(timeIntervalSince1970: a.attributes.endEpoch) < Date().addingTimeInterval(-5) {
+            Task { await a.end(nil, dismissalPolicy: .immediate) }
+        }
+    }
+}
+
+// Messages from timer.js: { op: "start", end: <ms>, done, total } / "update" / "end" / "token" (replies with the token)
+final class SprintHandler: NSObject, WKScriptMessageHandlerWithReply {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        guard let body = message.body as? [String: Any], let op = body["op"] as? String else { replyHandler(nil, nil); return }
+        let done = (body["done"] as? NSNumber)?.intValue ?? 0
+        let total = (body["total"] as? NSNumber)?.intValue ?? 3
+        DispatchQueue.main.async {
+            switch op {
+            case "start":
+                if let end = (body["end"] as? NSNumber)?.doubleValue, end > 0 { SprintLive.start(end: end / 1000, done: done, total: total) }
+                replyHandler(true, nil)
+            case "update": SprintLive.update(done: done, total: total); replyHandler(true, nil)
+            case "end": SprintLive.end(done: nil, total: total); replyHandler(true, nil)
+            case "token": replyHandler(UserDefaults.standard.string(forKey: SprintLive.tokenKey), nil)
+            default: replyHandler(nil, nil)
+            }
+        }
     }
 }

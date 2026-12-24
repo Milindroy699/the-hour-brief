@@ -260,6 +260,16 @@ public class MainActivity extends BridgeActivity {
             new Thread(() -> HourWidget.redraw(app)).start();
         }
 
+        // The 9 AM sprint (timer.js): the time left as an ongoing notification while a sprint runs (SprintNotify)
+        @android.webkit.JavascriptInterface
+        public void sprintStart(double end, String label) { SprintNotify.showLive(getApplicationContext(), (long) end, label); }
+
+        @android.webkit.JavascriptInterface
+        public void sprintUpdate(String label) { SprintNotify.update(getApplicationContext(), label); }
+
+        @android.webkit.JavascriptInterface
+        public void sprintEnd() { SprintNotify.cancel(getApplicationContext()); }
+
         @android.webkit.JavascriptInterface
         public int widgetCount() {
             try { return mgr().getAppWidgetIds(widget()).length; } catch (Exception e) { return 0; }

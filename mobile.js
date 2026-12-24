@@ -1974,7 +1974,12 @@
     group('Reading', reading);
     group('Share', [['gift', GIFT_SVG, 'Gift The Hour Brief', giftSeason() ? 'Send a friend a Christmas present to unwrap' : 'Send a friend a gift link', function (b) { closeYou(); withGift(function (G) { G.open(b); }); }]]);
     var bell = document.getElementById('cap-remind');
-    if (bell) group('Reminder', [['reminder', ICON.bell, 'Daily reminder', bell.getAttribute('data-summary') || 'A morning nudge on this device', function () { closeYou(); bell.click(); }]]);
+    var remind = [];
+    if (bell) remind.push(['reminder', ICON.bell, 'Daily reminder', bell.getAttribute('data-summary') || 'A morning nudge on this device', function () { closeYou(); bell.click(); }]);
+    // the 9 AM sprint (timer.js): its screen has the "Every day at 9 AM" switch
+    var spOn = false; try { spOn = localStorage.getItem('hb-sprint-opt') === '1'; } catch (e) { /* off */ }
+    if (/^\/(index\.html)?$/.test(location.pathname)) remind.push(['sprint', ICON.bell, 'The 9 AM sprint', spOn ? 'On: a push at 9 AM starts your five minutes' : 'Five minutes for the brief, the quiz and the word', function () { closeYou(); withSprint(function (S) { S.open(); }); }]);
+    if (remind.length) group('Reminder', remind);
     var pods = PODCASTS.filter(function (p) { return p[2]; });
     var lib = [
       ['week', ICON.week, 'This week’s recap', 'What actually mattered, every Sunday', function () { closeYou(); openWeekly('/week.html', 'app-you'); }],
@@ -2070,6 +2075,22 @@
   }
   function giftSeason() { var d = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); return d >= '2026-12-24' && d <= '2027-01-06'; }
   try { if (/[?&]gift=/.test(location.search) || (giftSeason() && /^\/(index\.html)?$/.test(location.pathname))) withGift(null); } catch (e) { /* none */ }
+  // The 9 AM sprint (timer.js, 2026-12-25): five minutes for the brief, the quiz and the word. Loaded on today's edition (a
+  // running sprint's clock floats over every screen of it), and wherever a ?timer= link lands; Home and You open it
+  var sprintQueue = [], sprintLoad = 0;
+  function withSprint(fn) {
+    if (window.HBSprint) { if (fn) fn(window.HBSprint); return; }
+    if (fn) sprintQueue.push(fn);
+    if (sprintLoad) return;
+    sprintLoad = 1;
+    var sc = document.createElement('script');
+    sc.src = '/timer.js'; sc.async = true;
+    sc.onload = function () { var q = sprintQueue; sprintQueue = []; q.forEach(function (f) { if (window.HBSprint) f(window.HBSprint); }); document.dispatchEvent(new CustomEvent('hb:sprint')); };
+    sc.onerror = function () { sprintLoad = 0; sprintQueue = []; };
+    document.head.appendChild(sc);
+  }
+  window.HBWithSprint = withSprint;
+  try { if (/[?&]timer=/.test(location.search) || /^\/(index\.html)?$/.test(location.pathname)) withSprint(null); } catch (e) { /* none */ }
   function openHome() { withHome(function (H) { H.open(); syncTabs(); }); }
   function closeHome() { if (window.HBHome) window.HBHome.close(); }
 

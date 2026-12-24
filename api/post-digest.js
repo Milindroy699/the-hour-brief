@@ -32,7 +32,7 @@
 const crypto = require('crypto');
 const { buildDigest } = require('./_digest');
 const { sendEditionPush, sendReengagementPush, checkPushHealth } = require('./_push');
-const { sendGamesLaunch, sendGiftLaunch, deliverKit, deliverXSlot, sendXMedia, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
+const { sendGamesLaunch, sendGiftLaunch, deliverKit, deliverXSlot, sendXMedia, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, sendSprintPush, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
 const li = require('./_linkedin');
 
 // Which job each Vercel Cron slot runs (see "crons" in vercel.json).
@@ -240,7 +240,12 @@ module.exports = async (req, res) => {
         if (morning && morning.sent) return send({ ok: true, morningCatchUp: morning, push: { ok: true, skipped: 'morning push caught up here; quiz push at the next slot' } });
         return send({ ok: true, push: await sendInsightPush({ dry, force }) });
       }
-      case 'review': return send({ ok: true, review: await sendReviewReminder({ dry, force }) });
+      // 09:00 IST: the 9 AM sprint push first (its five minutes start when it is sent), then the owner's review reminder
+      case 'review': {
+        let timer; try { timer = await sendSprintPush({ dry, force }); } catch (e) { timer = { ok: false, error: e.message }; }
+        return send({ ok: true, timer, review: await sendReviewReminder({ dry, force }) });
+      }
+      case 'timer': return send(await sendSprintPush({ dry, force }));
       case 'linkedin-morning': return send(await li.postMorning({ dry, force }));
       case 'linkedin-leaders': return send(await li.postLeaders({ dry, force }));
       case 'linkedin-auth': return send(await li.authLink());

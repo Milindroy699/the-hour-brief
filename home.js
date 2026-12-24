@@ -815,6 +815,9 @@
     // Christmas and New Year (2026-12-25): "Gift The Hour Brief to a friend", first in line (gift.js)
     var gc = window.HBGift && window.HBGift.card();
     if (gc) mix.insertBefore(gc, mix.firstChild);
+    // the 9 AM sprint's invite (timer.js, apps only, until the reader joins or says not now): right after the gift
+    var sc = window.HBSprint && window.HBSprint.card();
+    if (sc) mix.insertBefore(sc, gc ? gc.nextSibling : mix.firstChild);
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
@@ -837,6 +840,8 @@
       else if (gamesLeft().word) nudge(IC.league, 'Play today\u2019s Hour Word', function () { openGames('word'); }, true);
       else if (inLeague()) nudge(IC.league, 'See your league', function () { openGames(); });
     }
+    // the 5-minute sprint (timer.js), while any of today's three is still left
+    if (window.HBSprint && quizHere() && (!info.played || gamesLeft().word || all.length)) nudge(IC.quiz, window.HBSprint.running() ? 'Back to your sprint' : 'Do a 5-minute sprint', function () { tap(); window.HBSprint.open(); }, window.HBSprint.running());
     nudge(IC.listen, 'Listen to today’s brief', function () { listen(); });
     nudge(IC.week, 'This week in one read', function () { go('/week.html?src=app-home'); });
     if (!LITE) scroller.appendChild(nud);
@@ -947,6 +952,7 @@
     document.addEventListener('hb:read', function () { if (shown) draw(true); });
     document.addEventListener('hb:games', function () { if (shown) draw(true); });
     document.addEventListener('hb:gift', function () { if (shown) draw(true); });   // gift.js loaded: its festive card   // games.js loaded or a result saved: the word card's streak and badge rows
+    document.addEventListener('hb:sprint', function () { if (shown) draw(true); });   // timer.js loaded, or the reader joined the 9 AM sprint
   }
   function chipSync() {
     var chip = el && el.querySelector('.hm-chip');

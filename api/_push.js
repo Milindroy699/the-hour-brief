@@ -234,4 +234,51 @@ async function checkPushHealth() {
   return out;
 }
 
-module.exports = { pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
+// The 9 AM sprint (owner, 2026-12-25: "a 5 min countdown timer at 9 am", on both platforms, "with some nice banner").
+// targets: [{ token, pf: 'ios'|'android', lat?: Live Activity push-to-start token, native?: app 1.2.1+ }]. Three ways:
+//  - iPhone 1.2.1+ with a push-to-start token: the push STARTS the lock-screen / Dynamic Island countdown (SprintAttributes,
+//    HourWidget.swift) with its own alert. If Apple refuses it, that phone gets the plain push instead.
+//  - Android 1.2.1+: a data-only message; the app's TimerMessagingService draws a notification whose clock counts down to
+//    p.end, with the banner as its big picture.
+//  - everyone else (older apps): the usual push with the banner, through sendToTokens.
+// p: { title, body, url, image, end (ms) }
+async function sendSprint(targets, p) {
+  firebaseApp();
+  const statDay = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), stat = {};
+  const bump = (f) => { stat[f] = (stat[f] || 0) + 1; if (!/^err_/.test(f)) stat[`timer|${f}`] = (stat[`timer|${f}`] || 0) + 1; };
+  const title = brandTitle(p.title), now = Date.now(), endS = Math.floor(p.end / 1000);
+  const msgs = [], plain = [], out = { live: 0, countdown: 0, plain: 0, failed: 0 };
+  for (const t of targets) {
+    if (t.pf === 'ios' && t.lat) {
+      msgs.push([t, { token: t.token, apns: { liveActivityToken: t.lat, headers: { 'apns-priority': '10' }, payload: { aps: {
+        timestamp: Math.floor(now / 1000), event: 'start', 'content-state': { done: 0, total: 3 }, 'stale-date': endS,
+        'attributes-type': 'SprintAttributes', attributes: { endEpoch: p.end / 1000, title: 'The 9 AM sprint' },
+        alert: { title, body: p.body }, sound: 'default', 'interruption-level': 'time-sensitive',
+      } } } }]);
+    } else if (t.pf === 'android' && t.native) {
+      const u = new URL(p.url); u.searchParams.set('src', 'push-timer-n');
+      msgs.push([t, { token: t.token, data: { kind: 'timer', title, body: p.body, url: u.toString(), end: String(p.end), image: p.image || '' },
+        android: { priority: 'high', ttl: Math.max(60, p.end - now) } }]);
+    } else plain.push(t.token);
+  }
+  for (let i = 0; i < msgs.length; i += 500) {
+    const chunk = msgs.slice(i, i + 500);
+    const resp = await getMessaging().sendEach(chunk.map((m) => m[1]));
+    resp.responses.forEach((r, j) => {
+      const t = chunk[j][0];
+      bump(`sent_${t.pf}`);
+      if (r.success) { bump(`ok_${t.pf}`); out[t.pf === 'ios' ? 'live' : 'countdown']++; return; }
+      bump(`err_${t.pf}_${String((r.error && r.error.code) || 'unknown').replace(/^messaging\//, '')}`);
+      console.error('sprint send failed', { pf: t.pf, code: r.error && r.error.code, message: r.error && r.error.message, tokenTail: t.token.slice(-16) });
+      plain.push(t.token);   // fall back to the plain push (it counts its own stats)
+    });
+  }
+  try {
+    const cmds = Object.entries(stat).map(([f, n]) => ['HINCRBY', `pushstats:${statDay}`, f, String(n)]);
+    if (cmds.length) await Promise.all(cmds.map((c) => kv(c)));
+  } catch (e) { /* stats only */ }
+  if (plain.length) { const r = await sendToTokens(plain, { title: p.title, body: p.body, url: p.url, image: p.image, kind: 'timer' }); out.plain = r.successCount || 0; out.failed = r.failureCount || 0; }
+  return out;
+}
+
+module.exports = { sendSprint, pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };

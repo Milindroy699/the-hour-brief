@@ -254,6 +254,41 @@ function pushCard(q, pic) {
   ]);
 }
 
+// The 9 AM sprint push's picture (owner, 2026-12-25: "a 5 min countdown timer at 9 am" with "some nice banner"): 1200x600 like
+// the other push pictures. The brand and the three steps on the left, a big 5:00 clock face on the right.
+function timerCard() {
+  const step = (n, t) => h({ alignItems: 'center', gap: 14 }, [
+    h({ width: 44, height: 44, borderRadius: 22, background: C.lavBg, color: C.lav, fontFamily: LABEL, fontSize: 24, fontWeight: 700, alignItems: 'center', justifyContent: 'center' }, String(n)),
+    h({ fontSize: 30, fontWeight: 700, color: C.ink }, t),
+  ]);
+  const ticks = [];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 2 * Math.PI, r = 168, cx = 200, cy = 200;
+    ticks.push(h({ position: 'absolute', left: cx + Math.sin(a) * r - 5, top: cy - Math.cos(a) * r - 5, width: 10, height: 10, borderRadius: 5, background: i === 0 ? '#f2c94c' : 'rgba(185,172,255,0.45)' }, undefined));
+  }
+  return h({ width: '100%', height: '100%', background: C.bg, backgroundImage: 'radial-gradient(circle at 10% 0%, rgba(94,67,243,0.45), rgba(12,13,21,0) 60%), radial-gradient(circle at 82% 50%, rgba(242,201,76,0.16), rgba(12,13,21,0) 45%)', fontFamily: 'Inter, InterExt', color: C.ink }, [
+    h({ flexDirection: 'column', width: 700, padding: '44px 0 44px 64px', justifyContent: 'space-between' }, [
+      h({ alignItems: 'center', gap: 16 }, [logo(58), wordmark(34)]),
+      h({ flexDirection: 'column' }, [
+        h({ fontFamily: LABEL, fontSize: 26, fontWeight: 700, color: '#f2c94c', letterSpacing: 3 }, 'THE 9 AM SPRINT'),
+        h({ fontFamily: SERIF, fontSize: 66, fontWeight: 500, lineHeight: 1.05, letterSpacing: -1.5, marginTop: 10 }, 'Five minutes. Starts now.'),
+      ]),
+      h({ flexDirection: 'column', gap: 12 }, [step(1, 'Swipe the brief'), step(2, 'Take the quiz'), step(3, 'Play The Hour Word')]),
+    ]),
+    h({ width: 500, alignItems: 'center', justifyContent: 'center' }, [
+      h({ position: 'relative', width: 400, height: 400, alignItems: 'center', justifyContent: 'center' }, [
+        h({ position: 'absolute', left: 20, top: 20, width: 360, height: 360, borderRadius: 180, border: '18px solid #5e43f3', background: 'rgba(94,67,243,0.12)' }, undefined),
+        ...ticks,
+        h({ flexDirection: 'column', alignItems: 'center' }, [
+          h({ fontFamily: LABEL, fontSize: 128, fontWeight: 700, letterSpacing: -4, color: C.ink }, '5:00'),
+          h({ fontSize: 26, color: C.lav, fontWeight: 700, letterSpacing: 2, marginTop: -6 }, 'MINUTES'),
+        ]),
+      ]),
+    ]),
+    h({ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 10, background: '#f2c94c' }, undefined),
+  ]);
+}
+
 export { brandCard, loadFonts };
 
 export default async function handler(req, res) {
@@ -261,8 +296,8 @@ export default async function handler(req, res) {
     const q = new URL(req.url, 'http://localhost').searchParams;
     const type = q.get('type');
     const pic = type === 'push' ? await pushPic(q) : null;
-    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'gift' ? giftCard(q) : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
-    const [w, ht] = type === 'status' ? [SW, SH] : type === 'push' ? [PW, PH] : [W, H];
+    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'gift' ? giftCard(q) : type === 'timer' ? timerCard() : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
+    const [w, ht] = type === 'status' ? [SW, SH] : (type === 'push' || type === 'timer') ? [PW, PH] : [W, H];
     const svg = await satori(card, { width: w, height: ht, fonts: loadFonts() });
     const png = new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().asPng();
     res.setHeader('Content-Type', 'image/png');
