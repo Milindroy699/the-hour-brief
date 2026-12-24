@@ -32,8 +32,8 @@
   function quizDone() { var q = get('hb-quiz-v1') || {}, d = ed(); return !!(d && (q.r || {})[d]); }
   function wordDone() { try { return !!(window.HBGames && HBGames.left && HBGames.left().length === 0); } catch (e) { return false; } }
   var STEPS = [
-    { id: 'read', icon: '\uD83D\uDCD6', name: 'Swipe today\u2019s brief', est: 'about 3 min', done: readDone, go: function () { if (window.HBChrome && HBChrome.openCards) HBChrome.openCards({}); } },
-    { id: 'quiz', icon: '\u26A1', name: 'Take the quiz', est: '5 questions, 1 min', done: quizDone, go: function () { if (window.HBChrome && HBChrome.tab) HBChrome.tab('quiz'); setTimeout(function () { if (window.HBQuizPlay) HBQuizPlay(); }, 260); } },
+    { id: 'read', icon: '\uD83D\uDCD6', name: 'Swipe today\u2019s brief', est: 'about 3 min', done: readDone, go: function () { var it = document.querySelector('.item[data-story-id]'); if (it && window.HBOpenStory && HBOpenStory(it.dataset.storyId, { fromHome: true })) return; if (window.HBChrome && HBChrome.openCards) HBChrome.openCards({}); } },
+    { id: 'quiz', icon: '\u26A1', name: 'Take the quiz', est: '5 questions, 1 min', done: quizDone, go: function () { if (window.HBQuizPlay && HBQuizPlay()) return; if (window.HBChrome && HBChrome.tab) HBChrome.tab('quiz'); } },
     { id: 'word', icon: '\uD83D\uDFE9', name: 'Play The Hour Word', est: 'one word, 1 min', done: wordDone, go: function () { if (window.HBChrome && HBChrome.tab) HBChrome.tab('quiz'); setTimeout(function () { if (window.HBQuizTab) HBQuizTab('games'); if (window.HBGames && HBGames.word) setTimeout(HBGames.word, 260); }, 260); } },
   ];
   function doneCount() { return STEPS.filter(function (s) { return s.done(); }).length; }
@@ -78,6 +78,9 @@
     '.sp-pill.low{box-shadow:0 8px 22px rgba(20,14,50,.4),0 0 0 2px #ff8a7a}',
     '@keyframes sp-pin{from{transform:translate(-50%,-30px);opacity:0}}',
     'html.hb-deck-open .sp-pill{top:calc(env(safe-area-inset-top,0px) + 10px)}',
+    // over the quiz and the word game: top right, clear of their close buttons and the question (owner, 2026-12-25)
+    'html.qz-playing .sp-pill,body:has(.hbg-ov) .sp-pill{left:auto;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);transform:none;animation:none}',
+    'body:has(.hbg-ov) .sp-pill{right:70px;z-index:2147483200}',
     'body:has(.sp-ov) .sp-pill,body:has(.rd-sheet-bg) .sp-pill{display:none}',
     // Home's invite card
     '.hm-card.hm-sprint{background:radial-gradient(120% 100% at 85% 0%,#3f2c8f 0%,#1d1650 55%,#0d0b22 100%)!important;color:#fff;border-color:transparent;gap:10px;padding:18px;position:relative;overflow:hidden}',
