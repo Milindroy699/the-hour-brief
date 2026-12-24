@@ -226,8 +226,8 @@
   function gamesLeft() {
     var d = (document.querySelector('[data-edition-date]') || { getAttribute: function () { return ''; } }).getAttribute('data-edition-date');
     var g = {}; try { g = JSON.parse(localStorage.getItem('hb-games-v1') || '{}') || {}; } catch (e) { /* none played */ }
-    var w = (g.word || {})[d], sh = (g.shuffle || {})[d];
-    return { word: !(w && w.done), shuffle: !(sh && sh.done), wordTries: w && w.g ? w.g.length : 0 };
+    var w = (g.word || {})[d];                       // one game since 2026-12-25 (Headline Shuffle removed)
+    return { word: !(w && w.done), won: !!(w && w.won), wordTries: w && w.g ? w.g.length : 0 };
   }
   function inLeague() { try { return ((JSON.parse(localStorage.getItem('hb-league-v1') || '{}') || {}).leagues || []).length > 0; } catch (e) { return false; } }
   function openGames(which) {
@@ -238,23 +238,26 @@
     if (which && window.HBGames && window.HBGames[which]) setTimeout(window.HBGames[which], 260);
   }
   function gamesCard() {
-    var L = gamesLeft(), n = (L.word ? 1 : 0) + (L.shuffle ? 1 : 0);
-    var b = mk('button', 'hm-card hm-games' + (n ? '' : ' done'));
+    var L = gamesLeft(), info = (window.HBGames && window.HBGames.info) ? window.HBGames.info() : null;
+    var b = mk('button', 'hm-card hm-games' + (L.word ? '' : ' done'));
     b.type = 'button';
     var ic = mk('span', 'hm-games-ic');
     ic.innerHTML = '<i class="s2">H</i><i class="s1">O</i><i>U</i><i class="s2">R</i>';
     b.appendChild(ic);
     var t = mk('span', 'hm-games-t');
-    t.appendChild(mk('b', '', n ? (n === 2 ? 'Two quick games on today\u2019s news' : 'One game left today') : 'Both games done'));
-    t.appendChild(mk('small', '', n ? 'A minute each. Share your score with friends.' : 'Share your results. New games at 7 AM.'));
+    t.appendChild(mk('b', '', 'The Hour Word'));
+    t.appendChild(mk('small', '', L.word ? (L.wordTries ? (6 - L.wordTries) + ' tries left on today\u2019s word.' : 'Today\u2019s five-letter money word. Six tries. Share your squares.') : (L.won ? 'Solved today. Share your squares. New word at 7 AM.' : 'Missed today. New word at 7 AM.')));
     b.appendChild(t);
     var li = mk('span', 'hm-games-list');
-    [['\uD83D\uDD24', 'The Hour Word', L.word ? (L.wordTries ? (6 - L.wordTries) + ' tries left' : 'New') : 'Done'], ['\uD83D\uDCF0', 'Headline Shuffle', L.shuffle ? 'New' : 'Done']].forEach(function (g) {
+    var rows = [['\uD83D\uDD24', 'Today\u2019s word', L.word ? (L.wordTries ? (6 - L.wordTries) + ' tries left' : 'New') : 'Done']];
+    if (info && info.streak) rows.push(['\uD83D\uDD25', 'Word streak', info.streak + (info.streak === 1 ? ' day' : ' days')]);
+    if (info && info.next) rows.push(['\uD83C\uDFC5', 'Next badge: ' + info.next.name, info.next.goal > 1 ? info.next.have + ' / ' + info.next.goal : 'Up next']);
+    rows.slice(0, 3).forEach(function (g) {
       var row = mk('span'); row.appendChild(document.createTextNode(g[0] + '  ' + g[1])); row.appendChild(mk('em', g[2] === 'Done' ? 'ok' : '', g[2] === 'Done' ? '\u2713 Done' : g[2])); li.appendChild(row);
     });
     b.appendChild(li);
-    b.appendChild(mk('span', 'hm-games-go', n ? 'Play' : 'Share'));
-    b.addEventListener('click', function () { if (window.HBUse) window.HBUse('games_open'); openGames(n === 1 ? (L.word ? 'word' : 'shuffle') : null); });
+    b.appendChild(mk('span', 'hm-games-go', L.word ? (L.wordTries ? 'Resume' : 'Play') : 'See your record'));
+    b.addEventListener('click', function () { if (window.HBUse) window.HBUse('games_open'); openGames(L.word ? 'word' : null); });
     return b;
   }
 
@@ -263,13 +266,13 @@
     b.type = 'button';
     var done = info.played;
     b.appendChild(tag(done ? 'Today’s challenge · done' : 'Today’s challenge', 'hm-tag-on'));
-    var gl = gamesLeft(), gN = (gl.word ? 1 : 0) + (gl.shuffle ? 1 : 0), toLeague = done && inLeague() && !gN;
-    b.appendChild(mk('span', 'hm-qz-t', done ? 'You scored ' + done.s + ' of ' + done.t + '. ' + (gN ? 'Now try today\u2019s games.' : toLeague ? 'See how your league did.' : 'Share it with a friend.') : (info.n || 5) + ' questions on today’s edition. Can you get them all?'));
+    var gl = gamesLeft(), gN = gl.word ? 1 : 0, toLeague = done && inLeague() && !gN;
+    b.appendChild(mk('span', 'hm-qz-t', done ? 'You scored ' + done.s + ' of ' + done.t + '. ' + (gN ? 'Now try today\u2019s word game.' : toLeague ? 'See how your league did.' : 'Share it with a friend.') : (info.n || 5) + ' questions on today’s edition. Can you get them all?'));
     var sub = done ? (info.streak >= 2 ? 'Your streak is ' + info.streak + ' days.' : 'Come back tomorrow to start a streak.') : (info.streak >= 1 ? 'Keeps your ' + info.streak + '-day streak going.' : 'Play daily to build a streak.');
     // the lighter Home has no separate streak card: the next badge goes here
     if (LITE && !small && info.next && info.next.goal > info.streak && info.streak >= 1) sub += ' ' + (info.next.goal - info.streak) + ' more ' + (info.next.goal - info.streak === 1 ? 'day' : 'days') + ' to ' + info.next.name + '.';
     b.appendChild(mk('span', 'hm-qz-s', sub));
-    b.appendChild(mk('span', 'hm-qz-go', done ? (gN ? 'Play games' : toLeague ? 'See the league' : 'See games') : 'Play'));
+    b.appendChild(mk('span', 'hm-qz-go', done ? (gN ? 'Play the word' : toLeague ? 'See the league' : 'See games') : 'Play'));
     if (window.HBQuizBg) window.HBQuizBg(b); else b.classList.add('qz-vid', 'qz-still');   // the Veo quiz loop behind it (quiz.js)
     b.addEventListener('click', function () {
       if (done) openGames();
@@ -828,7 +831,7 @@
     if (all.length) nudge(IC.cards, 'Swipe today’s ' + all.length + ' cards', function () { openStory(all[0].dataset.storyId); });
     if (quizHere()) {
       if (!info.played) nudge(IC.quiz, 'Your quiz is waiting', playQuiz, true);
-      else if (gamesLeft().word || gamesLeft().shuffle) nudge(IC.league, 'Play today\u2019s games', function () { openGames(); }, true);
+      else if (gamesLeft().word) nudge(IC.league, 'Play today\u2019s Hour Word', function () { openGames('word'); }, true);
       else if (inLeague()) nudge(IC.league, 'See your league', function () { openGames(); });
     }
     nudge(IC.listen, 'Listen to today’s brief', function () { listen(); });
@@ -939,6 +942,7 @@
     document.body.appendChild(el);
     document.addEventListener('hb:quiz', function () { if (shown) { chipSync(); draw(true); } });
     document.addEventListener('hb:read', function () { if (shown) draw(true); });
+    document.addEventListener('hb:games', function () { if (shown) draw(true); });   // games.js loaded or a result saved: the word card's streak and badge rows
   }
   function chipSync() {
     var chip = el && el.querySelector('.hm-chip');

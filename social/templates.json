@@ -16,20 +16,20 @@
    "title": "The daily quiz + games (challenge your friends)",
    "when": "Groups with friends, batchmates or colleagues who like a challenge",
    "link": "/?quiz=1",
-   "wa": "Daily challenge for this group 🧠\n\nThe Hour Brief puts out a 5-question quiz on the day's news every morning, plus two quick word games (The Hour Word and Headline Shuffle). About a minute each.\n\nPlay today's and post your score here 👇\n{link}",
+   "wa": "Daily challenge for this group 🧠\n\nThe Hour Brief puts out a 5-question quiz on the day's news every morning, plus The Hour Word, a five-letter word game. About a minute each.\n\nPlay today's and post your score here 👇\n{link}",
    "x": "A daily news quiz is the quickest test of whether you actually read the news or just saw headlines.\n\n5 questions. 1 minute. Same for everyone.\n\nTry today's and see.",
    "xReply": "Today's quiz: {link}",
-   "li": "A fun one for teams and study groups: a 5-question quiz on the day's business and tech news, new every morning, plus two quick word games built from the headlines.\n\nIt's a good 1-minute check of whether you really read the news or only saw it scroll past.\n\nTry today's: {link}"
+   "li": "A fun one for teams and study groups: a 5-question quiz on the day's business and tech news, new every morning, plus a daily five-letter word game on money and tech.\n\nIt's a good 1-minute check of whether you really read the news or only saw it scroll past.\n\nTry today's: {link}"
   },
   {
    "id": "games",
-   "title": "The Hour Word + Headline Shuffle",
+   "title": "The Hour Word (daily word game)",
    "when": "Friends who play daily word games",
    "link": "/?quiz=1&g=word",
-   "wa": "New daily word game for you 🔤\n\nThe Hour Word: guess the day's five-letter money or tech word in six tries. Then Headline Shuffle: put one of today's headlines back in order, against the clock.\n\nSame puzzle for everyone. Share your squares here 👇\n{link}",
-   "x": "New daily word game for people who follow markets and tech:\n\n🔤 Guess the day's money word in 6 tries\n📰 Rebuild a scrambled headline against the clock\n\nSame puzzle for everyone. Post your squares.",
+   "wa": "New daily word game for you 🔤\n\nThe Hour Word: guess the day's five-letter money or tech word in six tries. There's a hint if you get stuck.\n\nSame word for everyone. Share your squares here 👇\n{link}",
+   "x": "New daily word game for people who follow markets and tech:\n\n🔤 Guess the day's money word in 6 tries\n🟪 right spot · 🟨 wrong spot\n\nSame word for everyone. Post your squares.",
    "xReply": "Play: {link}",
-   "li": "If you play a daily word game with your morning coffee, here's one built from the day's business news: guess the five-letter money or tech word in six tries, then rebuild a scrambled headline against the clock.\n\nIt takes two minutes and you learn the day's biggest story along the way: {link}"
+   "li": "If you play a daily word game with your morning coffee, here's one built from the day's business news: guess the five-letter money or tech word in six tries, with a hint if you get stuck.\n\nIt takes a minute or two: {link}"
   },
   {
    "id": "learn",
@@ -46,10 +46,10 @@
    "title": "What's new (December 2026)",
    "when": "Occasionally, to people who tried it once and may have drifted off",
    "link": "/?src=update",
-   "wa": "The Hour Brief app got a few nice updates 👇\n\n🔤 Two daily games on the day's news (The Hour Word + Headline Shuffle)\n📖 A reading streak on the home screen\n🌙 Day and Night themes\n🧠 The 5-question daily quiz, still there\n\nWorth another look: {link}",
+   "wa": "The Hour Brief app got a few nice updates 👇\n\n🔤 The Hour Word: a daily word game with streaks and badges\n📖 A reading streak on the home screen\n🌙 Day and Night themes\n🧠 The 5-question daily quiz, still there\n\nWorth another look: {link}",
    "x": "Small things that make a daily habit stick:\n\n🔤 a word game built from the day's news\n📖 a reading streak you can see\n🧠 a 1-minute quiz\n🌙 a night theme\n\nAll in one free morning brief.",
    "xReply": "{link}",
-   "li": "The daily brief I read every morning added a few things this month: two quick word games built from the day's headlines, a reading streak on the home screen, and a night theme.\n\nSmall touches, but they're the kind that turn 'I should read the news' into an actual habit. Free, and done in under 10 minutes: {link}"
+   "li": "The daily brief I read every morning added a few things this month: a daily word game on the day's money and tech news, a reading streak on the home screen, and a night theme.\n\nSmall touches, but they're the kind that turn 'I should read the news' into an actual habit. Free, and done in under 10 minutes: {link}"
   },
   {
    "id": "app",

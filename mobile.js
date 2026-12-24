@@ -1625,7 +1625,7 @@
     var o = quizStore(), r = o.r || {}, keys = Object.keys(r).sort(), streak = 0;
     var today = isoDay(Date.now()), last = keys[keys.length - 1];
     if (last === today || last === isoDay(Date.now() - 864e5)) { for (var d = last; r[d]; d = isoDay(Date.parse(d + 'T12:00:00') - 864e5)) streak++; }
-    return { played: r[today] || null, streak: streak, best: Math.max(o.bs || 0, streak), badges: o.b || {}, badgeCount: Object.keys(o.b || {}).length, badgeTotal: 10, next: null };
+    return { played: r[today] || null, streak: streak, best: Math.max(o.bs || 0, streak), badges: o.b || {}, badgeCount: Object.keys(o.b || {}).length, badgeTotal: 16, next: null };
   }
   window.HBQuizInfoAny = quizInfo;
   // The home-screen widget shows the streak and today's score (Android 1.1.9+: HBNative.setWidgetState). Sent at launch,
@@ -1717,7 +1717,7 @@
     }
     stat('you-stat-flame', q.streak || 0, 'day streak', FLAME_SVG, openBadges);
     stat('', q.best || 0, 'best streak', null, openBadges);
-    stat('', (q.badgeCount || 0) + '/' + (q.badgeTotal || 10), 'badges', null, openBadges);
+    stat('', (q.badgeCount || 0) + '/' + (q.badgeTotal || 16), 'badges', null, openBadges);
     hero.appendChild(st);
     if (window.HBAccount) window.HBAccount.youHero(hero);
 

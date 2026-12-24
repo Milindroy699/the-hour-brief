@@ -148,7 +148,7 @@ await c.ev(`document.querySelector('.hm-top .ab-you').click()`); await c.sleep(3
 t = await J(`(() => { const y = document.querySelector('.hb-you'); return { open: !y.hidden, stats: [...y.querySelectorAll('.you-stat')].map((s) => s.textContent), themes: [...y.querySelectorAll('.you-theme')].map((b) => b.textContent + (b.classList.contains('locked') ? ' [locked]' : '') + (b.classList.contains('on') ? ' [on]' : '')),
   groups: [...y.querySelectorAll('.you-h')].map((h) => h.textContent), acts: [...y.querySelectorAll('.rd-item')].map((b) => b.dataset.act), focus: document.activeElement && document.activeElement.className }; })()`);
 check('the avatar opens You, focus on its back button', t.open && /you-back/.test(t.focus), JSON.stringify(t));
-check('You shows the streak, the best streak and the badges', t.stats[0] === '2day streak' && t.stats[1] === '2best streak' && t.stats[2] === '1/10badges', t.stats.join(' | '));
+check('You shows the streak, the best streak and the badges', t.stats[0] === '2day streak' && t.stats[1] === '2best streak' && t.stats[2] === '1/16badges', t.stats.join(' | '));
 check('themes: Day chosen by default, Night and Day-and-night offered, Newsprint and Markets locked with their badge', /^Day.*\[on\]$/.test(t.themes[0]) && /^Night/.test(t.themes[1]) && /^Day and night/.test(t.themes[2]) && /Newsprint.*Week warrior: 2 of 7.*\[locked\]/.test(t.themes[3]) && /Markets.*Month master: 2 of 30.*\[locked\]/.test(t.themes[4]), t.themes.join(' | '));
 check('You holds what the Menu held: reading, library, podcasts, share, channels', ['textsize', 'sections', 'saved', 'week', 'archive', 'share', 'whatsapp', 'telegram'].every((a) => t.acts.indexOf(a) >= 0), t.acts.join(','));
 await c.shot(`${OUT}/02-you.png`);
@@ -210,8 +210,8 @@ await c.shot(`${OUT}/05-home-markets.png`);
 const done = { r: { [DATE]: { s: 4, t: 5 }, [day(1)]: { s: 5, t: 5 } }, b: { first: day(1) }, bs: 2 };
 await open({ store: { 'hb-quiz-v1': done } });
 t = await J(`({ qz: document.querySelector('.hm-qzbig').textContent, nudge: [...document.querySelectorAll('.hm-nudge')].map((b) => b.textContent), ach: (document.querySelector('.hm-ach') || {}).textContent || '' })`);
-check('quiz played today: the quiz card shows the score and leads to the games', /You scored 4 of 5/.test(t.qz) && /Play games/.test(t.qz), t.qz);
-check('and the nudge becomes "Play today’s games"', t.nudge.indexOf('Play today’s games') >= 0 && t.nudge.indexOf('Your quiz is waiting') < 0, t.nudge.join('|'));
+check('quiz played today: the quiz card shows the score and leads to the word game', /You scored 4 of 5/.test(t.qz) && /Play the word/.test(t.qz), t.qz);
+check('and the nudge becomes "Play today’s Hour Word"', t.nudge.indexOf('Play today’s Hour Word') >= 0 && t.nudge.indexOf('Your quiz is waiting') < 0, t.nudge.join('|'));
 check('a streak in progress shows how far to the next badge', /2-day streak/i.test(t.ach) && /One more day to On a roll/.test(t.ach), t.ach);
 await open({});
 check('no streak, nothing played: the Challenge card sits under the greeting and the reading streak, with Play', await c.ev(`(() => { const a = document.querySelector('.hm-ach'); return !!a && (a.previousElementSibling.classList.contains('hm-hello') || (a.previousElementSibling.classList.contains('hm-read') && a.previousElementSibling.previousElementSibling.classList.contains('hm-hello'))) && /Play/.test(a.textContent); })()`));

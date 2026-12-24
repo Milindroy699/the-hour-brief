@@ -42,7 +42,7 @@ const substackLine = `📝 Read us on Substack: ${SUBSTACK_PROFILE}`;
 // The daily quiz + games, offered on every post too (owner, 2026-12-23: "add the quiz thing on your linkedin, whatsapp,
 // telegram and other channel posts").
 const quizLink = (src) => `${SITE_URL}/?quiz=1${src ? `&src=${encodeURIComponent(src)}` : ''}`;
-const quizBlock = (src) => `🧠 Today’s 1-minute quiz + 2 word games: ${quizLink(src + '-quiz')}`;
+const quizBlock = (src) => `🧠 Today’s 1-minute quiz + The Hour Word: ${quizLink(src + '-quiz')}`;
 const withApp = (text, src) => beforeTags(toPublic(text), `${quizBlock(src)}\n${appBlock(src)}\n${substackLine}`);
 // The WhatsApp channel, offered on everything posted to WhatsApp (status and chat messages), above the app links.
 const WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L';
@@ -512,7 +512,7 @@ async function quizPack(date) {
   const link = (src) => `${SITE_URL}/?quiz=1&src=${src}`;
   return {
     n: qs.length,
-    wa: `🧠 *Today’s 1-minute news quiz*\n\nQ1. ${q.q}\n\n${opts}\n\nThink you know? Play all ${qs.length} questions (+ 2 quick word games) and send me your score 👇\n${link('wa-quiz')}`,
+    wa: `🧠 *Today’s 1-minute news quiz*\n\nQ1. ${q.q}\n\n${opts}\n\nThink you know? Play all ${qs.length} questions (+ today’s Hour Word) and send me your score 👇\n${link('wa-quiz')}`,
     waGroup: `Quiz time, group 🧠 ${qs.length} questions on today’s news, about a minute.\n\nFirst one: ${q.q}\n\nPlay here and post your score in the chat. Let’s see who reads the news 😄\n${link('wa-group-quiz')}`,
     x: `Today’s 1-minute news quiz.\n\nQ1: ${q.q}\n\n${opts}\n\nReply with your answer before you check.`.slice(0, 280),
     xReply: `All ${qs.length} questions + the answer: ${link('x-quiz')}`,
@@ -528,8 +528,8 @@ async function sendQuizPack(date, send) {
   out.push(...(await sendGamesPack(send)));
   return out;
 }
-// The two games, one post and one link each (owner, 2026-12-24: "two separate links and posts for the two word games on
-// telegram"). No answers: the word and the headline are picked on the phone, so these only describe the game.
+// The daily word game, its own post and link (owner, 2026-12-24: "separate links and posts ... on telegram"; Headline
+// Shuffle removed 2026-12-25). No answer: the word is picked on the phone, so this only describes the game.
 const gameLink = (g, src) => `${SITE_URL}/?quiz=1&g=${g}&src=${src}`;
 function gamesPack() {
   return [
@@ -537,16 +537,12 @@ function gamesPack() {
       wa: `🔤 *The Hour Word*\n\nGuess today’s five-letter word about money, markets or tech in six tries. Same word for everyone today, a new one tomorrow.\n\nPlay and send me your squares 🟪🟨⬜ 👇\n${gameLink('word', 'wa-word')}`,
       x: 'Today’s Hour Word is up 🔤\n\nOne five-letter word about money, markets or tech. Six tries. Same word for everyone.\n\nPost your squares below 🟪🟨⬜',
       xReply: `Play: ${gameLink('word', 'x-word')}` },
-    { id: 'shuffle', name: 'Headline Shuffle', icon: '📰',
-      wa: `📰 *Headline Shuffle*\n\nOne of today’s headlines with its words scrambled. Tap them back into order: your time and slips are the score.\n\nPlay and send me your time ⏱️ 👇\n${gameLink('shuffle', 'wa-shuffle')}`,
-      x: 'Headline Shuffle 📰\n\nOne of today’s headlines, words scrambled. Put it back in order. Fastest time with the fewest slips wins.\n\nPost your time below ⏱️',
-      xReply: `Play: ${gameLink('shuffle', 'x-shuffle')}` },
   ];
 }
 async function sendGamesPack(send) {
   const out = [];
-  for (const [i, g] of gamesPack().entries()) {
-    out.push(await send(`🎮 Game ${i + 1}/2 · ${g.name}\nIts own link: ${gameLink(g.id, `tg-${g.id}`)}\n\nWhatsApp:\n${g.wa}\n\nX post (link in your own reply):\n${g.x}\n\nThen reply with:\n${g.xReply}`,
+  for (const g of gamesPack()) {
+    out.push(await send(`🎮 Today’s word game · ${g.name}\nIts own link: ${gameLink(g.id, `tg-${g.id}`)}\n\nWhatsApp:\n${g.wa}\n\nX post (link in your own reply):\n${g.x}\n\nThen reply with:\n${g.xReply}`,
       [{ text: '🟢 Send on WhatsApp', url: waShare(g.wa) }, { text: '𝕏  Post on X', url: xIntent(g.x) }]));
   }
   return out;
@@ -769,9 +765,9 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
   for (const tok of tokens) {
     const dev = devOf[tok];
     if (!dev) { groups.other.tokens.push(tok); continue; }
-    if (D.has(dev)) {          // quiz done today: the two games, unless they're done too (2026-12-23)
+    if (D.has(dev)) {          // quiz done today: The Hour Word, unless it's done too (2026-12-23)
       if (G.has(dev)) { skippedPlayed++; continue; }
-      group('games', { url: `${CANON}/?quiz=1&g=word&src=push-games`, title: 'Quiz done ✅ Two games left 🎮', body: 'The Hour Word and Headline Shuffle: a minute each, on today’s news. Beat your friends’ squares.' }).tokens.push(tok);
+      group('games', { url: `${CANON}/?quiz=1&g=word&src=push-games`, title: 'Quiz done ✅ Now today’s word 🔤', body: 'The Hour Word: guess today’s five-letter money word in six tries. Beat your friends’ squares.' }).tokens.push(tok);
       continue;
     }
     const lastDate = String(L[dev] || '').split('|')[0];
@@ -954,12 +950,24 @@ async function sendStreakReminder({ date = istToday(), force = false, dry = fals
     if (d !== yesterday || +n < 2 || RD.has(dev) || !T[dev] || quizTok.has(T[dev])) continue;
     (byRead[n] = byRead[n] || []).push(T[dev]);
   }
-  const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0) + Object.values(byRead).reduce((a, b) => a + b.length, 0);
+  // The Hour Word streaks (owner, 2026-12-25: "give nudges for people winning on the games"): phones that solved
+  // yesterday's word (a run of 2+) and haven't finished today's, and that neither push above reaches.
+  const [glast, gdone] = await Promise.all([kv(['HGETALL', 'games:last']), kv(['SMEMBERS', `games:done:${date}`])]);
+  const GL = pairs(glast), GD = new Set((gdone && gdone.result) || []), taken = new Set([...quizTok, ...[].concat(...Object.values(byRead))]);
+  const byWord = {};
+  for (const [dev, v] of Object.entries(GL)) {
+    const [d, n] = String(v).split('|');
+    if (d !== yesterday || +n < 2 || GD.has(dev) || !T[dev] || taken.has(T[dev])) continue;
+    (byWord[n] = byWord[n] || []).push(T[dev]);
+  }
+  const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0) + Object.values(byRead).reduce((a, b) => a + b.length, 0) + Object.values(byWord).reduce((a, b) => a + b.length, 0);
   const P = peerCounts(L, date);
   const plan = Object.entries(byStreak).map(([n, toks]) => ({ streak: +n, phones: toks.length, toks, kind: 'streak',
     payload: { ...urgencyCopy('lastcall', { n: +n, k: P.caughtUp(+n), played: P.playedToday, date }), url: `${CANON}/archive/${date}.html#quiz` } }))
     .concat(Object.entries(byRead).map(([n, toks]) => ({ reading: +n, phones: toks.length, toks, kind: 'readstreak',
-      payload: { title: `Keep your ${n}-day reading streak 📖`, body: 'Today’s brief is waiting: a few minutes before midnight keeps it going.', url: `${CANON}/?brief=1&src=push-read` } })));
+      payload: { title: `Keep your ${n}-day reading streak 📖`, body: 'Today’s brief is waiting: a few minutes before midnight keeps it going.', url: `${CANON}/?brief=1&src=push-read` } })))
+    .concat(Object.entries(byWord).map(([n, toks]) => ({ word: +n, phones: toks.length, toks, kind: 'games',
+      payload: { title: `Keep your ${n}-day Hour Word streak 🔤`, body: +n === 4 ? 'One more solve today earns the Word streak badge.' : 'Today’s five-letter word is waiting. Solve it before midnight.', url: `${CANON}/?quiz=1&g=word&src=push-wordstreak` } })));
   if (dry) return { ok: true, dry: true, date, targets, plan: plan.map(({ toks, ...p }) => p) };
   if (!targets) return { ok: true, skipped: 'nobody to remind', date };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
@@ -984,7 +992,7 @@ async function sendGamesLaunch({ date = istToday(), force = false, dry = false, 
   const [tokens, devTok] = await Promise.all([allTokens(), kv(['HGETALL', 'push:device-token'])]);
   const T = pairs(devTok), skipTok = new Set(skip.map((d) => T[Array.isArray(d) ? d[0] : d]).filter(Boolean));
   const to = tokens.filter((t) => !skipTok.has(t));
-  const payload = { kind: 'games', title: 'New: two daily games 🎮', body: 'The Hour Word and Headline Shuffle, made from today’s news. A minute each. Can you beat your friends?', url: `${CANON}/?quiz=1&g=word&src=push-games-launch` };
+  const payload = { kind: 'games', title: 'New: The Hour Word 🔤', body: 'A daily five-letter word game on money, markets and tech. Six tries. Can you beat your friends?', url: `${CANON}/?quiz=1&g=word&src=push-games-launch` };
   if (dry) return { ok: true, dry: true, phones: to.length, payload };
   if (!to.length) return { ok: true, skipped: 'no phones' };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };

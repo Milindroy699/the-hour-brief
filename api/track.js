@@ -50,7 +50,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_later', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'privacy_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored',
   'theme_nudge_seen', 'theme_nudge_night', 'theme_nudge_auto', 'theme_nudge_day',
-  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open']);
+  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
@@ -593,7 +593,12 @@ module.exports = async (req, res) => {
         jobs.push(kv(['HSET', 'read:last', deviceId, `${d}|${n}`]), kv(['SADD', `read:done:${d}`, deviceId]), kv(['EXPIRE', `read:done:${d}`, String(4 * 86400)]));
       }
     }
-    if (event === 'games_done' && deviceId && /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ''))) jobs.push(kv(['SADD', `games:done:${body.date}`, deviceId]), kv(['EXPIRE', `games:done:${body.date}`, String(4 * 86400)]));
+    if (event === 'games_done' && deviceId && /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ''))) {
+      jobs.push(kv(['SADD', `games:done:${body.date}`, deviceId]), kv(['EXPIRE', `games:done:${body.date}`, String(4 * 86400)]));
+      // The Hour Word streak (2026-12-25), for the 21:00 "keep your word streak" push: the last solved date and the run
+      const n = Math.max(0, Math.min(999, parseInt(body.streak, 10) || 0));
+      if (body.won === true && n) jobs.push(kv(['HSET', 'games:last', deviceId, `${body.date}|${n}`]));
+    }
     jobs.push(kv(['INCR', `event:${event}:${today}`]));
     if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `open_${body.platform}`, '1']));
     if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android') && /^(morning|quiz|streak|readstreak|games|comeback|owner|reminder|update)$/.test(String(body.kind || ''))) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `${body.kind}|open_${body.platform}`, '1']));

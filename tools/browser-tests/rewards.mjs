@@ -68,7 +68,7 @@ await open();
 let t = await J(`(() => ({ tabs: [...document.querySelectorAll('.qz-seg-btn')].map((b) => [b.textContent, b.getAttribute('aria-selected')]), title: (document.querySelector('#quiz .qz-sub') || document.querySelector('#quiz .lane-head h2')).textContent, tag: getComputedStyle(document.querySelector('#quiz .lane-head .lane-tag')).display, panes: [...document.querySelectorAll('.qz-pane')].map((p) => p.hidden) }))()`);
 check('Challenge has three tabs, Daily quiz selected, and no label above the title', JSON.stringify(t.tabs) === JSON.stringify([['Daily quiz', 'true'], ['Games', 'false'], ['Badges', 'false']]) && t.tag === 'none' && JSON.stringify(t.panes) === '[false,true,true]', JSON.stringify(t));
 const quizTitle = t.title;
-for (const [tab, title] of [['games', 'Two quick games on today’s news'], ['badges', 'Your trophy case'], ['quiz', quizTitle]]) {
+for (const [tab, title] of [['games', 'Today’s word game'], ['badges', 'Your trophy case'], ['quiz', quizTitle]]) {
   await c.ev(`document.getElementById('qz-tab-${tab}').click()`); await c.sleep(250);
   t = await J(`({ title: (document.querySelector('#quiz .qz-sub') || document.querySelector('#quiz .lane-head h2')).textContent, shown: [...document.querySelectorAll('.qz-pane')].filter((p) => !p.hidden).map((p) => p.id) })`);
   check(`the ${tab} tab shows its own pane and the title follows it ("${title}")`, t.title === title && t.shown.length === 1 && t.shown[0] === 'qz-pane-' + tab, JSON.stringify(t));
@@ -127,20 +127,20 @@ await play(N);
 await waitFor(`!!document.querySelector('.qz-badgepop.in')`, 3000);
 t = await J(`(() => { const b = document.querySelector('.qz-badgepop'); return b && { name: b.querySelector('.qz-bp-name').textContent, img: b.querySelector('.qz-bp-img').getAttribute('src'), prog: b.querySelector('.qz-bp-pl b').textContent, on: b.querySelectorAll('.qz-bp-segs i.on').length }; })()`);
 await c.shot(OUT + '/badge.png');
-check('a first-ever perfect quiz pops the "First quiz" badge card with its medallion and "Badge 1 of 10"', t && t.name === 'First quiz' && t.img === '/brand/rewards/badges/first.webp' && t.prog === 'Badge 1 of 10' && t.on === 1, JSON.stringify(t));
+check('a first-ever perfect quiz pops the "First quiz" badge card with its medallion and "Badge 1 of 16"', t && t.name === 'First quiz' && t.img === '/brand/rewards/badges/first.webp' && t.prog === 'Badge 1 of 16' && t.on === 1, JSON.stringify(t));
 await c.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await c.sleep(700);
 t = await J(`document.querySelector('.qz-bp-name') && document.querySelector('.qz-bp-name').textContent`);
 const prog2 = await J(`(document.querySelector('.qz-bp-pl b') || {}).textContent`);
-check('Escape closes it and the next new badge follows (Perfect score), counted "Badge 2 of 10"', t === 'Perfect score' && prog2 === 'Badge 2 of 10', JSON.stringify({ t, prog2 }));
+check('Escape closes it and the next new badge follows (Perfect score), counted "Badge 2 of 16"', t === 'Perfect score' && prog2 === 'Badge 2 of 16', JSON.stringify({ t, prog2 }));
 await c.ev(`document.querySelector('.qz-bp-card .quiz-btn.primary').click()`); await c.sleep(900);
 t = await J(`({ pop: !!document.querySelector('.qz-cele'), tab: document.querySelector('.qz-seg-btn.on').textContent, open: document.documentElement.classList.contains('qz-cele-open') })`);
 check('"See all badges" closes the card and opens the Badges tab', !t.pop && t.tab === 'Badges' && !t.open, JSON.stringify(t));
 
 // ---- Trophy case ----
-t = await J(`(() => ({ count: document.querySelector('.qz-tc-count').textContent, stats: [...document.querySelectorAll('.qz-tc-stat b')].map((b) => b.textContent), on: document.querySelectorAll('.qz-tc-badges li.on').length, locked: document.querySelectorAll('.qz-tc-badges li.locked').length, imgsOk: [...document.querySelectorAll('.qz-tc-img')].every((i) => i.complete && i.naturalWidth > 0), stages: document.querySelectorAll('.qz-tc-stage').length, cur: (document.querySelector('.qz-tc-stage.cur b') || {}).textContent }))()`);
+t = await J(`(() => ({ count: document.querySelector('.qz-tc-count').textContent, stats: [...document.querySelectorAll('.qz-tc-stat b')].map((b) => b.textContent), on: document.querySelectorAll('.qz-tc-badges li.on').length, locked: document.querySelectorAll('.qz-tc-badges li.locked').length, imgsOk: [...document.querySelectorAll('img.qz-tc-img')].every((i) => i.complete && i.naturalWidth > 0), medals: document.querySelectorAll('span.qz-tc-img.hb-medal').length, stages: document.querySelectorAll('.qz-tc-stage').length, cur: (document.querySelector('.qz-tc-stage.cur b') || {}).textContent }))()`);
 await c.shot(OUT + '/trophy.png');
-check('the trophy case counts the badges earned, with the days, best streak, perfect scores and accuracy', /^2 of 10 badges/.test(t.count) && t.stats[0] === '1' && t.stats[2] === '1' && t.stats[3] === '100%', JSON.stringify(t));
-check('every badge has its art (2 earned in colour, 8 greyed with progress), and all images load', t.on === 2 && t.locked === 8 && t.imgsOk, JSON.stringify(t));
+check('the trophy case counts the badges earned, with the days, best streak, perfect scores and accuracy', /^2 of 16 badges/.test(t.count) && t.stats[0] === '1' && t.stats[2] === '1' && t.stats[3] === '100%', JSON.stringify(t));
+check('every badge has its art (2 earned in colour, 14 greyed with progress; the 6 word-game badges drawn as medallions), and all images load', t.on === 2 && t.locked === 14 && t.imgsOk && t.medals === 6, JSON.stringify(t));
 check('the five flame stages are shown, the current one (Spark) highlighted', t.stages === 5 && t.cur === 'Spark', JSON.stringify(t));
 
 // ---- New badges: Early bird, Century ----

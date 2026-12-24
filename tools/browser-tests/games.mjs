@@ -1,5 +1,6 @@
-// Browser test for the daily games (games.js, 2026-12-23): The Hour Word and Headline Shuffle under the quiz on the
-// Challenge screen, played to the end, the share texts, saved results, the ?g= deep link, and the Night theme.
+// Browser test for the daily word game (games.js, 2026-12-23; one game since 2026-12-25): The Hour Word as the featured
+// tile on the Challenge screen, played to the end, the celebration and the First word badge, the record, the share text,
+// saved results, the ?g= deep links, the Night theme, Home's card and the reading streak.
 // Runs against a local copy of the site (static.mjs); nothing live.   node games.mjs [screenshotDir]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,15 +34,16 @@ async function open(p = '/?quiz=1', store = {}, wait = 3200) {
 }
 
 await open();
-let t = await J(`({ sec: !!document.getElementById('hb-games'), cards: [...document.querySelectorAll('.hbg-card')].map((b) => b.textContent), inQuiz: !!document.querySelector('#quiz #hb-games') })`);
-check('two game cards under the quiz', t.sec && t.inQuiz && t.cards.length === 2 && /The Hour Word/.test(t.cards[0]) && /Headline Shuffle/.test(t.cards[1]), JSON.stringify(t));
+let t = await J(`({ sec: !!document.getElementById('hb-games'), feat: (document.querySelector('.hbg-feat') || {}).textContent || '', cards: document.querySelectorAll('.hbg-card').length, inQuiz: !!document.querySelector('#quiz #hb-games'), nb: (document.querySelector('.hbg-nb') || {}).textContent || '' })`);
+check('one featured tile: The Hour Word, Play now; no second game', t.sec && t.inQuiz && /The Hour Word/.test(t.feat) && /Play now/.test(t.feat) && !/Shuffle/.test(t.feat) && t.cards === 0, JSON.stringify(t));
+check('the next-badge nudge points at First word', /Next badge/.test(t.nb) && /First word/.test(t.nb), t.nb);
 await c.ev(`document.getElementById('qz-tab-games').click()`); await c.sleep(300);
 t = await J(`({ inPane: !!document.querySelector('#qz-pane-games #hb-games'), shown: !document.getElementById('qz-pane-games').hidden, leagues: document.querySelector('.qz-leagues').hidden })`);
 check('the Games tab holds the games; leagues hidden for a reader in none', t.inPane && t.shown && t.leagues, JSON.stringify(t));
 await c.shot(`${OUT}/01-cards.png`);
 
 // The Hour Word: two wrong guesses, then the answer
-await c.ev(`document.querySelectorAll('.hbg-card')[0].click()`); await c.sleep(400);
+await c.ev(`document.querySelector('.hbg-feat-go').click()`); await c.sleep(400);
 const typeWord = async (w) => { for (const ch of w) { await c.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${ch}' }))`); } await c.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))`); await c.sleep(900); };
 await typeWord('abc');
 check('a short guess shakes and is not counted', (await J(`document.querySelectorAll('.hbg-grid .hbg-cell.s0, .hbg-grid .hbg-cell.s1, .hbg-grid .hbg-cell.s2').length`)) === 0);
@@ -58,28 +60,34 @@ await c.shot(`${OUT}/02-word-mid.png`);
 const answer = await c.ev(`HBGames._test.word`);
 check('the day has a five-letter word', /^[A-Z]{5}$/.test(answer), answer);
 await typeWord(answer);
+check('a win cheers first and the board stays up while the row hops', await c.ev(`!!document.querySelector('.hbg-row.win') && document.querySelector('.hbg-end').hidden && /Solved in 4/.test(document.querySelector('.hbg-msg').textContent)`));
+await c.sleep(1800);
+t = await J(`({ fresh: !!document.querySelector('.hbg-hero.fresh'), tiles: [...document.querySelectorAll('.hbg-wt')].map((x) => x.textContent).join(''), confetti: !!document.querySelector('.hbg-ov .qz-confetti'), pop: (document.querySelector('.qz-badgepop .qz-bp-name') || {}).textContent || '', medal: !!document.querySelector('.qz-badgepop .hb-medal') })`);
+check('the result celebrates: the hero pops, the word flips in as tiles, confetti', t.fresh && t.tiles === answer && t.confetti, JSON.stringify(t));
+await c.shot(`${OUT}/03-word-done.png`);
+await c.sleep(1500);
+t = await J(`({ pop: (document.querySelector('.qz-badgepop .qz-bp-name') || {}).textContent || '', medal: !!document.querySelector('.qz-badgepop .hb-medal'), top: (() => { const r = document.querySelector('.qz-bp-card').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + 30); return !!(e && e.closest('.qz-badgepop')); })() })`);
+check('the First word badge pops over the game sheet, drawn as a medallion', t.pop === 'First word' && t.medal && t.top, JSON.stringify(t));
+await c.shot(`${OUT}/03a-badge.png`);
+await c.ev(`document.querySelector('.qz-bp-x').click()`); await c.sleep(500);
+t = await J(`({ rec: (document.querySelector('.hbg-res .hbg-rec') || {}).textContent || '', now: (document.querySelector('.hbg-res .hbg-rec-row.now .hbg-rec-n') || {}).textContent, won: document.querySelectorAll('.hbg-res .hbg-rec-day i.won').length, nb: (document.querySelector('.hbg-res .hbg-nb') || {}).textContent || '' })`);
+check('the record: played 1, 100% wins, streak 1, today in the 4-tries bar and the week', /1Played/.test(t.rec) && /100%Win rate/.test(t.rec) && t.now === '4' && t.won === 1, JSON.stringify(t));
+check('after the badge, the nudge moves to the next one', /Next badge/.test(t.nb) && !/First word/.test(t.nb), t.nb);
 t = await J(`({ end: !document.querySelector('.hbg-end').hidden, big: (document.querySelector('.hbg-verdict') || {}).textContent, kb: document.querySelector('.hbg-kb').hidden, saved: JSON.parse(localStorage.getItem('hb-games-v1')).word })`);
 check('solving shows the end, hides the keyboard, saves the result', t.end && t.kb && /!|\./.test(t.big) && Object.values(t.saved)[0].won === true && Object.values(t.saved)[0].g.length === 4, JSON.stringify(t));
 await c.shot(`${OUT}/03-word-done.png`);
 await c.ev(`document.querySelector('.hbg-share').click()`); await c.sleep(300);
-t = await J(`window.__shared[0]`);
+t = await J(`window.__shared.filter((x) => /The Hour Word ·/.test(x.text))[0]`);
 check('the share text: title, 4/6, four rows of squares, no answer, www link', /^The Hour Word · .* · 4\/6/.test(t.text) && t.text.split('\n').filter((l) => /^[⬜🟨🟪]+$/u.test(l)).length === 4 && t.text.indexOf(answer) < 0 && /^https:\/\/www\.thehourbrief\.com\/\?quiz=1&g=word/.test(t.url), JSON.stringify(t));
 await c.ev(`document.querySelector('.hbg-x').click()`); await c.sleep(400);
-t = await J(`document.querySelectorAll('.hbg-card')[0].textContent`);
-check('the card now shows the result and Share', /Solved in 4\/6/.test(t) && /Share/.test(t), t);
-
-// Headline Shuffle: one slip, then the right order
-await c.ev(`document.querySelectorAll('.hbg-card')[1].click()`); await c.sleep(400);
-await c.shot(`${OUT}/04-shuffle-start.png`);
-const n = await c.ev(`document.querySelectorAll('.hbg-chip').length`);
-await c.ev(`[...document.querySelectorAll('.hbg-chip')].find((b) => b.dataset.i !== '0' && b.textContent !== [...document.querySelectorAll('.hbg-chip')].find((x) => x.dataset.i === '0').textContent).click()`); await c.sleep(100);
-for (let i = 0; i < n; i++) { await c.ev(`[...document.querySelectorAll('.hbg-chip')].find((b) => b.dataset.i === '${i}').click()`); await c.sleep(120); }
-t = await J(`({ end: !document.querySelector('.hbg-end').hidden, meta: [...document.querySelectorAll('.hbg-chip2')].map((x) => x.textContent), line: document.querySelector('.hbg-line').textContent, saved: Object.values(JSON.parse(localStorage.getItem('hb-games-v1')).shuffle)[0] })`);
-check('the headline rebuilt in order, one slip counted', t.end && t.saved.done && t.saved.slips === 1 && /1 slip/.test(t.meta[0]), JSON.stringify(t));
-await c.shot(`${OUT}/05-shuffle-done.png`);
-await c.ev(`document.querySelector('.hbg-share').click()`); await c.sleep(300);
-t = await J(`window.__shared[1]`);
-check('shuffle share: time, 1 slip, squares, g=shuffle link', /^Headline Shuffle · /.test(t.text) && /1 slip/.test(t.text) && /🟥/u.test(t.text) && /g=shuffle/.test(t.url), JSON.stringify(t));
+t = await J(`({ feat: document.querySelector('.hbg-feat').textContent, link: !!document.querySelector('.hbg-reclink') })`);
+check('the tile now shows the result, Share and the record link', /Solved in 4\/6/.test(t.feat) && /Share your result/.test(t.feat) && /1-day streak/.test(t.feat) && t.link, JSON.stringify(t));
+await c.shot(`${OUT}/04-tile-done.png`);
+await c.ev(`document.querySelector('.hbg-reclink').click()`); await c.sleep(400);
+t = await J(`({ sheet: !!document.querySelector('.hbg-recsheet'), on: [...document.querySelectorAll('.hbg-bdg li.on b')].map((x) => x.textContent), n: document.querySelectorAll('.hbg-bdg li').length })`);
+check('the record sheet lists the word badges, First word earned', t.sheet && t.on.join() === 'First word' && t.n >= 6, JSON.stringify(t));
+await c.shot(`${OUT}/05-record.png`);
+await c.ev(`document.querySelector('.hbg-recsheet .hbg-x').click()`); await c.sleep(300);
 
 // the deep link opens the game, and the games work on Night
 await open('/?quiz=1&g=word', { 'hb-skin-v1': 'midnight' }, 4200);
@@ -88,14 +96,14 @@ check('?g=word opens The Hour Word', t.ov, JSON.stringify(t));
 await c.shot(`${OUT}/06-word-night.png`);
 await c.ev(`history.back()`); await c.sleep(400);
 check('the back gesture closes the game', !(await c.ev(`!!document.querySelector('.hbg-ov')`)));
-// each game has its own link (the Telegram pack sends one post per game)
+// links shared while Headline Shuffle existed now open The Hour Word
 await open('/?quiz=1&g=shuffle', {}, 4200);
-check('?g=shuffle opens Headline Shuffle', await c.ev(`!!document.querySelector('.hbg-ov.hbg-shuf')`));
+check('an old ?g=shuffle link opens The Hour Word', await c.ev(`!!document.querySelector('.hbg-ov.hbg-word')`));
 
 // Home: the games card under the Challenge opens the Games tab
 await open('/', {}, 3600);
 t = await J(`(document.querySelector('.hm-games') || {}).textContent || ''`);
-check('Home shows the games card', /Two quick games/.test(t), t);
+check('Home shows The Hour Word card', /The Hour Word/.test(t) && !/Shuffle/.test(t), t);
 await c.ev(`(() => { const g = document.querySelector(".hm-games"); g.parentNode.scrollLeft = g.offsetLeft - 20; g.scrollIntoView({ block: "center" }); document.querySelectorAll(".hb-thnudge").forEach((x) => x.remove()); })()`); await c.sleep(400);
 await c.shot(`${OUT}/07-home.png`);
 await c.ev(`document.querySelector('.hm-games').click()`); await c.sleep(900);

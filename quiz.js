@@ -327,7 +327,7 @@
   function shareScore(res, streak) {
     if (window.HBUse) window.HBUse('quiz_share');
     var text = shareText(res, streak), url = shareUrl(res);
-    var won = BADGES.filter(function (bd) { var st = load().b || {}; return st[bd.id] === DATE; }).slice(0, 3);
+    var won = BADGES.filter(function (bd) { var st = load().b || {}; return st[bd.id] === DATE && !bd.game; }).slice(0, 3);   // the quiz picture: quiz badges
     var wonP = Promise.all(won.map(function (bd) {
       return new Promise(function (resolve) {
         var img = new Image();
@@ -800,7 +800,15 @@
     { id: 'perfect5', icon: '\uD83E\uDDE0', name: 'Sharp mind', desc: 'Get 5 perfect scores', goal: 5, val: function (s) { return s.perfects; } },
     { id: 'champ', icon: '\uD83D\uDC51', name: 'League champion', desc: 'Top a friends league for a day', goal: 1, val: function (s) { return s.champ; } },
     { id: 'earlybird', icon: '\uD83C\uDF05', name: 'Early bird', desc: 'Finish 5 quizzes before 8 AM', goal: 5, val: function (s) { return s.early; } },
-    { id: 'century', icon: '\uD83D\uDCAF', name: 'Century', desc: 'Finish 100 quizzes', goal: 100, val: function (s) { return s.played; } }
+    { id: 'century', icon: '\uD83D\uDCAF', name: 'Century', desc: 'Finish 100 quizzes', goal: 100, val: function (s) { return s.played; } },
+    // the daily games (owner, 2026-12-25: "give nudges for people winning on the games and getting badges. introduce new
+    // badges"). No painted art yet: badgeImg draws them as a gold-and-violet medallion with the icon.
+    { id: 'word1', game: 'word', icon: '\uD83D\uDD24', name: 'First word', desc: 'Solve your first Hour Word', goal: 1, val: function (s) { return s.wWins; } },
+    { id: 'wordfast', game: 'word', icon: '\uD83C\uDFAF', name: 'Two-try genius', desc: 'Solve The Hour Word in two tries or fewer', goal: 1, val: function (s) { return s.wFast; } },
+    { id: 'wordrun', game: 'word', icon: '\uD83D\uDD25', name: 'Word streak', desc: 'Solve The Hour Word 5 days in a row', goal: 5, val: function (s) { return s.wBest; } },
+    { id: 'word10', game: 'word', icon: '\u270D\uFE0F', name: 'Wordsmith', desc: 'Solve 10 Hour Words', goal: 10, val: function (s) { return s.wWins; } },
+    { id: 'double', game: 'word', icon: '\uD83C\uDFAE', name: 'Double play', desc: 'Finish the quiz and The Hour Word on the same day', goal: 1, val: function (s) { return s.both; } },
+    { id: 'double7', game: 'word', icon: '\uD83C\uDF1F', name: 'All-rounder', desc: 'Finish the quiz and The Hour Word on 7 days', goal: 7, val: function (s) { return s.both; } }
   ];
 
   // ---------- reward art (brand/rewards/, cut by tools/brand/rewards_cutout.py) ----------
@@ -808,6 +816,12 @@
   var BADGE_ART = { first: 'first', perfect: 'perfect', streak3: 'streak3', streak7: 'streak7', streak30: 'streak30', played10: 'regular',
     perfect5: 'sharp', champ: 'champion', earlybird: 'earlybird', century: 'century' };
   function badgeImg(b, cls) {
+    if (!BADGE_ART[b.id]) {                        // a game badge: a drawn medallion (quiz.css .hb-medal)
+      var md = el('span', (cls || 'qz-medallion') + ' hb-medal');
+      md.setAttribute('aria-hidden', 'true');
+      md.appendChild(el('span', 'hb-medal-i', b.icon));
+      return md;
+    }
     var im = el('img', cls || 'qz-medallion');
     im.src = ART + 'badges/' + (BADGE_ART[b.id] || 'locked') + '.webp';
     im.alt = '';
@@ -831,6 +845,20 @@
     return im;
   }
 
+  // the games' numbers for their badges (games.js keeps them in hb-games-v1)
+  function gameStats(results) {
+    var g; try { g = JSON.parse(localStorage.getItem('hb-games-v1') || '{}') || {}; } catch (e) { g = {}; }
+    var w = g.word || {}, o = { wWins: 0, wFast: 0, wBest: 0, both: 0 }, run = 0, prev = null;
+    Object.keys(w).sort().forEach(function (d) {
+      var x = w[d]; if (!x) return;
+      if (x.done && results[d]) o.both++;
+      if (!x.won) return;
+      o.wWins++; if (x.g && x.g.length <= 2) o.wFast++;
+      run = prev && prevDay(d) === prev ? run + 1 : 1; prev = d; if (run > o.wBest) o.wBest = run;
+    });
+    return o;
+  }
+
   function computeStats(dates) {
     var o = load(), results = o.r, keys = Object.keys(results).sort();
     var perfects = keys.filter(function (k) { return results[k].s === results[k].t; }).length;
@@ -843,8 +871,10 @@
     var early = keys.filter(function (k) { return typeof results[k].h === 'number' && results[k].h < 8; }).length;
     var right = 0, asked = 0;
     keys.forEach(function (k) { right += results[k].s || 0; asked += results[k].t || 0; });
-    return { played: keys.length, perfects: perfects, best: Math.max(best, o.bs || 0), champ: o.champ || 0, early: early,
+    var out = { played: keys.length, perfects: perfects, best: Math.max(best, o.bs || 0), champ: o.champ || 0, early: early,
       acc: asked ? Math.round(right / asked * 100) : 0 };
+    var gs = gameStats(results); Object.keys(gs).forEach(function (k) { out[k] = gs[k]; });
+    return out;
   }
 
   function awardBadges(dates) {
@@ -1850,11 +1880,11 @@
     card.appendChild(prog);
     var see = el('button', 'quiz-btn primary', 'See all badges');
     see.type = 'button';
-    see.addEventListener('click', function () { o.close(function () { setTab('badges', true); if (done) done(); }); });
+    see.addEventListener('click', function () { o.close(function () { var gx = document.querySelector('.hbg-ov .hbg-x'); if (gx) gx.click(); setTab('badges', true); if (done) done(); }); });
     var sh = el('button', 'qz-bp-share', 'Share');
     sh.type = 'button';
     sh.addEventListener('click', function () {
-      share('I just earned the “' + b.name + '” badge on The Hour Brief’s daily news quiz (' + b.desc.charAt(0).toLowerCase() + b.desc.slice(1) + ').', location.origin + '/app?src=badge');
+      share('I just earned the “' + b.name + '” badge on The Hour Brief’s daily ' + (b.game ? 'word game' : 'news quiz') + ' (' + b.desc.charAt(0).toLowerCase() + b.desc.slice(1) + ').', b.game ? 'https://www.thehourbrief.com/?quiz=1&g=word&src=badge' : location.origin + '/app?src=badge');
     });
     card.appendChild(see);
     card.appendChild(sh);
@@ -1883,7 +1913,7 @@
   var TAB_NAMES = [['quiz', 'Daily quiz'], ['games', 'Games'], ['badges', 'Badges']];
   // The header above the tabs follows the tab (owner, 2026-11-22: "Badges" under a "Daily quiz" heading didn't read as one
   // screen): the title says what this tab is.
-  var TAB_TITLES = { games: 'Two quick games on today\u2019s news', badges: 'Your trophy case' };
+  var TAB_TITLES = { games: 'Today\u2019s word game', badges: 'Your trophy case' };
   function buildTabs() {
     var head = section.querySelector('.lane-head');
     headTag = head && head.querySelector('.lane-tag');
@@ -2036,6 +2066,32 @@
   };
 
   window.HBQuizTab = function (name) { setTab(name, false); };   // You's badge count opens the Badges tab
+
+  // ---------- for games.js: award and show badges, the confetti, and the next badge to aim for ----------
+  function badgeProgress(game) {
+    var st = computeStats(lastDates), got = load().b || {};
+    return BADGES.filter(function (b) { return b.game && (!game || b.game === game); }).map(function (b) {
+      var v = Math.min(b.val(st), b.goal);
+      return { id: b.id, name: b.name, desc: b.desc, icon: b.icon, goal: b.goal, have: v, on: !!got[b.id], date: got[b.id] || null, b: b };
+    });
+  }
+  window.HBBadges = {
+    award: function (cb) { getEditions().then(function (d) { var aw = awardBadges(d); if (cb) cb(aw.fresh); }, function () { if (cb) cb([]); }); },
+    pop: function (list, done) {
+      var l = (list || []).slice(), shown = Object.keys(load().b || {}).length - l.length;
+      var q = function () { var b = l.shift(); if (b) { shown++; var n = shown; setTimeout(function () { showBadge(b, q, n); }, 250); } else if (done) done(); };
+      q();
+    },
+    confetti: function (host) { confetti(host); },
+    progress: badgeProgress,
+    next: function (game) {                         // the unearned game badge closest to done
+      var best = null;
+      badgeProgress(game).forEach(function (p) { if (!p.on && (!best || p.have / p.goal > best.have / best.goal)) best = p; });
+      return best;
+    },
+    img: function (p, cls) { return badgeImg(p.b || p, cls); },
+    total: function () { return BADGES.length; }
+  };
 
   // ---------- start ----------
   root.insertAdjacentElement('afterend', pastBox);            // between the quiz and the leagues

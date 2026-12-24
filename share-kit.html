@@ -280,23 +280,20 @@
     if (!qs.length) { $('qz-meta').textContent = 'No quiz in today’s edition yet.'; return; }
     var q = qs[0], L = 'ABCD', opts = q.options.map(function (o, i) { return L[i] + ') ' + o; }).join('\n');
     var link = function (src) { return WWW + '/?quiz=1&src=' + src; };
-    $('qz-meta').textContent = d.date + ' · ' + qs.length + ' questions + The Hour Word + Headline Shuffle. Nothing here gives the answer away.';
+    $('qz-meta').textContent = d.date + ' · ' + qs.length + ' questions + The Hour Word. Nothing here gives the answer away.';
     var host = $('qz-kit');
     piece(host, 'Send the quiz to a friend', 'One person at a time works best: “I got 4/5, beat me.”', [
-      { label: 'WhatsApp · a friend', kind: 'wa', text: '🧠 *Today’s 1-minute news quiz*\n\nQ1. ' + q.q + '\n\n' + opts + '\n\nThink you know? Play all ' + qs.length + ' questions (+ 2 quick word games) and send me your score 👇\n' + link('wa-quiz') }]);
+      { label: 'WhatsApp · a friend', kind: 'wa', text: '🧠 *Today’s 1-minute news quiz*\n\nQ1. ' + q.q + '\n\n' + opts + '\n\nThink you know? Play all ' + qs.length + ' questions (+ today’s Hour Word) and send me your score 👇\n' + link('wa-quiz') }]);
     piece(host, 'Drop it in a group', 'Friends, your batch, office or society group: people answer in the chat.', [
       { label: 'WhatsApp · group', kind: 'wa', text: 'Quiz time, group 🧠 ' + qs.length + ' questions on today’s news, about a minute.\n\nFirst one: ' + q.q + '\n\nPlay here and post your score in the chat. Let’s see who reads the news 😄\n' + link('wa-group-quiz') }]);
     piece(host, 'The quiz on X', 'Native post, no link; the link goes in your own reply.', [
       { label: 'X post', kind: 'x', text: ('Today’s 1-minute news quiz.\n\nQ1: ' + q.q + '\n\n' + opts + '\n\nReply with your answer before you check.').slice(0, 280), reply: 'All ' + qs.length + ' questions + the answer: ' + link('x-quiz') }]);
     piece(host, 'The quiz on LinkedIn', 'In your reader’s voice.', [
-      { label: 'LinkedIn', kind: 'li', text: 'A 1-minute check on today’s news. Can you answer this?\n\n' + q.q + '\n\n' + opts + '\n\nThe Hour Brief puts out ' + qs.length + ' questions like this every morning, plus two quick word games built from the headlines. Answer in the comments, then check: ' + link('li-quiz') }]);
+      { label: 'LinkedIn', kind: 'li', text: 'A 1-minute check on today’s news. Can you answer this?\n\n' + q.q + '\n\n' + opts + '\n\nThe Hour Brief puts out ' + qs.length + ' questions like this every morning, plus a daily five-letter word game, The Hour Word. Answer in the comments, then check: ' + link('li-quiz') }]);
     // one piece and one link per game (2026-12-24), the same texts as the Telegram pack (api/_kit.js gamesPack)
-    piece(host, 'Game 1 · The Hour Word', 'Its own link: ' + WWW + '/?quiz=1&g=word', [
+    piece(host, 'The Hour Word (the daily word game)', 'Its own link: ' + WWW + '/?quiz=1&g=word', [
       { label: 'WhatsApp', kind: 'wa', text: '🔤 *The Hour Word*\n\nGuess today’s five-letter word about money, markets or tech in six tries. Same word for everyone today, a new one tomorrow.\n\nPlay and send me your squares 🟪🟨⬜ 👇\n' + WWW + '/?quiz=1&g=word&src=wa-word' },
       { label: 'X post', kind: 'x', text: 'Today’s Hour Word is up 🔤\n\nOne five-letter word about money, markets or tech. Six tries. Same word for everyone.\n\nPost your squares below 🟪🟨⬜', reply: 'Play: ' + WWW + '/?quiz=1&g=word&src=x-word' }]);
-    piece(host, 'Game 2 · Headline Shuffle', 'Its own link: ' + WWW + '/?quiz=1&g=shuffle', [
-      { label: 'WhatsApp', kind: 'wa', text: '📰 *Headline Shuffle*\n\nOne of today’s headlines with its words scrambled. Tap them back into order: your time and slips are the score.\n\nPlay and send me your time ⏱️ 👇\n' + WWW + '/?quiz=1&g=shuffle&src=wa-shuffle' },
-      { label: 'X post', kind: 'x', text: 'Headline Shuffle 📰\n\nOne of today’s headlines, words scrambled. Put it back in order. Fastest time with the fewest slips wins.\n\nPost your time below ⏱️', reply: 'Play: ' + WWW + '/?quiz=1&g=shuffle&src=x-shuffle' }]);
   }).catch(function () { $('qz-meta').textContent = 'Could not load today’s quiz. Try again in a minute.'; });
   // evergreen templates (social/templates.json) with the newest Learn article filled in
   Promise.all([fetch('/social/templates.json', { cache: 'no-store' }).then(function (r) { return r.json(); }), fetch('/learn/index.json').then(function (r) { return r.json(); }).catch(function () { return []; })]).then(function (res) {

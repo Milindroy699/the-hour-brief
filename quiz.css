@@ -637,3 +637,11 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 .qz-vid .qz-ans-why, .qz-vid .qz-ans-story { background: rgba(12, 10, 30, 0.74); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .qz-vid .qz-ans-a { background: rgba(14, 52, 38, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .qz-vid .qz-ans-q { color: #e4e0f7; }
+
+/* Game badges (2026-12-25) have no painted art yet: a gold rim with a violet enamel face and the icon. The size comes from
+   the class it sits in (qz-tc-img, qz-bp-img …); font-size matches it so the icon scales with it. */
+.hb-medal { display: inline-flex; align-items: center; justify-content: center; position: relative; flex: none; border-radius: 50%;
+  background: conic-gradient(from 210deg, #f7e1a0, #c8943a, #f9eab8, #b07f2a, #f7e1a0); box-shadow: 0 3px 10px rgba(60, 40, 10, .28), inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.hb-medal::before { content: ''; position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8f70f5, #5a3bc4 55%, #3a248c); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .35); }
+.hb-medal-i { position: relative; font-size: .42em; line-height: 1; }
+.qz-tc-img.hb-medal { font-size: 64px; } .qz-bp-img.hb-medal { font-size: 132px; } .qz-ms-badge-img.hb-medal { font-size: 52px; } .qz-fresh-img.hb-medal { font-size: 30px; }
