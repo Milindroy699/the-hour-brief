@@ -525,6 +525,30 @@ async function sendQuizPack(date, send) {
   out.push(await send(`🧠 Quiz pack 1/3 · WhatsApp (channel, status or a friend). No answer in it.\n\n${p.wa}`, [{ text: '🟢 Send on WhatsApp', url: waShare(p.wa) }]));
   out.push(await send(`🧠 Quiz pack 2/3 · WhatsApp groups (friends, batch, office)\n\n${p.waGroup}`, [{ text: '🟢 Send to a group', url: waShare(p.waGroup) }]));
   out.push(await send(`🧠 Quiz pack 3/3 · X post (native, link in your own reply)\n\n${p.x}\n\nThen reply to your own post with:\n${p.xReply}`, [{ text: '𝕏  Post on X', url: xIntent(p.x) }]));
+  out.push(...(await sendGamesPack(send)));
+  return out;
+}
+// The two games, one post and one link each (owner, 2026-12-24: "two separate links and posts for the two word games on
+// telegram"). No answers: the word and the headline are picked on the phone, so these only describe the game.
+const gameLink = (g, src) => `${SITE_URL}/?quiz=1&g=${g}&src=${src}`;
+function gamesPack() {
+  return [
+    { id: 'word', name: 'The Hour Word', icon: '🔤',
+      wa: `🔤 *The Hour Word*\n\nGuess today’s five-letter word about money, markets or tech in six tries. Same word for everyone today, a new one tomorrow.\n\nPlay and send me your squares 🟪🟨⬜ 👇\n${gameLink('word', 'wa-word')}`,
+      x: 'Today’s Hour Word is up 🔤\n\nOne five-letter word about money, markets or tech. Six tries. Same word for everyone.\n\nPost your squares below 🟪🟨⬜',
+      xReply: `Play: ${gameLink('word', 'x-word')}` },
+    { id: 'shuffle', name: 'Headline Shuffle', icon: '📰',
+      wa: `📰 *Headline Shuffle*\n\nOne of today’s headlines with its words scrambled. Tap them back into order: your time and slips are the score.\n\nPlay and send me your time ⏱️ 👇\n${gameLink('shuffle', 'wa-shuffle')}`,
+      x: 'Headline Shuffle 📰\n\nOne of today’s headlines, words scrambled. Put it back in order. Fastest time with the fewest slips wins.\n\nPost your time below ⏱️',
+      xReply: `Play: ${gameLink('shuffle', 'x-shuffle')}` },
+  ];
+}
+async function sendGamesPack(send) {
+  const out = [];
+  for (const [i, g] of gamesPack().entries()) {
+    out.push(await send(`🎮 Game ${i + 1}/2 · ${g.name}\nIts own link: ${gameLink(g.id, `tg-${g.id}`)}\n\nWhatsApp:\n${g.wa}\n\nX post (link in your own reply):\n${g.x}\n\nThen reply with:\n${g.xReply}`,
+      [{ text: '🟢 Send on WhatsApp', url: waShare(g.wa) }, { text: '𝕏  Post on X', url: xIntent(g.x) }]));
+  }
   return out;
 }
 // One evergreen template a week for the owner's own network (social/templates.json), Saturdays with the score message.
@@ -997,4 +1021,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { quizPack, sendGamesLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

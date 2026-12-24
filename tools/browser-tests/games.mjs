@@ -83,6 +83,9 @@ check('?g=word opens The Hour Word', t.ov, JSON.stringify(t));
 await c.shot(`${OUT}/06-word-night.png`);
 await c.ev(`history.back()`); await c.sleep(400);
 check('the back gesture closes the game', !(await c.ev(`!!document.querySelector('.hbg-ov')`)));
+// each game has its own link (the Telegram pack sends one post per game)
+await open('/?quiz=1&g=shuffle', {}, 4200);
+check('?g=shuffle opens Headline Shuffle', await c.ev(`!!document.querySelector('.hbg-ov.hbg-shuf')`));
 
 // Home: the games card under the Challenge opens the Games tab
 await open('/', {}, 3600);
