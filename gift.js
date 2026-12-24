@@ -218,13 +218,13 @@
     body.appendChild(mk('span', 'gf-url', g.url.replace(/^https:\/\//, '')));
     var wa = mk('a', 'gf-go wa', 'Send on WhatsApp');
     wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText(g)); wa.target = '_blank'; wa.rel = 'noopener';
-    wa.addEventListener('click', function () { use('gift_send_wa'); });
+    wa.addEventListener('click', function () { use('gift_send_wa'); sent(); });
     body.appendChild(wa);
     var row = mk('div', 'gf-row');
     var sh = mk('button', 'rd-btn', 'Share\u2026'); sh.type = 'button';
-    sh.addEventListener('click', function () { use('gift_send_share'); shareOut(g); });
+    sh.addEventListener('click', function () { use('gift_send_share'); sent(); shareOut(g); });
     var cp = mk('button', 'rd-btn', 'Copy link'); cp.type = 'button';
-    cp.addEventListener('click', function () { use('gift_send_copy'); copy(shareText(g)); });
+    cp.addEventListener('click', function () { use('gift_send_copy'); sent(); copy(shareText(g)); });
     row.appendChild(sh); row.appendChild(cp);
     body.appendChild(row);
     var ed = mk('button', 'gf-edit', 'Change the name on the tag'); ed.type = 'button';
@@ -280,9 +280,13 @@
     if (p && p.catch) p.catch(function () { /* cancelled */ });
   }
 
+  // Sent or forwarded at least once (WhatsApp, Share or Copy link): Home's card has done its job (owner, 2026-12-25)
+  function sent() { if (!get('hb-gift-sent')) { put('hb-gift-sent', Date.now()); setTimeout(function () { document.dispatchEvent(new CustomEvent('hb:gift')); }, 0); } }
+  function wasSent() { return !!get('hb-gift-sent') || +(get('hb-gift-last') || 0) > 0; }
+
   // ---------- Home's card ----------
   function card() {
-    if (!season()) return null;
+    if (!season() || wasSent()) return null;
     css();
     var g = get(KEY);
     var b = mk('button', 'hm-card hm-gift'); b.type = 'button';
