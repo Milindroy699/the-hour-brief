@@ -803,20 +803,20 @@
       w.addEventListener('click', function () { go(wk.url + '&src=app-home'); });
       mix.appendChild(w);
     }
+    // the order (owner, 2026-12-25): the gift, today's cards (the lead story), The Hour Word, the 9 AM sprint, Voices, the quiz
+    // (on a Sunday the week's recap, added above, comes first after the gift)
     var lead = L[0] && storiesOf(L[0])[0];
     if (lead) mix.appendChild(storyCard(lead, L[0], true));
+    if (quizHere()) mix.appendChild(gamesCard());
+    var sc = window.HBSprint && window.HBSprint.card();
+    if (sc) mix.appendChild(sc);
     var V = voices();
     var fresh = V ? todaysVoice(V) : null;
     if (fresh) mix.appendChild(voiceCard(fresh, true));
     if (quizHere() && !LITE) mix.appendChild(quizCard(info, true));
-    // the daily games as a card in Today's mix, second in line (owner, 2026-12-23: the standalone card crowded the top)
-    if (quizHere()) mix.insertBefore(gamesCard(), mix.children[1] || null);
     // Christmas and New Year (2026-12-25): "Gift The Hour Brief to a friend", first in line (gift.js)
     var gc = window.HBGift && window.HBGift.card();
     if (gc) mix.insertBefore(gc, mix.firstChild);
-    // the 9 AM sprint's invite (timer.js, apps only, until the reader joins or says not now): right after the gift
-    var sc = window.HBSprint && window.HBSprint.card();
-    if (sc) mix.insertBefore(sc, gc ? gc.nextSibling : mix.firstChild);
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
@@ -839,8 +839,6 @@
       else if (gamesLeft().word) nudge(IC.league, 'Play today\u2019s Hour Word', function () { openGames('word'); }, true);
       else if (inLeague()) nudge(IC.league, 'See your league', function () { openGames(); });
     }
-    // the 5-minute sprint (timer.js), while any of today's three is still left
-    if (window.HBSprint && quizHere() && (!info.played || gamesLeft().word || all.length)) nudge(IC.quiz, window.HBSprint.running() ? 'Back to your sprint' : 'Do a 5-minute sprint', function () { tap(); window.HBSprint.open(); }, window.HBSprint.running());
     nudge(IC.listen, 'Listen to today’s brief', function () { listen(); });
     nudge(IC.week, 'This week in one read', function () { go('/week.html?src=app-home'); });
     if (!LITE) scroller.appendChild(nud);

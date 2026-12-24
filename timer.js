@@ -84,7 +84,7 @@
     'body:has(.sp-ov) .sp-pill,body:has(.rd-sheet-bg) .sp-pill{display:none}',
     // Home's invite card
     '.hm-card.hm-sprint{background:radial-gradient(120% 100% at 85% 0%,#3f2c8f 0%,#1d1650 55%,#0d0b22 100%)!important;color:#fff;border-color:transparent;gap:10px;padding:18px;position:relative;overflow:hidden}',
-    '.hm-sprint .hm-card-t{color:#fff}.hm-sprint .hm-sp-s{display:block;font-size:.88rem;line-height:1.45;color:#d6d0f5}',
+    '.hm-sprint .hm-card-t{color:#fff}.hm-sprint .hm-go{color:#f7d878}.hm-sprint .hm-sp-s{display:block;font-size:.88rem;line-height:1.45;color:#d6d0f5}',
     '.hm-sprint .sp-mini{align-self:center;position:relative;width:118px;height:118px;flex:none;margin:4px 0}',
     '.hm-sprint .sp-mini svg{width:100%;height:100%;transform:rotate(-90deg)}',
     '.hm-sprint .sp-mini b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 1.9rem/1 var(--hb-label,var(--hb-sans,system-ui));color:#fff}',
@@ -323,8 +323,8 @@
   // ---------- Home's invite (apps only, until they choose) ----------
   function card() {
     var chose; try { chose = localStorage.getItem(OPT) !== null; } catch (e) { chose = true; }
-    if (!native() || chose) return null;
-    var wait = get('hb-sprint-later'); if (wait && Date.now() - wait < 3 * 864e5) return null;
+    var wait = get('hb-sprint-later');
+    if (!native() || chose || (wait && Date.now() - wait < 3 * 864e5)) return startCard();
     css();
     var b = mk('div', 'hm-card hm-sprint');
     b.appendChild(mk('span', 'hm-tag hm-tag-gold', 'New · The 9 AM sprint'));
@@ -342,6 +342,26 @@
     var later = mk('button', 'sp-later', 'Not now'); later.type = 'button';
     later.addEventListener('click', function (e) { e.stopPropagation(); put('hb-sprint-later', Date.now()); use('timer_card_later'); b.remove(); });
     b.appendChild(later);
+    return b;
+  }
+
+  // Everyone else (joined already, on the website, or "not now"): the sprint as a card in Today's mix, in its place after
+  // The Hour Word (owner, 2026-12-25). It shows the time left while one runs, and steps aside once all three are done.
+  function startCard() {
+    var s = running(), n = doneCount();
+    if (!s && n === 3) return null;
+    css();
+    var b = mk('button', 'hm-card hm-sprint'); b.type = 'button';
+    b.appendChild(mk('span', 'hm-tag hm-tag-gold', s ? 'Sprint running' : 'The 9 AM sprint'));
+    b.appendChild(mk('span', 'hm-card-t', s ? mmss(s.end - Date.now()) + ' left' : 'Five minutes for today'));
+    var best = state().best;
+    b.appendChild(mk('span', 'hm-sp-s', s ? n + ' of 3 done. Keep going.' : 'Swipe the brief, take the quiz, play the word before the clock runs out.' + (best ? ' Your best: ' + mmss(best) + '.' : '')));
+    var m = mk('span', 'sp-mini'); m.innerHTML = ring(50, 9, true) + '<b>' + (s ? mmss(s.end - Date.now()) : '5:00') + '</b>';
+    m.querySelector('.fg').setAttribute('stroke-dasharray', (2 * Math.PI * 50 * 0.25).toFixed(1) + ' ' + (2 * Math.PI * 50 * 0.75).toFixed(1));
+    m.querySelector('.fg').setAttribute('stroke', 'url(#spG)');
+    b.appendChild(m);
+    b.appendChild(mk('span', 'hm-go', s ? 'Back to your sprint' : 'Start the 5 minutes'));
+    b.addEventListener('click', function () { tap(); open(); });
     return b;
   }
 
