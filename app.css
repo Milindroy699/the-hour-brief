@@ -1977,3 +1977,46 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 .fd-tick { flex: none; font-weight: 800; color: var(--hb-primary, #5e43f3); }
 .fd-opt.fd-none { justify-content: center; color: var(--ink-soft); font-weight: 600; }
 .fd-lbl { margin: 4px 0 8px; font-size: 0.88rem; color: var(--ink-soft); }
+
+/* Christmas and New Year (html.hb-xmas, 24 Dec - 1 Jan; owner, 2026-12-25: "snowfall animation and christmas tree … first
+   loader"): the same loader, dressed up. A night sky with falling snow, a decorated tree with presents (swaying) in place
+   of the hourglass, a gold bar and "Merry Christmas" under it. */
+html.hb-xmas.hb-leaving::before, html.hb-xmas.hb-boot::before {
+  background-color: #120e2e;
+  background-image:
+    radial-gradient(circle at 12px 18px, rgba(255,255,255,.9) 1.6px, transparent 2.4px),
+    radial-gradient(circle at 61px 77px, rgba(255,255,255,.65) 1.2px, transparent 2px),
+    radial-gradient(circle at 33px 121px, rgba(255,255,255,.85) 2.2px, transparent 3px),
+    radial-gradient(circle at 151px 43px, rgba(255,255,255,.55) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 97px 181px, rgba(255,255,255,.75) 2.6px, transparent 3.4px),
+    radial-gradient(circle at 211px 97px, rgba(255,255,255,.6) 1.8px, transparent 2.6px),
+    radial-gradient(circle at 263px 229px, rgba(255,255,255,.8) 3px, transparent 3.8px),
+    radial-gradient(120% 80% at 50% 25%, #3a2b86 0%, #1b1446 55%, #0b0a1c 100%);
+  background-size: 97px 113px, 139px 151px, 173px 197px, 223px 211px, 263px 283px, 307px 331px, 359px 389px, 100% 100%;
+  animation: hb-xsnow 9s linear infinite;
+}
+html.hb-xmas.hb-leaving::before { animation: hb-loader-in 0.12s ease, hb-xsnow 9s linear infinite; }
+@keyframes hb-xsnow {
+  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 30px 339px, -20px 453px, 40px 591px, -30px 633px, 20px 849px, -40px 993px, 30px 1167px, 0 0; }
+}
+html.hb-xmas.hb-leaving::after, html.hb-xmas.hb-boot::after {
+  width: 124px; height: 144px; margin: -104px 0 0 -62px; border-radius: 0; box-shadow: none;
+  background: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 140%22><defs><linearGradient id=%22t%22 x1=%220%22 x2=%221%22><stop offset=%220%22 stop-color=%22%231d6b45%22/><stop offset=%22.55%22 stop-color=%22%232fa36a%22/><stop offset=%221%22 stop-color=%22%231a5c3c%22/></linearGradient><radialGradient id=%22g%22><stop offset=%220%22 stop-color=%22%23ffe9a8%22 stop-opacity=%22.9%22/><stop offset=%221%22 stop-color=%22%23ffe9a8%22 stop-opacity=%220%22/></radialGradient></defs><circle cx=%2260%22 cy=%2218%22 r=%2217%22 fill=%22url%28%23g%29%22/><rect x=%2254%22 y=%22104%22 width=%2212%22 height=%2216%22 rx=%222%22 fill=%22%237a4a2c%22/><path d=%22M60 26 L92 62 Q60 70 28 62Z%22 fill=%22url%28%23t%29%22/><path d=%22M60 44 L102 86 Q60 96 18 86Z%22 fill=%22url%28%23t%29%22/><path d=%22M60 66 L112 110 Q60 122 8 110Z%22 fill=%22url%28%23t%29%22/><path d=%22M36 58 Q60 66 84 56 M28 82 Q60 92 94 78 M18 106 Q60 118 104 102%22 stroke=%22%23f2c94c%22 stroke-width=%221.6%22 fill=%22none%22 stroke-dasharray=%221 4%22 stroke-linecap=%22round%22/><circle cx=%2246%22 cy=%2254%22 r=%222.6%22 fill=%22%23ff6b6b%22/><circle cx=%2274%22 cy=%2250%22 r=%222.6%22 fill=%22%237cc4ff%22/><circle cx=%2240%22 cy=%2280%22 r=%222.6%22 fill=%22%23ffe28a%22/><circle cx=%2266%22 cy=%2284%22 r=%222.6%22 fill=%22%23ff8fc4%22/><circle cx=%2286%22 cy=%2276%22 r=%222.6%22 fill=%22%23ff6b6b%22/><circle cx=%2230%22 cy=%22104%22 r=%222.6%22 fill=%22%237cc4ff%22/><circle cx=%2256%22 cy=%22108%22 r=%222.6%22 fill=%22%23ff6b6b%22/><circle cx=%2280%22 cy=%22104%22 r=%222.6%22 fill=%22%23ffe28a%22/><circle cx=%2298%22 cy=%22100%22 r=%222.6%22 fill=%22%237cc4ff%22/><path d=%22M60 6 L63.5 14.6 L72.7 15.2 L65.6 21.1 L67.9 30.1 L60 25.2 L52.1 30.1 L54.4 21.1 L47.3 15.2 L56.5 14.6Z%22 fill=%22%23f7d24a%22 stroke=%22%23fff3c4%22 stroke-width=%221%22 stroke-linejoin=%22round%22/><rect x=%2218%22 y=%22116%22 width=%2220%22 height=%2216%22 rx=%222%22 fill=%22%23e0483f%22/><rect x=%2226%22 y=%22116%22 width=%224%22 height=%2216%22 fill=%22%23f2c94c%22/><rect x=%2284%22 y=%22118%22 width=%2218%22 height=%2214%22 rx=%222%22 fill=%22%237c5cff%22/><rect x=%2291%22 y=%22118%22 width=%224%22 height=%2214%22 fill=%22%23f2c94c%22/><rect x=%2266%22 y=%22122%22 width=%2214%22 height=%2210%22 rx=%222%22 fill=%22%23f2c94c%22/><rect x=%2271%22 y=%22122%22 width=%224%22 height=%2210%22 fill=%22%23e0483f%22/></svg>") center / contain no-repeat;
+  transform-origin: 50% 100%;
+}
+html.hb-xmas.hb-boot::after { animation-name: hb-xsway; animation-duration: 2.4s; animation-timing-function: ease-in-out; }
+html.hb-xmas.hb-leaving::after { animation-name: hb-loader-in, hb-xsway; animation-duration: 0.12s, 2.4s; animation-timing-function: ease, ease-in-out; }
+html.hb-xmas.hb-boot:not(.hb-from-loader)::after { animation-name: hb-xsway, hb-loader-in; animation-duration: 2.4s, 0.2s; }
+@keyframes hb-xsway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) scale(1.02); } }
+html.hb-xmas.hb-leaving body::before, html.hb-xmas.hb-boot body::before {
+  top: calc(50% - var(--hb-tab-h, 0px) / 2 + 56px);
+  background: linear-gradient(90deg, #f2c94c, #ffe28a) no-repeat, rgba(242, 201, 76, 0.18); background-size: 38% 100%, auto;
+}
+html.hb-xmas.hb-leaving body::after, html.hb-xmas.hb-boot body::after {
+  content: "Merry Christmas from The Hour Brief"; visibility: visible; position: fixed; left: 0; right: 0;
+  top: calc(50% - var(--hb-tab-h, 0px) / 2 + 72px); z-index: 9984; text-align: center; pointer-events: none;
+  font: 600 0.95rem/1.3 var(--hb-serif, Georgia, serif); color: #f7e3a1; letter-spacing: 0.01em;
+}
+html.hb-xmas.hb-boot:not(.hb-from-loader) body::after { opacity: 0; animation: hb-loader-in 0.2s ease 0.25s forwards; }
+@media (prefers-reduced-motion: reduce) { html.hb-xmas.hb-boot::before, html.hb-xmas.hb-leaving::before, html.hb-xmas.hb-boot::after, html.hb-xmas.hb-leaving::after { animation: none; } }

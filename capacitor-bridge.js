@@ -175,6 +175,16 @@
     }
 
     e.preventDefault();
+    // "Send on WhatsApp" (wa.me/?text=…): straight into the WhatsApp app with the message filled in. In the in-app browser
+    // wa.me only showed WhatsApp's web page (owner, 2026-12-25). Not installed: the web page after all.
+    if (/^(wa\.me|api\.whatsapp\.com)$/.test(url.host) && url.searchParams.get('text')) {
+      var wa = 'whatsapp://send?text=' + encodeURIComponent(url.searchParams.get('text'));
+      var gone = false, onHide = function () { if (document.hidden) gone = true; };
+      document.addEventListener('visibilitychange', onHide);
+      try { window.location.href = wa; } catch (_) { gone = false; }
+      setTimeout(function () { document.removeEventListener('visibilitychange', onHide); if (!gone && !document.hidden) openExternal(url.href); }, 1500);
+      return;
+    }
     openExternal(url.href);
   }, true);
 

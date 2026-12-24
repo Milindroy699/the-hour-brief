@@ -2049,6 +2049,8 @@
     sc.onerror = function () { homeLoad = 0; var q = homeQueue; homeQueue = []; q.forEach(function (e) { if (e.fail) e.fail(); }); };
     document.head.appendChild(sc);
   }
+  // the Christmas loader (app.css html.hb-xmas): 24 Dec - 1 Jan, IST
+  try { var xd = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') document.documentElement.classList.add('hb-xmas'); } catch (e) { /* plain loader */ }
   // Gift The Hour Brief (gift.js, 2026-12-25): loaded on today's edition over Christmas and New Year, and wherever a ?gift=
   // link lands; Home's festive card and the You row open its sheet
   var giftQueue = [], giftLoad = 0;

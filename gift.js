@@ -51,6 +51,27 @@
     '.gf-box b:after,.gf-box s:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:#f2c94c}',
     '.gf-box u{position:absolute;bottom:45px;width:18px;height:13px;border:4px solid #f2c94c;border-radius:50%}',
     '.gf-box u:first-of-type{left:13px;transform:rotate(-24deg)}.gf-box u:last-of-type{right:13px;transform:rotate(24deg)}',
+    // the tree scene (owner, 2026-12-25: "improve the messaging or imagery around the christmas tree … more beautiful")
+    '.gf-scene{position:relative;margin:-4px 0 14px;border-radius:22px;overflow:hidden;color:#fff;text-align:center;',
+    'background:radial-gradient(90% 70% at 50% 18%,#4a3797 0%,#241a58 45%,#100c2a 100%)}',
+    '.gf-scene svg{display:block;width:100%;height:auto;max-height:250px}',
+    '.gf-scene .gf-cap{position:relative;padding:0 16px 16px;margin-top:-6px}',
+    '.gf-scene h3{margin:0 0 4px;font:600 1.32rem/1.2 var(--hb-serif,Georgia,serif)}',
+    '.gf-scene p{margin:0;font-size:.9rem;line-height:1.45;color:#dcd6fb}',
+    '.gf-fill{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:10px;font-size:.8rem;color:#f7e3a1;font-weight:600}',
+    '.gf-fill i{display:block;width:120px;height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}',
+    '.gf-fill i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f2c94c,#ffe28a);transition:width .8s ease}',
+    '.gf-tw{animation:gf-tw 1.8s ease-in-out infinite}',
+    '@keyframes gf-tw{50%{opacity:.25}}',
+    '.gf-star{transform-origin:150px 30px;animation:gf-star 2.6s ease-in-out infinite}',
+    '@keyframes gf-star{50%{transform:scale(1.12) rotate(8deg)}}',
+    '.gf-halo{animation:gf-halo 2.6s ease-in-out infinite}',
+    '@keyframes gf-halo{50%{opacity:.35}}',
+    '.gf-pr{transform-box:fill-box;transform-origin:50% 100%;animation:gf-prin .6s cubic-bezier(.2,1.5,.4,1) both}',
+    '@keyframes gf-prin{from{transform:scale(0) translateY(-30px);opacity:0}}',
+    '.gf-sf{animation:gf-sf linear infinite}',
+    '@keyframes gf-sf{from{transform:translateY(-20px)}to{transform:translateY(240px)}}',
+    '@media (prefers-reduced-motion:reduce){.gf-tw,.gf-star,.gf-halo,.gf-sf,.gf-pr{animation:none}}',
     '.gf-lbl{display:block;margin:0 0 6px;font-size:.85rem;font-weight:600;color:var(--ink-soft)}',
     '.gf-in{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:500 1rem/1 var(--hb-sans,system-ui)}',
     '.gf-err{margin:8px 0 0;color:#c2332c;font-size:.85rem}',
@@ -126,6 +147,61 @@
     document.body.appendChild(bg);
     draw(body);
   }
+  // An SVG Christmas tree with a star, garland, twinkling lights and snow; n wrapped presents underneath (one per friend
+  // who unwrapped the gift, up to 9 drawn)
+  var PRESENT = [['#e0483f', '#f2c94c'], ['#2f8f5b', '#f7e3a1'], ['#7c5cff', '#f2c94c'], ['#f2c94c', '#e0483f'], ['#3f7fe0', '#ffffff'], ['#ff8fc4', '#7c5cff'], ['#ffffff', '#e0483f'], ['#e07a3f', '#2f8f5b'], ['#4fd1c5', '#e0483f']];
+  var SLOTS = [[112, 205, 30, 24], [188, 205, 28, 22], [84, 210, 24, 18], [216, 210, 26, 19], [138, 214, 22, 15], [164, 214, 24, 15], [60, 216, 22, 14], [240, 216, 22, 14], [100, 222, 20, 11]];
+  function treeSVG(n) {
+    var o = ['<svg viewBox="0 0 300 236" role="img" aria-label="A Christmas tree with ' + n + (n === 1 ? ' present' : ' presents') + ' under it" xmlns="http://www.w3.org/2000/svg">',
+      '<defs><linearGradient id="gfT" x1="0" x2="1"><stop offset="0" stop-color="#1d6b45"/><stop offset=".55" stop-color="#2c9a63"/><stop offset="1" stop-color="#1a5c3c"/></linearGradient>',
+      '<radialGradient id="gfG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>'];
+    // far stars + snow
+    for (var i = 0; i < 18; i++) o.push('<circle class="gf-tw" cx="' + (8 + (i * 53) % 290) + '" cy="' + (6 + (i * 37) % 90) + '" r="' + (i % 3 ? 0.8 : 1.3) + '" fill="#fff" style="animation-delay:-' + (i * 0.37).toFixed(2) + 's"/>');
+    // snowy ground
+    o.push('<ellipse cx="150" cy="216" rx="150" ry="24" fill="#e9e6f7" opacity=".14"/><ellipse cx="150" cy="212" rx="122" ry="16" fill="#f4f1ff" opacity=".92"/>');
+    // trunk + tiers
+    o.push('<rect x="141" y="166" width="18" height="40" rx="3" fill="#7a4a2c"/>');
+    [[150, 42, 104, 92], [150, 66, 86, 126], [150, 98, 68, 172]].forEach(function (t, k) {
+      var y = t[3], half = [56, 74, 92][k];
+      o.push('<path d="M' + t[0] + ' ' + t[1] + ' L' + (150 + half) + ' ' + y + ' Q150 ' + (y + 12) + ' ' + (150 - half) + ' ' + y + ' Z" fill="url(#gfT)"/>');
+      o.push('<path d="M' + (150 - half + 10) + ' ' + (y - 4) + ' Q150 ' + (y + 6) + ' ' + (150 + half - 10) + ' ' + (y - 4) + '" stroke="#e9e6f7" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>');
+    });
+    // garland
+    o.push('<path d="M112 80 Q150 96 186 74 M96 118 Q150 136 202 110 M80 158 Q150 178 222 150" stroke="#f2c94c" stroke-width="2.2" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>');
+    // lights
+    var L = [[122, 70, '#ff6b6b'], [168, 64, '#ffe28a'], [142, 86, '#7cc4ff'], [108, 104, '#ffe28a'], [186, 100, '#ff8fc4'], [150, 116, '#ff6b6b'], [126, 124, '#7cc4ff'], [200, 126, '#ffe28a'], [94, 146, '#ff6b6b'], [134, 150, '#ffe28a'], [170, 142, '#7cc4ff'], [214, 154, '#ff8fc4'], [116, 166, '#7cc4ff'], [184, 166, '#ff6b6b']];
+    L.forEach(function (l, k) { o.push('<circle class="gf-tw" cx="' + l[0] + '" cy="' + l[1] + '" r="3.6" fill="' + l[2] + '" style="animation-delay:-' + (k * 0.29).toFixed(2) + 's"/>'); });
+    // star with halo
+    o.push('<circle class="gf-halo" cx="150" cy="30" r="26" fill="url(#gfG)"/>');
+    o.push('<path class="gf-star" d="M150 14 L154.7 25.5 L167 26.3 L157.5 34.2 L160.6 46.2 L150 39.6 L139.4 46.2 L142.5 34.2 L133 26.3 L145.3 25.5 Z" fill="#f7d24a" stroke="#fff3c4" stroke-width="1.2" stroke-linejoin="round"/>');
+    // presents
+    for (var p = 0; p < Math.min(n, SLOTS.length); p++) {
+      var sl = SLOTS[p], c = PRESENT[p % PRESENT.length], x = sl[0] - sl[2] / 2, y = sl[1] - sl[3];
+      o.push('<g class="gf-pr" style="animation-delay:' + (0.25 + p * 0.12).toFixed(2) + 's"><rect x="' + x + '" y="' + y + '" width="' + sl[2] + '" height="' + sl[3] + '" rx="2.5" fill="' + c[0] + '"/>' +
+        '<rect x="' + (sl[0] - 2.5) + '" y="' + y + '" width="5" height="' + sl[3] + '" fill="' + c[1] + '"/><rect x="' + x + '" y="' + (y + sl[3] * 0.38) + '" width="' + sl[2] + '" height="4" fill="' + c[1] + '" opacity=".85"/>' +
+        '<path d="M' + sl[0] + ' ' + y + ' c-7 -8 -11 0 0 0 c7 -8 11 0 0 0" stroke="' + c[1] + '" stroke-width="2.4" fill="none"/></g>');
+    }
+    // falling snow in front
+    for (var f = 0; f < 22; f++) o.push('<circle class="gf-sf" cx="' + ((f * 41 + 7) % 296) + '" cy="0" r="' + (f % 3 ? 1.4 : 2.2) + '" fill="#fff" opacity="' + (f % 2 ? .75 : .5) + '" style="animation-duration:' + (6 + (f % 5)) + 's;animation-delay:-' + ((f * 0.83) % 9).toFixed(2) + 's"/>');
+    o.push('</svg>');
+    return o.join('');
+  }
+  function scene(body, n, title, sub, fill) {
+    var w = mk('div', 'gf-scene');
+    w.innerHTML = treeSVG(n);
+    var cap = mk('div', 'gf-cap');
+    cap.appendChild(mk('h3', '', title));
+    var p = mk('p', '', sub); cap.appendChild(p);
+    if (fill) {
+      var row = mk('div', 'gf-fill'), bar = mk('i'), b = mk('b');
+      b.style.width = Math.min(100, Math.round(100 * n / 5)) + '%';
+      bar.appendChild(b); row.appendChild(bar); row.appendChild(mk('span', '', n >= 5 ? 'Your tree is full! \uD83C\uDF89' : n + ' of 5 presents'));
+      cap.appendChild(row);
+    }
+    w.appendChild(cap);
+    body.insertBefore(w, body.firstChild);
+    return { el: w, p: p };
+  }
   function hero(body, title, sub) {
     var h = mk('div', 'gf-hero');
     h.appendChild(boxEl());
@@ -138,7 +214,8 @@
     body.innerHTML = '';
     var g = get(KEY);
     if (!g || !g.code) return wrapForm(body, '');
-    hero(body, 'Your gift is wrapped \uD83C\uDF84', 'Send it to friends. Each one who unwraps it lands under your tree, and you\u2019ll get a ping.');
+    var last = +(get('hb-gift-last') || 0);
+    var sc = scene(body, last, '\uD83C\uDF84 Your Christmas tree', 'Every friend who unwraps your gift puts a present under it.', true);
     body.appendChild(mk('span', 'gf-lbl', 'Your gift link (from ' + g.name + ')'));
     body.appendChild(mk('span', 'gf-url', g.url.replace(/^https:\/\//, '')));
     var wa = mk('a', 'gf-go wa', 'Send on WhatsApp');
@@ -152,27 +229,20 @@
     cp.addEventListener('click', function () { use('gift_send_copy'); copy(shareText(g)); });
     row.appendChild(sh); row.appendChild(cp);
     body.appendChild(row);
-    var tree = mk('div', 'gf-tree');
-    tree.appendChild(mk('h4', '', '\uD83C\uDF84 Under your tree'));
-    var p = mk('p', '', 'Checking\u2026');
-    tree.appendChild(p);
-    var gifts = mk('div', 'gf-gifts');
-    tree.appendChild(gifts);
-    body.appendChild(tree);
     var ed = mk('button', 'gf-edit', 'Change the name on the tag'); ed.type = 'button';
     ed.addEventListener('click', function () { body.innerHTML = ''; wrapForm(body, g.name); });
     body.appendChild(ed);
     api({ a: 'mine', code: g.code }).then(function (s) {
       var n = s.opens || 0, j = s.joined || 0;
-      p.textContent = n ? (n === 1 ? '1 friend has unwrapped your gift' : n + ' friends have unwrapped your gift') + (j ? ' \u00B7 ' + j + ' started reading' : '') + '.'
-        : 'No one has unwrapped it yet. Send it to a friend or two.';
-      for (var i = 0; i < Math.min(n, 12); i++) { var s1 = mk('span', '', '\uD83C\uDF81'); s1.style.animationDelay = (i * 0.08) + 's'; gifts.appendChild(s1); }
-      if (n > 12) gifts.appendChild(mk('em', '', '+' + (n - 12)));
+      var sub = n ? (n === 1 ? 'A friend unwrapped your gift' : n + ' friends unwrapped your gift') + (j ? ', and ' + (j === 1 ? 'one now reads' : j + ' now read') + ' the brief' : '') + '. Thank you for sharing! \u2728'
+        : 'Your tree is waiting for its first present. Send your gift to a friend who\u2019d love a smarter morning.';
+      if (n !== last) { put('hb-gift-last', n); var fresh = scene(body, n, n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree', sub, true); sc.el.remove(); sc = fresh; }
+      else { sc.el.querySelector('h3').textContent = n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree'; sc.p.textContent = sub; }
       if (s.name && s.name !== g.name) { g.name = s.name; put(KEY, g); }
-    }).catch(function () { p.textContent = 'Couldn\u2019t check right now. Your link still works.'; });
+    }).catch(function () { sc.p.textContent = 'Couldn\u2019t check right now. Your link still works.'; });
   }
   function wrapForm(body, name) {
-    hero(body, 'Give The Hour Brief this Christmas', 'Send a friend a present to unwrap: the free 7-minute morning brief, the quiz and The Hour Word.');
+    scene(body, 0, 'Give The Hour Brief this Christmas', 'Wrap a gift for a friend: the free 7-minute morning brief, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
     var l = mk('label', 'gf-lbl', 'Your first name, for the gift tag');
     l.setAttribute('for', 'gf-name');
     body.appendChild(l);
