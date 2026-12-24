@@ -1,16 +1,16 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "window": {
-  "start": "2026-11-26",
-  "end": "2026-12-23"
+  "start": "2026-11-27",
+  "end": "2026-12-24"
  },
  "totals": {
-  "imp": 86,
+  "imp": 82,
   "clk": 0,
-  "pos": 52.4,
-  "page1": 15,
-  "expected": 0.913,
-  "days": 11
+  "pos": 42,
+  "page1": 29,
+  "expected": 3.899,
+  "days": 12
  },
  "daily": [
   {
@@ -67,21 +67,26 @@
    "date": "2026-12-21",
    "imp": 161,
    "clk": 1
+  },
+  {
+   "date": "2026-12-22",
+   "imp": 133,
+   "clk": 0
   }
  ],
  "lessons": [
-  "Fresh, dated searches rank much better (average position 47.6) than broad evergreen ones (67.1). Tie every article to this week's news, use dates and Indian specifics in the title and keyword, and avoid broad head terms big sites already own."
+  "Not enough search data yet for firm lessons. Keep the weekday plan, favour specific, dated, India-first topics, and keep linking the today and topic pages."
  ],
  "policy": {
   "doMore": [],
   "refreshEvery": 3,
   "explore": [
+   "ai",
    "markets",
    "product",
    "explainer",
    "finance",
    "voices",
-   "ai",
    "weekly"
   ],
   "note": "Keep the weekday plan, but when a day allows a choice, pick a topic in a doMore type or from gaps; one day in three, if refresh has a candidate with 10+ impressions, revise it instead (set updated, add sections/FAQs answering its queries)."
@@ -94,14 +99,9 @@
    "pos": 70.4
   },
   {
-   "q": "fde meaning",
-   "imp": 5,
-   "pos": 66.6
-  },
-  {
-   "q": "fde role",
-   "imp": 5,
-   "pos": 84.6
+   "q": "chief executive officer news",
+   "imp": 3,
+   "pos": 59.7
   },
   {
    "q": "crude oil news today",
@@ -114,47 +114,37 @@
    "pos": 25.7
   },
   {
-   "q": "fde engineer",
-   "imp": 3,
-   "pos": 73.3
-  },
-  {
    "q": "ceo news",
    "imp": 2,
    "pos": 46
-  },
-  {
-   "q": "chief executive officer news",
-   "imp": 2,
-   "pos": 60.5
   }
  ],
  "topicsToStrengthen": [],
  "fresh_vs_evergreen": {
   "fresh": {
-   "imp": 65,
+   "imp": 76,
    "clk": 0,
-   "pos": 47.6,
-   "page1": 17,
-   "expected": 0.805
+   "pos": 41.7,
+   "page1": 29,
+   "expected": 3.798
   },
   "evergreen": {
-   "imp": 21,
+   "imp": 6,
    "clk": 0,
-   "pos": 67.1,
-   "page1": 10,
-   "expected": 0.108
+   "pos": 45.7,
+   "page1": 33,
+   "expected": 0.102
   }
  },
  "groups": [
   {
    "group": "site",
    "pages": 9,
-   "imp": 111,
+   "imp": 123,
    "clk": 7,
-   "pos": 6.3,
-   "page1": 96,
-   "expected": 5.943
+   "pos": 7.4,
+   "page1": 54,
+   "expected": 5.713
   },
   {
    "group": "editions",
@@ -176,6 +166,17 @@
   }
  ],
  "learnByType": [
+  {
+   "type": "ai",
+   "articles": 4,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
   {
    "type": "markets",
    "articles": 4,
@@ -232,17 +233,6 @@
    "perArticle": 0
   },
   {
-   "type": "ai",
-   "articles": 3,
-   "shown": 0,
-   "imp": 0,
-   "clk": 0,
-   "pos": 0,
-   "page1": 0,
-   "expected": 0,
-   "perArticle": 0
-  },
-  {
    "type": "weekly",
    "articles": 3,
    "shown": 0,
@@ -257,7 +247,7 @@
  "learnByAudience": [
   {
    "audience": "-",
-   "articles": 24,
+   "articles": 25,
    "shown": 0,
    "imp": 0,
    "clk": 0,
@@ -272,34 +262,34 @@
    "page": "/",
    "group": "site",
    "sub": "/",
-   "imp": 27,
+   "imp": 29,
    "clk": 5,
    "pos": 2.6,
-   "expected": 2.7,
-   "was": 2.5,
-   "moved": -0.1
-  },
-  {
-   "page": "/archive/",
-   "group": "site",
-   "sub": "/archive/",
-   "imp": 45,
-   "clk": 0,
-   "pos": 7.4,
-   "expected": 1.35,
-   "was": 7.3,
-   "moved": -0.1
+   "expected": 2.9,
+   "was": 2.6,
+   "moved": 0
   },
   {
    "page": "/index.html",
    "group": "site",
    "sub": "/index.html",
-   "imp": 8,
+   "imp": 10,
    "clk": 1,
-   "pos": 2.6,
-   "expected": 0.8,
-   "was": 2.7,
+   "pos": 2.5,
+   "expected": 1,
+   "was": 2.6,
    "moved": 0.1
+  },
+  {
+   "page": "/contact.html",
+   "group": "site",
+   "sub": "/contact.html",
+   "imp": 8,
+   "clk": 0,
+   "pos": 3.4,
+   "expected": 0.8,
+   "was": 3.7,
+   "moved": 0.3
   },
   {
    "page": "/learn/",
@@ -313,15 +303,15 @@
    "moved": 0
   },
   {
-   "page": "/contact.html",
+   "page": "/archive/",
    "group": "site",
-   "sub": "/contact.html",
-   "imp": 7,
+   "sub": "/archive/",
+   "imp": 51,
    "clk": 0,
-   "pos": 3.7,
-   "expected": 0.49,
-   "was": 3.7,
-   "moved": 0
+   "pos": 10.3,
+   "expected": 0.408,
+   "was": 7.4,
+   "moved": -2.9
   },
   {
    "page": "/index.html?src=landing-hero",
@@ -353,8 +343,8 @@
    "clk": 0,
    "pos": 3,
    "expected": 0.2,
-   "was": 4,
-   "moved": 1
+   "was": 3,
+   "moved": 0
   },
   {
    "page": "/archive/2026-11-19.html",
@@ -430,8 +420,8 @@
    "clk": 0,
    "pos": 7,
    "expected": 0.09,
-   "was": 6.5,
-   "moved": -0.5
+   "was": 7,
+   "moved": 0
   },
   {
    "page": "/archive/2026-12-07.html",
@@ -485,8 +475,8 @@
    "clk": 0,
    "pos": 5,
    "expected": 0.05,
-   "was": null,
-   "moved": null
+   "was": 5,
+   "moved": 0
   },
   {
    "page": "/archive/2026-10-10.html",
@@ -507,8 +497,8 @@
    "clk": 0,
    "pos": 7.5,
    "expected": 0.05,
-   "was": 9,
-   "moved": 1.5
+   "was": 7.5,
+   "moved": 0
   },
   {
    "page": "/archive/2026-12-06.html",
@@ -551,8 +541,8 @@
    "clk": 0,
    "pos": 6,
    "expected": 0.04,
-   "was": null,
-   "moved": null
+   "was": 6,
+   "moved": 0
   },
   {
    "page": "/archive/2026-08-26.html",
@@ -595,8 +585,8 @@
    "clk": 0,
    "pos": 7,
    "expected": 0.03,
-   "was": null,
-   "moved": null
+   "was": 7,
+   "moved": 0
   },
   {
    "page": "/archive/2026-09-16.html",
