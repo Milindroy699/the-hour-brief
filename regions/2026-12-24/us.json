@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-24",
+  "stories": [
+    {
+      "lane": "tech",
+      "title": "AppLovin makes a binding $1.5 billion offer for French ad-tech firm Criteo",
+      "summary": "AppLovin announced a binding offer on December 16 to buy Criteo for $27.50 a share in cash, an equity value of about $1.5 billion (roughly $1.2 billion net of Criteo's cash), funded from AppLovin's own balance sheet. The deal would let AppLovin launch its consumer advertising business in the EU through Criteo, whose revenue has been shrinking.",
+      "takeaway": "A mobile ad-tech company buying a shrinking European rival mainly to get an EU foothold shows consolidation, not growth, is driving ad-tech dealmaking right now.",
+      "source": { "name": "Adweek", "url": "https://www.adweek.com/commerce/applovin-makes-15b-binding-cash-offer-for-criteo/" }
+    }
+  ]
+}

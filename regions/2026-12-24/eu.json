@@ -1,0 +1,13 @@
+{
+  "region": "eu",
+  "date": "2026-12-24",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "Monzo raises $500 million at a $9.4 billion valuation to fund its European push",
+      "summary": "UK digital bank Monzo said on December 14 it had secured a $500 million primary-and-secondary round led by D.E. Shaw Ventures with Amex Ventures also participating, valuing the company at $9.4 billion — over 60% above its last valuation. Monzo says the money will fund expansion into new European markets alongside its existing UK business, which serves about 17 million customers.",
+      "takeaway": "A UK neobank raising fresh money specifically to expand into the rest of Europe is a bet that its domestic growth story alone has limits worth paying a premium to get past.",
+      "source": { "name": "Tech.eu", "url": "https://tech.eu/2026/12/14/monzos-valuation-jumps-to-94bn-as-it-raises-500m/" }
+    }
+  ]
+}
