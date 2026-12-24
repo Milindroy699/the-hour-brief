@@ -137,8 +137,8 @@ html.hbg-lock #mob-toast { z-index: 2147483200; }
    the tiles size from the height left after the header, the line, the Check button and the keyboard. */
 .hbg-word .hbg-body { padding-bottom: 8px; }
 .hbg-word .hbg-sub { margin: 0 0 10px; font-size: 13.5px; }
-.hbg-word .hbg-cell { width: min(13vw, 54px, calc((100dvh - 385px) / 6.6)); height: min(13vw, 54px, calc((100dvh - 385px) / 6.6)); min-width: 34px; min-height: 34px;
-  font-size: clamp(17px, min(6vw, calc((100dvh - 385px) / 14)), 26px); border-radius: 9px; }
+.hbg-word .hbg-cell { width: min(13vw, 54px, calc((100dvh - 398px) / 6.6)); height: min(13vw, 54px, calc((100dvh - 398px) / 6.6)); min-width: 34px; min-height: 34px;
+  font-size: clamp(17px, min(6vw, calc((100dvh - 398px) / 14)), 26px); border-radius: 9px; }
 .hbg-word .hbg-grid, .hbg-word .hbg-row { gap: 5px; }
 .hbg-word .hbg-kb { padding-top: 10px; gap: 6px; }
 .hbg-word .hbg-key { height: 48px; }
@@ -158,3 +158,10 @@ html.hbg-lock #mob-toast { z-index: 2147483200; }
 :root[data-theme="dark"] .hbg-ghost-t small { color: #b6aee0; } :root[data-theme="dark"] .hbg-ghost-go { color: #b9a5ff; }
 .hbg-res .hbg-hint, .hbg-res + .hbg-hint { display: none; }
 .hbg-body > .hbg-end { margin-top: 6px; }
+
+/* The colour key (2026-12-25): three mini tiles under the line, on screen for the whole game. */
+.hbg-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: -2px 0 10px; font-size: 12px; line-height: 18px; color: var(--ink-soft, #52585a); }
+.hbg-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hbg-word .hbg-cell.mini, .hbg-cell.mini { width: 18px; height: 18px; min-width: 18px; min-height: 18px; font-size: 10.5px; border-radius: 4px; border-width: 0; animation: none; }
+.hbg-word .hbg-sub { min-height: 2.8em; display: flex; align-items: center; justify-content: center; }
+.hbg-word .hbg-sub.read { color: var(--ink, #17191c); font-weight: 600; }

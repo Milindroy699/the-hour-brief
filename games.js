@@ -144,6 +144,12 @@
     var sh = sheet('The Hour Word', 'hbg-word');
     var sub = mk('p', 'hbg-sub', 'Guess today’s five-letter word in six tries. It’s about money, markets or tech.');
     sh.body.appendChild(sub);
+    // what the colours mean, always on screen (owner, 2026-12-25: "tell people ... what yellow means and what pink or violet means")
+    var legend = mk('div', 'hbg-legend'); legend.setAttribute('aria-label', 'What the colours mean');
+    [['s2', 'A', 'Right spot'], ['s1', 'B', 'In word, wrong spot'], ['s0', 'C', 'Not in word']].forEach(function (x) {
+      var it = mk('span', 'hbg-lg'); it.appendChild(mk('span', 'hbg-cell full mini ' + x[0], x[1])); it.appendChild(document.createTextNode(x[2])); legend.appendChild(it);
+    });
+    sh.body.appendChild(legend);
     var grid = mk('div', 'hbg-grid'); grid.setAttribute('role', 'grid'); grid.setAttribute('aria-label', 'Guesses');
     var rows = [];
     for (var r = 0; r < ROWS; r++) {
@@ -191,7 +197,23 @@
         }
       });
     }
+    // after the first two guesses, the line under the title reads that guess back in plain words
+    var SUB = sub.textContent;
+    function explain() {
+      var n = st.g.length;
+      if (st.done || !n || n > 2) { sub.textContent = SUB; sub.classList.remove('read'); return; }
+      var g = st.g[n - 1], res = score(g, WORD.w), right = [], near = [], miss = 0;
+      res.forEach(function (x, j) { if (x === 2) right.push(g[j]); else if (x === 1) { if (near.indexOf(g[j]) < 0 && right.indexOf(g[j]) < 0) near.push(g[j]); } else miss++; });
+      var and = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; };
+      var parts = [];
+      if (right.length) parts.push('\uD83D\uDFEA ' + and(right) + (right.length > 1 ? ' are' : ' is') + ' in the right spot.');
+      if (near.length) parts.push('\uD83D\uDFE8 ' + and(near) + (near.length > 1 ? ' are' : ' is') + ' in the word, in another spot.');
+      if (!right.length && !near.length) parts.push('None of these letters are in the word. Try new ones.');
+      else if (miss) parts.push('Grey letters aren\u2019t in it.');
+      sub.textContent = parts.join(' '); sub.classList.add('read');
+    }
     function paintHint() {
+      explain();
       var n = st.g.length;
       if (st.done || n < 3) { hint.hidden = true; return; }
       hint.hidden = false; hint.textContent = '';
@@ -206,7 +228,7 @@
     }
     function paintEnd() {
       if (!st.done) { end.hidden = true; kb.hidden = false; return; }
-      kb.hidden = true; grid.hidden = true; sub.hidden = true; hint.hidden = true; end.hidden = false; end.textContent = '';
+      kb.hidden = true; grid.hidden = true; sub.hidden = true; legend.hidden = true; hint.hidden = true; end.hidden = false; end.textContent = '';
       var s = streak('word');
       end.appendChild(result({
         game: 'The Hour Word', win: st.won,
