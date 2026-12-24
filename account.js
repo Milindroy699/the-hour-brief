@@ -48,7 +48,7 @@
     return once().catch(function () { return new Promise(function (res) { setTimeout(res, 900); }).then(once); });
   }
   // What the account keeps, as this phone has it
-  var KEYS = { quiz: 'hb-quiz-v1', saved: 'hb-saved-v1', league: 'hb-league-v1', prefs: 'hb-prefs-v1' };
+  var KEYS = { quiz: 'hb-quiz-v1', saved: 'hb-saved-v1', folders: 'hb-saved-folders-v1', league: 'hb-league-v1', prefs: 'hb-prefs-v1' };
   function gather() {
     var d = {};
     for (var k in KEYS) { var v = json(KEYS[k], undefined); if (v !== undefined) d[k] = v; }

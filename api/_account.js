@@ -75,6 +75,18 @@ function mergeSaved(a, b) {
   }
   return out.slice(0, 200);
 }
+// saved-story folders (2026-12-25): one list by id, the newer edit of each wins (a deleted folder is kept with x: 1 so the
+// other side doesn't bring it back)
+function mergeFolders(a, b) {
+  if (!Array.isArray(a) && !Array.isArray(b)) return undefined;
+  const by = new Map();
+  for (const f of [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]) {
+    if (!f || typeof f.id !== 'string' || typeof f.n !== 'string') continue;
+    const was = by.get(f.id);
+    if (!was || (Number(f.t) || 0) >= (Number(was.t) || 0)) by.set(f.id, { id: f.id.slice(0, 24), n: f.n.slice(0, 32), t: Number(f.t) || 0, ...(f.x ? { x: 1 } : {}) });
+  }
+  return [...by.values()].slice(0, 60);
+}
 function mergeLeagues(a, b, mid) {
   const seen = new Set(), leagues = [];
   for (const l of [...(obj(a).leagues || []), ...(obj(b).leagues || [])]) {
@@ -91,6 +103,7 @@ function merge(server, phone, mid) {
   return {
     quiz: mergeQuiz(server.quiz, phone.quiz),
     saved: mergeSaved(server.saved, phone.saved),
+    folders: mergeFolders(server.folders, phone.folders),
     league: mergeLeagues(server.league, phone.league, mid),
     prefs: phone.prefs !== undefined ? phone.prefs : server.prefs,
     lanes: phone.lanes !== undefined ? phone.lanes : server.lanes,

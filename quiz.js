@@ -805,10 +805,24 @@
     // badges"). No painted art yet: badgeImg draws them as a gold-and-violet medallion with the icon.
     { id: 'word1', game: 'word', icon: '\uD83D\uDD24', name: 'First word', desc: 'Solve your first Hour Word', goal: 1, val: function (s) { return s.wWins; } },
     { id: 'wordfast', game: 'word', icon: '\uD83C\uDFAF', name: 'Two-try genius', desc: 'Solve The Hour Word in two tries or fewer', goal: 1, val: function (s) { return s.wFast; } },
-    { id: 'wordrun', game: 'word', icon: '\uD83D\uDD25', name: 'Word streak', desc: 'Solve The Hour Word 5 days in a row', goal: 5, val: function (s) { return s.wBest; } },
+    // the word streak ladder (owner, 2026-12-25: "keep going up and up 1,2,3... 10,25,50,100,365"): the medallion shows the number
+    { id: 'word3', game: 'word', num: 1, icon: '3', name: 'Warming up', desc: 'Solve The Hour Word 3 days in a row', goal: 3, val: function (s) { return s.wBest; } },
+    { id: 'wordrun', game: 'word', num: 1, icon: '5', name: 'Word streak', desc: 'Solve The Hour Word 5 days in a row', goal: 5, val: function (s) { return s.wBest; } },
+    { id: 'wordten', game: 'word', num: 1, icon: '10', name: 'Ten straight', desc: 'Solve The Hour Word 10 days in a row', goal: 10, val: function (s) { return s.wBest; } },
+    { id: 'word25', game: 'word', num: 1, icon: '25', name: 'Word machine', desc: 'Solve The Hour Word 25 days in a row', goal: 25, val: function (s) { return s.wBest; } },
+    { id: 'word50', game: 'word', num: 1, icon: '50', name: 'Half century', desc: 'Solve The Hour Word 50 days in a row', goal: 50, val: function (s) { return s.wBest; } },
+    { id: 'word100', game: 'word', num: 1, icon: '100', name: 'Centurion', desc: 'Solve The Hour Word 100 days in a row', goal: 100, val: function (s) { return s.wBest; } },
+    { id: 'word365', game: 'word', num: 1, icon: '365', name: 'Word legend', desc: 'Solve The Hour Word every day for a year', goal: 365, val: function (s) { return s.wBest; } },
     { id: 'word10', game: 'word', icon: '\u270D\uFE0F', name: 'Wordsmith', desc: 'Solve 10 Hour Words', goal: 10, val: function (s) { return s.wWins; } },
     { id: 'double', game: 'word', icon: '\uD83C\uDFAE', name: 'Double play', desc: 'Finish the quiz and The Hour Word on the same day', goal: 1, val: function (s) { return s.both; } },
-    { id: 'double7', game: 'word', icon: '\uD83C\uDF1F', name: 'All-rounder', desc: 'Finish the quiz and The Hour Word on 7 days', goal: 7, val: function (s) { return s.both; } }
+    { id: 'double7', game: 'word', icon: '\uD83C\uDF1F', name: 'All-rounder', desc: 'Finish the quiz and The Hour Word on 7 days', goal: 7, val: function (s) { return s.both; } },
+    // the reading habit (owner, 2026-12-25: badges in three groups, "reading habit streak, daily quiz, the hour word"):
+    // days in a row that today's brief was opened (mobile.js HBRead, hb-read-v1)
+    { id: 'read3', read: 1, num: 1, icon: '3', name: 'Habit forming', desc: 'Read the brief 3 days in a row', goal: 3, val: function (s) { return s.rBest; } },
+    { id: 'read7', read: 1, num: 1, icon: '7', name: 'Week of mornings', desc: 'Read the brief 7 days in a row', goal: 7, val: function (s) { return s.rBest; } },
+    { id: 'read30', read: 1, num: 1, icon: '30', name: 'Month of mornings', desc: 'Read the brief 30 days in a row', goal: 30, val: function (s) { return s.rBest; } },
+    { id: 'read100', read: 1, num: 1, icon: '100', name: 'Hundred mornings', desc: 'Read the brief 100 days in a row', goal: 100, val: function (s) { return s.rBest; } },
+    { id: 'read365', read: 1, num: 1, icon: '365', name: 'Year of mornings', desc: 'Read the brief every day for a year', goal: 365, val: function (s) { return s.rBest; } }
   ];
 
   // ---------- reward art (brand/rewards/, cut by tools/brand/rewards_cutout.py) ----------
@@ -816,10 +830,10 @@
   var BADGE_ART = { first: 'first', perfect: 'perfect', streak3: 'streak3', streak7: 'streak7', streak30: 'streak30', played10: 'regular',
     perfect5: 'sharp', champ: 'champion', earlybird: 'earlybird', century: 'century' };
   function badgeImg(b, cls) {
-    if (!BADGE_ART[b.id]) {                        // a game badge: a drawn medallion (quiz.css .hb-medal)
-      var md = el('span', (cls || 'qz-medallion') + ' hb-medal');
+    if (!BADGE_ART[b.id]) {                        // word and reading badges: a drawn medallion (quiz.css .hb-medal)
+      var md = el('span', (cls || 'qz-medallion') + ' hb-medal' + (b.read ? ' hb-medal-read' : ''));
       md.setAttribute('aria-hidden', 'true');
-      md.appendChild(el('span', 'hb-medal-i', b.icon));
+      md.appendChild(el('span', 'hb-medal-i' + (b.num ? ' num' + (b.icon.length > 2 ? ' n3' : '') : ''), b.icon));
       return md;
     }
     var im = el('img', cls || 'qz-medallion');
@@ -848,7 +862,13 @@
   // the games' numbers for their badges (games.js keeps them in hb-games-v1)
   function gameStats(results) {
     var g; try { g = JSON.parse(localStorage.getItem('hb-games-v1') || '{}') || {}; } catch (e) { g = {}; }
-    var w = g.word || {}, o = { wWins: 0, wFast: 0, wBest: 0, both: 0 }, run = 0, prev = null;
+    var w = g.word || {}, o = { wWins: 0, wFast: 0, wBest: 0, both: 0, rBest: 0 }, run = 0, prev = null;
+    // the reading streak's best run (mobile.js keeps it in hb-read-v1)
+    try {
+      var rd = JSON.parse(localStorage.getItem('hb-read-v1') || '{}') || {}, rr = 0, rp = null;
+      (rd.d || []).slice().sort().forEach(function (d) { rr = rp && prevDay(d) === rp ? rr + 1 : 1; rp = d; if (rr > o.rBest) o.rBest = rr; });
+      o.rBest = Math.max(o.rBest, Number(rd.best) || 0);
+    } catch (e) { /* none read */ }
     Object.keys(w).sort().forEach(function (d) {
       var x = w[d]; if (!x) return;
       if (x.done && results[d]) o.both++;
@@ -878,13 +898,13 @@
   }
 
   function awardBadges(dates) {
-    var o = load(), st = computeStats(dates), fresh = [];
+    var o = load(), st = computeStats(dates), fresh = [], bs0 = o.bs || 0, had = !!o.b;
     o.b = o.b || {};
     o.bs = Math.max(o.bs || 0, st.best);
     BADGES.forEach(function (b) {
       if (!o.b[b.id] && b.val(st) >= b.goal) { o.b[b.id] = DATE; fresh.push(b); }
     });
-    save(o);
+    if (fresh.length || o.bs !== bs0 || had) save(o);     // nothing new (a reading day with no badge): leave the store alone
     if (fresh.length) renderTrophySoon();
     return { fresh: fresh, stats: st };
   }
@@ -1884,7 +1904,7 @@
     var sh = el('button', 'qz-bp-share', 'Share');
     sh.type = 'button';
     sh.addEventListener('click', function () {
-      share('I just earned the “' + b.name + '” badge on The Hour Brief’s daily ' + (b.game ? 'word game' : 'news quiz') + ' (' + b.desc.charAt(0).toLowerCase() + b.desc.slice(1) + ').', b.game ? 'https://www.thehourbrief.com/?quiz=1&g=word&src=badge' : location.origin + '/app?src=badge');
+      share('I just earned the “' + b.name + '” badge on The Hour Brief’s ' + (b.game ? 'daily word game' : b.read ? 'morning news brief' : 'daily news quiz') + ' (' + b.desc.charAt(0).toLowerCase() + b.desc.slice(1) + ').', b.game ? 'https://www.thehourbrief.com/?quiz=1&g=word&src=badge' : b.read ? 'https://www.thehourbrief.com/?src=badge' : location.origin + '/app?src=badge');
     });
     card.appendChild(see);
     card.appendChild(sh);
@@ -2026,8 +2046,20 @@
       });
       evo.appendChild(row);
       box.appendChild(evo);
+      // three groups (owner, 2026-12-25): the reading habit, the daily quiz, The Hour Word
+      var GROUPS = [['read', 'Reading habit', 'Days in a row you open the brief'], ['quiz', 'Daily quiz', 'Five questions every morning'], ['word', 'The Hour Word', 'The daily word game']];
+      var catOf = function (b) { return b.game ? 'word' : b.read ? 'read' : 'quiz'; };
+      GROUPS.forEach(function (gr) {
+      var list = BADGES.filter(function (b) { return catOf(b) === gr[0]; });
+      var gh = el('div', 'qz-tc-grp');
+      var ght = el('div');
+      ght.appendChild(el('h3', '', gr[1]));
+      ght.appendChild(el('small', '', gr[2]));
+      gh.appendChild(ght);
+      gh.appendChild(el('b', 'qz-tc-grp-n', list.filter(function (b) { return got[b.id]; }).length + ' / ' + list.length));
+      box.appendChild(gh);
       var ul = el('ul', 'qz-tc-badges');
-      BADGES.forEach(function (b) {
+      list.forEach(function (b) {
         var on = !!got[b.id];
         var li = el('li', on ? 'on' : 'locked');
         li.appendChild(badgeImg(b, 'qz-tc-img'));
@@ -2038,6 +2070,7 @@
         ul.appendChild(li);
       });
       box.appendChild(ul);
+      });
       box.appendChild(el('p', 'qz-tc-note', 'Badges are kept on this phone. Sign-in, coming soon, will carry them to your other devices.'));
     });
   }
@@ -2070,7 +2103,7 @@
   // ---------- for games.js: award and show badges, the confetti, and the next badge to aim for ----------
   function badgeProgress(game) {
     var st = computeStats(lastDates), got = load().b || {};
-    return BADGES.filter(function (b) { return b.game && (!game || b.game === game); }).map(function (b) {
+    return BADGES.filter(function (b) { return game === 'read' ? b.read : b.game && (!game || b.game === game); }).map(function (b) {
       var v = Math.min(b.val(st), b.goal);
       return { id: b.id, name: b.name, desc: b.desc, icon: b.icon, goal: b.goal, have: v, on: !!got[b.id], date: got[b.id] || null, b: b };
     });

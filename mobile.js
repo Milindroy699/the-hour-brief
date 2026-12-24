@@ -583,13 +583,19 @@
     return d ? location.origin + '/s/' + d + '/' + it.id + '?utm_source=share&utm_medium=story'
              : location.origin + location.pathname + '#' + it.id;
   }
-  function toast(msg) {
+  function toast(msg, act) {                       // act: { label, fn } adds a button (saved stories' "Add to folder")
     var t = document.getElementById('mob-toast');
     if (!t) { t = document.createElement('div'); t.id = 'mob-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.textContent = msg;
+    t.classList.toggle('has-act', !!act);
+    if (act) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mt-act'; b.textContent = act.label;
+      b.addEventListener('click', function () { t.hidden = true; act.fn(); });
+      t.appendChild(b);
+    }
     t.hidden = false;
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { t.hidden = true; }, 2200);
+    toast._t = setTimeout(function () { t.hidden = true; }, act ? 4200 : 2200);
   }
   window.HBToast = toast;                             // capacitor-bridge.js confirms the daily reminder with it
   function shareStory(it) {
@@ -830,47 +836,170 @@
     list.forEach(function (x, n) { if (x.k === k) at = n; });
     var h3 = it.querySelector('h3');
     if (at >= 0) { list.splice(at, 1); toast('Removed from saved'); }
-    else { list.unshift({ k: k, d: editionDate(), id: it.dataset.storyId, h: h3 ? h3.textContent.trim() : '', t: Date.now() }); toast('Saved for later'); }
+    else {
+      list.unshift({ k: k, d: editionDate(), id: it.dataset.storyId, h: h3 ? h3.textContent.trim() : '', t: Date.now() });
+      toast('Saved for later', { label: 'Add to folder', fn: function () { pickFolder(k); } });
+    }
     storeSaved(list);
     refreshSaved();
     document.dispatchEvent(new CustomEvent('hb:saved'));   // account.js keeps the account in step
   }
-  function openSaved(returnTo) {
+  // ---- Folders for saved stories (owner, 2026-12-25: "give option to save articles under custom folders - just like X we
+  // have folders"). A story sits in one folder or none (All saved shows everything). Folders: hb-saved-folders-v1, kept with
+  // the account like the stories (account.js / api/_account.js).
+  var FOLDERS_KEY = 'hb-saved-folders-v1';
+  var FOLDER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  function loadFolders() {
+    try { var a = JSON.parse(localStorage.getItem(FOLDERS_KEY) || '[]'); return Array.isArray(a) ? a.filter(function (f) { return f && f.id && f.n && !f.x; }) : []; }
+    catch (e) { return []; }
+  }
+  function allFolders() { try { var a = JSON.parse(localStorage.getItem(FOLDERS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function storeFolders(a) { try { localStorage.setItem(FOLDERS_KEY, JSON.stringify(a.slice(0, 60))); } catch (e) { /* ignore */ } document.dispatchEvent(new CustomEvent('hb:saved')); }
+  function cleanFolderName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 32); }
+  function makeFolder(name) {
+    name = cleanFolderName(name);
+    if (!name) return null;
+    var all = allFolders(), same = loadFolders().filter(function (f) { return f.n.toLowerCase() === name.toLowerCase(); })[0];
+    if (same) return same;
+    var f = { id: 'f' + Date.now().toString(36), n: name, t: Date.now() };
+    all.push(f); storeFolders(all); use('saved_folder_new');
+    return f;
+  }
+  function setFolder(k, fid) {
+    var list = loadSaved();
+    list.forEach(function (x) { if (x.k === k) { if (fid) x.f = fid; else delete x.f; x.ft = Date.now(); } });
+    storeSaved(list); refreshSaved(); document.dispatchEvent(new CustomEvent('hb:saved')); use('saved_folder_move');
+  }
+  function folderName(fid) { var f = loadFolders().filter(function (x) { return x.id === fid; })[0]; return f ? f.n : ''; }
+  // a "new folder" row: a text box and Create
+  function newFolderRow(onMade) {
+    var row = mk('form', 'fd-new');
+    var inp = mk('input'); inp.type = 'text'; inp.maxLength = 32; inp.placeholder = 'New folder name'; inp.setAttribute('aria-label', 'New folder name'); inp.enterKeyHint = 'done';
+    var go = mk('button', 'rd-btn primary', 'Create'); go.type = 'submit';
+    row.appendChild(inp); row.appendChild(go);
+    row.addEventListener('submit', function (e) { e.preventDefault(); var f = makeFolder(inp.value); if (f) onMade(f); else inp.focus(); });
+    return row;
+  }
+  // the folder picker for one saved story
+  function pickFolder(k, returnTo, after) {
+    var item = loadSaved().filter(function (x) { return x.k === k; })[0];
+    if (!item) return;
+    openSheet('Add to folder', function (body) {
+      body.appendChild(mk('p', 'fd-head', item.h || 'This story'));
+      var ul = mk('div', 'fd-pick'), saved = loadSaved();
+      var choose = function (fid, name) {
+        setFolder(k, fid); closeSheet();
+        toast(fid ? 'Added to ' + name : 'Kept in All saved');
+        if (after) after();
+      };
+      loadFolders().forEach(function (f) {
+        var n = saved.filter(function (x) { return x.f === f.id; }).length;
+        var b = mk('button', 'fd-opt' + (item.f === f.id ? ' on' : '')); b.type = 'button';
+        b.innerHTML = FOLDER_SVG;
+        var t = mk('span', 'fd-opt-t'); t.appendChild(mk('b', '', f.n)); t.appendChild(mk('small', '', n + (n === 1 ? ' story' : ' stories'))); b.appendChild(t);
+        if (item.f === f.id) b.appendChild(mk('span', 'fd-tick', '\u2713'));
+        b.addEventListener('click', function () { choose(f.id, f.n); });
+        ul.appendChild(b);
+      });
+      if (item.f) { var none = mk('button', 'fd-opt fd-none', 'No folder (All saved only)'); none.type = 'button'; none.addEventListener('click', function () { choose(null); }); ul.appendChild(none); }
+      body.appendChild(ul);
+      body.appendChild(mk('p', 'fd-lbl', loadFolders().length ? 'Or make a new folder' : 'Make your first folder, like “To read later”, “Markets” or “Interview prep”'));
+      body.appendChild(newFolderRow(function (f) { choose(f.id, f.n); }));
+    }, returnTo);
+  }
+  function openSaved(returnTo, startIn) {
+    var cur = startIn || '';                        // '' = All saved, else a folder id
     openSheet('Saved stories', function (body) {
       var empty = 'Nothing saved yet. Tap the bookmark on a story to keep it here.';
-      var list = loadSaved();
-      if (!list.length) { body.appendChild(mk('p', '', empty)); return; }
-      var ul = mk('ul', 'rd-saved');
-      list.forEach(function (x) {
-        var li = mk('li');
-        var left = mk('div');
-        var a = mk('a', '', x.h || x.id);
-        a.href = '/archive/' + x.d + '.html#' + x.id;
-        left.appendChild(a);
-        left.appendChild(mk('small', '', prettyDate(x.d)));
-        // Open and Remove side by side, as icons (owner, 2026-11-29: "there should be both open and remove option")
-        var acts = mk('div', 'rd-saved-acts');
-        var op = mk('a', 'rd-btn rd-open');
-        op.href = a.href;
-        op.setAttribute('aria-label', 'Open ' + (x.h || 'story'));
-        op.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Open</span>';
-        acts.appendChild(op);
-        var rm = mk('button', 'rd-btn rd-remove');
-        rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
-        rm.type = 'button';
-        rm.setAttribute('aria-label', 'Remove ' + (x.h || 'story') + ' from saved');
-        rm.addEventListener('click', function () {
-          storeSaved(loadSaved().filter(function (y) { return y.k !== x.k; }));
-          li.remove();
-          refreshSaved();
-          if (!ul.children.length) { ul.remove(); body.appendChild(mk('p', '', empty)); }
+      function draw() {
+        body.textContent = '';
+        var list = loadSaved(), folders = loadFolders();
+        if (cur && !folders.some(function (f) { return f.id === cur; })) cur = '';
+        if (!list.length && !folders.length) { body.appendChild(mk('p', '', empty)); return; }
+        // the folder chips: All, each folder with its count, and + New folder
+        var chips = mk('div', 'fd-chips'); chips.setAttribute('role', 'tablist');
+        var chip = function (id, label, n) {
+          var c = mk('button', 'fd-chip' + (cur === id ? ' on' : '')); c.type = 'button'; c.setAttribute('role', 'tab'); c.setAttribute('aria-selected', String(cur === id));
+          c.appendChild(document.createTextNode(label)); c.appendChild(mk('span', 'fd-n', String(n)));
+          c.addEventListener('click', function () { cur = id; draw(); });
+          return c;
+        };
+        chips.appendChild(chip('', 'All', list.length));
+        folders.forEach(function (f) { chips.appendChild(chip(f.id, f.n, list.filter(function (x) { return x.f === f.id; }).length)); });
+        var add = mk('button', 'fd-chip fd-add', '+ New folder'); add.type = 'button';
+        add.addEventListener('click', function () {
+          if (body.querySelector('.fd-new')) { body.querySelector('.fd-new input').focus(); return; }
+          var row = newFolderRow(function (f) { cur = f.id; draw(); toast('Folder “' + f.n + '” made. Move stories into it with the folder button.'); });
+          chips.parentNode.insertBefore(row, chips.nextSibling); row.querySelector('input').focus();
         });
-        acts.appendChild(rm);
-        li.appendChild(left);
-        li.appendChild(acts);
-        ul.appendChild(li);
-      });
-      body.appendChild(ul);
+        chips.appendChild(add);
+        body.appendChild(chips);
+        // a folder's own Rename and Delete
+        if (cur) {
+          var fa = mk('div', 'fd-acts');
+          var rn = mk('button', 'fd-link', 'Rename'); rn.type = 'button';
+          rn.addEventListener('click', function () {
+            var row = mk('form', 'fd-new'), inp = mk('input'); inp.type = 'text'; inp.maxLength = 32; inp.value = folderName(cur); inp.setAttribute('aria-label', 'Folder name');
+            var ok = mk('button', 'rd-btn primary', 'Save'); ok.type = 'submit'; row.appendChild(inp); row.appendChild(ok);
+            row.addEventListener('submit', function (e) { e.preventDefault(); var n = cleanFolderName(inp.value); if (!n) return; var all = allFolders(); all.forEach(function (f) { if (f.id === cur) f.n = n; }); storeFolders(all); draw(); });
+            fa.replaceWith(row); inp.focus(); inp.select();
+          });
+          var del = mk('button', 'fd-link fd-del', 'Delete folder'); del.type = 'button';
+          del.addEventListener('click', function () {
+            var q = mk('div', 'fd-confirm');
+            q.appendChild(mk('p', '', 'Delete “' + folderName(cur) + '”? Its stories stay in All saved.'));
+            var yes = mk('button', 'rd-btn primary', 'Delete'); yes.type = 'button';
+            var no = mk('button', 'rd-btn', 'Cancel'); no.type = 'button';
+            yes.addEventListener('click', function () {
+              var all = allFolders(); all.forEach(function (f) { if (f.id === cur) { f.x = 1; f.t = Date.now(); } }); storeFolders(all);   // kept as deleted so the account doesn't bring it back
+              var l = loadSaved(); l.forEach(function (x) { if (x.f === cur) { delete x.f; x.ft = Date.now(); } }); storeSaved(l); refreshSaved();
+              cur = ''; draw();
+            });
+            no.addEventListener('click', draw);
+            q.appendChild(yes); q.appendChild(no); fa.replaceWith(q);
+          });
+          fa.appendChild(rn); fa.appendChild(del);
+          body.appendChild(fa);
+        }
+        var shown = cur ? list.filter(function (x) { return x.f === cur; }) : list;
+        if (!shown.length) { body.appendChild(mk('p', 'fd-empty', cur ? 'No stories in this folder yet. In All, tap the folder button on a story to move it here.' : empty)); return; }
+        var ul = mk('ul', 'rd-saved');
+        shown.forEach(function (x) {
+          var li = mk('li');
+          var left = mk('div');
+          var a = mk('a', '', x.h || x.id);
+          a.href = '/archive/' + x.d + '.html#' + x.id;
+          left.appendChild(a);
+          left.appendChild(mk('small', '', prettyDate(x.d) + (!cur && x.f && folderName(x.f) ? ' \u00B7 ' + folderName(x.f) : '')));
+          // Open, Move to a folder and Remove side by side, as icons (owner, 2026-11-29: "there should be both open and remove option")
+          var acts = mk('div', 'rd-saved-acts');
+          var op = mk('a', 'rd-btn rd-open');
+          op.href = a.href;
+          op.setAttribute('aria-label', 'Open ' + (x.h || 'story'));
+          op.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Open</span>';
+          acts.appendChild(op);
+          var mv = mk('button', 'rd-btn rd-move' + (x.f ? ' in' : ''));
+          mv.innerHTML = FOLDER_SVG; mv.type = 'button';
+          mv.setAttribute('aria-label', (x.f ? 'Move ' : 'Add ') + (x.h || 'story') + ' to a folder');
+          mv.addEventListener('click', function () { pickFolder(x.k, null, function () { setTimeout(function () { openSaved(returnTo, cur); }, 60); }); });
+          acts.appendChild(mv);
+          var rm = mk('button', 'rd-btn rd-remove');
+          rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+          rm.type = 'button';
+          rm.setAttribute('aria-label', 'Remove ' + (x.h || 'story') + ' from saved');
+          rm.addEventListener('click', function () {
+            storeSaved(loadSaved().filter(function (y) { return y.k !== x.k; }));
+            refreshSaved(); document.dispatchEvent(new CustomEvent('hb:saved'));
+            draw();
+          });
+          acts.appendChild(rm);
+          li.appendChild(left);
+          li.appendChild(acts);
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      draw();
     }, returnTo);
   }
 
@@ -1138,6 +1267,8 @@
     if (r.n > (st.best || 0)) { st.best = r.n; try { localStorage.setItem('hb-read-v1', JSON.stringify(st)); } catch (e) { /* ignore */ } }
     document.dispatchEvent(new CustomEvent('hb:read', { detail: r }));
     if (r.n >= 2) setTimeout(function () { toast('\uD83D\uDCD6 ' + r.n + '-day reading streak. See you tomorrow!'); }, 900);
+    // a reading-streak badge (3, 7, 30, 100, 365 days) pops once it's earned (quiz.js HBBadges, on today's edition)
+    setTimeout(function () { if (window.HBBadges) window.HBBadges.award(function (fresh) { if (fresh && fresh.length) window.HBBadges.pop(fresh); }); }, 1800);
     var dev; try { dev = localStorage.getItem('hb-device-id-v1'); } catch (e) { dev = null; }
     if (dev && !/^(localhost|127\.)/.test(location.hostname)) {
       try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'read_day', deviceId: dev, date: d, streak: r.n }), keepalive: true }).catch(function () {}); } catch (e) { /* next day */ }
@@ -1625,7 +1756,7 @@
     var o = quizStore(), r = o.r || {}, keys = Object.keys(r).sort(), streak = 0;
     var today = isoDay(Date.now()), last = keys[keys.length - 1];
     if (last === today || last === isoDay(Date.now() - 864e5)) { for (var d = last; r[d]; d = isoDay(Date.parse(d + 'T12:00:00') - 864e5)) streak++; }
-    return { played: r[today] || null, streak: streak, best: Math.max(o.bs || 0, streak), badges: o.b || {}, badgeCount: Object.keys(o.b || {}).length, badgeTotal: 16, next: null };
+    return { played: r[today] || null, streak: streak, best: Math.max(o.bs || 0, streak), badges: o.b || {}, badgeCount: Object.keys(o.b || {}).length, badgeTotal: 27, next: null };
   }
   window.HBQuizInfoAny = quizInfo;
   // The home-screen widget shows the streak and today's score (Android 1.1.9+: HBNative.setWidgetState). Sent at launch,
@@ -1717,7 +1848,7 @@
     }
     stat('you-stat-flame', q.streak || 0, 'day streak', FLAME_SVG, openBadges);
     stat('', q.best || 0, 'best streak', null, openBadges);
-    stat('', (q.badgeCount || 0) + '/' + (q.badgeTotal || 16), 'badges', null, openBadges);
+    stat('', (q.badgeCount || 0) + '/' + (q.badgeTotal || 27), 'badges', null, openBadges);
     hero.appendChild(st);
     if (window.HBAccount) window.HBAccount.youHero(hero);
 

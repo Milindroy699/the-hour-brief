@@ -348,6 +348,7 @@
   }
 
   // ---------- past results (owner, 2026-12-25: "show me past performances") ----------
+  var LADDER = [3, 5, 10, 25, 50, 100, 365];       // the word streak badges in quiz.js (word3 … word365)
   var VERDICTS = ['Genius!', 'Brilliant!', 'Sharp!', 'Nice one!', 'Solid.', 'Phew!'];
   function wordRecord() {
     var all = load().word || {}, days = Object.keys(all).filter(function (d) { return all[d] && all[d].done; }).sort();
@@ -363,6 +364,12 @@
       var c = mk('div', 'hbg-rec-st'); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('small', '', x[1])); grid.appendChild(c);
     });
     box.appendChild(grid);
+    // the streak ladder (owner, 2026-12-25: "keep going up and up 1,2,3... 10,25,50,100,365"): each step is a badge
+    var nextM = LADDER.filter(function (m) { return m > R.best; })[0];
+    box.appendChild(mk('p', 'hbg-rec-k', nextM ? 'Streak milestones \u00B7 next at ' + nextM + ' days' : 'Streak milestones \u00B7 all reached'));
+    var lad = mk('div', 'hbg-ladder');
+    LADDER.forEach(function (m) { var x = mk('span', R.best >= m ? 'on' : m === nextM ? 'next' : '', String(m)); x.title = m + ' days in a row'; lad.appendChild(x); });
+    box.appendChild(lad);
     // the last seven days: tries when solved, a cross when missed, a dot when not played
     var wk = mk('div', 'hbg-rec-week'), d = DATE, cells = [];
     for (var k = 0; k < 7; k++) { cells.unshift(d); d = prevDay(d); }
@@ -456,7 +463,7 @@
       : w.g.length ? w.g.length + ' of 6 tries used. Pick up where you left off.' : 'Guess today\u2019s five-letter word about money, markets or tech in six tries.'));
     if (R.played) {
       var ch = mk('div', 'hbg-feat-chips');
-      [R.cur ? '\uD83D\uDD25 ' + R.cur + '-day streak' : null, R.pct + '% wins', R.played + ' played'].forEach(function (c) { if (c) ch.appendChild(mk('span', '', c)); });
+      [R.cur ? '\uD83D\uDD25 ' + R.cur + '-day streak' : null, (function () { var m = LADDER.filter(function (x) { return x > R.cur; })[0]; return R.cur && m ? 'Next milestone: ' + m : null; })(), R.pct + '% wins', R.played + ' played'].forEach(function (c) { if (c) ch.appendChild(mk('span', '', c)); });
       tx.appendChild(ch);
     }
     t.appendChild(tx);

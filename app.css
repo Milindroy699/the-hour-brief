@@ -1938,3 +1938,42 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 .hm-read-d.today:not(.on) i { background: transparent; box-shadow: inset 0 0 0 2px #6d4bd8; }
 .hm-read-d small { font-size: 11px; font-weight: 700; color: var(--ink-faint); }
 .hm-read-d.today small { color: #6d4bd8; }
+
+/* Saved stories in folders (2026-12-25, like X's bookmark folders): chips across the top, a folder button on each story,
+   the picker sheet, and the toast's "Add to folder" action */
+#mob-toast.has-act { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+#mob-toast .mt-act { flex: none; border: 0; background: none; padding: 4px 0; color: #b9a5ff; font: 700 0.92rem/1 -apple-system, "Inter", system-ui, sans-serif; cursor: pointer; }
+.fd-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 12px; padding: 2px; }
+.fd-chips::-webkit-scrollbar { display: none; }
+.fd-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); font: 600 0.9rem/1 -apple-system, "Inter", system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.fd-chip .fd-n { font-size: 0.78rem; font-weight: 700; color: var(--ink-faint); }
+.fd-chip.on { background: var(--hb-primary, #5e43f3); border-color: transparent; color: #fff; }
+.fd-chip.on .fd-n { color: rgba(255, 255, 255, 0.8); }
+.fd-chip.fd-add { border-style: dashed; color: var(--hb-primary, #5e43f3); }
+:root[data-theme="dark"] .fd-chip.fd-add { color: #b9a5ff; }
+.fd-new { display: flex; gap: 8px; margin: 0 0 12px; }
+.fd-new input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); font: 400 16px/1.2 -apple-system, "Inter", system-ui, sans-serif; }
+.fd-new .rd-btn { flex: none; min-height: 44px; padding: 0 18px; }
+.fd-acts { display: flex; gap: 18px; margin: -2px 0 10px; }
+.fd-link { border: 0; background: none; padding: 6px 0; color: var(--hb-primary, #5e43f3); font: 600 0.9rem/1 -apple-system, "Inter", system-ui, sans-serif; cursor: pointer; }
+.fd-link.fd-del { color: #c2410c; }
+:root[data-theme="dark"] .fd-link { color: #b9a5ff; } :root[data-theme="dark"] .fd-link.fd-del { color: #fb923c; }
+.fd-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 12px; border-radius: 14px; background: var(--paper-2, #eceee6); }
+.fd-confirm p { flex-basis: 100%; margin: 0 0 4px; font-size: 0.92rem; }
+.fd-confirm .rd-btn { min-height: 40px; padding: 0 16px; }
+.fd-empty { color: var(--ink-soft); font-size: 0.95rem; }
+.rd-saved-acts .rd-move { padding: 0; width: 40px; }
+.rd-saved-acts .rd-move.in { color: var(--hb-primary, #5e43f3); border-color: rgba(var(--hb-primary-rgb, 94, 67, 243), 0.45); }
+:root[data-theme="dark"] .rd-saved-acts .rd-move.in { color: #b9a5ff; }
+.fd-head { margin: -4px 0 12px; font-weight: 600; color: var(--ink-soft); line-height: 1.35; }
+.fd-pick { display: grid; gap: 8px; margin-bottom: 14px; }
+.fd-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper, #fff); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.fd-opt svg { width: 22px; height: 22px; flex: none; color: var(--hb-primary, #5e43f3); }
+:root[data-theme="dark"] .fd-opt svg { color: #b9a5ff; }
+.fd-opt-t { flex: 1; min-width: 0; display: block; }
+.fd-opt-t b { display: block; font-size: 1rem; }
+.fd-opt-t small { display: block; margin-top: 2px; color: var(--ink-faint); font-size: 0.82rem; }
+.fd-opt.on { border-color: var(--hb-primary, #5e43f3); box-shadow: inset 0 0 0 1px var(--hb-primary, #5e43f3); }
+.fd-tick { flex: none; font-weight: 800; color: var(--hb-primary, #5e43f3); }
+.fd-opt.fd-none { justify-content: center; color: var(--ink-soft); font-weight: 600; }
+.fd-lbl { margin: 4px 0 8px; font-size: 0.88rem; color: var(--ink-soft); }

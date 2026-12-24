@@ -148,7 +148,7 @@ await c.ev(`document.querySelector('.hm-top .ab-you').click()`); await c.sleep(3
 t = await J(`(() => { const y = document.querySelector('.hb-you'); return { open: !y.hidden, stats: [...y.querySelectorAll('.you-stat')].map((s) => s.textContent), themes: [...y.querySelectorAll('.you-theme')].map((b) => b.textContent + (b.classList.contains('locked') ? ' [locked]' : '') + (b.classList.contains('on') ? ' [on]' : '')),
   groups: [...y.querySelectorAll('.you-h')].map((h) => h.textContent), acts: [...y.querySelectorAll('.rd-item')].map((b) => b.dataset.act), focus: document.activeElement && document.activeElement.className }; })()`);
 check('the avatar opens You, focus on its back button', t.open && /you-back/.test(t.focus), JSON.stringify(t));
-check('You shows the streak, the best streak and the badges', t.stats[0] === '2day streak' && t.stats[1] === '2best streak' && t.stats[2] === '1/16badges', t.stats.join(' | '));
+check('You shows the streak, the best streak and the badges', t.stats[0] === '2day streak' && t.stats[1] === '2best streak' && t.stats[2] === '1/27badges', t.stats.join(' | '));
 check('themes: Day chosen by default, Night and Day-and-night offered, Newsprint and Markets locked with their badge', /^Day.*\[on\]$/.test(t.themes[0]) && /^Night/.test(t.themes[1]) && /^Day and night/.test(t.themes[2]) && /Newsprint.*Week warrior: 2 of 7.*\[locked\]/.test(t.themes[3]) && /Markets.*Month master: 2 of 30.*\[locked\]/.test(t.themes[4]), t.themes.join(' | '));
 check('You holds what the Menu held: reading, library, podcasts, share, channels', ['textsize', 'sections', 'saved', 'week', 'archive', 'share', 'whatsapp', 'telegram'].every((a) => t.acts.indexOf(a) >= 0), t.acts.join(','));
 await c.shot(`${OUT}/02-you.png`);
