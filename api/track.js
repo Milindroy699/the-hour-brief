@@ -467,7 +467,13 @@ module.exports = async (req, res) => {
   if (req.method === 'POST' && req.query && req.query.action === 'sprint-test') {
     res.setHeader('Cache-Control', 'no-store');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
-    try { res.status(200).json(await require('./_kit').sendSprintPush({ owner: true, dry: req.query.dry === '1' })); }
+    try {
+      const K = require('./_kit');
+      // ?pair=1: first pair the one phone that opened the app in the last 3 minutes as the owner's (_kit.pairOwnerPhone)
+      const pair = req.query.pair === '1' ? await K.pairOwnerPhone({ dry: req.query.dry === '1' }) : undefined;
+      if (pair && !pair.ok) { res.status(200).json({ ok: false, pair }); return; }
+      res.status(200).json({ ...(pair ? { pair } : {}), ...(await K.sendSprintPush({ owner: true, dry: req.query.dry === '1' })) });
+    }
     catch (e) { res.status(500).json({ error: 'sprint test failed', detail: e.message }); }
     return;
   }
