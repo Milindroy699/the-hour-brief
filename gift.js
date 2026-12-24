@@ -54,7 +54,7 @@
     // the tree scene (owner, 2026-12-25: "improve the messaging or imagery around the christmas tree … more beautiful")
     '.gf-scene{position:relative;margin:-4px 0 14px;border-radius:22px;overflow:hidden;color:#fff;text-align:center;',
     'background:radial-gradient(90% 70% at 50% 18%,#4a3797 0%,#241a58 45%,#100c2a 100%)}',
-    '.gf-scene svg{display:block;width:100%;height:auto;max-height:250px}',
+    '.gf-scene svg{display:block;width:100%;height:auto;max-height:260px}',
     '.gf-scene .gf-cap{position:relative;padding:0 16px 16px;margin-top:-6px}',
     '.gf-scene h3{margin:0 0 4px;font:600 1.32rem/1.2 var(--hb-serif,Georgia,serif)}',
     '.gf-scene p{margin:0;font-size:.9rem;line-height:1.45;color:#dcd6fb}',
@@ -63,15 +63,15 @@
     '.gf-fill i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f2c94c,#ffe28a);transition:width .8s ease}',
     '.gf-tw{animation:gf-tw 1.8s ease-in-out infinite}',
     '@keyframes gf-tw{50%{opacity:.25}}',
-    '.gf-star{transform-origin:150px 30px;animation:gf-star 2.6s ease-in-out infinite}',
-    '@keyframes gf-star{50%{transform:scale(1.12) rotate(8deg)}}',
+    '.gf-ct{transform-box:fill-box;transform-origin:50% 100%;animation:gf-sway 4s ease-in-out infinite}',
+    '@keyframes gf-sway{50%{transform:rotate(1.2deg)}}',
     '.gf-halo{animation:gf-halo 2.6s ease-in-out infinite}',
     '@keyframes gf-halo{50%{opacity:.35}}',
     '.gf-pr{transform-box:fill-box;transform-origin:50% 100%;animation:gf-prin .6s cubic-bezier(.2,1.5,.4,1) both}',
     '@keyframes gf-prin{from{transform:scale(0) translateY(-30px);opacity:0}}',
     '.gf-sf{animation:gf-sf linear infinite}',
     '@keyframes gf-sf{from{transform:translateY(-20px)}to{transform:translateY(240px)}}',
-    '@media (prefers-reduced-motion:reduce){.gf-tw,.gf-star,.gf-halo,.gf-sf,.gf-pr{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){.gf-tw,.gf-ct,.gf-halo,.gf-sf,.gf-pr{animation:none}}',
     '.gf-lbl{display:block;margin:0 0 6px;font-size:.85rem;font-weight:600;color:var(--ink-soft)}',
     '.gf-in{width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:500 1rem/1 var(--hb-sans,system-ui)}',
     '.gf-err{margin:8px 0 0;color:#c2332c;font-size:.85rem}',
@@ -94,14 +94,18 @@
     '.hm-gift .hm-card-t{color:#fff}',
     '.hm-card.hm-gift{gap:10px;padding:18px;border-color:transparent}',
     '.hm-gift .gf-stage{flex:1;align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;min-height:110px}',
-    '.hm-gift .gf-stage .gf-box{transform:scale(1.7)}',
+    '.hm-gift .gf-stage{gap:6px;align-items:flex-end;position:relative}',
+    '.hm-gift .gf-stage:before{content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:18px;border-radius:50%;background:rgba(244,241,255,.9);box-shadow:0 0 18px rgba(244,241,255,.35)}',
+    '.gf-ht{position:relative;height:132px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform-origin:50% 100%;animation:gf-sway2 4s ease-in-out infinite}',
+    '.gf-hs{position:relative;height:96px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform-origin:50% 100%;animation:gf-bob 2.6s ease-in-out infinite}',
+    '@keyframes gf-sway2{50%{transform:rotate(1.5deg)}}',
     '.hm-gift .hm-gift-s{display:block;font-size:.88rem;line-height:1.45;color:#d6d0f5}',
     '.hm-gift .hm-go{color:#f7d878}',
     '.hm-gift .gf-snow i{opacity:.5}',
     // the floating gift (owner, 2026-12-25: "the gift box as a floating icon for the next couple of days")
     '.gf-fab{position:fixed;left:14px;bottom:calc(var(--hb-tab-h,0px) + 14px);z-index:9985;width:62px;height:62px;padding:0;border:0;border-radius:50%;cursor:pointer;',
     'background:radial-gradient(circle at 50% 30%,#3a2a7a,#14102e);box-shadow:0 10px 26px rgba(20,14,50,.38),0 0 0 3px rgba(242,201,76,.55);-webkit-tap-highlight-color:transparent;animation:gf-fabin .5s cubic-bezier(.2,1.4,.4,1) both}',
-    '.gf-fab .gf-box{position:absolute;left:50%;top:50%;margin:-27px 0 0 -32px;transform:scale(.62);animation:gf-wig 3.2s ease-in-out infinite}',
+    '.gf-fg{position:absolute;left:50%;top:50%;width:40px;height:auto;margin:-19px 0 0 -20px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:gf-wig 3.2s ease-in-out infinite}',
     '.gf-fab:before{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid rgba(242,201,76,.7);animation:gf-ring 2.4s ease-out infinite}',
     '.gf-fab{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}',
     '.gf-fab.drag{animation:none;transition:none;transform:scale(1.08);box-shadow:0 18px 36px rgba(20,14,50,.45),0 0 0 3px rgba(242,201,76,.8)}',
@@ -112,11 +116,11 @@
     '.gf-fab-tip{position:absolute;left:70px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:8px 12px;border-radius:12px;background:#1a1440;color:#fff;font:600 .85rem/1.2 var(--hb-sans,system-ui);box-shadow:0 8px 20px rgba(20,14,50,.3);animation:gf-tip 5s ease both;pointer-events:none}',
     '.gf-fab-tip:before{content:"";position:absolute;left:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-left:0;border-right-color:#1a1440}',
     '@keyframes gf-fabin{from{transform:scale(0) rotate(-30deg)}}',
-    '@keyframes gf-wig{0%,70%,100%{transform:scale(.62) rotate(0)}75%{transform:scale(.62) rotate(-12deg)}80%{transform:scale(.62) rotate(10deg)}85%{transform:scale(.62) rotate(-6deg)}90%{transform:scale(.62) rotate(3deg)}}',
+    '@keyframes gf-wig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-12deg)}80%{transform:rotate(10deg)}85%{transform:rotate(-6deg)}90%{transform:rotate(3deg)}}',
     '@keyframes gf-ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.45);opacity:0}}',
     '@keyframes gf-tip{0%{opacity:0;transform:translate(-6px,-50%)}8%,85%{opacity:1;transform:translate(0,-50%)}100%{opacity:0}}',
     'html.hb-deck-open .gf-fab,html.hb-quiz-page .gf-fab,html.hb-hub-open .gf-fab,html.hb-lock .gf-fab,html.hbg-lock .gf-fab,body:has(.rd-sheet-bg) .gf-fab,body:has(> .hb-getapp) .gf-fab,body:has(.hb-thnudge) .gf-fab,body:has(.hb-you) .gf-fab{display:none}',
-    '@media (prefers-reduced-motion:reduce){.gf-snow i,.gf-box,.gf-fab .gf-box,.gf-fab:before{animation:none}}',
+    '@media (prefers-reduced-motion:reduce){.gf-snow i,.gf-box,.gf-fg,.gf-ht,.gf-hs,.gf-fab:before{animation:none}}',
   ].join('');
   function css() { if (document.getElementById('gf-css')) return; var s = mk('style'); s.id = 'gf-css'; s.textContent = CSS; document.head.appendChild(s); }
   function snow(host, n) {
@@ -124,6 +128,7 @@
     for (var i = 0; i < n; i++) { var f = mk('i'); f.style.cssText = 'left:' + (Math.random() * 100) + '%;animation-duration:' + (5 + Math.random() * 6) + 's;animation-delay:-' + (Math.random() * 8) + 's;transform:scale(' + (.5 + Math.random()) + ')'; w.appendChild(f); }
     host.insertBefore(w, host.firstChild);
   }
+  function clay(name, cls) { var i = mk('img', cls); i.src = '/brand/xmas/' + name + '.webp'; i.alt = ''; i.setAttribute('aria-hidden', 'true'); i.draggable = false; i.decoding = 'async'; return i; }
   function boxEl() { var b = mk('span', 'gf-box'); b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<u></u><u></u><s></s><b></b>'; return b; }
 
   // ---------- the sheet ----------
@@ -147,39 +152,32 @@
     document.body.appendChild(bg);
     draw(body);
   }
-  // An SVG Christmas tree with a star, garland, twinkling lights and snow; n wrapped presents underneath (one per friend
-  // who unwrapped the gift, up to 9 drawn)
-  var PRESENT = [['#e0483f', '#f2c94c'], ['#2f8f5b', '#f7e3a1'], ['#7c5cff', '#f2c94c'], ['#f2c94c', '#e0483f'], ['#3f7fe0', '#ffffff'], ['#ff8fc4', '#7c5cff'], ['#ffffff', '#e0483f'], ['#e07a3f', '#2f8f5b'], ['#4fd1c5', '#e0483f']];
-  var SLOTS = [[112, 205, 30, 24], [188, 205, 28, 22], [84, 210, 24, 18], [216, 210, 26, 19], [138, 214, 22, 15], [164, 214, 24, 15], [60, 216, 22, 14], [240, 216, 22, 14], [100, 222, 20, 11]];
+  // The tree scene: a night sky, snowy ground and falling snow in SVG around clay cut-outs (tools/social/xmas-art.mjs →
+  // brand/xmas/*.webp; owner, 2026-12-25: "cut out the christmas tree pic just like the clay news images"). n clay presents
+  // land on the snow, one per friend who unwrapped the gift (up to 9 drawn).
+  var ART = '/brand/xmas/';
+  var GIFTS = [['gift-red', 1.175], ['gift-green', 1.06], ['gift-gold', 0.94]];
+  // [centre x, bottom y, width]; back row first so the front row overlaps it
+  var SLOTS = [[112, 219, 40], [190, 219, 38], [84, 224, 32], [218, 224, 34], [150, 229, 30], [58, 228, 28], [244, 228, 28], [124, 233, 24], [178, 233, 24]];
   function treeSVG(n) {
-    var o = ['<svg viewBox="0 0 300 236" role="img" aria-label="A Christmas tree with ' + n + (n === 1 ? ' present' : ' presents') + ' under it" xmlns="http://www.w3.org/2000/svg">',
-      '<defs><linearGradient id="gfT" x1="0" x2="1"><stop offset="0" stop-color="#1d6b45"/><stop offset=".55" stop-color="#2c9a63"/><stop offset="1" stop-color="#1a5c3c"/></linearGradient>',
-      '<radialGradient id="gfG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>'];
-    // far stars + snow
+    var o = ['<svg viewBox="0 0 300 240" role="img" aria-label="A Christmas tree with ' + n + (n === 1 ? ' present' : ' presents') + ' under it" xmlns="http://www.w3.org/2000/svg">',
+      '<defs><radialGradient id="gfG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>',
+      '<radialGradient id="gfW" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".28"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>',
+      '<radialGradient id="gfS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1a1440" stop-opacity=".45"/><stop offset="1" stop-color="#1a1440" stop-opacity="0"/></radialGradient></defs>'];
+    // far stars
     for (var i = 0; i < 18; i++) o.push('<circle class="gf-tw" cx="' + (8 + (i * 53) % 290) + '" cy="' + (6 + (i * 37) % 90) + '" r="' + (i % 3 ? 0.8 : 1.3) + '" fill="#fff" style="animation-delay:-' + (i * 0.37).toFixed(2) + 's"/>');
-    // snowy ground
-    o.push('<ellipse cx="150" cy="216" rx="150" ry="24" fill="#e9e6f7" opacity=".14"/><ellipse cx="150" cy="212" rx="122" ry="16" fill="#f4f1ff" opacity=".92"/>');
-    // trunk + tiers
-    o.push('<rect x="141" y="166" width="18" height="40" rx="3" fill="#7a4a2c"/>');
-    [[150, 42, 104, 92], [150, 66, 86, 126], [150, 98, 68, 172]].forEach(function (t, k) {
-      var y = t[3], half = [56, 74, 92][k];
-      o.push('<path d="M' + t[0] + ' ' + t[1] + ' L' + (150 + half) + ' ' + y + ' Q150 ' + (y + 12) + ' ' + (150 - half) + ' ' + y + ' Z" fill="url(#gfT)"/>');
-      o.push('<path d="M' + (150 - half + 10) + ' ' + (y - 4) + ' Q150 ' + (y + 6) + ' ' + (150 + half - 10) + ' ' + (y - 4) + '" stroke="#e9e6f7" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>');
-    });
-    // garland
-    o.push('<path d="M112 80 Q150 96 186 74 M96 118 Q150 136 202 110 M80 158 Q150 178 222 150" stroke="#f2c94c" stroke-width="2.2" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>');
-    // lights
-    var L = [[122, 70, '#ff6b6b'], [168, 64, '#ffe28a'], [142, 86, '#7cc4ff'], [108, 104, '#ffe28a'], [186, 100, '#ff8fc4'], [150, 116, '#ff6b6b'], [126, 124, '#7cc4ff'], [200, 126, '#ffe28a'], [94, 146, '#ff6b6b'], [134, 150, '#ffe28a'], [170, 142, '#7cc4ff'], [214, 154, '#ff8fc4'], [116, 166, '#7cc4ff'], [184, 166, '#ff6b6b']];
-    L.forEach(function (l, k) { o.push('<circle class="gf-tw" cx="' + l[0] + '" cy="' + l[1] + '" r="3.6" fill="' + l[2] + '" style="animation-delay:-' + (k * 0.29).toFixed(2) + 's"/>'); });
-    // star with halo
-    o.push('<circle class="gf-halo" cx="150" cy="30" r="26" fill="url(#gfG)"/>');
-    o.push('<path class="gf-star" d="M150 14 L154.7 25.5 L167 26.3 L157.5 34.2 L160.6 46.2 L150 39.6 L139.4 46.2 L142.5 34.2 L133 26.3 L145.3 25.5 Z" fill="#f7d24a" stroke="#fff3c4" stroke-width="1.2" stroke-linejoin="round"/>');
-    // presents
+    // warm glow behind the tree, snowy ground
+    o.push('<ellipse cx="150" cy="130" rx="120" ry="104" fill="url(#gfW)"/>');
+    o.push('<ellipse cx="150" cy="222" rx="150" ry="24" fill="#e9e6f7" opacity=".14"/><ellipse cx="150" cy="218" rx="128" ry="17" fill="#f4f1ff" opacity=".94"/>');
+    o.push('<ellipse cx="150" cy="216" rx="46" ry="7" fill="url(#gfS)"/>');
+    // the clay tree (194x300 art) with a halo on its star
+    o.push('<circle class="gf-halo" cx="150" cy="38" r="24" fill="url(#gfG)"/>');
+    o.push('<image class="gf-ct" href="' + ART + 'tree-bare.webp" x="85" y="18" width="130" height="201"/>');
+    // clay presents
     for (var p = 0; p < Math.min(n, SLOTS.length); p++) {
-      var sl = SLOTS[p], c = PRESENT[p % PRESENT.length], x = sl[0] - sl[2] / 2, y = sl[1] - sl[3];
-      o.push('<g class="gf-pr" style="animation-delay:' + (0.25 + p * 0.12).toFixed(2) + 's"><rect x="' + x + '" y="' + y + '" width="' + sl[2] + '" height="' + sl[3] + '" rx="2.5" fill="' + c[0] + '"/>' +
-        '<rect x="' + (sl[0] - 2.5) + '" y="' + y + '" width="5" height="' + sl[3] + '" fill="' + c[1] + '"/><rect x="' + x + '" y="' + (y + sl[3] * 0.38) + '" width="' + sl[2] + '" height="4" fill="' + c[1] + '" opacity=".85"/>' +
-        '<path d="M' + sl[0] + ' ' + y + ' c-7 -8 -11 0 0 0 c7 -8 11 0 0 0" stroke="' + c[1] + '" stroke-width="2.4" fill="none"/></g>');
+      var sl = SLOTS[p], g = GIFTS[p % GIFTS.length], w = sl[2], h = Math.round(w / g[1]);
+      o.push('<g class="gf-pr" style="animation-delay:' + (0.25 + p * 0.12).toFixed(2) + 's"><ellipse cx="' + sl[0] + '" cy="' + (sl[1] - 1) + '" rx="' + (w * 0.5) + '" ry="3" fill="url(#gfS)"/>' +
+        '<image href="' + ART + g[0] + '.webp" x="' + (sl[0] - w / 2) + '" y="' + (sl[1] - h) + '" width="' + w + '" height="' + h + '"/></g>');
     }
     // falling snow in front
     for (var f = 0; f < 22; f++) o.push('<circle class="gf-sf" cx="' + ((f * 41 + 7) % 296) + '" cy="0" r="' + (f % 3 ? 1.4 : 2.2) + '" fill="#fff" opacity="' + (f % 2 ? .75 : .5) + '" style="animation-duration:' + (6 + (f % 5)) + 's;animation-delay:-' + ((f * 0.83) % 9).toFixed(2) + 's"/>');
@@ -293,7 +291,7 @@
     b.appendChild(t);
     b.appendChild(mk('span', 'hm-card-t', g && g.code ? 'Send your gift to another friend' : 'Gift The Hour Brief to a friend'));
     b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree.' : 'They get a present to unwrap: the brief, the quiz and The Hour Word.'));
-    var st = mk('span', 'gf-stage'); st.appendChild(boxEl()); b.appendChild(st);
+    var st = mk('span', 'gf-stage'); st.appendChild(clay('santa', 'gf-hs')); st.appendChild(clay('tree-a', 'gf-ht')); b.appendChild(st);
     b.appendChild(mk('span', 'hm-go', g && g.code ? 'Open your gift' : 'Wrap a gift \uD83C\uDF81'));
     b.addEventListener('click', function () { use('gift_home'); open(b); });
     return b;
@@ -308,7 +306,7 @@
     css();
     var b = mk('button', 'gf-fab'); b.type = 'button';
     b.setAttribute('aria-label', 'Gift The Hour Brief to a friend');
-    b.appendChild(boxEl());
+    b.appendChild(clay('gift-red', 'gf-fg'));
     var x = mk('span', 'gf-fab-x', '\u00D7'); x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Hide the gift button');
     b.appendChild(x);
     var seen; try { seen = sessionStorage.getItem('hb-gift-fab-tip'); sessionStorage.setItem('hb-gift-fab-tip', '1'); } catch (e) { seen = 1; }

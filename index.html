@@ -41,7 +41,7 @@
     if (!screen && !fromLoader) return;
     var h = document.documentElement;
     h.classList.add('hb-boot');
-    try { var xd = new Date(Date.now() + 19800000).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') h.classList.add('hb-xmas'); } catch (e) {}   // the Christmas loader (app.css)
+    try { var xd = new Date(Date.now() + 19800000).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') { h.classList.add('hb-xmas'); new Image().src = '/brand/xmas/tree-a.webp'; } } catch (e) {}   // the Christmas loader (app.css)
     setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);   // never hide the page longer (speed audit, 2026-12-13: was 4 s)
     // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
     // showLeaving), turning in step with it.

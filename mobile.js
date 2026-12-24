@@ -2050,7 +2050,10 @@
     document.head.appendChild(sc);
   }
   // the Christmas loader (app.css html.hb-xmas): 24 Dec - 1 Jan, IST
-  try { var xd = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') document.documentElement.classList.add('hb-xmas'); } catch (e) { /* plain loader */ }
+  // Not mid-start: a page that began with the hourglass keeps it until it is shown (bootDone adds it after), so the loader
+  // never changes in front of the reader.
+  var XMAS = false;
+  try { var xd = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10); XMAS = xd >= '2026-12-24' && xd <= '2027-01-01'; if (XMAS && !document.documentElement.classList.contains('hb-boot')) document.documentElement.classList.add('hb-xmas'); } catch (e) { /* plain loader */ }
   // Gift The Hour Brief (gift.js, 2026-12-25): loaded on today's edition over Christmas and New Year, and wherever a ?gift=
   // link lands; Home's festive card and the You row open its sheet
   var giftQueue = [], giftLoad = 0;
@@ -2695,8 +2698,11 @@
     if (!h.classList.contains('hb-boot') || h.classList.contains('hb-reveal') || revealing) return;
     revealing = true;
     whenSettled(function () {
+      // the Christmas loader (html.hb-xmas) dissolves a little slower; if it never faded in (a quick start), it just goes
+      var xm = h.classList.contains('hb-xmas');
+      if (xm && !h.classList.contains('hb-from-loader') && window.performance && performance.now() < 600) h.classList.add('hb-xskip');   // it fades in from 0.25 s: gone this soon, it never showed
       h.classList.add('hb-reveal');                     // page shows; the loader completes and fades off it (app.css)
-      setTimeout(function () { h.classList.remove('hb-boot', 'hb-reveal', 'hb-from-loader'); syncTabs(); }, 280);
+      setTimeout(function () { h.classList.remove('hb-boot', 'hb-reveal', 'hb-from-loader', 'hb-xskip'); syncTabs(); if (XMAS) h.classList.add('hb-xmas'); }, xm ? 440 : 280);
       syncTabs();
     });
   }
