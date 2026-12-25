@@ -61,6 +61,9 @@
     '.gf-fill{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:10px;font-size:.8rem;color:#f7e3a1;font-weight:600}',
     '.gf-fill i{display:block;width:120px;height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}',
     '.gf-fill i b{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f2c94c,#ffe28a);transition:width .8s ease}',
+    '.gf-brag{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:12px;padding:0 20px;border:0;border-radius:999px;cursor:pointer;',
+    'background:linear-gradient(180deg,#f7d878,#e8b93a);color:#2b1d00;font:700 .95rem/1 var(--hb-sans,system-ui);box-shadow:0 6px 18px rgba(242,201,76,.35)}',
+    '.gf-brag[disabled]{opacity:.7}',
     '.gf-tw{animation:gf-tw 1.8s ease-in-out infinite}',
     '@keyframes gf-tw{50%{opacity:.25}}',
     '.gf-ct{transform-box:fill-box;transform-origin:50% 100%;animation:gf-sway 4s ease-in-out infinite}',
@@ -214,6 +217,7 @@
     if (!g || !g.code) return wrapForm(body, '');
     var last = +(get('hb-gift-last') || 0);
     var sc = scene(body, last, '\uD83C\uDF84 Your Christmas tree', 'Every friend who unwraps your gift puts a present under it.', true);
+    bragBtn(sc, last, g);
     body.appendChild(mk('span', 'gf-lbl', 'Your gift link (from ' + g.name + ')'));
     body.appendChild(mk('span', 'gf-url', g.url.replace(/^https:\/\//, '')));
     var wa = mk('a', 'gf-go wa', 'Send on WhatsApp');
@@ -237,8 +241,125 @@
       if (n !== last) { put('hb-gift-last', n); var fresh = scene(body, n, n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree', sub, true); sc.el.remove(); sc = fresh; }
       else { sc.el.querySelector('h3').textContent = n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree'; sc.p.textContent = sub; }
       if (s.name && s.name !== g.name) { g.name = s.name; put(KEY, g); }
+      bragBtn(sc, n, g);
     }).catch(function () { sc.p.textContent = 'Couldn\u2019t check right now. Your link still works.'; });
   }
+  // ---------- share my full tree (owner, 2026-12-25: "when my tree is full, share my full christmas tree as status (X presents)
+  // … gamification and social proof") ----------
+  // A 1080x1920 status picture drawn here from the same clay art: the tree, a present per friend, the count, and the
+  // reader's own gift link, so whoever sees the status can unwrap one and add another present.
+  var FULL = 5;
+  function bragBtn(sc, n, g) {
+    if (n < FULL || !sc || !sc.el || sc.el.querySelector('.gf-brag')) return;
+    var b = mk('button', 'gf-brag', '\uD83C\uDF84 Share my full tree'); b.type = 'button';
+    b.addEventListener('click', function () {
+      use('gift_tree_share');
+      b.disabled = true; b.textContent = 'Preparing the picture\u2026';
+      shareTree(n, g).then(function () { b.disabled = false; b.textContent = '\uD83C\uDF84 Share my full tree'; });
+    });
+    sc.el.querySelector('.gf-cap').appendChild(b);
+  }
+  function loadImg(src) {
+    return new Promise(function (ok) {
+      var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src;
+      setTimeout(function () { ok(null); }, 3000);
+    });
+  }
+  function treeAssets() {
+    var fonts = (document.fonts && document.fonts.load)
+      ? Promise.all([document.fonts.load('500 100px Newsreader'), document.fonts.load('700 40px "Space Grotesk"'), document.fonts.load('600 36px Inter')]).catch(function () { /* system fonts */ })
+      : Promise.resolve();
+    return Promise.all([fonts, loadImg('/brand/logo-256.png?v=hourglass'), loadImg(ART + 'tree-bare.webp')].concat(GIFTS.map(function (x) { return loadImg(ART + x[0] + '.webp'); })))
+      .then(function (a) { return { logo: a[1], tree: a[2], gifts: a.slice(3) }; });
+  }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function treeCard(n, g, A) {
+    var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var SANS = 'Inter, -apple-system, "Segoe UI", Roboto, sans-serif', LABEL = '"Space Grotesk", Inter, -apple-system, sans-serif', SERIF = 'Newsreader, Georgia, serif';
+    // night sky
+    var bg = x.createRadialGradient(W / 2, 520, 0, W / 2, 520, 1500);
+    bg.addColorStop(0, '#4a3797'); bg.addColorStop(0.45, '#241a58'); bg.addColorStop(1, '#100c2a');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (var i = 0; i < 70; i++) { x.globalAlpha = i % 3 ? 0.5 : 0.85; x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, 30 + rnd() * 1860, i % 3 ? 2 : 3.4, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+    // brand row (WhatsApp covers roughly the top and bottom 220px)
+    var by = 250, bx = 84;
+    if (A.logo) { x.save(); rr(x, bx, by, 76, 76, 19); x.clip(); x.drawImage(A.logo, bx, by, 76, 76); x.restore(); bx += 100; }
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+    x.font = '700 42px ' + LABEL; x.fillStyle = '#fff'; x.fillText('THE HOUR', bx, by + 54);
+    x.fillStyle = '#b9acff'; x.fillText('BRIEF', bx + x.measureText('THE HOUR ').width, by + 54);
+    // headline
+    x.textAlign = 'center';
+    x.font = '700 30px ' + LABEL; var tag = 'MY CHRISTMAS TREE', tw = x.measureText(tag).width + 56;
+    x.fillStyle = 'rgba(242,201,76,0.18)'; rr(x, (W - tw) / 2, 410, tw, 58, 29); x.fill();
+    x.fillStyle = '#f7d878'; x.fillText(tag, W / 2, 450);
+    x.font = '500 104px ' + SERIF; x.fillStyle = '#fff'; x.fillText('My tree is full!', W / 2, 580);
+    x.font = '500 96px ' + SERIF; x.fillStyle = '#f7d878'; x.fillText(n + ' presents', W / 2, 700);
+    x.font = '500 40px ' + SANS; x.fillStyle = '#dcd6fb'; x.fillText('friends unwrapped The Hour Brief from me', W / 2, 766);
+    // the tree: SVG scene coordinates (300x240 viewBox) scaled up, so presents sit where they do in the app
+    var s = 3.2, top = 850, X = function (v) { return W / 2 + (v - 150) * s; }, Y = function (v) { return top + (v - 18) * s; };
+    var glow = x.createRadialGradient(W / 2, Y(130), 0, W / 2, Y(130), 120 * s);
+    glow.addColorStop(0, 'rgba(255,217,138,0.30)'); glow.addColorStop(1, 'rgba(255,217,138,0)');
+    x.fillStyle = glow; x.fillRect(0, top - 100, W, 820);
+    x.fillStyle = 'rgba(244,241,255,0.94)'; x.beginPath(); x.ellipse(W / 2, Y(218), 128 * s, 17 * s, 0, 0, 7); x.fill();
+    var halo = x.createRadialGradient(W / 2, Y(38), 0, W / 2, Y(38), 24 * s);
+    halo.addColorStop(0, 'rgba(255,233,168,0.85)'); halo.addColorStop(1, 'rgba(255,233,168,0)');
+    x.fillStyle = halo; x.fillRect(W / 2 - 24 * s, Y(38) - 24 * s, 48 * s, 48 * s);
+    if (A.tree) x.drawImage(A.tree, X(85), Y(18), 130 * s, 201 * s);
+    for (var p = 0; p < Math.min(n, SLOTS.length); p++) {
+      var sl = SLOTS[p], gi = A.gifts[p % GIFTS.length]; if (!gi) continue;
+      var w = sl[2] * s, h = w / GIFTS[p % GIFTS.length][1];
+      x.fillStyle = 'rgba(26,20,64,0.3)'; x.beginPath(); x.ellipse(X(sl[0]), Y(sl[1]) - 2, w / 2, 9, 0, 0, 7); x.fill();
+      x.drawImage(gi, X(sl[0]) - w / 2, Y(sl[1]) - h, w, h);
+    }
+    // snow in front of the tree (kept out of the text)
+    for (var f = 0; f < 34; f++) { x.globalAlpha = f % 2 ? 0.75 : 0.45; x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, 820 + rnd() * 660, f % 3 ? 4 : 6.5, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+    // the ask, with their own gift link
+    x.font = '700 40px ' + LABEL; x.fillStyle = '#fff'; x.fillText('Unwrap one from me', W / 2, 1598);
+    x.font = '700 38px ' + SANS; x.fillStyle = '#7fdcbf'; x.fillText(String(g.url || SITE).replace(/^https:\/\/(www\.)?/, ''), W / 2, 1656);
+    x.font = '400 30px ' + SANS; x.fillStyle = '#a6a8c4'; x.fillText('Free app: AI, business and markets in 7 minutes', W / 2, 1704);
+    return c;
+  }
+  function treeText(n, g) {
+    return '\uD83C\uDF84 My Christmas tree is full: ' + n + ' friends unwrapped The Hour Brief from me. Get yours, the free 7-minute morning brief app: ' + g.url;
+  }
+  function shareTree(n, g) {
+    var Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {}, native = Cap && Cap.isNativePlatform && Cap.isNativePlatform();
+    var text = treeText(n, g);
+    function plain() {
+      var q;
+      try { if (native && P.Share) q = P.Share.share({ title: 'My Christmas tree', text: text, dialogTitle: 'Share your tree' }); else if (navigator.share) q = navigator.share({ title: 'My Christmas tree', text: text }); else copy(text); }
+      catch (e) { copy(text); }
+      if (q && q.catch) q.catch(function () { /* cancelled */ });
+    }
+    return treeAssets().then(function (A) {
+      var cv = null;
+      try { cv = treeCard(n, g, A); } catch (e) { /* text only */ }
+      if (!cv) return plain();
+      if (native && P.Filesystem && P.Share) {
+        return P.Filesystem.writeFile({ path: 'hour-brief-tree.png', data: cv.toDataURL('image/png').split(',')[1], directory: 'CACHE' })
+          .then(function (r) {
+            var q = P.Share.share({ title: 'My Christmas tree', text: text, files: [r.uri], dialogTitle: 'Share your tree' });
+            if (q && q.catch) q.catch(function () { /* cancelled */ });
+          }, plain);
+      }
+      return new Promise(function (ok) {
+        if (!(navigator.canShare && navigator.share && cv.toBlob)) { plain(); return ok(); }
+        cv.toBlob(function (blob) {
+          var file = null;
+          try { file = blob && new File([blob], 'hour-brief-tree.png', { type: 'image/png' }); } catch (e) { /* old browser */ }
+          if (file && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'My Christmas tree', text: text }).catch(function () { /* cancelled */ });
+          else plain();
+          ok();
+        }, 'image/png');
+      });
+    }).catch(plain);
+  }
+  window.HBGiftTreeCard = function (n, g) { return treeAssets().then(function (A) { return treeCard(n, g || { url: SITE + '/g/ABCDEF' }, A); }); };
+
   function wrapForm(body, name) {
     scene(body, 0, 'Give The Hour Brief this Christmas', 'Gift a friend the app: the free 7-minute morning brief on their phone, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
     var l = mk('label', 'gf-lbl', 'Your first name, for the gift tag');
