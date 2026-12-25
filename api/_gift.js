@@ -8,6 +8,8 @@
 //   gift:dev         hash device id -> code       one gift link per phone, reused when they make it again
 //   gift:<code>:o    set of device ids that opened it (the sender's own device is never counted)
 //   gift:<code>:j    set of device ids that went on to read a brief after opening it
+//   gift:board       sorted set code -> friends who unwrapped it (the Top gifters board, 25 Dec); rebuilt from
+//                    gift:dev if it is ever missing
 // No phone numbers, emails or full names: a first name of letters only.
 const crypto = require('crypto');
 const { kv, sendToTokens } = require('./_push');
@@ -96,6 +98,8 @@ async function handle(req, res, body, { limited }) {
     return bad('Could not make a link. Try again.', 500);
   }
 
+  if (a === 'board') return res.status(200).json(await board(CODE_RE.test(code) ? code : '', dev));
+
   if (!CODE_RE.test(code)) return bad('bad code');
 
   if (a === 'mine') {   // the sender's own numbers, for the gift sheet
@@ -113,12 +117,46 @@ async function handle(req, res, body, { limited }) {
     await kv(['EXPIRE', set, TTL]);
     if (a === 'open' && added) {
       const opens = parseInt(val(await kv(['SCARD', set])), 10) || 1;
+      await Promise.all([kv(['ZADD', 'gift:board', String(opens), code]), kv(['EXPIRE', 'gift:board', TTL])]);
       await tellSender(code, meta, opens);
     }
     return res.status(200).json({ ok: true, fresh: added });
   }
 
   return bad('unknown action');
+}
+
+// Top gifters (owner, 2026-12-25: "a leaderboard of how many christmas gifts they were able to get by sharing"): the 10
+// gift links the most friends unwrapped, first names only, plus the asking reader's own place when their code is theirs.
+async function rebuildBoard() {
+  if (!val(await kv(['SET', 'gift:board:built', '1', 'NX', 'EX', '600']))) return;   // at most once every 10 minutes
+  const map = flat(await kv(['HGETALL', 'gift:dev']));
+  const codes = [...new Set(Object.values(map))].filter((c) => CODE_RE.test(c));
+  const counts = await Promise.all(codes.map((c) => kv(['SCARD', `gift:${c}:o`]).then((r) => parseInt(val(r), 10) || 0)));
+  const args = [];
+  codes.forEach((c, i) => { if (counts[i] > 0) args.push(String(counts[i]), c); });
+  if (args.length) await Promise.all([kv(['ZADD', 'gift:board', ...args]), kv(['EXPIRE', 'gift:board', TTL])]);
+}
+async function board(code, dev) {
+  if (!(parseInt(val(await kv(['ZCARD', 'gift:board'])), 10) > 0)) await rebuildBoard();
+  const [top, size] = await Promise.all([kv(['ZREVRANGE', 'gift:board', '0', '9', 'WITHSCORES']), kv(['ZCARD', 'gift:board'])]);
+  const a = val(top) || [], rows = [];
+  for (let i = 0; i + 1 < a.length; i += 2) rows.push({ code: a[i], n: parseInt(a[i + 1], 10) || 0 });
+  const names = await Promise.all(rows.map((r) => kv(['HGET', `gift:${r.code}`, 'name']).then(val)));
+  let me = null;
+  if (code) {
+    const owner = val(await kv(['HGET', `gift:${code}`, 'dev']));
+    if (owner === dev) {
+      const [rk, sc] = await Promise.all([kv(['ZREVRANK', 'gift:board', code]), kv(['ZSCORE', 'gift:board', code])]);
+      const r = val(rk);
+      me = { rank: r == null ? null : parseInt(r, 10) + 1, n: parseInt(val(sc), 10) || 0 };
+    }
+  }
+  // ties share a place; no codes or device ids leave the server
+  let place = 0, prev = -1;
+  const out = rows.map((r, i) => { if (r.n !== prev) { place = i + 1; prev = r.n; } return { place, name: names[i] || 'A reader', n: r.n, me: !!(me && r.code === code) }; });
+  if (me && me.rank) { const tie = out.find((r) => r.n === me.n); if (tie) me.rank = Math.min(me.rank, tie.place); }
+  return { top: out, gifters: parseInt(val(size), 10) || 0, me };
 }
 
 // Every gift link and how far it went, newest first (growth.html › Gifts, via /api/track?action=gifts with the stats key).

@@ -64,6 +64,23 @@
     '.gf-brag{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin-top:12px;padding:0 20px;border:0;border-radius:999px;cursor:pointer;',
     'background:linear-gradient(180deg,#f7d878,#e8b93a);color:#2b1d00;font:700 .95rem/1 var(--hb-sans,system-ui);box-shadow:0 6px 18px rgba(242,201,76,.35)}',
     '.gf-brag[disabled]{opacity:.7}',
+    // Top gifters board
+    '.gf-lb{margin:20px 0 4px;padding:14px 14px 10px;border-radius:18px;border:1px solid var(--line);background:var(--paper)}',
+    '.gf-lb h4{display:flex;align-items:center;gap:8px;margin:0;font:600 1.08rem/1.25 var(--hb-serif,Georgia,serif);color:var(--ink)}',
+    '.gf-rk{display:table;margin:10px auto 0;padding:6px 12px;border:1px solid rgba(247,216,120,.45);border-radius:999px;background:rgba(247,216,120,.1);color:#f7d878;font:700 .8rem/1.2 var(--hb-sans,system-ui);cursor:pointer}',
+    '.gf-lb h4 small{white-space:nowrap;margin-left:auto;font:600 .75rem/1 var(--hb-sans,system-ui);color:var(--ink-soft)}',
+    '.gf-lb ol{list-style:none;margin:10px 0 0;padding:0}',
+    '.gf-lb li{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:12px;font:500 .95rem/1.2 var(--hb-sans,system-ui);color:var(--ink)}',
+    '.gf-lb li+li{margin-top:2px}',
+    '.gf-lb li.me{background:linear-gradient(90deg,rgba(242,201,76,.22),rgba(242,201,76,.06));font-weight:700}',
+    '.gf-lb li.gap{min-height:18px;justify-content:center;color:var(--ink-soft);font-size:.8rem;letter-spacing:2px}',
+    '.gf-lb .pl{width:26px;text-align:center;font:700 .9rem/1 var(--hb-sans,system-ui);color:var(--ink-soft)}',
+    '.gf-lb .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.gf-lb .ct{display:inline-flex;align-items:center;gap:5px;font:700 .95rem/1 var(--hb-sans,system-ui)}',
+    '.gf-lb .ct img{width:20px;height:auto}',
+    '.gf-lb .nx{margin:8px 2px 2px;font-size:.85rem;line-height:1.4;color:var(--ink-soft)}',
+    '.gf-lb .nx b{color:var(--ink)}',
+    '.gf-lb.ld ol{opacity:.4}',
     '.gf-tw{animation:gf-tw 1.8s ease-in-out infinite}',
     '@keyframes gf-tw{50%{opacity:.25}}',
     '.gf-ct{transform-box:fill-box;transform-origin:50% 100%;animation:gf-sway 4s ease-in-out infinite}',
@@ -234,6 +251,7 @@
     var ed = mk('button', 'gf-edit', 'Change the name on the tag'); ed.type = 'button';
     ed.addEventListener('click', function () { body.innerHTML = ''; wrapForm(body, g.name); });
     body.appendChild(ed);
+    board(body, g.code);
     api({ a: 'mine', code: g.code }).then(function (s) {
       var n = s.opens || 0, j = s.joined || 0;
       var sub = n ? (n === 1 ? 'A friend unwrapped your gift' : n + ' friends unwrapped your gift') + (j ? ', and ' + (j === 1 ? 'one now reads' : j + ' now read') + ' the brief' : '') + '. Thank you for sharing! \u2728'
@@ -242,6 +260,7 @@
       else { sc.el.querySelector('h3').textContent = n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree'; sc.p.textContent = sub; }
       if (s.name && s.name !== g.name) { g.name = s.name; put(KEY, g); }
       bragBtn(sc, n, g);
+      rankPill(body);
     }).catch(function () { sc.p.textContent = 'Couldn\u2019t check right now. Your link still works.'; });
   }
   // ---------- share my full tree (owner, 2026-12-25: "when my tree is full, share my full christmas tree as status (X presents)
@@ -292,7 +311,7 @@
     x.fillStyle = '#b9acff'; x.fillText('BRIEF', bx + x.measureText('THE HOUR ').width, by + 54);
     // headline
     x.textAlign = 'center';
-    x.font = '700 30px ' + LABEL; var tag = 'MY CHRISTMAS TREE', tw = x.measureText(tag).width + 56;
+    x.font = '700 30px ' + LABEL; var tag = myRank && myRank <= 10 ? 'TOP GIFTER  #' + myRank : 'MY CHRISTMAS TREE', tw = x.measureText(tag).width + 56;
     x.fillStyle = 'rgba(242,201,76,0.18)'; rr(x, (W - tw) / 2, 410, tw, 58, 29); x.fill();
     x.fillStyle = '#f7d878'; x.fillText(tag, W / 2, 450);
     x.font = '500 104px ' + SERIF; x.fillStyle = '#fff'; x.fillText('My tree is full!', W / 2, 580);
@@ -360,6 +379,58 @@
   }
   window.HBGiftTreeCard = function (n, g) { return treeAssets().then(function (A) { return treeCard(n, g || { url: SITE + '/g/ABCDEF' }, A); }); };
 
+  // ---------- Top gifters (owner, 2026-12-25: "a leaderboard of how many christmas gifts they were able to get by sharing") ----------
+  // The 10 readers whose gift the most friends unwrapped (first names only), the reader's own place, and how many more
+  // presents to pass the next name up. The count is the same one their tree shows.
+  var myRank = 0, myGifters = 0;
+  // under the tree: "#2 of 37 gifters", tapping scrolls to the board
+  function rankPill(body) {
+    var cap = body.querySelector('.gf-scene .gf-cap');
+    if (!myRank || !cap || cap.querySelector('.gf-rk')) return;
+    var b = mk('button', 'gf-rk', '\uD83C\uDFC6 #' + myRank + ' of ' + myGifters + ' gifters'); b.type = 'button';
+    b.addEventListener('click', function () { var lb = body.querySelector('.gf-lb'); if (lb) lb.scrollIntoView({ behavior: 'smooth', block: 'start' }); use('gift_board_jump'); });
+    var brag = cap.querySelector('.gf-brag');
+    cap.insertBefore(b, brag || null);
+  }
+  function board(body, code) {
+    var w = mk('section', 'gf-lb ld'); w.setAttribute('aria-label', 'Top gifters');
+    var h = mk('h4', '', '\uD83C\uDFC6 Top gifters'); w.appendChild(h);
+    var ol = mk('ol'); w.appendChild(ol);
+    var nx = mk('p', 'nx', 'Loading the board\u2026'); w.appendChild(nx);
+    body.appendChild(w);
+    function row(place, name, n, me) {
+      var li = mk('li', me ? 'me' : '');
+      li.appendChild(mk('span', 'pl', place === 1 ? '\uD83E\uDD47' : place === 2 ? '\uD83E\uDD48' : place === 3 ? '\uD83E\uDD49' : String(place)));
+      li.appendChild(mk('span', 'nm', me ? name + ' (you)' : name));
+      var ct = mk('span', 'ct'); ct.appendChild(clay('gift-red', '')); ct.appendChild(document.createTextNode(String(n)));
+      ct.setAttribute('aria-label', n + (n === 1 ? ' present' : ' presents'));
+      li.appendChild(ct);
+      ol.appendChild(li);
+    }
+    api({ a: 'board', code: code || '' }).then(function (b) {
+      w.classList.remove('ld');
+      var top = b.top || [], me = b.me;
+      if (b.gifters > top.length) h.appendChild(mk('small', '', b.gifters + ' gifting'));
+      top.forEach(function (r) { row(r.place, r.name, r.n, r.me); });
+      var mine = get(KEY), inTop = top.some(function (r) { return r.me; });
+      if (me && me.rank && !inTop) { ol.appendChild(mk('li', 'gap', '\u2022\u2022\u2022')); row(me.rank, (mine && mine.name) || 'You', me.n, true); }
+      myRank = me && me.rank || 0; myGifters = b.gifters || 0;
+      rankPill(body);
+      // the nudge: who's next to pass
+      nx.innerHTML = '';
+      if (!top.length) { nx.textContent = 'No presents yet. The first friend who unwraps your gift puts you at the top.'; return; }
+      if (!me || !me.n) { nx.textContent = code ? 'Send your gift: one friend unwrapping it puts you on the board.' : 'Wrap a gift and send it: each friend who unwraps it is a present on the board.'; return; }
+      if (me.rank === 1) { nx.textContent = top.length > 1 && top[1].n === me.n ? 'You\u2019re tied for first. One more present takes the top spot!' : 'You\u2019re the top gifter! \uD83C\uDF89 Keep sending to stay ahead.'; return; }
+      var ahead = null;
+      for (var i = top.length - 1; i >= 0; i--) if (top[i].n > me.n && !top[i].me) { ahead = top[i]; break; }
+      if (!ahead) { nx.textContent = 'Keep sending your gift to climb the board.'; return; }
+      var need = ahead.n - me.n + 1;
+      if (!inTop && top.length >= 10) { nx.appendChild(mk('b', '', need + (need === 1 ? ' more present' : ' more presents'))); nx.appendChild(document.createTextNode(' gets you into the top 10.')); return; }
+      nx.appendChild(mk('b', '', need + (need === 1 ? ' more present' : ' more presents')));
+      nx.appendChild(document.createTextNode(' to pass ' + ahead.name + '.'));
+    }).catch(function () { w.remove(); });
+  }
+
   function wrapForm(body, name) {
     scene(body, 0, 'Give The Hour Brief this Christmas', 'Gift a friend the app: the free 7-minute morning brief on their phone, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
     var l = mk('label', 'gf-lbl', 'Your first name, for the gift tag');
@@ -374,6 +445,7 @@
     body.appendChild(go);
     body.appendChild(mk('p', 'rd-sheet-note', 'Only your first name goes on the gift. Friends see \u201C' + (inp.value || 'Your name') + ' sent you a gift\u201D.'));
     var note = body.lastChild;
+    board(body, '');
     inp.addEventListener('input', function () { note.textContent = 'Only your first name goes on the gift. Friends see \u201C' + (inp.value.trim().split(' ')[0] || 'Your name') + ' sent you a gift\u201D.'; });
     function submit() {
       var v = inp.value.trim();
