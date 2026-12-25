@@ -19,6 +19,8 @@ const TTL = String(180 * 86400);
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_RE = /^[A-Z2-9]{6}$/;
 const DEV_RE = /^[A-Za-z0-9-]{8,64}$/;
+// kept off the public Top gifters board (owner, 2026-12-25: "hide my name in the leaderboard"): the owner's own gift link
+const HIDDEN = new Set(['YEXTTC']);
 
 function cleanFirst(raw) {
   const { BLOCK } = require('./league');
@@ -59,13 +61,52 @@ async function tellSender(code, meta, opens) {
   const tok = val(await kv(['HGET', 'push:device-token', meta.dev]));
   if (!tok) return;
   const n = opens === 1 ? 'A friend unwrapped your gift' : `${opens} friends have unwrapped your gift`;
+  const rank = HIDDEN.has(code) ? null : await placeOf(code);
   await sendToTokens([tok], {
     title: `🎁 ${n}`,
-    body: 'Your Hour Brief gift was opened. Send one to another friend?',
+    body: rank && rank <= 10 ? `You're #${rank} on Top gifters. Send it to one more friend to climb.` : 'Your Hour Brief gift was opened. Send one to another friend?',
     url: `${CANON}/?gift=me&src=push-gift`,
     label: 'Your gift',
     kind: 'gift',
   }).catch((e) => console.warn('gift push failed:', e && e.message));
+}
+
+// A reader's place on the board (ties share it): 1 + how many have strictly more presents
+async function placeOf(code) {
+  const sc = val(await kv(['ZSCORE', 'gift:board', code]));
+  if (sc == null) return null;
+  const above = parseInt(val(await kv(['ZCOUNT', 'gift:board', `(${sc}`, '+inf'])), 10) || 0;
+  return above + 1;
+}
+async function pushTo(dev, msg) {
+  const tok = dev && val(await kv(['HGET', 'push:device-token', dev]));
+  if (!tok) return;
+  await sendToTokens([tok], { url: `${CANON}/?gift=me&src=push-gift`, label: 'Your gift', kind: 'gift', ...msg }).catch((e) => console.warn('gift push failed:', e && e.message));
+}
+// Leaderboard catch-up (owner, 2026-12-25): when a gift reaches n presents it passes whoever had n-1 (they were tied). Tell
+// those in the top 10 they were passed and what wins it back; at most one such push per reader every 3 hours.
+async function tellPassed(code, meta, opens) {
+  if (opens < 2) return;
+  const passed = (val(await kv(['ZRANGEBYSCORE', 'gift:board', String(opens - 1), String(opens - 1)])) || []).filter((c) => c !== code && !HIDDEN.has(c)).slice(0, 5);
+  for (const c of passed) {
+    const place = await placeOf(c);
+    if (!place || place > 10) continue;
+    if (!val(await kv(['SET', `gift:${c}:passedpush`, '1', 'NX', 'EX', '10800']))) continue;
+    const dev = val(await kv(['HGET', `gift:${c}`, 'dev']));
+    await pushTo(dev, {
+      title: `🏆 ${meta.name || 'Someone'} just passed you on Top gifters`,
+      body: `You're #${place} now. One more friend unwrapping your gift wins your place back.`,
+    });
+  }
+}
+// A friend who unwrapped the gift went on to read the brief: one push per gift every 6 hours
+async function tellJoined(code, meta) {
+  if (!val(await kv(['SET', `gift:${code}:joinpush`, '1', 'NX', 'EX', '21600']))) return;
+  const j = parseInt(val(await kv(['SCARD', `gift:${code}:j`])), 10) || 1;
+  await pushTo(meta.dev, {
+    title: j === 1 ? '📖 Your friend is reading The Hour Brief' : `📖 ${j} friends you gifted now read The Hour Brief`,
+    body: 'Your gift worked. Send it to another friend to climb Top gifters.',
+  });
 }
 
 async function handle(req, res, body, { limited }) {
@@ -117,9 +158,11 @@ async function handle(req, res, body, { limited }) {
     await kv(['EXPIRE', set, TTL]);
     if (a === 'open' && added) {
       const opens = parseInt(val(await kv(['SCARD', set])), 10) || 1;
-      await Promise.all([kv(['ZADD', 'gift:board', String(opens), code]), kv(['EXPIRE', 'gift:board', TTL])]);
+      if (!HIDDEN.has(code)) await Promise.all([kv(['ZADD', 'gift:board', String(opens), code]), kv(['EXPIRE', 'gift:board', TTL])]);
       await tellSender(code, meta, opens);
+      if (!HIDDEN.has(code)) await tellPassed(code, meta, opens);
     }
+    if (a === 'join' && added) await tellJoined(code, meta);
     return res.status(200).json({ ok: true, fresh: added });
   }
 
@@ -134,28 +177,27 @@ async function rebuildBoard() {
   const codes = [...new Set(Object.values(map))].filter((c) => CODE_RE.test(c));
   const counts = await Promise.all(codes.map((c) => kv(['SCARD', `gift:${c}:o`]).then((r) => parseInt(val(r), 10) || 0)));
   const args = [];
-  codes.forEach((c, i) => { if (counts[i] > 0) args.push(String(counts[i]), c); });
+  codes.forEach((c, i) => { if (counts[i] > 0 && !HIDDEN.has(c)) args.push(String(counts[i]), c); });
   if (args.length) await Promise.all([kv(['ZADD', 'gift:board', ...args]), kv(['EXPIRE', 'gift:board', TTL])]);
 }
 async function board(code, dev) {
   if (!(parseInt(val(await kv(['ZCARD', 'gift:board'])), 10) > 0)) await rebuildBoard();
+  if (HIDDEN.size) await kv(['ZREM', 'gift:board', ...HIDDEN]);
   const [top, size] = await Promise.all([kv(['ZREVRANGE', 'gift:board', '0', '9', 'WITHSCORES']), kv(['ZCARD', 'gift:board'])]);
   const a = val(top) || [], rows = [];
   for (let i = 0; i + 1 < a.length; i += 2) rows.push({ code: a[i], n: parseInt(a[i + 1], 10) || 0 });
   const names = await Promise.all(rows.map((r) => kv(['HGET', `gift:${r.code}`, 'name']).then(val)));
   let me = null;
-  if (code) {
+  if (code && !HIDDEN.has(code)) {
     const owner = val(await kv(['HGET', `gift:${code}`, 'dev']));
     if (owner === dev) {
-      const [rk, sc] = await Promise.all([kv(['ZREVRANK', 'gift:board', code]), kv(['ZSCORE', 'gift:board', code])]);
-      const r = val(rk);
-      me = { rank: r == null ? null : parseInt(r, 10) + 1, n: parseInt(val(sc), 10) || 0 };
+      const [rank, sc] = await Promise.all([placeOf(code), kv(['ZSCORE', 'gift:board', code])]);
+      me = { rank, n: parseInt(val(sc), 10) || 0 };
     }
   }
   // ties share a place; no codes or device ids leave the server
   let place = 0, prev = -1;
   const out = rows.map((r, i) => { if (r.n !== prev) { place = i + 1; prev = r.n; } return { place, name: names[i] || 'A reader', n: r.n, me: !!(me && r.code === code) }; });
-  if (me && me.rank) { const tie = out.find((r) => r.n === me.n); if (tie) me.rank = Math.min(me.rank, tie.place); }
   return { top: out, gifters: parseInt(val(size), 10) || 0, me };
 }
 

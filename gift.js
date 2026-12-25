@@ -81,6 +81,7 @@
     '.gf-lb .nx{margin:8px 2px 2px;font-size:.85rem;line-height:1.4;color:var(--ink-soft)}',
     '.gf-lb .nx b{color:var(--ink)}',
     '.gf-lb.ld ol{opacity:.4}',
+    '.gf-lb .pz{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(242,201,76,.2),rgba(242,201,76,.06));font-size:.85rem;line-height:1.4;color:var(--ink)}',
     '.gf-tw{animation:gf-tw 1.8s ease-in-out infinite}',
     '@keyframes gf-tw{50%{opacity:.25}}',
     '.gf-ct{transform-box:fill-box;transform-origin:50% 100%;animation:gf-sway 4s ease-in-out infinite}',
@@ -395,6 +396,8 @@
   function board(body, code) {
     var w = mk('section', 'gf-lb ld'); w.setAttribute('aria-label', 'Top gifters');
     var h = mk('h4', '', '\uD83C\uDFC6 Top gifters'); w.appendChild(h);
+    // the contest (owner, 2026-12-25): "winners will be announced the day the competition ends"
+    var pz = mk('p', 'pz'); pz.appendChild(mk('b', '', '\uD83C\uDF81 Christmas contest: ')); pz.appendChild(document.createTextNode('the top 3 gifters on 6 Jan win a surprise gift. Winners announced on 6 Jan.')); w.appendChild(pz);
     var ol = mk('ol'); w.appendChild(ol);
     var nx = mk('p', 'nx', 'Loading the board\u2026'); w.appendChild(nx);
     body.appendChild(w);
@@ -487,7 +490,7 @@
     var t = mk('span', 'hm-tag hm-tag-gold', 'Christmas gift');
     b.appendChild(t);
     b.appendChild(mk('span', 'hm-card-t', g && g.code ? 'Send your gift to another friend' : 'Gift a friend the app'));
-    b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree.' : 'They unwrap a present and get the free app: the brief, the quiz and The Hour Word.'));
+    b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree. Top 3 gifters on 6 Jan win a surprise gift.' : 'They unwrap a present and get the free app. Top 3 gifters on 6 Jan win a surprise gift.'));
     var st = mk('span', 'gf-stage'); st.appendChild(clay('santa', 'gf-hs')); st.appendChild(clay('tree-a', 'gf-ht')); b.appendChild(st);
     b.appendChild(mk('span', 'hm-go', g && g.code ? 'Open your gift' : 'Wrap a gift \uD83C\uDF81'));
     b.addEventListener('click', function () { use('gift_home'); open(b); });
