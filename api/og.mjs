@@ -270,7 +270,7 @@ function timerCard() {
     h({ flexDirection: 'column', width: 700, padding: '44px 0 44px 64px', justifyContent: 'space-between' }, [
       h({ alignItems: 'center', gap: 16 }, [logo(58), wordmark(34)]),
       h({ flexDirection: 'column' }, [
-        h({ fontFamily: LABEL, fontSize: 26, fontWeight: 700, color: '#f2c94c', letterSpacing: 3 }, 'THE 9 AM SPRINT'),
+        h({ fontFamily: LABEL, fontSize: 26, fontWeight: 700, color: '#f2c94c', letterSpacing: 3 }, 'THE 5-MINUTE SPRINT'),
         h({ fontFamily: SERIF, fontSize: 66, fontWeight: 500, lineHeight: 1.05, letterSpacing: -1.5, marginTop: 10 }, 'Five minutes. Starts now.'),
       ]),
       h({ flexDirection: 'column', gap: 12 }, [step(1, 'Swipe the brief'), step(2, 'Take the quiz'), step(3, 'Play The Hour Word')]),

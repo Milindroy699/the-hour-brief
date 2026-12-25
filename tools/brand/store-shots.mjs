@@ -1,6 +1,7 @@
 // Store screenshots, framed: a caption on the brand background above the real app UI (headless Chrome, the app look,
 // the latest edition in the repo, light mode except the last). Replaces screenshots.mjs's bare shots (2026-11-21).
-//   node tools/brand/store-shots.mjs [--raw-only] [--only 6.3in] [--xmas]
+//   node tools/brand/store-shots.mjs [--raw-only] [--only 6.3in] [--xmas] [--shot 05-sprint]
+//   --shot: redo one picture in every set and leave the others as they are
 //   --xmas: Google Play only, a Christmas set (the gift card, floating gift and the gift tree showing; night frames)
 //           -> mobile/play-store/screenshots-xmas/ (swap in for the season, back to screenshots/ after 6 Jan)
 // -> mobile/play-store/screenshots/        1080x1920  (Google Play phone)
@@ -66,8 +67,12 @@ const SCENES = [
   ['04-listen', 'Hear the whole brief', 'Read aloud in minutes, even with your screen off', false, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
     await c.ev(`document.querySelector('.hm-listen').click(); 'ok'`); await c.sleep(2600); } }],
   // 2026-12-25 (release 1.2.1): the 9 AM sprint and The Hour Word replace the score and night shots (Play allows 8)
-  ['05-sprint', 'The 9 AM sprint', 'Five minutes on the clock: read, quiz, play. Live on your lock screen.', true, { at: '09:00', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
-    await c.ev(`(window.HBWithSprint ? HBWithSprint(function () { HBSprint.open(); }) : HBSprint.open()); 'ok'`); await c.sleep(1800); } }],
+  // 2026-12-26: in app 1.2.1+ the 07:30 morning push is the sprint (on by default); the shot runs in a browser, so the
+  // switch row is set to read the way the app shows it
+  ['05-sprint', 'The 5-minute sprint', 'At 7:30 AM: read, quiz, play before the clock runs out. Live on your lock screen.', true, { at: '07:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
+    await c.ev(`(window.HBWithSprint ? HBWithSprint(function () { HBSprint.open(); }) : HBSprint.open()); 'ok'`); await c.sleep(1800);
+    await c.ev(`(function () { var o = document.querySelector('.sp-opt'); if (!o) return 'no row'; o.classList.add('on'); o.setAttribute('aria-checked', 'true');
+      o.querySelector('strong').textContent = 'Every day at 7:30 AM'; o.querySelector('em').textContent = 'A push starts your five minutes, with the clock counting down on your lock screen.'; return 'ok'; })()`); await c.sleep(300); } }],
   ['06-quiz', 'Five questions on today’s news', 'One at a time, with the why behind every answer', true, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
     await c.ev(`HBQuizPlay(); 'ok'`); await c.sleep(900);
     await c.ev(`document.querySelectorAll('.qz-play .quiz-opt')[${answers[0]}].click(); 'ok'`); await c.sleep(1100); } }],
@@ -91,6 +96,8 @@ const XSCENES = [
   SCENES[2], SCENES[4], SCENES[5], SCENES[6], SCENES[3],
 ].map(([f, cap, sub, , o], i) => [String(i + 1).padStart(2, '0') + f.slice(2), cap, sub, true, o]);
 if (XMAS) SCENES.splice(0, SCENES.length, ...XSCENES);
+const SHOT = process.argv.includes('--shot') ? process.argv[process.argv.indexOf('--shot') + 1] : '';
+if (SHOT) SCENES.splice(0, SCENES.length, ...SCENES.filter((x) => x[0] === SHOT));
 const clock = (iso) => `(() => { const D = Date, fixed = new D('${iso}').getTime(), t0 = D.now(); window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [fixed + (D.now() - t0)])); } static now() { return fixed + (D.now() - t0); } }; })();`;
 
 async function capture(w, h, dpr, dir) {
@@ -158,7 +165,7 @@ for (const set of RUN) {
   if (RAW_ONLY) { console.log('raw shots in', rawDir); continue; }
   const out = path.join(root, set.dir);
   fs.mkdirSync(out, { recursive: true });
-  for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
+  if (!SHOT) for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
   for (const [file, caption, sub, dark] of SCENES) await frame(path.join(rawDir, `${file}.png`), path.join(out, `${file}.png`), W, H, caption, sub, dark);
   console.log('wrote', set.dir);
 }

@@ -1,6 +1,6 @@
 # Google Play — release package (v1.0.0)
 
-## 1.2.1 (versionCode 20), 2026-12-25: paste these
+## 1.2.1 (versionCode 21), 2026-12-26: paste these
 
 - **Bundle:** `mobile/dist/play/TheHourBrief-1.2.1-vc21.aab` (signed, verified). It replaces 1.2.0 vc19 and 1.2.1 vc20: discard either if it is still a draft or in review.
 - **Feature graphic:** `mobile/play-store/feature-graphic-1024x500.png` (re-rendered 25 Dec: today's Home, "Quiz & games" chip).
