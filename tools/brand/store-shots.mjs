@@ -54,7 +54,8 @@ const pre = `window.HB_AUDIO_BASE='${B}/__audio'; window.HB_NO_SW = true; window
 
 // The scenes (2026-11-26: the new app: the welcome, Home by day and by night, a story, Listen, the full-screen quiz and its
 // score, Voices): [file, caption, sub, dark frame, { at: local time, store: what this phone has, path, go }]
-const named = { 'hb-onb-v1': 'done:2026-11-01', 'hb-name-v1': 'Priya', 'hb-nudge-v2': JSON.stringify({ first: Date.now(), last: Date.now(), home: { n: 0, at: 0, no: 0, stop: true }, score: 0, save: 0, dot: Date.now() }) };
+const named = { 'hb-onb-v1': 'done:2026-11-01', 'hb-name-v1': 'Priya', 'hb-read-v1': JSON.stringify({ d: [4, 3, 2, 1].map((n) => dayBefore(n)), best: 4 }),   // a 4-day reading streak on Home
+   'hb-nudge-v2': JSON.stringify({ first: Date.now(), last: Date.now(), home: { n: 0, at: 0, no: 0, stop: true }, score: 0, save: 0, dot: Date.now() }) };
 const streakSeed = { r: { [dayBefore(4)]: { s: 4, t: 5 }, [dayBefore(3)]: { s: 3, t: 5 }, [dayBefore(2)]: { s: 4, t: 5 }, [dayBefore(1)]: { s: 5, t: 5 } }, b: { first: dayBefore(4), streak3: dayBefore(2) }, bs: 4 };
 const answers = QZ.map((q) => q.answer);
 const SCENES = [
