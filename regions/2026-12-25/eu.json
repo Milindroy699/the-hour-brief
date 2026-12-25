@@ -1,0 +1,13 @@
+{
+  "region": "eu",
+  "date": "2026-12-25",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "European startups raised a record €103bn in 2026, up 30% on last year, with 55 new unicorns",
+      "summary": "Sifted's year-end data shows European startups collectively raised about €103 billion across 2026, up roughly 30% on 2025, with 55 new unicorns minted during the year — almost double 2025's count. Deeptech alone pulled in €37.8 billion, about 2.5 times the €15 billion it raised the year before.",
+      "takeaway": "Deeptech funding growing faster than the overall market suggests European investors are chasing longer-horizon, harder-to-copy bets rather than just more software.",
+      "source": { "name": "Sifted", "url": "https://sifted.eu/articles/europes-most-active-deeptech-investors-of-2026" }
+    }
+  ]
+}
