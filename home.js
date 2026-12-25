@@ -142,34 +142,14 @@
     return b;
   }
 
-  // the streak strip: shown only when there is something to say
-  function streakStrip(info, hour) {
+  // the badge strip: only when today's quiz earned a new badge. One streak on Home (owner, 2026-12-25: "keeping two streaks
+  // makes the ux heavy"): the reading streak has the card; the quiz streak lives in the header's flame pill, the quiz card
+  // in Today's mix and the quiz nudge.
+  function streakStrip(info) {
     if (!quizHere()) return null;
     var earnedToday = Object.keys(info.badges || {}).filter(function (k) { return info.badges[k] === info.date; });
-    var title = '', text = '', pct = -1, play = false, cls = '', plain = false;
-    if (info.played && earnedToday.length) {
-      title = 'New badge';
-      text = 'You earned a badge today. See it in your trophy case.';
-      cls = ' hm-ach-new';
-    } else if (!info.played && info.streak >= 1) {
-      title = info.streak + '-day streak';
-      text = hour >= 17 ? 'Play today’s quiz before midnight to keep it.' : 'Today’s quiz keeps it going.';
-      if (info.next && info.next.goal > info.streak) { pct = info.streak / info.next.goal; text += ' ' + (info.next.goal - info.streak) + ' more ' + (info.next.goal - info.streak === 1 ? 'day' : 'days') + ' to ' + info.next.name + '.'; }
-      play = true;
-    } else if (info.played && info.streak >= 2 && info.next && info.next.goal > info.streak) {
-      title = info.streak + '-day streak · ' + (info.stage || '');
-      var left = info.next.goal - info.streak;
-      text = left === 1 ? 'One more day to ' + info.next.name + '.' : left + ' more days to ' + info.next.name + '.';
-      pct = info.streak / info.next.goal;
-    } else if (!info.played) {
-      // no quiz streak to keep: no card (owner, 2026-12-25: the reading streak is on Home already, and "Start a new streak"
-      // crowded it). The quiz stays one tap away in Today's mix and the "Your quiz is waiting" nudge.
-      return null;
-    } else {
-      title = (info.streak || 1) + '-day streak · safe today';
-      text = 'Quiz done. Come back tomorrow to keep it going.';
-      plain = true;
-    }
+    if (!(info.played && earnedToday.length)) return null;
+    var title = 'New badge', text = 'You earned a badge today. See it in your trophy case.', pct = -1, play = false, cls = ' hm-ach-new', plain = false;
     var box = mk('button', 'hm-ach hm-ach-top' + cls);
     if (plain) box.dataset.plain = '1';                 // not an "ask": the rating/widget cards may still show
     box.type = 'button';
@@ -267,9 +247,9 @@
     b.appendChild(tag(done ? 'Today’s challenge · done' : 'Today’s challenge', 'hm-tag-on'));
     var gl = gamesLeft(), gN = gl.word ? 1 : 0, toLeague = done && inLeague() && !gN;
     b.appendChild(mk('span', 'hm-qz-t', done ? 'You scored ' + done.s + ' of ' + done.t + '. ' + (gN ? 'Now try today\u2019s word game.' : toLeague ? 'See how your league did.' : 'Share it with a friend.') : (info.n || 5) + ' questions on today’s edition. Can you get them all?'));
-    var sub = done ? (info.streak >= 2 ? 'Your streak is ' + info.streak + ' days.' : 'Come back tomorrow to start a streak.') : (info.streak >= 1 ? 'Keeps your ' + info.streak + '-day streak going.' : 'Play daily to build a streak.');
+    var sub = done ? (info.streak >= 2 ? '\uD83D\uDD25 ' + info.streak + '-day quiz streak.' : 'Come back tomorrow to start a quiz streak.') : (info.streak >= 1 ? '\uD83D\uDD25 Keeps your ' + info.streak + '-day quiz streak going.' : 'Play daily to build a quiz streak.');
     // the lighter Home has no separate streak card: the next badge goes here
-    if (LITE && !small && info.next && info.next.goal > info.streak && info.streak >= 1) sub += ' ' + (info.next.goal - info.streak) + ' more ' + (info.next.goal - info.streak === 1 ? 'day' : 'days') + ' to ' + info.next.name + '.';
+    if (info.next && info.next.goal > info.streak && info.streak >= 1) sub += ' ' + (info.next.goal - info.streak) + ' more ' + (info.next.goal - info.streak === 1 ? 'day' : 'days') + ' to ' + info.next.name + '.';
     b.appendChild(mk('span', 'hm-qz-s', sub));
     b.appendChild(mk('span', 'hm-qz-go', done ? (gN ? 'Play the word' : toLeague ? 'See the league' : 'See games') : 'Play'));
     if (window.HBQuizBg) window.HBQuizBg(b); else b.classList.add('qz-vid', 'qz-still');   // the Veo quiz loop behind it (quiz.js)
@@ -750,7 +730,7 @@
     // Challenge right under the greeting (owner, 2026-12-19), the streak first thing on opening
     var rs = readStrip();
     if (rs) scroller.appendChild(rs);
-    var strip = streakStrip(info, hour);
+    var strip = streakStrip(info);
     if (strip) scroller.appendChild(strip);
     // the daily games, right under the Challenge (owner, 2026-12-23: games replaced the Leagues tab and get a nudge here)
 
@@ -835,7 +815,7 @@
     }
     if (all.length) nudge(IC.cards, 'Swipe today’s ' + all.length + ' cards', function () { openStory(all[0].dataset.storyId); });
     if (quizHere()) {
-      if (!info.played) nudge(IC.quiz, 'Your quiz is waiting', playQuiz, true);
+      if (!info.played) nudge(IC.quiz, info.streak >= 1 ? (hour >= 17 ? 'Keep your ' + info.streak + '-day quiz streak tonight' : 'Keep your ' + info.streak + '-day quiz streak') : 'Your quiz is waiting', playQuiz, true);
       else if (gamesLeft().word) nudge(IC.league, 'Play today\u2019s Hour Word', function () { openGames('word'); }, true);
       else if (inLeague()) nudge(IC.league, 'See your league', function () { openGames(); });
     }

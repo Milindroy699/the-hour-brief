@@ -85,8 +85,8 @@ check('story pictures are the edition\'s own story art', t.arts);
 await c.sleep(600);
 t = await J(`[...document.querySelectorAll('.hm-vcard .hm-card-t')].map((x) => x.textContent)`);
 check('Most read in Voices is ranked by real views (the most viewed comes first)', t[0] === oldest.title, t[0] + ' vs ' + oldest.title);
-t = await J(`(() => { const a = document.querySelector('.hm-ach'); return a ? { t: a.textContent, play: !!a.querySelector('.hm-ach-go') } : null; })()`);
-check('a 2-day streak not yet played today: the streak strip asks to keep it, with Play', t && /2-day streak/i.test(t.t) && t.play && /1 more day to On a roll/.test(t.t), JSON.stringify(t));
+t = await J(`({ ach: !!document.querySelector('.hm-ach'), qz: [...document.querySelectorAll('.hm-qz')].map((x) => x.textContent).join('|'), nudge: [...document.querySelectorAll('.hm-nudge')].map((b) => b.textContent).join('|') })`);
+check('a 2-day quiz streak not yet played today: no second streak card (owner, 2026-12-25); the quiz card and the nudge carry it', !t.ach && /2-day quiz streak/.test(t.qz) && /1 more day to On a roll/.test(t.qz) && /Keep your 2-day quiz streak/.test(t.nudge), JSON.stringify(t));
 t = await J(`(() => { const ch = document.querySelector('.hm-chip'); return { n: ch.textContent.trim(), on: ch.classList.contains('on'), you: !!document.querySelector('.hm-top .ab-you') }; })()`);
 check('the header has the streak chip and the You avatar (no Menu)', t.n === '2' && t.on && t.you, JSON.stringify(t));
 await c.shot(`${OUT}/01-home-dawn.png`);
@@ -126,7 +126,7 @@ await tab('home'); await c.sleep(400);
 check('Home tab closes Audio', !(await c.ev(`HBListen.hubOpen()`)) && (await state()).home);
 const n0 = await c.ev(`document.querySelector('.hm-nudge').textContent`);
 check('the first nudge is "Swipe today\'s N cards"', n0 === 'Swipe today’s ' + STORIES + ' cards', n0);
-check('the quiz nudge says it is waiting', await c.ev(`[...document.querySelectorAll('.hm-nudge')].some((b) => b.textContent === 'Your quiz is waiting' && b.classList.contains('hot'))`));
+check('the quiz nudge says it is waiting', await c.ev(`[...document.querySelectorAll('.hm-nudge')].some((b) => /^(Your quiz is waiting|Keep your [0-9]+-day quiz streak)/.test(b.textContent) && b.classList.contains('hot'))`));
 
 // ---------- 3. links land on Brief, not Home ----------
 await open({ path: '/?brief=1' });
@@ -212,7 +212,7 @@ await open({ store: { 'hb-quiz-v1': done } });
 t = await J(`({ qz: document.querySelector('.hm-qzbig').textContent, nudge: [...document.querySelectorAll('.hm-nudge')].map((b) => b.textContent), ach: (document.querySelector('.hm-ach') || {}).textContent || '' })`);
 check('quiz played today: the quiz card shows the score and leads to the word game', /You scored 4 of 5/.test(t.qz) && /Play the word/.test(t.qz), t.qz);
 check('and the nudge becomes "Play today’s Hour Word"', t.nudge.indexOf('Play today’s Hour Word') >= 0 && t.nudge.indexOf('Your quiz is waiting') < 0, t.nudge.join('|'));
-check('a streak in progress shows how far to the next badge', /2-day streak/i.test(t.ach) && /One more day to On a roll/.test(t.ach), t.ach);
+check('quiz done with a streak: no separate streak card on Home', !t.ach, t.ach);
 await open({});
 check('no streak, nothing played: no "Start a new streak" card, only the reading streak; the quiz waits in the nudges', await c.ev(`(() => !document.querySelector('.hm-ach') && !!document.querySelector('.hm-read') && [...document.querySelectorAll('.hm-nudge')].some((b) => /Your quiz is waiting/.test(b.textContent)))()`));
 
