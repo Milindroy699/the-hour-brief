@@ -433,14 +433,14 @@
     var s1 = mk('div', 'onb-slide onb-welcome');
     s1.appendChild(heroMedia(220));
     s1.appendChild(mk('p', 'onb-kick', 'The Hour Brief'));
-    s1.appendChild(mk('h1', 'onb-title', 'The news that actually mattered, in one sitting.'));
-    s1.appendChild(mk('p', 'onb-lead', 'Every morning: AI and technology, business, and the Indian markets, in under ten minutes. Every story links to its source.'));
+    s1.appendChild(mk('h1', 'onb-title', 'Get your morning hour back.'));
+    s1.appendChild(mk('p', 'onb-lead', 'AI, business and the Indian markets. In 7 minutes, by 7 AM. Every story links to its source.'));
     slides.push(s1);
     // 1a. why (owner, 2026-11-29: "tell the objective or why of this app ... a daily reading habit without the fluff on topics
     // that matter, that help you grow, supported with audio and deep reads, critical thinking synthesised from top voices, and
     // a quiz to make sure you read well and have fun"). A week of days lighting up (the habit), then the four promises in turn.
     var sW = mk('div', 'onb-slide onb-why');
-    sW.appendChild(mk('h2', 'onb-h', 'Ten minutes a day that make you sharper'));
+    sW.appendChild(mk('h2', 'onb-h', 'Seven minutes a day that make you sharper'));
     sW.appendChild(mk('p', 'onb-lead', 'A daily reading habit on what actually matters. No fluff, no endless feed.'));
     // One short reel, not a second carousel (owner, 2026-11-29: "a short video or gif with illustrations which tells these four
     // things"): four illustrated scenes that play in turn, story-style bars on top, the caption under the picture changing with

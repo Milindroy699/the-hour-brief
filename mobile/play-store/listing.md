@@ -1,5 +1,56 @@
 # Google Play — release package (v1.0.0)
 
+## 1.2.1 (versionCode 20), 2026-12-25: paste these
+
+- **Bundle:** `mobile/dist/play/TheHourBrief-1.2.1-vc20.aab` (signed, verified). It replaces 1.2.0 vc19: discard vc19 if it is still a draft or in review.
+- **Feature graphic:** `mobile/play-store/feature-graphic-1024x500.png` (re-rendered 25 Dec: today's Home, "Quiz & games" chip).
+- **Phone screenshots:** `mobile/play-store/screenshots/` 01–08 (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 9 AM sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones first.
+- **Short description (76/80):** Daily AI, business & stock market news in 7 min, plus a quiz and a word game
+- **Release notes (275/500):**
+```
+<en-US>
+New: the 9 AM sprint. Join it and at 9 AM a 5-minute countdown appears in your notifications: swipe today's brief, take the quiz and play The Hour Word before it runs out.
+Also: links from thehourbrief.com now open straight in the app, a refreshed welcome, and smaller fixes.
+</en-US>
+```
+- **Full description (1.2.1, 2404/4000):**
+
+```
+Get your morning hour back. The Hour Brief is your daily news summary for India: the top headlines in AI and technology, business and startup news from India and the world, and stock market news on what Sensex and Nifty did and why (share market news without the noise). Ready by 7 AM, and about 7 minutes to listen.
+
+Every edition has three sections:
+• AI & Tech: the AI and tech news that actually mattered today
+• Product & Business: business and startup news from India and around the world
+• Stock Market: how Sensex, Nifty and the US markets closed, the day's movers, and why
+
+New: the 9 AM sprint
+• Join it, and at 9 AM a 5-minute countdown starts on your notifications: swipe the brief, take the quiz, play The Hour Word
+• Beat your best time, or skip a day; it's your choice
+
+Read it, listen to it, or both:
+• Swipe through one story at a time: a short summary, a one-line takeaway, and a link to the original source
+• Listen in about 7 minutes: the brief read aloud in an AI-generated Indian-English voice, with the screen off. The same episode is a podcast on Spotify, Apple Podcasts and Amazon Music.
+• A morning reminder at the time you choose, and a home screen widget with today's top story
+
+Daily quiz and games:
+• Five quick questions on the day's news, about a minute
+• The Hour Word: a five-letter word from the day's news, six tries
+• Streaks, badges and a score you can share; play the quiz with friends, your class or your office in a private league
+• Good practice for current affairs: interviews, MBA and CAT prep, UPSC and banking exams
+
+Voices, for deeper reading:
+• Every week, one long read each on Tech & AI, Business, Product and Finance: the best thinking from the week's podcasts, newsletters and talks
+• Every piece names who said it and links to the original
+
+Also:
+• Past editions archive, a day look and a night look, works offline
+• The brief every morning on WhatsApp and Telegram too
+
+How it's made: each edition is researched and written with AI from public reporting and market data, and every item links to its source. Voices pieces are written with AI from the podcasts, newsletters and talks they cite. The Stock Market section is reviewed by a person each morning after it publishes, and corrections are noted on the story. Nothing here is investment advice.
+
+Free, no ads, and no sign-up needed to read. Sign in (optional) to keep your streak on every phone.
+```
+
 Assets (git-ignored, upload from here): `mobile/dist/play-store/`
 `icon-512.png` (App icon) · `feature-graphic-1024x500.png` (Feature graphic, made by `node tools/brand/feature-graphic.mjs`) · `screenshots/` (8 phone screenshots, 1080×1919; `node tools/brand/screenshots.mjs` remakes them). All of these are in this folder now; the old copies in `mobile/dist/play-store/` show the retired stopwatch icon, do not upload those.
 

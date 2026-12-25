@@ -96,7 +96,7 @@ const PHONE = '98765 43210';
 await fresh();
 check('a new reader in the app gets the welcome', await waitFor(`!!document.querySelector('.hb-onb .onb-welcome')`, 4000));
 let t = await J(`({ video: (document.querySelector('.onb-hero video') || {}).getAttribute?.('src'), title: document.querySelector('.onb-title').textContent, tabsHidden: getComputedStyle(document.querySelector('.tab-bar:not([data-early])')).visibility })`);
-check('welcome: the hourglass clip, the promise, the tabs out of the way', t.video === '/brand/motion/hourglass.mp4' && /mattered/.test(t.title) && t.tabsHidden === 'hidden', JSON.stringify(t));
+check('welcome: the hourglass clip, the promise, the tabs out of the way', t.video === '/brand/motion/hourglass.mp4' && /morning hour back/.test(t.title) && t.tabsHidden === 'hidden', JSON.stringify(t));
 await c.shot(`${OUT}/01-welcome.png`);
 await tap('.onb-next'); await c.sleep(450);
 // the "why" slide (2026-11-29): a week lighting up and the four promises

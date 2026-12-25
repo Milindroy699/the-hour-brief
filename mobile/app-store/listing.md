@@ -1,5 +1,60 @@
 # App Store — release package (iOS v1.1.2)
 
+## 1.2.1 (build 12), 2026-12-25: paste these
+
+- **Build:** 1.2.1 (12), uploaded 25 Dec. The App Store still shows 1.1.9 (1.2.0 was never released): if a 1.2.0 version waits in "Prepare for Submission", rename it to 1.2.1 and pick build 12.
+- **Screenshots:** 8 new framed shots in every size folder (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 9 AM sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones in App Store Connect, then upload 01–08 in order. iPhone 6.9" = `screenshots/`, 6.5" = `screenshots-6.5in/`, iPad 13" = `screenshots-ipad/`.
+- **Subtitle:** keep **AI, Stock Market & Business** (it carries search words). "Get your morning hour back" goes in the promotional text and the description's first line instead.
+- **Promotional text (146/170, changeable any time):** Get your morning hour back: AI, business and Indian markets in 7 minutes, by 7 AM. New: the 9 AM sprint, a 5-minute countdown on your lock screen.
+- **Keywords:** unchanged (1.1.9 list below).
+- **What's New (1.2.1):**
+  ```
+  New: the 9 AM sprint. Join it and at 9 AM a 5-minute countdown starts on your Lock Screen and Dynamic Island: swipe today's brief, take the quiz and play The Hour Word before it runs out.
+  
+  Also: links from thehourbrief.com now open straight in the app, a refreshed welcome, and smaller fixes.
+  ```
+- **App Review notes:** add this paragraph at the top of the notes below:
+  ```
+  NEW IN 1.2.1, Live Activity: on the Home tab, tap "Try it now" on the "The 9 AM sprint" card (or You > The 9 AM sprint > Start the 5 minutes). A 5-minute countdown starts and shows on the Lock Screen and in the Dynamic Island; it ends when the reader finishes or the time runs out. Readers who tap "Join at 9 AM" get it started by a push at 09:00 India time. No account needed.
+  ```
+- **Description (1.2.1, 2271/4000):**
+
+```
+Get your morning hour back. The Hour Brief is your daily news summary for India: what moved in AI and technology, what's shaping business and startups in India and worldwide, and what the stock market did and why. Ready by 7 AM, and about 7 minutes to listen.
+
+Every edition has three sections:
+• AI & Tech: the AI and tech news that actually mattered today
+• Product & Business: business and startup news from India and around the world
+• Stock Market: how Sensex, Nifty and the US markets closed, the day's movers, and why
+
+New: the 9 AM sprint
+• Join it, and at 9 AM a 5-minute countdown starts on your Lock Screen: swipe the brief, take the quiz, play The Hour Word
+• Beat your best time, or skip a day; it's your choice
+
+Read it, listen to it, or both:
+• Swipe through one story at a time: a short summary, a one-line takeaway, and a link to the original source
+• Listen in about 7 minutes: the brief read aloud in an AI-generated Indian-English voice, with the screen off. The same episode is a podcast on Spotify, Apple Podcasts and Amazon Music.
+• A morning reminder at the time you choose, and a home screen widget with today's top story
+
+Daily quiz and games:
+• Five quick questions on the day's news, about a minute
+• The Hour Word: a five-letter word from the day's news, six tries
+• Streaks, badges and a score you can share; play the quiz with friends, your class or your office in a private league
+• Good practice for current affairs: interviews, MBA and CAT prep, UPSC and banking exams
+
+Voices, for deeper reading:
+• Every week, one long read each on Tech & AI, Business, Product and Finance: the best thinking from the week's podcasts, newsletters and talks
+• Every piece names who said it and links to the original
+
+Also:
+• Past editions archive, a day look and a night look, works offline
+• The brief every morning on WhatsApp and Telegram too
+
+How it's made: each edition is researched and written with AI from public reporting and market data, and every item links to its source. Voices pieces are written with AI from the podcasts, newsletters and talks they cite. The Stock Market section is reviewed by a person each morning after it publishes, and corrections are noted on the story. Nothing here is investment advice.
+
+Free. No ads. No sign-up.
+```
+
 Screenshots (in git, upload from here), all light + dark, numbered in the order to upload:
 `mobile/app-store/screenshots/` iPhone 6.9-inch, 7 × 1320×2868 (cover, swipe cards, feed, highlights, Audio, quiz, Your sections)
 `mobile/app-store/screenshots-6.5in/` iPhone 6.5-inch, 7 × 1242×2688 (same seven) — this is the size App Store Connect's "Prepare for Submission" page actually asked for on this app's first version; use these if the 6.9-inch ones don't fit that tab.

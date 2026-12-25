@@ -53,22 +53,26 @@ const named = { 'hb-onb-v1': 'done:2026-11-01', 'hb-name-v1': 'Priya', 'hb-nudge
 const streakSeed = { r: { [dayBefore(4)]: { s: 4, t: 5 }, [dayBefore(3)]: { s: 3, t: 5 }, [dayBefore(2)]: { s: 4, t: 5 }, [dayBefore(1)]: { s: 5, t: 5 } }, b: { first: dayBefore(4), streak3: dayBefore(2) }, bs: 4 };
 const answers = QZ.map((q) => q.answer);
 const SCENES = [
-  ['01-welcome', 'The news that actually mattered', 'Every morning, in one sitting: AI, business and Indian markets', true, { at: '09:00', store: {}, wait: 3200 }],
-  ['02-home', 'Your morning, at a glance', 'Top stories, Voices and your daily quiz in one place', false, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed } }],
+  ['01-welcome', 'The 7-minute morning brief', 'AI, business and Indian markets, ready every day by 7 AM', true, { at: '09:00', store: {}, wait: 3200 }],
+  ['02-home', 'Your morning, at a glance', 'Top stories, Voices, the quiz and today’s word game in one place', false, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed } }],
   ['03-story', 'Every story in under a minute', 'A short summary, the takeaway and the source', false, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
     await c.ev(`document.querySelector('.hm-lead').click(); 'ok'`); await c.sleep(1800); } }],
   ['04-listen', 'Hear the whole brief', 'Read aloud in minutes, even with your screen off', false, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
     await c.ev(`document.querySelector('.hm-listen').click(); 'ok'`); await c.sleep(2600); } }],
-  ['05-quiz', 'Five questions on today’s news', 'One at a time, with the why behind every answer', true, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
+  // 2026-12-25 (release 1.2.1): the 9 AM sprint and The Hour Word replace the score and night shots (Play allows 8)
+  ['05-sprint', 'The 9 AM sprint', 'Five minutes on the clock: read, quiz, play. Live on your lock screen.', true, { at: '09:00', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
+    await c.ev(`(window.HBWithSprint ? HBWithSprint(function () { HBSprint.open(); }) : HBSprint.open()); 'ok'`); await c.sleep(1800); } }],
+  ['06-quiz', 'Five questions on today’s news', 'One at a time, with the why behind every answer', true, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
     await c.ev(`HBQuizPlay(); 'ok'`); await c.sleep(900);
     await c.ev(`document.querySelectorAll('.qz-play .quiz-opt')[${answers[0]}].click(); 'ok'`); await c.sleep(1100); } }],
-  ['06-score', 'Keep your streak. Beat your friends.', 'Share your score, earn badges and play in leagues', true, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
-    await c.ev(`HBQuizPlay(); 'ok'`); await c.sleep(800);
-    for (const a of answers) { await c.ev(`document.querySelectorAll('.qz-play .quiz-opt')[${a}].click(); 'ok'`); await c.sleep(700); await c.ev(`document.querySelector('.qz-play .qz-ans-next').click(); 'ok'`); await c.sleep(700); }
-    await c.sleep(6000);
-    await c.ev(`document.querySelectorAll('.qz-cele, .qz-perfect').forEach((x) => x.remove()); document.querySelector('.qz-play-stage').scrollTop = 0; 'ok'`); await c.sleep(500); } }],
-  ['07-voices', 'The best minds, every week', 'Long reads on tech, product, business and finance', false, { at: '09:30', store: named, path: '/leaders.html', wait: 3200 }],
-  ['08-night', 'Dawn by day, Midnight by night', 'A calmer screen after 8 PM, with themes to unlock', true, { at: '21:30', store: { ...named, 'hb-quiz-v1': streakSeed } }],
+  ['07-word', 'The Hour Word', 'A daily five-letter word from the news. Six tries. Keep your streak.', true, { at: '09:30', store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
+    // two real guesses that aren't today's answer (the game shows its colours; no word list check)
+    await c.ev(`(function () { var ans = HBGames._test.word, g = ['MONEY', 'STOCK', 'TRADE', 'PRICE', 'CHIPS'].filter(function (w) { return w !== ans; }).slice(0, 2);
+      var all = JSON.parse(localStorage.getItem('hb-games-v1') || '{}'); all.word = {}; all.word['${LATEST}'] = { g: g }; localStorage.setItem('hb-games-v1', JSON.stringify(all)); return 'ok'; })()`);
+    await c.ev(`HBChrome.tab('quiz'); 'ok'`); await c.sleep(900);
+    await c.ev(`window.HBQuizTab && HBQuizTab('games'); 'ok'`); await c.sleep(900);
+    await c.ev(`HBGames.word(); 'ok'`); await c.sleep(1800); } }],
+  ['08-voices', 'The best minds, every week', 'Long reads on tech, product, business and finance', false, { at: '09:30', store: named, path: '/leaders.html', wait: 3200 }],
 ];
 const clock = (iso) => `(() => { const D = Date, fixed = new D('${iso}').getTime(), t0 = D.now(); window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [fixed + (D.now() - t0)])); } static now() { return fixed + (D.now() - t0); } }; })();`;
 
@@ -79,7 +83,8 @@ async function capture(w, h, dpr, dir) {
     await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: true });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await c.goto(B + '/about.html', 200);
-    const store = { 'hb-tip-v1': JSON.stringify(QUIET), 'hb-deck-nudge-v1': 'done', 'hb-swipe-hint-v1': '1', 'hb-league-v1': JSON.stringify({ mid: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', leagues: [{ code: 'R4D9TP', name: 'Acme Product team', kind: 'office' }, { code: 'K7Q2MX', name: 'Swift Otters', kind: 'friends' }] }), ...sc.store };
+    const store = { 'hb-gift-fab-x': '1', 'hb-gift-sent': String(Date.now()), 'hb-tip-v1': JSON.stringify(QUIET),   // no seasonal gift button/card in store shots
+      'hb-deck-nudge-v1': 'done', 'hb-swipe-hint-v1': '1', 'hb-league-v1': JSON.stringify({ mid: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', leagues: [{ code: 'R4D9TP', name: 'Acme Product team', kind: 'office' }, { code: 'K7Q2MX', name: 'Swift Otters', kind: 'friends' }] }), ...sc.store };
     await c.ev(`localStorage.clear(); sessionStorage.clear(); ${Object.entries(store).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(typeof v === 'string' ? v : JSON.stringify(v))});`).join(' ')} 'ok'`);
     await c.goto(B + (sc.path || '/'), sc.wait || 3000);
     await c.ev(`document.documentElement.style.scrollBehavior = 'auto'; document.fonts.ready.then(() => 'ok')`);
