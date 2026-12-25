@@ -1942,6 +1942,7 @@ html.hb-native .quiz h2.qz-sub { font-weight: 600; }
 /* Saved stories in folders (2026-12-25, like X's bookmark folders): chips across the top, a folder button on each story,
    the picker sheet, and the toast's "Add to folder" action */
 #mob-toast.has-act { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+#mob-toast[hidden] { display: none !important; }   /* has-act's display:flex beat [hidden]: "Saved · Add to folder" never went away (owner, 2026-12-25) */
 #mob-toast .mt-act { flex: none; border: 0; background: none; padding: 4px 0; color: #b9a5ff; font: 700 0.92rem/1 -apple-system, "Inter", system-ui, sans-serif; cursor: pointer; }
 .fd-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 12px; padding: 2px; }
 .fd-chips::-webkit-scrollbar { display: none; }
