@@ -103,12 +103,12 @@ async function handle(req, res, body, { limited }) {
     return s ? res.status(200).json(s) : bad('not found', 404);
   }
 
-  if (a === 'open' || a === 'join') {
+  if (a === 'open' || a === 'join' || a === 'app') {
     if (await limited(req, 'gift-open', 200)) return res.status(200).json({ ok: true });
     const meta = flat(await kv(['HGETALL', `gift:${code}`]));
     if (!meta.t) return bad('not found', 404);
     if (meta.dev === dev) return res.status(200).json({ ok: true, own: true });
-    const set = a === 'open' ? `gift:${code}:o` : `gift:${code}:j`;
+    const set = a === 'open' ? `gift:${code}:o` : a === 'app' ? `gift:${code}:a` : `gift:${code}:j`;   // :a = tapped "Get the app" (25 Dec)
     const added = val(await kv(['SADD', set, dev])) === 1;
     await kv(['EXPIRE', set, TTL]);
     if (a === 'open' && added) {
@@ -127,12 +127,12 @@ async function list() {
   const map = flat(await kv(['HGETALL', 'gift:dev']));
   const codes = [...new Set(Object.values(map))].filter((c) => CODE_RE.test(c));
   const rows = await Promise.all(codes.map(async (c) => {
-    const [meta, o, j] = await Promise.all([kv(['HGETALL', `gift:${c}`]), kv(['SCARD', `gift:${c}:o`]), kv(['SCARD', `gift:${c}:j`])]);
+    const [meta, o, j, ap] = await Promise.all([kv(['HGETALL', `gift:${c}`]), kv(['SCARD', `gift:${c}:o`]), kv(['SCARD', `gift:${c}:j`]), kv(['SCARD', `gift:${c}:a`])]);
     const m = flat(meta);
-    return m.t ? { code: c, name: m.name || '', made: parseInt(m.t, 10) || 0, opens: parseInt(val(o), 10) || 0, joined: parseInt(val(j), 10) || 0 } : null;
+    return m.t ? { code: c, name: m.name || '', made: parseInt(m.t, 10) || 0, opens: parseInt(val(o), 10) || 0, apps: parseInt(val(ap), 10) || 0, joined: parseInt(val(j), 10) || 0 } : null;
   }));
   const gifts = rows.filter(Boolean).sort((a, b) => b.made - a.made);
-  return { gifts, total: gifts.length, opens: gifts.reduce((n, g) => n + g.opens, 0), joined: gifts.reduce((n, g) => n + g.joined, 0) };
+  return { gifts, total: gifts.length, opens: gifts.reduce((n, g) => n + g.opens, 0), apps: gifts.reduce((n, g) => n + g.apps, 0), joined: gifts.reduce((n, g) => n + g.joined, 0) };
 }
 
 module.exports = { handle, info, cleanFirst, list };

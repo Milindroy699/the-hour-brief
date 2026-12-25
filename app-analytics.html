@@ -349,22 +349,23 @@
     return c;
   }
   function referralCard() {
-    var c = card('Referral: Christmas gifts', 'Who wrapped a gift link with their name, and how many friends unwrapped it and went on to read a brief.');
+    var c = card('Referral: Christmas gifts', 'Who wrapped a gift link with their name, how many friends unwrapped it, tapped to get the app (counted from 25 Dec; installs show in Play Console under utm_source=gift), and read a brief.');
     if (!U) { c.appendChild(h('p', { class: 'muted', text: 'Loading…' })); return c; }
     var g = U.gifts || { gifts: [] };
     c.appendChild(h('div', { class: 'kpis' }, [
       kpi('Gift links made', fmt(g.total || 0), '', h('span', { text: 'one per person' })),
       kpi('Friends who unwrapped', fmt(g.opens || 0), '', h('span', { text: 'a tap on the present' })),
+      kpi('Tapped Get the app', fmt(g.apps || 0), '', h('span', { text: 'went to the App Store / Play' })),
       kpi('Started reading', fmt(g.joined || 0), '', h('span', { text: 'read a brief after unwrapping' })),
       kpi('Unwraps per link', g.total ? dec(g.opens / g.total) : '–', '', h('span', { text: 'average' }))
     ]));
     var when = function (t) { var x = new Date(t + 5.5 * 3600 * 1000).toISOString(); return shortD(x.slice(0, 10)) + ', ' + x.slice(11, 16) + ' IST'; };
     var rows = (g.gifts || []).map(function (x) {
-      return h('tr', {}, [h('td', { style: 'text-align:left', text: x.name || '(no name)' }), h('td', { text: when(x.made) }), h('td', { text: fmt(x.opens) }), h('td', { text: fmt(x.joined) }),
+      return h('tr', {}, [h('td', { style: 'text-align:left', text: x.name || '(no name)' }), h('td', { text: when(x.made) }), h('td', { text: fmt(x.opens) }), h('td', { text: fmt(x.apps || 0) }), h('td', { text: fmt(x.joined) }),
         h('td', {}, [h('a', { href: 'https://www.thehourbrief.com/g/' + x.code, target: '_blank', rel: 'noopener', text: x.code })])]);
     });
-    var t = h('table', {}, [h('thead', {}, [h('tr', {}, ['Name on the gift', 'Made', 'Unwrapped', 'Started reading', 'Link'].map(function (x, i) { return h('th', { text: x, style: i ? '' : 'text-align:left' }); }))]),
-      h('tbody', {}, rows.length ? rows : [h('tr', {}, [h('td', { colspan: '5', class: 'muted', style: 'text-align:left', text: 'No gift links yet.' })])])]);
+    var t = h('table', {}, [h('thead', {}, [h('tr', {}, ['Name on the gift', 'Made', 'Unwrapped', 'Got the app', 'Started reading', 'Link'].map(function (x, i) { return h('th', { text: x, style: i ? '' : 'text-align:left' }); }))]),
+      h('tbody', {}, rows.length ? rows : [h('tr', {}, [h('td', { colspan: '6', class: 'muted', style: 'text-align:left', text: 'No gift links yet.' })])])]);
     c.appendChild(h('div', { class: 'scroll' }, [t]));
     return c;
   }

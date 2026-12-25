@@ -98,6 +98,7 @@ body.opened #in{display:block;animation:rise .6s ease-out both}
 .fwd{margin-top:26px;padding:18px 16px;border-radius:18px;background:linear-gradient(160deg,rgba(124,92,255,.22),rgba(194,51,44,.16));border:1px solid rgba(255,255,255,.1)}
 .fwd h2{margin:0;font:600 21px/1.2 Georgia,serif}
 .fwd p{margin:6px 0 2px;color:#c9c2ee;font-size:14px}
+.alt{margin:12px 0 0;color:#c9c2ee;font-size:14px;line-height:1.6}.alt a{color:#d9cfff;text-decoration:underline}
 .foot{margin-top:22px;color:#8d84bd;font-size:12px}
 .foot a{color:#b4a2ff}
 @media (prefers-reduced-motion:reduce){.fl,.gift{animation:none!important}}
@@ -120,23 +121,22 @@ body.opened #in{display:block;animation:rise .6s ease-out both}
       <div class="burst" id="burst"></div>
     </div>
     <button class="btn gold" id="unwrap" type="button">🎁 Unwrap my gift</button>
-    <p class="hint">Free. No sign-up needed.</p>
+    <p class="hint">A free app for iPhone and Android. No sign-up.</p>
   </section>
   <section id="in" aria-live="polite">
     <div class="big" aria-hidden="true">✨</div>
     <p class="kick">Your gift from ${esc(who)}</p>
-    <h1>A smarter 7 minutes, every morning</h1>
-    <p class="sub">The Hour Brief: what moved in AI, business and markets, ready by 7 AM.</p>
+    <h1>The Hour Brief app, free for you</h1>
+    <p class="sub">A smarter 7 minutes every morning: what moved in AI, business and markets, on your phone by 7 AM.</p>
+    <a class="btn gold" id="go-app" href="/app?src=gift">📲 Get the free app</a>
+    <p class="free">Free · no ads · no login · iPhone &amp; Android</p>
     <div class="cards">
-      <div class="c"><span>📰</span><div><b>The morning brief</b><small>The day's stories in AI &amp; tech, business and markets, each with a one-line takeaway.</small></div></div>
+      <div class="c"><span>📰</span><div><b>Ready by 7 AM</b><small>The day's stories in AI &amp; tech, business and markets, with a one-line takeaway each and a reminder at your time.</small></div></div>
       <div class="c"><span>🎧</span><div><b>Listen on the go</b><small>The whole brief as a short audio for your commute.</small></div></div>
       <div class="c"><span>🧠</span><div><b>The daily quiz</b><small>Five quick questions on the day's news. Build a streak.</small></div></div>
       <div class="c"><span>🔤</span><div><b>The Hour Word</b><small>The daily five-letter word game. Six tries.</small></div></div>
     </div>
-    <p class="free">Free · no ads · no login</p>
-    <a class="btn gold" id="go-brief" href="/?${q}">Open today's brief</a>
-    <a class="btn vio" id="go-app" href="/app?src=gift">Get the free app</a>
-    <a class="btn ghost" id="go-word" href="/?quiz=1&amp;g=word&amp;${q}">Play today's Hour Word</a>
+    <p class="alt">Not on your phone? <a id="go-brief" href="/?${q}">Read today's brief on the web</a> · <a id="go-word" href="/?quiz=1&amp;g=word&amp;${q}">play The Hour Word</a></p>
     <p class="count" id="count" hidden></p>
     <div class="fwd">
       <h2>Pass the gift on 🎄</h2>
@@ -190,6 +190,15 @@ body.opened #in{display:block;animation:rise .6s ease-out both}
         }
       }).catch(function () {});
   }
+  // The gift is the app (owner, 25 Dec): name the right store, and count the tap for this gift (growth / app-analytics).
+  var ga = document.getElementById('go-app'), uaS = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(uaS)) ga.textContent = 'Download on the App Store';
+  else if (/Android/.test(uaS)) ga.textContent = '▶ Get it on Google Play';
+  ga.addEventListener('click', function () {
+    var d = dev();
+    if (!d || !CODE) return;
+    try { fetch('/api/league', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'gift', a: 'app', code: CODE, dev: d }) }); } catch (e) {}
+  });
   stage.addEventListener('click', unwrap);
   stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unwrap(); } });
   document.getElementById('unwrap').addEventListener('click', unwrap);

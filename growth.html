@@ -1279,11 +1279,11 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (d) {
         gfData = d; box.innerHTML = '';
-        box.appendChild(h('p', { text: d.total + (d.total === 1 ? ' gift link' : ' gift links') + ' made · ' + d.opens + ' unwrapped by friends · ' + d.joined + ' of them went on to read a brief.' }));
+        box.appendChild(h('p', { text: d.total + (d.total === 1 ? ' gift link' : ' gift links') + ' made · ' + d.opens + ' unwrapped by friends · ' + (d.apps || 0) + ' tapped Get the app · ' + d.joined + ' went on to read a brief.' }));
         var when = function (t) { var x = new Date(t + 5.5 * 3600 * 1000).toISOString(); return x.slice(8, 10) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+x.slice(5, 7) - 1] + ' ' + x.slice(11, 16) + ' IST'; };
-        box.appendChild(table(['Name on the gift', 'Made', 'Unwrapped', 'Started reading', 'Link'], d.gifts.map(function (g) {
+        box.appendChild(table(['Name on the gift', 'Made', 'Unwrapped', 'Got the app', 'Started reading', 'Link'], d.gifts.map(function (g) {
           var a = h('a', { href: 'https://www.thehourbrief.com/g/' + g.code, text: g.code, target: '_blank', rel: 'noopener' });
-          return [g.name || '(no name)', when(g.made), g.opens, g.joined, a];
+          return [g.name || '(no name)', when(g.made), g.opens, g.apps || 0, g.joined, a];
         }), 2));
         box.appendChild(h('p', { class: 'muted', text: 'Unwrapped counts a friend\u2019s tap on the present (not page views or link previews). The sender\u2019s own phone never counts.' }));
       })

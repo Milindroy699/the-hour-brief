@@ -32,7 +32,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'Something went wrong.'); return j; }); });
   }
   function shareText(g) {
-    return '\uD83C\uDF81 I\u2019m gifting you The Hour Brief this Christmas: a free 7-minute morning brief on AI, business and markets, plus a daily quiz and a word game. Unwrap it here: ' + g.url;
+    return '\uD83C\uDF81 I\u2019m gifting you The Hour Brief app this Christmas: a free 7-minute morning brief on AI, business and markets on your phone, plus a daily quiz and a word game. Unwrap it and get the app here: ' + g.url;
   }
 
   // ---------- the look (kept here so the feature is one file) ----------
@@ -240,7 +240,7 @@
     }).catch(function () { sc.p.textContent = 'Couldn\u2019t check right now. Your link still works.'; });
   }
   function wrapForm(body, name) {
-    scene(body, 0, 'Give The Hour Brief this Christmas', 'Wrap a gift for a friend: the free 7-minute morning brief, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
+    scene(body, 0, 'Give The Hour Brief this Christmas', 'Gift a friend the app: the free 7-minute morning brief on their phone, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
     var l = mk('label', 'gf-lbl', 'Your first name, for the gift tag');
     l.setAttribute('for', 'gf-name');
     body.appendChild(l);
@@ -293,8 +293,8 @@
     snow(b, 12);
     var t = mk('span', 'hm-tag hm-tag-gold', 'Christmas gift');
     b.appendChild(t);
-    b.appendChild(mk('span', 'hm-card-t', g && g.code ? 'Send your gift to another friend' : 'Gift The Hour Brief to a friend'));
-    b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree.' : 'They get a present to unwrap: the brief, the quiz and The Hour Word.'));
+    b.appendChild(mk('span', 'hm-card-t', g && g.code ? 'Send your gift to another friend' : 'Gift a friend the app'));
+    b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree.' : 'They unwrap a present and get the free app: the brief, the quiz and The Hour Word.'));
     var st = mk('span', 'gf-stage'); st.appendChild(clay('santa', 'gf-hs')); st.appendChild(clay('tree-a', 'gf-ht')); b.appendChild(st);
     b.appendChild(mk('span', 'hm-go', g && g.code ? 'Open your gift' : 'Wrap a gift \uD83C\uDF81'));
     b.addEventListener('click', function () { use('gift_home'); open(b); });
