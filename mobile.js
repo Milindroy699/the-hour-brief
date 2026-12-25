@@ -735,6 +735,29 @@
     document.removeEventListener('keydown', sheetKey);
     if (sheetPrev && sheetPrev.focus) sheetPrev.focus();
   }
+  // Pull the drawer down to close it, like a native bottom sheet. Only starts when the sheet is scrolled to its top,
+  // so scrolling a long menu still works; a short pull springs back.
+  function dragToClose(box) {
+    var y0 = null, dy = 0;
+    box.addEventListener('touchstart', function (e) {
+      if (box.scrollTop > 0 || e.touches.length !== 1 || window.innerWidth > 640) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0;
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy <= 0) { box.style.transform = ''; return; }
+      if (e.cancelable) e.preventDefault();
+      box.classList.add('rd-drag'); box.classList.remove('rd-back');
+      box.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: false });
+    box.addEventListener('touchend', function () {
+      if (y0 === null) return;
+      y0 = null; box.classList.remove('rd-drag');
+      if (dy > Math.min(120, box.offsetHeight * 0.3)) { closeSheet(); return; }
+      box.classList.add('rd-back'); box.style.transform = '';
+    });
+  }
   function openSheet(title, build, returnTo, closeLabel) {
     closeSheet();
     sheetPrev = returnTo || document.activeElement;
@@ -753,6 +776,7 @@
     box.appendChild(close);
     bg.appendChild(box);
     bg.addEventListener('click', function (e) { if (e.target === bg) closeSheet(); });
+    dragToClose(box);
     document.addEventListener('keydown', sheetKey);
     document.body.appendChild(bg);
     sheetEl = bg;
@@ -1792,11 +1816,16 @@
   setTimeout(pushWidgetState, 1500);
   document.addEventListener('hb:quiz', function () { setTimeout(pushWidgetState, 300); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) pushWidgetState(); });
-  var youEl = null, youPrev = null;
+  var youEl = null, youPrev = null, youScrim = null, youOutT = 0;
   function youKey(e) { if (e.key === 'Escape' && !sheetEl) closeYou(); }
   function closeYou() {
     if (!youEl || youEl.hidden) return;
-    youEl.hidden = true;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var el = youEl, sc = youScrim;
+    function done() { el.hidden = true; el.classList.remove('you-out', 'you-drag', 'you-back-snap'); el.style.transform = ''; el.style.removeProperty('--you-x'); if (sc) { sc.hidden = true; sc.classList.remove('you-out'); } }
+    clearTimeout(youOutT);
+    if (calm) done();
+    else { el.classList.add('you-out'); if (sc) sc.classList.add('you-out'); youOutT = setTimeout(done, 200); }
     document.documentElement.classList.remove('hb-you-open');
     document.removeEventListener('keydown', youKey);
     if (youPrev && youPrev.focus && document.contains(youPrev)) { try { youPrev.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
@@ -1809,9 +1838,19 @@
       youEl.setAttribute('aria-modal', 'true');
       youEl.setAttribute('aria-label', 'You');
       youEl.hidden = true;
+      youScrim = mk('div', 'hb-you-scrim');
+      youScrim.hidden = true;
+      youScrim.setAttribute('aria-hidden', 'true');
+      youScrim.addEventListener('click', closeYou);
+      document.body.appendChild(youScrim);
       document.body.appendChild(youEl);
+      swipeYou(youEl);
     }
+    clearTimeout(youOutT);
+    youEl.classList.remove('you-out', 'you-drag', 'you-back-snap'); youEl.style.transform = '';
+    youScrim.classList.remove('you-out');
     drawYou();
+    youScrim.hidden = false;
     youEl.hidden = false;
     document.documentElement.classList.add('hb-you-open');
     document.addEventListener('keydown', youKey);
@@ -1819,6 +1858,29 @@
     if (b) { b.focus({ preventScroll: true }); if (!usedKeyboard) b.classList.add('no-ring'); }
     use('you');
     document.dispatchEvent(new CustomEvent('hb:you'));   // account.js: the dot on the avatar has done its job
+  }
+  // Swipe the drawer back to the right to close it; a mostly vertical move is a scroll and is left alone
+  function swipeYou(el) {
+    var x0 = null, y0 = 0, dx = 0, on = false;
+    el.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false;
+    }, { passive: true });
+    el.addEventListener('touchmove', function (e) {
+      if (x0 === null) return;
+      var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (!on) { if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { x0 = null; return; } if (mx < 12) return; on = true; }
+      dx = Math.max(0, mx);
+      if (e.cancelable) e.preventDefault();
+      el.classList.add('you-drag'); el.classList.remove('you-back-snap');
+      el.style.transform = 'translateX(' + dx + 'px)';
+    }, { passive: false });
+    el.addEventListener('touchend', function () {
+      if (x0 === null || !on) { x0 = null; return; }
+      x0 = null; el.classList.remove('you-drag');
+      if (dx > Math.min(110, el.offsetWidth * 0.3)) { el.style.setProperty('--you-x', 'translateX(' + dx + 'px)'); el.style.transform = ''; closeYou(); return; }
+      el.classList.add('you-back-snap'); el.style.transform = '';
+    });
   }
   function openBadges() {
     closeYou();
@@ -1978,9 +2040,12 @@
     var bell = document.getElementById('cap-remind');
     var remind = [];
     if (bell) remind.push(['reminder', ICON.bell, 'Daily reminder', bell.getAttribute('data-summary') || 'A morning nudge on this device', function () { closeYou(); bell.click(); }]);
-    // the 9 AM sprint (timer.js): its screen has the "Every day at 9 AM" switch
-    var spOn = false; try { spOn = localStorage.getItem('hb-sprint-opt') === '1'; } catch (e) { /* off */ }
-    if (/^\/(index\.html)?$/.test(location.pathname)) remind.push(['sprint', ICON.bell, 'The 9 AM sprint', spOn ? 'On: a push at 9 AM starts your five minutes' : 'Five minutes for the brief, the quiz and the word', function () { closeYou(); withSprint(function (S) { S.open(); }); }]);
+    // the sprint (timer.js): its screen has the on/off switch. App 1.2.1+ gets it automatically at 7:30 (on unless turned
+    // off); older apps opt in to a 9 AM push (owner, 2026-12-26)
+    var spV = '', spOpt = null; try { spV = localStorage.getItem('hb-app-ver') || ''; spOpt = localStorage.getItem('hb-sprint-opt'); } catch (e) { /* off */ }
+    var spAuto = /^(\d+)\.(\d+)\.(\d+)/.test(spV) && (function (x) { return x[0] > 1 || (x[0] === 1 && (x[1] > 2 || (x[1] === 2 && x[2] >= 1))); })(spV.split('.').map(Number));
+    var spOn = spAuto ? spOpt !== '0' : spOpt === '1', spAt = spAuto ? '7:30 AM' : '9 AM';
+    if (/^\/(index\.html)?$/.test(location.pathname)) remind.push(['sprint', ICON.bell, 'The 5-minute sprint', spOn ? 'On: a push at ' + spAt + ' starts your five minutes' : 'Five minutes for the brief, the quiz and the word', function () { closeYou(); withSprint(function (S) { S.open(); }); }]);
     if (remind.length) group('Reminder', remind);
     var pods = PODCASTS.filter(function (p) { return p[2]; });
     var lib = [

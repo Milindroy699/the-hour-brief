@@ -1025,35 +1025,52 @@ async function sendGiftLaunch({ date = istToday(), force = false, dry = false, s
 // 09:00 IST cron slot; the five minutes run from the moment it is sent. How each phone shows it: _push.sendSprint.
 const SPRINT_NATIVE = '1.2.1';   // the app build with the native countdowns (Android notification clock, iPhone Live Activity)
 const vge = (a, b) => { const x = String(a || '').split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) > y[i]; } return true; };
-async function sendSprintPush({ date = istToday(), force = false, dry = false, owner = false } = {}) {
-  const key = `push:timer:${date}`;
+// morning: true (owner, 2026-12-26: "make the morning notification itself the countdown for 1.2.1+ ... at 7:30"): run from the
+// 07:30 kit slot, it goes to EVERY phone on app 1.2.1+ with a push token, unless that phone switched the sprint off
+// (timer:on '0|…'), and returns their tokens so the headline push skips them. Those phones are kept in timer:am:<date> so
+// the 09:00 run (older apps that opted in) doesn't send them a second one.
+async function sendSprintPush({ date = istToday(), force = false, dry = false, owner = false, morning = false } = {}) {
+  const key = morning ? `push:timer-am:${date}` : `push:timer:${date}`;
   if (owner) force = true;   // a test to the owner's own phones: never blocks or uses up the day's real send
   if (!owner && !force && !dry && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
   const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
   const [on, tokens, pf, ver, lat] = await Promise.all([hash('timer:on'), hash('push:device-token'), hash('device:platform'), hash('device:version'), hash('timer:lat')]);
   const targets = [];
   const owners = owner ? (((await kv(['SMEMBERS', 'push:owner']).catch(() => null)) || {}).result || []) : null;
-  const pick = owners ? Object.fromEntries(owners.map((d) => [d, '1|owner'])) : on;
+  let pick;
+  if (owners) pick = Object.fromEntries(owners.map((d) => [d, '1|owner']));
+  else if (morning) pick = Object.fromEntries(Object.keys(tokens).filter((d) => vge(ver[d], SPRINT_NATIVE) && !/^0\|/.test(on[d] || '')).map((d) => [d, '1|auto']));
+  else {
+    const am = new Set((((await kv(['SMEMBERS', `timer:am:${date}`]).catch(() => null)) || {}).result) || []);
+    pick = Object.fromEntries(Object.entries(on).filter(([d]) => !am.has(d)));
+  }
+  const devs = [];
   for (const [dev, v] of Object.entries(pick)) {
     if (!/^1\|/.test(v) || !tokens[dev]) continue;
     const p = pf[dev] === 'ios' ? 'ios' : 'android', native = vge(ver[dev], SPRINT_NATIVE);
     targets.push({ token: tokens[dev], pf: p, native, lat: p === 'ios' && native ? lat[dev] || '' : '' });
+    devs.push(dev);
   }
   const end = Date.now() + 5 * 60 * 1000;
   const by = new Date(end + 5.5 * 3600 * 1000), hm = `${by.getUTCHours() % 12 || 12}:${String(by.getUTCMinutes()).padStart(2, '0')}`;
   const payload = {
-    title: 'Your 5-minute sprint starts now ⏱',
-    body: `The brief, the quiz and The Hour Word, done by ${hm}. Tap to start.`,
+    title: morning ? 'Your morning sprint starts now ⏱' : 'Your 5-minute sprint starts now ⏱',
+    body: morning ? `Today’s brief is in. Swipe it, take the quiz and play The Hour Word by ${hm}.` : `The brief, the quiz and The Hour Word, done by ${hm}. Tap to start.`,
     url: `${CANON}/?timer=1&end=${end}&src=push-timer`,
     image: `${CANON}/api/og?type=timer&v=1`,
     end,
   };
   const split = { live: targets.filter((t) => t.lat).length, countdown: targets.filter((t) => t.pf === 'android' && t.native).length };
   if (dry) return { ok: true, dry: true, date, owner, phones: targets.length, ...split, versions: owner ? targets.map((t) => t.pf + (t.native ? ' 1.2.1+' : ' older')) : undefined, payload };
-  if (!targets.length) return { ok: true, skipped: 'nobody joined', date };
+  if (!targets.length) return { ok: true, skipped: morning ? 'no phones on ' + SPRINT_NATIVE + '+' : 'nobody joined', date, tokens: [] };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
-  if (!owner && !(await claim(key, force))) return { ok: true, skipped: 'already sent' };
-  try { const r = await sendSprint(targets, payload); if (!owner) await kv(['EXPIRE', key, String(3 * 86400)]).catch(() => null); return { ok: true, date, phones: targets.length, ...r }; }
+  if (!owner && !(await claim(key, force))) return { ok: true, skipped: 'already sent', tokens: [] };
+  try {
+    const r = await sendSprint(targets, payload);
+    if (!owner) await kv(['EXPIRE', key, String(3 * 86400)]).catch(() => null);
+    if (morning) { await kv(['SADD', `timer:am:${date}`, ...devs]).catch(() => null); await kv(['EXPIRE', `timer:am:${date}`, String(2 * 86400)]).catch(() => null); }
+    return { ok: true, date, phones: targets.length, ...r, tokens: morning ? targets.map((t) => t.token) : undefined };
+  }
   catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
 }
 

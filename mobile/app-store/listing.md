@@ -3,19 +3,19 @@
 ## 1.2.1 (build 12), 2026-12-25: paste these
 
 - **Build:** 1.2.1 (12), uploaded 25 Dec. The App Store still shows 1.1.9 (1.2.0 was never released): if a 1.2.0 version waits in "Prepare for Submission", rename it to 1.2.1 and pick build 12.
-- **Screenshots:** 8 new framed shots in every size folder (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 9 AM sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones in App Store Connect, then upload 01–08 in order. iPhone 6.9" = `screenshots/`, 6.5" = `screenshots-6.5in/`, iPad 13" = `screenshots-ipad/`.
+- **Screenshots:** 8 new framed shots in every size folder (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 5-minute sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones in App Store Connect, then upload 01–08 in order. iPhone 6.9" = `screenshots/`, 6.5" = `screenshots-6.5in/`, iPad 13" = `screenshots-ipad/`.
 - **Subtitle:** keep **AI, Stock Market & Business** (it carries search words). "Get your morning hour back" goes in the promotional text and the description's first line instead.
-- **Promotional text (146/170, changeable any time):** Get your morning hour back: AI, business and Indian markets in 7 minutes, by 7 AM. New: the 9 AM sprint, a 5-minute countdown on your lock screen.
+- **Promotional text (149/170, changeable any time):** Get your morning hour back: AI, business and Indian markets in 7 minutes, by 7 AM. New: the 5-minute sprint, a 7:30 AM countdown on your lock screen.
 - **Keywords:** unchanged (1.1.9 list below).
 - **What's New (1.2.1):**
   ```
-  New: the 9 AM sprint. Join it and at 9 AM a 5-minute countdown starts on your Lock Screen and Dynamic Island: swipe today's brief, take the quiz and play The Hour Word before it runs out.
+  New: the 5-minute sprint. At 7:30 AM a 5-minute countdown starts on your Lock Screen and Dynamic Island: swipe today's brief, take the quiz and play The Hour Word before it runs out.
   
   Also: links from thehourbrief.com now open straight in the app, a refreshed welcome, and smaller fixes.
   ```
 - **App Review notes:** add this paragraph at the top of the notes below:
   ```
-  NEW IN 1.2.1, Live Activity: on the Home tab, tap "Try it now" on the "The 9 AM sprint" card (or You > The 9 AM sprint > Start the 5 minutes). A 5-minute countdown starts and shows on the Lock Screen and in the Dynamic Island; it ends when the reader finishes or the time runs out. Readers who tap "Join at 9 AM" get it started by a push at 09:00 India time. No account needed.
+  NEW IN 1.2.1, Live Activity: on the Home tab, tap "Start the 5 minutes" on the "The 5-minute sprint" card (or You > The 5-minute sprint > Start the 5 minutes). A 5-minute countdown starts and shows on the Lock Screen and in the Dynamic Island; it ends when the reader finishes or the time runs out. On 1.2.1 the 07:30 India-time morning push starts it automatically; readers can turn it off in You. No account needed.
   ```
 - **Description (1.2.1, 2271/4000):**
 
@@ -27,8 +27,8 @@ Every edition has three sections:
 • Product & Business: business and startup news from India and around the world
 • Stock Market: how Sensex, Nifty and the US markets closed, the day's movers, and why
 
-New: the 9 AM sprint
-• Join it, and at 9 AM a 5-minute countdown starts on your Lock Screen: swipe the brief, take the quiz, play The Hour Word
+New: the 5-minute sprint
+• At 7:30 AM a 5-minute countdown starts on your Lock Screen: swipe the brief, take the quiz, play The Hour Word
 • Beat your best time, or skip a day; it's your choice
 
 Read it, listen to it, or both:

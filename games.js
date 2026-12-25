@@ -469,7 +469,9 @@
       : w.g.length ? w.g.length + ' of 6 tries used. Pick up where you left off.' : 'Guess today\u2019s five-letter word about money, markets or tech in six tries.'));
     if (R.played) {
       var ch = mk('div', 'hbg-feat-chips');
-      [R.cur ? '\uD83D\uDD25 ' + R.cur + '-day streak' : null, (function () { var m = LADDER.filter(function (x) { return x > R.cur; })[0]; return R.cur && m ? 'Next milestone: ' + m : null; })(), R.pct + '% wins', R.played + ' played'].forEach(function (c) { if (c) ch.appendChild(mk('span', '', c)); });
+      // one chip (owner, 2026-12-26: "reduce clutter"): the streak. The next milestone is the "Next badge" card below, and
+      // win rate and games played are in Your record.
+      [R.cur ? '\uD83D\uDD25 ' + R.cur + '-day streak' : null].forEach(function (c) { if (c) ch.appendChild(mk('span', '', c)); });
       tx.appendChild(ch);
     }
     t.appendChild(tx);

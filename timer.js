@@ -23,6 +23,13 @@
   function native() { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); }
   function platform() { try { return Capacitor.getPlatform(); } catch (e) { return ''; } }
   function dev() { try { return localStorage.getItem('hb-device-id-v1') || ''; } catch (e) { return ''; } }
+  // App 1.2.1+ (owner, 2026-12-26: "make the morning notification itself the countdown ... at 7:30"): the 07:30 push IS the
+  // sprint, on by default; the switch turns it off (then that phone gets the usual headline push). Older apps and the website
+  // keep the opt-in 9 AM push. The app's version comes from Capacitor App.getInfo, kept in hb-app-ver.
+  function appVer() { try { return localStorage.getItem('hb-app-ver') || ''; } catch (e) { return ''; } }
+  function vge(a, b) { var x = String(a || '').split('.').map(Number), y = b.split('.').map(Number); for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== y[i]) return (x[i] || 0) > y[i]; } return true; }
+  function auto() { return native() && !!appVer() && vge(appVer(), '1.2.1'); }
+  function when() { return auto() ? '7:30 AM' : '9 AM'; }
   function post(body) { try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) { /* offline */ } }
   function ed() { var el = document.querySelector('[data-edition-date]'); return el ? el.getAttribute('data-edition-date') : ''; }
   function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -178,7 +185,7 @@
   }
 
   // ---------- joining the 9 AM push ----------
-  function joined() { try { return localStorage.getItem(OPT) === '1'; } catch (e) { return false; } }
+  function joined() { try { var v = localStorage.getItem(OPT); return auto() ? v !== '0' : v === '1'; } catch (e) { return false; } }
   function setJoined(on) {
     try { localStorage.setItem(OPT, on ? '1' : '0'); } catch (e) { /* ignore */ }
     use(on ? 'timer_join' : 'timer_leave');
@@ -204,15 +211,15 @@
   function optRow() {
     var b = mk('button', 'sp-opt' + (joined() ? ' on' : '')); b.type = 'button';
     var t = mk('span');
-    t.appendChild(mk('strong', '', 'Every day at 9 AM'));
-    t.appendChild(mk('em', '', native() ? 'A push starts your five minutes, with the clock counting down on your lock screen.' : 'Get the app and a 9 AM push starts your five minutes.'));
+    t.appendChild(mk('strong', '', 'Every day at ' + when()));
+    t.appendChild(mk('em', '', native() ? 'A push starts your five minutes, with the clock counting down on your lock screen.' : 'Get the app and a morning push starts your five minutes.'));
     b.appendChild(t); b.appendChild(mk('i', 'sp-sw'));
     b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', joined() ? 'true' : 'false');
     b.addEventListener('click', function () {
       tap();
       if (!native()) { location.href = '/app?src=sprint'; return; }
       var on = !joined(); setJoined(on); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
-      if (window.HBToast) HBToast(on ? '\u23F1 See you at 9 AM tomorrow' : 'The 9 AM sprint is off');
+      if (window.HBToast) HBToast(on ? '\u23F1 See you at ' + when() + ' tomorrow' : 'The morning sprint is off');
     });
     return b;
   }
@@ -235,8 +242,8 @@
   function open() {
     use('timer_open');
     var s = running();
-    shell('The 9 AM sprint');
-    ov.appendChild(mk('p', 'sp-k', 'THE 9 AM SPRINT'));
+    shell('The 5-minute sprint');
+    ov.appendChild(mk('p', 'sp-k', 'THE 5-MINUTE SPRINT'));
     var h = mk('h2', 'sp-h', s ? 'Keep going' : 'Five minutes for today');
     ov.appendChild(h);
     var clock = mk('div', 'sp-clock'); clock.innerHTML = ring(R, 14, true) + '<b><span>5:00</span><small>MINUTES</small></b>';
@@ -316,15 +323,15 @@
     var go = mk('button', 'sp-go', all ? 'Back to today' : 'Finish them off'); go.type = 'button';
     go.addEventListener('click', function () { tap(); close(); if (!all) { var nx = STEPS.filter(function (x) { return !x.done(); })[0]; if (nx) nx.go(); } });
     ov.appendChild(go);
-    if (native() && !joined()) { ov.appendChild(mk('p', 'sp-sub', 'Make it a habit: a push at 9 AM starts the clock for you.')); ov.appendChild(optRow()); }
-    else ov.appendChild(mk('p', 'sp-sub', joined() ? 'See you at 9 AM tomorrow.' : 'Same time tomorrow?'));
+    if (native() && !joined()) { ov.appendChild(mk('p', 'sp-sub', 'Make it a habit: a push at ' + when() + ' starts the clock for you.')); ov.appendChild(optRow()); }
+    else ov.appendChild(mk('p', 'sp-sub', joined() ? 'See you at ' + when() + ' tomorrow.' : 'Same time tomorrow?'));
   }
 
   // ---------- Home's invite (apps only, until they choose) ----------
   function card() {
     var chose; try { chose = localStorage.getItem(OPT) !== null; } catch (e) { chose = true; }
     var wait = get('hb-sprint-later');
-    if (!native() || chose || (wait && Date.now() - wait < 3 * 864e5)) return startCard();
+    if (!native() || auto() || chose || (wait && Date.now() - wait < 3 * 864e5)) return startCard();   // 1.2.1+: already on, no invite
     css();
     var b = mk('div', 'hm-card hm-sprint');
     b.appendChild(mk('span', 'hm-tag hm-tag-gold', 'New · The 9 AM sprint'));
@@ -352,7 +359,7 @@
     if (!s && n === 3) return null;
     css();
     var b = mk('button', 'hm-card hm-sprint'); b.type = 'button';
-    b.appendChild(mk('span', 'hm-tag hm-tag-gold', s ? 'Sprint running' : 'The 9 AM sprint'));
+    b.appendChild(mk('span', 'hm-tag hm-tag-gold', s ? 'Sprint running' : 'The 5-minute sprint'));
     b.appendChild(mk('span', 'hm-card-t', s ? mmss(s.end - Date.now()) + ' left' : 'Five minutes for today'));
     var best = state().best;
     b.appendChild(mk('span', 'hm-sp-s', s ? n + ' of 3 done. Keep going.' : 'Swipe the brief, take the quiz, play the word before the clock runs out.' + (best ? ' Your best: ' + mmss(best) + '.' : '')));
@@ -385,7 +392,16 @@
       else if (st.end && !st.fin) { st.fin = Date.now(); put(KEY, st); nativeClock('end'); }
     }
   } catch (e) { /* no sprint */ }
-  if (native()) setTimeout(sendToken, 2500);
+  if (native()) {
+    try {
+      var A = Capacitor.Plugins && Capacitor.Plugins.App;
+      if (A && A.getInfo) A.getInfo().then(function (i) {
+        var v = i && i.version ? String(i.version) : '';
+        if (v && v !== appVer()) { try { localStorage.setItem('hb-app-ver', v); } catch (e) { /* ignore */ } document.dispatchEvent(new CustomEvent('hb:sprint')); }
+      }).catch(function () {});
+    } catch (e) { /* older shell */ }
+    setTimeout(sendToken, 2500);
+  }
   document.addEventListener('hb:read', function () { if (running()) tick(); });
   document.addEventListener('hb:games', function () { if (running()) tick(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && state().end && !state().fin) tick(); });

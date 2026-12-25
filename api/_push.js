@@ -149,15 +149,20 @@ async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
 // buildDigest() result the caller already has (post-digest.js and push-edition.js both do).
 // `payload` (from _kit.morningPushPayload): the day's sharpest-insight hook, opening its story (owner, 2026-11-21: installs
 // were allowing notifications but not coming back to "Edition N is ready").
-async function sendEditionPush(d, { force, payload: custom, dry } = {}) {
+// skipTokens: phones that got the morning sprint instead (_kit.sendSprintPush morning, app 1.2.1+)
+async function sendEditionPush(d, { force, payload: custom, dry, skipTokens } = {}) {
   const payload = custom || {
     title: `Edition ${d.edition} is ready`,
     body: 'AI & Tech, Product & Business, and the Markets — today’s brief is in.',
     url: d.editionUrl,
   };
   if (dry) return { ok: true, dry: true, payload };
-  const tokens = await allTokens();
-  if (!tokens.length) return { ok: true, skipped: 'no registered devices' };
+  const skip = new Set(skipTokens || []);
+  const tokens = (await allTokens()).filter((t) => !skip.has(t));
+  if (!tokens.length) {
+    if (skip.size && !dry) await kv(['SET', `push:edition-sent:${d.date}`, '1', 'EX', '691200', 'NX']).catch(() => null);   // so the 18:00 catch-up doesn't send it
+    return { ok: true, skipped: skip.size ? 'every phone got the morning sprint' : 'no registered devices' };
+  }
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
 
   const key = `push:edition-sent:${d.date}`;
@@ -252,7 +257,7 @@ async function sendSprint(targets, p) {
     if (t.pf === 'ios' && t.lat) {
       msgs.push([t, { token: t.token, apns: { liveActivityToken: t.lat, headers: { 'apns-priority': '10' }, payload: { aps: {
         timestamp: Math.floor(now / 1000), event: 'start', 'content-state': { done: 0, total: 3 }, 'stale-date': endS,
-        'attributes-type': 'SprintAttributes', attributes: { endEpoch: p.end / 1000, title: 'The 9 AM sprint' },
+        'attributes-type': 'SprintAttributes', attributes: { endEpoch: p.end / 1000, title: 'The 5-minute sprint' },
         alert: { title, body: p.body }, sound: 'default', 'interruption-level': 'time-sensitive',
       } } } }]);
     } else if (t.pf === 'android' && t.native) {

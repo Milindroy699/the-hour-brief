@@ -2,15 +2,15 @@
 
 ## 1.2.1 (versionCode 20), 2026-12-25: paste these
 
-- **Bundle:** `mobile/dist/play/TheHourBrief-1.2.1-vc20.aab` (signed, verified). It replaces 1.2.0 vc19: discard vc19 if it is still a draft or in review.
+- **Bundle:** `mobile/dist/play/TheHourBrief-1.2.1-vc21.aab` (signed, verified). It replaces 1.2.0 vc19 and 1.2.1 vc20: discard either if it is still a draft or in review.
 - **Feature graphic:** `mobile/play-store/feature-graphic-1024x500.png` (re-rendered 25 Dec: today's Home, "Quiz & games" chip).
-- **Phone screenshots:** `mobile/play-store/screenshots/` 01–08 (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 9 AM sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones first.
+- **Phone screenshots:** `mobile/play-store/screenshots/` 01–08 (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 5-minute sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones first.
 - **Christmas season, Play only (until 6 Jan):** use `mobile/play-store/screenshots-xmas/` 01–08 instead (Home with the gift card, the gift tree, night frames) and `mobile/play-store/icon-512-xmas.png` as the app icon (Store presence › Main store listing › Graphics; listing only, phones keep the normal icon). **On 6 Jan:** swap back to `screenshots/` and `icon-512.png`. These are listing edits, so they need no new release (Play may review them, usually within hours). App Store stays on the normal set (it only changes screenshots with a new version).
 - **Short description (76/80):** Daily AI, business & stock market news in 7 min, plus a quiz and a word game
 - **Release notes (275/500):**
 ```
 <en-US>
-New: the 9 AM sprint. Join it and at 9 AM a 5-minute countdown appears in your notifications: swipe today's brief, take the quiz and play The Hour Word before it runs out.
+New: the 5-minute sprint. At 7:30 AM the morning notification becomes a 5-minute countdown: swipe today's brief, take the quiz and play The Hour Word before it runs out.
 Also: links from thehourbrief.com now open straight in the app, a refreshed welcome, and smaller fixes.
 </en-US>
 ```
@@ -24,8 +24,8 @@ Every edition has three sections:
 • Product & Business: business and startup news from India and around the world
 • Stock Market: how Sensex, Nifty and the US markets closed, the day's movers, and why
 
-New: the 9 AM sprint
-• Join it, and at 9 AM a 5-minute countdown starts on your notifications: swipe the brief, take the quiz, play The Hour Word
+New: the 5-minute sprint
+• At 7:30 AM the morning notification becomes a 5-minute countdown: swipe the brief, take the quiz, play The Hour Word
 • Beat your best time, or skip a day; it's your choice
 
 Read it, listen to it, or both:

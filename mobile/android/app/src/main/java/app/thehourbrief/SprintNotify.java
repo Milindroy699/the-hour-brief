@@ -40,8 +40,8 @@ final class SprintNotify {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         if (nm == null) return;
         if (nm.getNotificationChannel(CH_PUSH) == null) {
-            NotificationChannel c = new NotificationChannel(CH_PUSH, "The 9 AM sprint", NotificationManager.IMPORTANCE_HIGH);
-            c.setDescription("The push that starts your five minutes at 9 AM");
+            NotificationChannel c = new NotificationChannel(CH_PUSH, "The 5-minute sprint", NotificationManager.IMPORTANCE_HIGH);
+            c.setDescription("The morning push that starts your five minutes");
             nm.createNotificationChannel(c);
         }
         if (nm.getNotificationChannel(CH_LIVE) == null) {
@@ -132,7 +132,7 @@ final class SprintNotify {
             ctx.getSharedPreferences("hb_sprint", 0).edit().putLong("end", end).apply();
             String text = (label == null || label.isEmpty() ? "" : label + " · ") + "the brief, the quiz and the word";
             NotificationCompat.Builder b = base(ctx, CH_LIVE, end)
-                .setContentTitle("The 9 AM sprint")
+                .setContentTitle("The 5-minute sprint")
                 .setContentText(text)
                 .setContentIntent(open(ctx, SITE + "/?timer=1&end=" + end + "&src=sprint-live"))
                 .setOngoing(true)

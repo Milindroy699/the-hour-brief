@@ -220,9 +220,19 @@ module.exports = async (req, res) => {
         const member = await morningMember({ dry, force });
         // 9:30: the morning push goes out here once today's edition is live (the 10:00 digest slot retries it)
         let push;
-        try { const d = await buildDigest(); push = d && d.date === istToday() ? await sendEditionPush(d, { force, dry, payload: await morningPushPayload(d) }) : { ok: true, skipped: 'edition not out yet' }; }
+        // App 1.2.1+ gets the 5-minute sprint as its morning push instead (owner, 2026-12-26); everyone else the headline
+        let sprint;
+        try {
+          const d = await buildDigest();
+          if (d && d.date === istToday()) {
+            try { sprint = await sendSprintPush({ morning: true, dry, force }); } catch (e) { sprint = { ok: false, error: e.message }; }
+            const skipTokens = sprint && sprint.ok && !sprint.dry ? sprint.tokens || [] : [];
+            push = await sendEditionPush(d, { force, dry, payload: await morningPushPayload(d), skipTokens });
+          } else push = { ok: true, skipped: 'edition not out yet' };
+        }
         catch (e) { push = { ok: false, error: e.message }; }
-        return send({ ok: true, push, member, kit: await deliverKit({ dry, force, memberPosted: posted(member) }), linkedin: await li.postMorning({ dry, force }) });
+        if (sprint && sprint.tokens) sprint = { ...sprint, tokens: sprint.tokens.length };
+        return send({ ok: true, push, sprint, member, kit: await deliverKit({ dry, force, memberPosted: posted(member) }), linkedin: await li.postMorning({ dry, force }) });
       }
       case 'linkedin-member': return send(await morningMember({ dry, force }));
       case 'push-check': return send(await checkPushHealth());
@@ -245,7 +255,7 @@ module.exports = async (req, res) => {
         let timer; try { timer = await sendSprintPush({ dry, force }); } catch (e) { timer = { ok: false, error: e.message }; }
         return send({ ok: true, timer, review: await sendReviewReminder({ dry, force }) });
       }
-      case 'timer': return send(await sendSprintPush({ dry, force }));
+      case 'timer': return send(await sendSprintPush({ dry, force, morning: q.morning === '1' }));
       case 'linkedin-morning': return send(await li.postMorning({ dry, force }));
       case 'linkedin-leaders': return send(await li.postLeaders({ dry, force }));
       case 'linkedin-auth': return send(await li.authLink());

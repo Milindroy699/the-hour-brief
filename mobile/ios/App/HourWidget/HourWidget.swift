@@ -330,7 +330,7 @@ struct SprintActivityWidget: Widget {
                 }
                 .frame(width: 50, height: 50)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(ctx.isStale ? "TIME\u{2019}S UP" : "THE 9 AM SPRINT").font(.system(size: 11, weight: .bold)).tracking(1.4).foregroundColor(SprintActivityWidget.gold)
+                    Text(ctx.isStale ? "TIME\u{2019}S UP" : "THE 5-MINUTE SPRINT").font(.system(size: 11, weight: .bold)).tracking(1.4).foregroundColor(SprintActivityWidget.gold)
                     Text("Brief · Quiz · The Hour Word").font(.system(size: 14, weight: .semibold)).foregroundColor(Ink.text).lineLimit(1)
                     SprintActivityWidget.steps(ctx.state)
                 }
