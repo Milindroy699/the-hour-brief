@@ -1,0 +1,124 @@
+{
+  "slug": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
+  "type": "voices",
+  "audience": "pro",
+  "hub": "ai-explained",
+  "keyword": "how to measure taste in ai product behavior metrics gemini neon",
+  "tags": [
+    "gemini neon post-training explained",
+    "google gave up 2% capability",
+    "ai model behavior metrics",
+    "how to measure product quality",
+    "ai hallucination rate gemini neon"
+  ],
+  "title": "How Google measures AI \"taste\": the Gemini Neon trade-off",
+  "description": "Google's Gemini post-training head says his team gave up about 2% of capability to improve Neon. How taste became a scoreboard any product team can copy.",
+  "date": "2026-12-25",
+  "answer": "Google turned \"taste\" into numbers. Melvin, head of post-training for Gemini at Google, said in a 15 December 2026 Lenny's Podcast episode that his team gave up about 2% of potential capability to improve Gemini Neon's behaviour. They measured it with dogfooding by roughly 100,000 engineers, a leaderboard with more behaviour metrics than capability tests, and complaints from X mapped to internal evaluations.",
+  "why": "If you build or manage any product, this is a copyable method for making quality an explicit goal with its own scoreboard instead of an argument about opinions.",
+  "sections": [
+    {
+      "h": "What did Google actually trade away to make Gemini Neon better?",
+      "paras": [
+        "Google deliberately gave up roughly 2% of potential capability so that Gemini Neon would behave better for users. That is the claim of Melvin, head of post-training for Gemini at Google, in a 15 December 2026 episode of Lenny's Podcast. Post-training is the stage after a large model is first built, where its behaviour is tuned: how it answers, how much it invents, how far it runs with a task.",
+        "His argument is that this one choice helps explain why Neon became the most talked-about model of late 2026. Ruby on Rails creator DHH called it a \"generational leap\", per the Voices summary of the episode. Melvin himself admits that some of the affection for Neon is still unexplained, so treat the trade as one plausible driver, not a proven cause.",
+        "The lesson for non-AI teams is not the model. It is that giving up a sliver of the headline number to get something users love is a legitimate product decision, if you can say what you are buying with it."
+      ]
+    },
+    {
+      "h": "How do you measure something as vague as taste?",
+      "paras": [
+        "You convert subjective feel into numbers a team can climb. A metric is simply a measurement the team agrees to improve. Melvin describes three ways Google does this, and each one is usable outside Google.",
+        "**1. Dogfooding.** Dogfooding means a company uses its own product before customers do. Google has about 100,000 engineers using the model. The team looks for sophisticated users attempting hard tasks and listens to their judgment, while running live experiments that look for better behaviour that cannot be faked by flattery (sycophancy).",
+        "**2. A behaviour scoreboard.** For the first time, Melvin says, the team's internal leaderboard had more behaviour metrics than pure capability tests.",
+        "**3. Critics as a prioritisation input.** He reads the harshest critics on X. His own agent collected the replies to his posts, sorted them into buckets, and mapped each bucket to an internal evaluation. When a big bucket matched a metric the team had put in its second tier, they promoted it to the first tier for the next model."
+      ],
+      "list": [
+        "Capability tests ask: can the model do the task?",
+        "Behaviour metrics ask: does it do the task the way a careful person would want?",
+        "The scoreboard needs both, and Melvin says behaviour and raw coding performance still trade off today."
+      ]
+    },
+    {
+      "h": "What are two behaviours Google chose to fix?",
+      "paras": [
+        "The first is hallucination, meaning a model stating something false with confidence. Melvin says the YouTuber Theo had hammered the earlier Argon model for volunteering more than it should. The team took the criticism seriously and cut the hallucination rate from a double-digit percentage to the lower single digits, with a stated goal of zero.",
+        "The second is overscoping in coding: the model should neither run off and rebuild the world nor stop to ask whether a button should be green or yellow after the user has walked away. The sweet spot, he says, is a model that \"clicks\" with the user.",
+        "Notice the pattern. Each behaviour is described in plain words that a user would recognise, then attached to a number a team can track. That translation step is the real work."
+      ]
+    },
+    {
+      "h": "How did Google patch a known weak spot like design?",
+      "paras": [
+        "Melvin says design is an area where Gemini is below where Google wants it. The team recruited internal designers, gave them the most capable model with generous token budgets, and asked them to push it toward the most tasteful decks, charts and websites they could, correcting it repeatedly.",
+        "The team then trains on the best final artefacts, rewarding good elements and penalising bad ones in reinforcement learning by comparing the model's output with the designer's reference. It also studies the trajectory of corrections, such as \"it's all beige\" or \"it's all neon\". He says a retrained checkpoint can return to the designers within days to a week.",
+        "His answer to the worry that next-token prediction produces average, generic design is that the team must train for two modes: a default one and a \"do something never seen before\" one. He calls creativity and diversity an open problem."
+      ]
+    },
+    {
+      "h": "Why did Google speed up its release rhythm?",
+      "paras": [
+        "Before Neon, Melvin says, Google had slowed to a cadence of Gemini 2.5, 3.0 and 3.1 with long gaps between releases. His team concluded that rhythm \"doesn't work for us\" and went back to rapid post-training, shipping Gemini 3.6, 3.7 and 3.8 in quick succession as what he calls a practice round.",
+        "When the large new pre-trained model finished, the machinery was warm. Argon, Carbon, Hydrogen and Neon launched within two to three weeks of each other. He says the team did not lose a single person during the wait, because everyone believed the pieces would click.",
+        "Google's product side is thinking the same way. Gemini's head of product, Tulsee Doshi, told Lenny's Newsletter that the model itself now has a user experience, which makes the product manager's job of bridging research and real users the bottleneck. Read her view in [today's coverage on The Hour Brief](/archive/2026-12-20.html#biz-8)."
+      ]
+    },
+    {
+      "h": "How can a product team copy this method this quarter?",
+      "paras": [
+        "You do not need a frontier model. You need a way to turn taste into a scoreboard. A practical version, adapted from Melvin's three methods:",
+        "First, pick two or three behaviours your users complain about in their own words. Second, put each behind a number, even a rough one such as the share of support tickets or reviews that mention it. Third, rank them in tiers and promote a second-tier item when complaints about it pile up, as Google did. Fourth, give your best in-house experts a way to push the product hard and record how they correct it.",
+        "Caution: this is one executive's account of his own team's work, from a podcast. The 2% figure and the hallucination rates are his statements, not independent measurements. The method is worth copying; the numbers are worth checking before you quote them as fact.",
+        "This connects to an earlier Voices theme: [output versus outcome versus impact](/learn/output-vs-outcome-vs-impact-product-management-ai-jeff-patton.html). Neon's story is an outcome story, where behaviour improved because the team measured the right thing. For the wider picture of how AI models and agents are changing work, see the [AI explained guide](/learn/ai-explained.html) and [AI news today](/today/ai-news-today.html)."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What did Google give up to improve Gemini Neon?",
+      "a": "Melvin, head of post-training for Gemini at Google, said in a 15 December 2026 Lenny's Podcast episode that his team gave up roughly 2% of potential capability to improve how Neon behaves."
+    },
+    {
+      "q": "What is post-training in AI?",
+      "a": "Post-training is the tuning stage after a large model is first built, where developers shape its behaviour, such as how much it invents, how it follows instructions and how far it goes on a task."
+    },
+    {
+      "q": "How did Google reduce Gemini's hallucinations?",
+      "a": "Melvin says the team made hallucination a tracked behaviour metric and cut the rate from a double-digit percentage to the lower single digits, aiming for zero. He did not publish a detailed method in the episode summary."
+    },
+    {
+      "q": "What is dogfooding?",
+      "a": "Dogfooding is when a company uses its own product internally before release. Melvin says about 100,000 Google engineers use the Gemini model and give feedback."
+    },
+    {
+      "q": "Can a normal product team measure taste?",
+      "a": "Yes, in a rough form. Turn user complaints into named behaviours, track each with a simple number, rank them in tiers, and promote a behaviour when complaints about it grow."
+    },
+    {
+      "q": "Is this independently verified?",
+      "a": "No. The figures come from Melvin's own account on a podcast, summarised on Voices. Treat them as his claims."
+    }
+  ],
+  "brief": [
+    {
+      "title": "Google gave up 2% of capability to make Gemini Neon feel better, and it worked",
+      "url": "/voices/product-2026-12-21.html"
+    },
+    {
+      "title": "Lenny's Newsletter: why PMs matter more, not less, inside frontier AI labs",
+      "url": "/archive/2026-12-20.html#biz-8"
+    }
+  ],
+  "sources": [
+    {
+      "title": "How Google overcame innovators dilemma | Inside Google's successful new AI strategy",
+      "url": "https://www.youtube.com/watch?v=fWtz2rP38vs",
+      "publisher": "Lenny's Podcast"
+    },
+    {
+      "title": "What it actually takes to build frontier AI",
+      "url": "https://www.lennysnewsletter.com/p/what-it-actually-takes-to-build-frontier",
+      "publisher": "Lenny's Newsletter"
+    }
+  ]
+}
