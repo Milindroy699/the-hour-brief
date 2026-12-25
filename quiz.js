@@ -1038,11 +1038,14 @@
     return out;
   }
 
-  function awardBadges(dates) {
+  // only: 'read' limits it to the reading badges (mobile.js after a brief is opened), so a quiz or game badge is never handed
+  // out over the brief and is still there to celebrate when the quiz or the word is finished (owner, 2026-12-26)
+  function awardBadges(dates, only) {
     var o = load(), st = computeStats(dates), fresh = [], bs0 = o.bs || 0, had = !!o.b;
     o.b = o.b || {};
     o.bs = Math.max(o.bs || 0, st.best);
     BADGES.forEach(function (b) {
+      if (only === 'read' && !b.read) return;
       if (!o.b[b.id] && b.val(st) >= b.goal) { o.b[b.id] = DATE; fresh.push(b); }
     });
     if (fresh.length || o.bs !== bs0 || had) save(o);     // nothing new (a reading day with no badge): leave the store alone
@@ -2254,7 +2257,7 @@
     });
   }
   window.HBBadges = {
-    award: function (cb) { getEditions().then(function (d) { var aw = awardBadges(d); if (cb) cb(aw.fresh); }, function () { if (cb) cb([]); }); },
+    award: function (cb, only) { getEditions().then(function (d) { var aw = awardBadges(d, only); if (cb) cb(aw.fresh); }, function () { if (cb) cb([]); }); },
     pop: function (list, done) {
       var l = (list || []).slice(), shown = Object.keys(load().b || {}).length - l.length;
       var q = function () { var b = l.shift(); if (b) { shown++; var n = shown; setTimeout(function () { showBadge(b, q, n); }, 250); } else if (done) done(); };

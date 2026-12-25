@@ -1269,10 +1269,9 @@
     document.dispatchEvent(new CustomEvent('hb:read', { detail: r }));
     if (r.n >= 2) setTimeout(function () { toast('\uD83D\uDCD6 ' + r.n + '-day reading streak. See you tomorrow!'); }, 900);
     // a reading-streak badge (3, 7, 30, 100, 365 days) pops once it's earned (quiz.js HBBadges, on today's edition)
-    // Only reading badges pop here (owner, 2026-12-26: "I got the first word reward when I opened the daily cards view, don't
-    // understand why"): this check also catches up any other badge that was never handed out (a game or quiz badge), and that
-    // one popping over the brief made no sense. Those are still saved, and show on Home's "New badge" line and in the trophy case.
-    setTimeout(function () { if (window.HBBadges) window.HBBadges.award(function (fresh) { var rd = (fresh || []).filter(function (b) { return b.read; }); if (rd.length) window.HBBadges.pop(rd); }); }, 1800);
+    // Only reading badges are awarded here (owner, 2026-12-26: "I got the first word reward when I opened the daily cards view,
+    // don't understand why"): a quiz or game badge waits for the quiz or the word, where it makes sense and gets its popup.
+    setTimeout(function () { if (window.HBBadges) window.HBBadges.award(function (fresh) { if (fresh && fresh.length) window.HBBadges.pop(fresh); }, 'read'); }, 1800);
     var dev; try { dev = localStorage.getItem('hb-device-id-v1'); } catch (e) { dev = null; }
     if (dev && !/^(localhost|127\.)/.test(location.hostname)) {
       try { fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'read_day', deviceId: dev, date: d, streak: r.n }), keepalive: true }).catch(function () {}); } catch (e) { /* next day */ }
