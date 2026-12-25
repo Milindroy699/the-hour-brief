@@ -370,6 +370,145 @@
     share(text, url);
   }
 
+  // ---------- badge and streak pictures (owner, 2026-12-26: "give option to users to share their streak and achievement
+  // badges, and when they are allowed to share, the picture should have the badge"). Only earned badges and a live streak
+  // get a Share button. Drawn on the device, 4:5 like the score card, never uploaded. ----------
+  var SITE = 'https://www.thehourbrief.com';
+  function loadImg(src) {
+    return new Promise(function (resolve) {
+      var i = new Image(); i.onload = function () { resolve(i); }; i.onerror = function () { resolve(null); }; i.src = src;
+      setTimeout(function () { resolve(null); }, 2000);
+    });
+  }
+  // badges with no painted art (The Hour Word's): the same gold rim and violet face as quiz.css .hb-medal
+  function drawMedal(g, b, x, y, s) {
+    var cx = x + s / 2, cy = y + s / 2, r = s / 2;
+    var rim = g.createLinearGradient(x, y, x + s, y + s);
+    rim.addColorStop(0, '#f7e1a0'); rim.addColorStop(0.35, '#c8943a'); rim.addColorStop(0.6, '#f9eab8'); rim.addColorStop(1, '#b07f2a');
+    g.fillStyle = rim; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    var face = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r * 0.9);
+    face.addColorStop(0, '#8f70f5'); face.addColorStop(0.55, '#5a3bc4'); face.addColorStop(1, '#3a248c');
+    g.fillStyle = face; g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = b.num ? '700 ' + Math.round(s * (b.icon.length > 2 ? 0.27 : 0.36)) + 'px "Space Grotesk", Inter, sans-serif' : Math.round(s * 0.42) + 'px sans-serif';
+    g.fillText(b.icon, cx, cy);
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  }
+  // o: { kicker, title, line, sub, badge (drawn when there is no art) }
+  function drawPrize(o, logo, art) {
+    var W = 1080, H = 1350, PAD = 84;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var SANS = 'Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    var LABEL = '"Space Grotesk", Inter, -apple-system, "Segoe UI", Roboto, sans-serif';
+    var SERIF = 'Newsreader, Georgia, "Times New Roman", serif';
+    var bg = g.createLinearGradient(0, 0, W * 0.6, H);
+    bg.addColorStop(0, '#2a1f78'); bg.addColorStop(0.72, '#14122b'); bg.addColorStop(1, '#0e0c20');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    var glow2 = g.createRadialGradient(0, H, 0, 0, H, 900);
+    glow2.addColorStop(0, 'rgba(108,83,245,0.5)'); glow2.addColorStop(1, 'rgba(108,83,245,0)');
+    g.fillStyle = glow2; g.fillRect(0, 0, W, H);
+    var seed = 11; var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (var k = 0; k < 70; k++) { g.fillStyle = 'rgba(255,255,255,' + (0.25 + rnd() * 0.6).toFixed(2) + ')'; g.beginPath(); g.arc(rnd() * W, rnd() * H * 0.7, 0.8 + rnd() * 2.2, 0, Math.PI * 2); g.fill(); }
+    // brand row
+    var x0 = PAD;
+    if (logo) { g.save(); roundRect(g, PAD, 80, 72, 72, 18); g.clip(); g.drawImage(logo, PAD, 80, 72, 72); g.restore(); x0 = PAD + 96; }
+    g.textAlign = 'left'; g.font = '700 40px ' + LABEL; g.fillStyle = '#ffffff'; g.fillText('THE HOUR', x0, 132);
+    var bw = g.measureText('THE HOUR ').width; g.fillStyle = '#b9acff'; g.fillText('BRIEF', x0 + bw, 132);
+    // the badge, big, on a golden halo
+    var S = 500, cx = W / 2, cy = 470;
+    var halo = g.createRadialGradient(cx, cy, 40, cx, cy, 420);
+    halo.addColorStop(0, 'rgba(255,214,120,0.55)'); halo.addColorStop(0.45, 'rgba(232,176,75,0.18)'); halo.addColorStop(1, 'rgba(232,176,75,0)');
+    g.fillStyle = halo; g.fillRect(0, 0, W, H);
+    g.save(); g.strokeStyle = 'rgba(255,226,150,0.2)'; g.lineWidth = 9; g.lineCap = 'round';
+    for (var a = 0; a < 16; a++) { var an = a * Math.PI / 8; if (Math.sin(an) > 0.3) continue; g.beginPath(); g.moveTo(cx + Math.cos(an) * 285, cy + Math.sin(an) * 285); g.lineTo(cx + Math.cos(an) * 335, cy + Math.sin(an) * 335); g.stroke(); }
+    g.restore();
+    if (art) g.drawImage(art, cx - S / 2, cy - S / 2, S, S);
+    else if (o.badge) drawMedal(g, o.badge, cx - 210, cy - 210, 420);
+    // kicker pill, title, line, sub
+    g.textAlign = 'center';
+    g.font = '700 30px ' + LABEL;
+    var kw = g.measureText(o.kicker).width + 56, ky = 772;
+    g.fillStyle = 'rgba(255,216,138,0.18)'; roundRect(g, cx - kw / 2, ky - 40, kw, 58, 29); g.fill();
+    g.fillStyle = '#ffd88a'; g.fillText(o.kicker, cx, ky);
+    g.font = '500 96px ' + SERIF; g.fillStyle = '#ffffff';
+    var tl = wrapLines(g, o.title, W - 2 * PAD).slice(0, 2), ty = 880;
+    tl.forEach(function (l, i) { g.fillText(l, cx, ty + i * 100); });
+    var ly = ty + (tl.length - 1) * 100 + 74;
+    if (o.line) {
+      g.font = '500 38px ' + SANS; g.fillStyle = '#c9c4e4';
+      wrapLines(g, o.line, W - 2 * PAD - 40).slice(0, 2).forEach(function (l, i) { g.fillText(l, cx, ly + i * 50); });
+    }
+    if (o.sub) { g.font = '700 38px ' + SANS; g.fillStyle = '#ffd88a'; g.fillText(o.sub, cx, Math.min(ly + 120, H - 290)); }
+    // the invitation
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(g, PAD, H - 230, W - 2 * PAD, 150, 36); g.fill();
+    g.font = '700 46px ' + SANS; g.fillStyle = '#ffffff';
+    g.fillText('Start your morning habit', PAD + 44, H - 152);
+    g.font = '600 32px ' + SANS; g.fillStyle = '#c9c4e4';
+    g.fillText('Free: AI, business and markets in 7 min · thehourbrief.com', PAD + 44, H - 104);
+    return c;
+  }
+  function shareCanvas(canvas, text, url, name, title) {
+    var Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {};
+    var native = Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform();
+    if (!canvas) return share(text, url);
+    var full = text + '\n' + url;
+    if (native && P.Filesystem && P.Share) {
+      P.Filesystem.writeFile({ path: name + '.png', data: canvas.toDataURL('image/png').split(',')[1], directory: 'CACHE' })
+        .then(function (r) {
+          var p = P.Share.share({ title: title, text: full, files: [r.uri], dialogTitle: title });
+          if (p && p.catch) p.catch(function () { /* cancelled */ });
+        }, function () { share(text, url); });
+      return;
+    }
+    if (navigator.canShare && navigator.share && canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        var file = null;
+        try { file = blob && new File([blob], name + '.png', { type: 'image/png' }); } catch (e) { /* ignore */ }
+        if (file && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: title, text: full }).catch(function () { /* cancelled */ });
+        else share(text, url);
+      }, 'image/png');
+      return;
+    }
+    share(text, url);
+  }
+  function badgeArt(b) { return BADGE_ART[b.id] ? loadImg(ART + 'badges/' + BADGE_ART[b.id] + '.webp') : Promise.resolve(null); }
+  function shareBadgePic(b) {
+    var got = (load().b || {})[b.id];
+    if (!got) return;                                  // only earned badges can be shared
+    if (window.HBUse) window.HBUse('badge_share');
+    var where = b.game ? 'The Hour Word' : b.read ? 'The Hour Brief' : 'The Hour Brief\u2019s daily quiz';
+    var text = 'I just earned the \u201C' + b.name + '\u201D badge on ' + where + ': ' + b.desc.charAt(0).toLowerCase() + b.desc.slice(1) + '.';
+    var url = SITE + (b.game ? '/?quiz=1&g=word&src=badge' : b.read ? '/?src=badge' : '/?quiz=1&src=badge');
+    Promise.all([cardAssets(), badgeArt(b)]).then(function (a) {
+      var cv = null;
+      try { cv = drawPrize({ kicker: (b.game ? 'THE HOUR WORD' : b.read ? 'READING HABIT' : 'DAILY QUIZ') + ' \u00B7 BADGE UNLOCKED', title: b.name, line: b.desc, sub: 'Earned ' + prettyDate(got), badge: b }, a[0], a[1]); } catch (e) { /* text instead */ }
+      shareCanvas(cv, text, url, 'hour-brief-badge-' + b.id, 'My Hour Brief badge');
+    });
+  }
+  // kind: 'read' (the reading streak, mobile.js HBRead) or 'quiz'
+  function shareStreakPic(kind, n) {
+    if (!(n >= 2)) return;
+    if (window.HBUse) window.HBUse('streak_share_' + kind);
+    var read = kind === 'read';
+    var text = read ? 'I\u2019ve read The Hour Brief ' + n + ' mornings in a row: AI, business and markets in 7 minutes. Join me.'
+      : 'I\u2019m on a ' + n + '-day streak on The Hour Brief\u2019s daily news quiz. Five questions on the morning\u2019s news. Can you keep up?';
+    var url = SITE + (read ? '/?src=streak' : '/?quiz=1&src=streak');
+    // the picture carries the streak's latest badge when there is one, else its flame
+    var ids = read ? ['read365', 'read100', 'read30', 'read7', 'read3'] : ['streak30', 'streak7', 'streak3'];
+    var got = load().b || {}, top = BADGES.filter(function (b) { return ids.indexOf(b.id) !== -1 && got[b.id]; })
+      .sort(function (x, y) { return y.goal - x.goal; })[0];
+    var art = top ? badgeArt(top) : loadImg(ART + 'flames/' + stageOf(n)[0] + '.webp');
+    Promise.all([cardAssets(), art]).then(function (a) {
+      var cv = null;
+      try { cv = drawPrize({ kicker: read ? 'READING STREAK' : 'QUIZ STREAK', title: n + ' days in a row', line: read ? 'Every morning, the day\u2019s AI, business and market news in 7 minutes.' : milestoneLine(n), sub: top ? '\uD83C\uDFC5 ' + top.name : '\uD83D\uDD25 Keep it going', badge: top }, a[0], a[1]); } catch (e) { /* text instead */ }
+      shareCanvas(cv, text, url, 'hour-brief-streak-' + kind + '-' + n, 'My Hour Brief streak');
+    });
+  }
+  window.HBShareStreak = shareStreakPic;
+  window.HBShareBadge = function (id) { var b = BADGES.filter(function (x) { return x.id === id; })[0]; if (b) shareBadgePic(b); };
+
   // ---------- friend challenge (?beat=N on a shared link) ----------
   var friendBeat = null;
   try {
@@ -828,7 +967,9 @@
   // ---------- reward art (brand/rewards/, cut by tools/brand/rewards_cutout.py) ----------
   var ART = '/brand/rewards/';
   var BADGE_ART = { first: 'first', perfect: 'perfect', streak3: 'streak3', streak7: 'streak7', streak30: 'streak30', played10: 'regular',
-    perfect5: 'sharp', champ: 'champion', earlybird: 'earlybird', century: 'century' };
+    perfect5: 'sharp', champ: 'champion', earlybird: 'earlybird', century: 'century',
+    // the reading habit as enamel pins (tools/brand/read-badges.mjs, 2026-12-26): the rim climbs bronze, silver, gold, laurels, stars
+    read3: 'read3', read7: 'read7', read30: 'read30', read100: 'read100', read365: 'read365' };
   function badgeImg(b, cls) {
     if (!BADGE_ART[b.id]) {                        // word and reading badges: a drawn medallion (quiz.css .hb-medal)
       var md = el('span', (cls || 'qz-medallion') + ' hb-medal' + (b.read ? ' hb-medal-read' : ''));
@@ -1144,8 +1285,10 @@
         awarded.fresh.forEach(function (b) {
           var row = el('p', 'quiz-fresh-row');
           row.appendChild(badgeImg(b, 'qz-fresh-img'));
-          row.appendChild(el('b', '', b.name));
-          row.appendChild(document.createTextNode(' \u2014 ' + b.desc));
+          var tx = el('span', 'quiz-fresh-tx');   // one text block, so the name and the line wrap together beside the badge
+          tx.appendChild(el('b', '', b.name));
+          tx.appendChild(document.createTextNode(' \u2014 ' + b.desc));
+          row.appendChild(tx);
           freshBox.appendChild(row);
         });
         freshBox.hidden = false;
@@ -1861,9 +2004,7 @@
     }
     var sh = el('button', 'quiz-btn primary', 'Share my streak');
     sh.type = 'button';
-    sh.addEventListener('click', function () {
-      share('I’m on a ' + n + '-day streak on The Hour Brief’s daily news quiz. Five questions on the morning’s news. Can you keep up?', location.origin + '/app?src=streak');
-    });
+    sh.addEventListener('click', function () { shareStreakPic('quiz', n); });
     var go = el('button', 'qz-ms-go', 'Continue');
     go.type = 'button';
     go.addEventListener('click', function () { o.close(done); });
@@ -1903,9 +2044,7 @@
     see.addEventListener('click', function () { o.close(function () { var gx = document.querySelector('.hbg-ov .hbg-x'); if (gx) gx.click(); setTab('badges', true); if (done) done(); }); });
     var sh = el('button', 'qz-bp-share', 'Share');
     sh.type = 'button';
-    sh.addEventListener('click', function () {
-      share('I just earned the “' + b.name + '” badge on The Hour Brief’s ' + (b.game ? 'daily word game' : b.read ? 'morning news brief' : 'daily news quiz') + ' (' + b.desc.charAt(0).toLowerCase() + b.desc.slice(1) + ').', b.game ? 'https://www.thehourbrief.com/?quiz=1&g=word&src=badge' : b.read ? 'https://www.thehourbrief.com/?src=badge' : location.origin + '/app?src=badge');
-    });
+    sh.addEventListener('click', function () { shareBadgePic(b); });
     card.appendChild(see);
     card.appendChild(sh);
     o.bg.appendChild(card);
@@ -2065,6 +2204,12 @@
         li.appendChild(badgeImg(b, 'qz-tc-img'));
         li.appendChild(el('b', '', b.name));
         li.appendChild(el('small', '', on ? 'Earned ' + prettyDate(got[b.id]) : Math.min(b.val(st), b.goal) + ' / ' + b.goal));
+        if (on) {                                     // earned: share it as a picture
+          var tsh = el('button', 'qz-tc-sh', 'Share'); tsh.type = 'button';
+          tsh.setAttribute('aria-label', 'Share the ' + b.name + ' badge');
+          tsh.addEventListener('click', function () { shareBadgePic(b); });
+          li.appendChild(tsh);
+        }
         li.title = b.desc;
         li.setAttribute('aria-label', b.name + ': ' + b.desc + (on ? ', earned' : ', ' + Math.min(b.val(st), b.goal) + ' of ' + b.goal));
         ul.appendChild(li);

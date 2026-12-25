@@ -2033,3 +2033,6 @@ html.hb-xmas.hb-boot.hb-xskip::before, html.hb-xmas.hb-boot.hb-xskip::after, htm
 @keyframes hb-xout { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hb-xtreeout { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-14px) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { html.hb-xmas.hb-boot::before, html.hb-xmas.hb-leaving::before, html.hb-xmas.hb-boot::after, html.hb-xmas.hb-leaving::after { animation: none; } }
+
+/* Home's reading streak, done for today: Share instead of Read (owner, 2026-12-26) */
+.hm-read-go.hm-read-sh { background: linear-gradient(135deg, #e3b341, #c9973a); color: #2b1d05; }

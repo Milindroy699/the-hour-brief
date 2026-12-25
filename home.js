@@ -185,6 +185,8 @@
     tx.appendChild(mk('small', '', r.today ? (r.n >= r.best && r.n > 1 ? 'Your best yet. Read again tomorrow.' : 'Done for today. Come back tomorrow.') : r.n ? 'Read today\u2019s brief to keep it going.' : 'Read today\u2019s brief to start.'));
     top.appendChild(tx);
     if (!r.today) top.appendChild(mk('span', 'hm-read-go', 'Read'));
+    // a live streak can be shared as a picture with its badge (owner, 2026-12-26); quiz.js draws it
+    else if (r.n >= 2 && window.HBShareStreak) { var rsh = mk('span', 'hm-read-go hm-read-sh', 'Share'); rsh.setAttribute('role', 'button'); rsh.setAttribute('aria-label', 'Share your ' + r.n + '-day reading streak'); top.appendChild(rsh); }
     b.appendChild(top);
     var wk = mk('span', 'hm-read-week');
     var names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -197,7 +199,10 @@
     }
     b.appendChild(wk);
     b.setAttribute('aria-label', tx.textContent);
-    b.addEventListener('click', function () { tab('today'); });
+    b.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.hm-read-sh')) { tap(); window.HBShareStreak('read', r.n); return; }
+      tab('today');
+    });
     return b;
   }
 

@@ -654,3 +654,15 @@ html .qz-play .quiz-card { flex: 1 0 auto; display: flex; flex-direction: column
 .qz-tc-grp h3 { margin: 0; font: 800 1.05rem/1.2 'Space Grotesk', system-ui, sans-serif; color: var(--ink, #17191c); }
 .qz-tc-grp small { display: block; margin-top: 2px; font-size: .8rem; color: var(--ink-soft, #52585a); }
 .qz-tc-grp-n { flex: none; font-size: .85rem; color: var(--ink-soft, #52585a); font-variant-numeric: tabular-nums; }
+
+/* The new-badge strip on the dark score screen (owner, 2026-12-26: "white background and text has no contrast"): in the
+   Day theme it picked up the light lavender callout colour (app.css :root .quiz-fresh) under the screen's light text. */
+:root .qz-play .quiz-fresh { background: linear-gradient(135deg, rgba(227, 179, 65, .18), rgba(124, 92, 255, .16)); border: 1px solid rgba(227, 179, 65, .45); border-radius: 16px; }
+.qz-play .quiz-fresh-title { color: #ffd77a; }
+.qz-play .quiz-fresh-row { color: #f4f2ff; }
+.qz-play .quiz-fresh-row b { color: #fff; }
+
+/* Share an earned badge from the trophy case (owner, 2026-12-26): a small pill under its date */
+.qz-tc-sh { margin-top: 6px; padding: 5px 12px 5px 28px; border: 0; border-radius: 999px; font: 700 12px/1.2 Inter, system-ui, sans-serif; cursor: pointer;
+  color: #5a3bc4; background: rgba(108, 83, 245, .12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a3bc4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E") no-repeat 10px 50% / 13px; }
+:root[data-theme="dark"] .qz-tc-sh { color: #cfc4ff; background-color: rgba(185, 165, 255, .16); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cfc4ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3C/svg%3E"); }

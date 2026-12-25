@@ -358,16 +358,22 @@
   }
   function recordEl() {
     var R = wordRecord(), box = mk('div', 'hbg-rec');
-    box.appendChild(mk('h4', 'hbg-rec-h', 'Your record'));
+    var top = mk('div', 'hbg-rec-top');
+    top.appendChild(mk('h4', 'hbg-rec-h', 'Your record'));
+    top.appendChild(mk('span', 'hbg-rec-fl' + (R.cur ? '' : ' cold'), R.cur ? '\uD83D\uDD25 ' + R.cur + '-day streak' : 'No streak yet'));
+    box.appendChild(top);
     var grid = mk('div', 'hbg-rec-stats');
     [[R.played, 'Played'], [R.pct + '%', 'Win rate'], [R.cur, 'Streak'], [R.best, 'Best streak']].forEach(function (x) {
-      var c = mk('div', 'hbg-rec-st'); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('small', '', x[1])); grid.appendChild(c);
+      var c = mk('div', 'hbg-rec-st' + (x[1] === 'Best streak' && x[0] ? ' gold' : '')); c.appendChild(mk('b', '', String(x[0]))); c.appendChild(mk('small', '', x[1])); grid.appendChild(c);
     });
     box.appendChild(grid);
     // the streak ladder (owner, 2026-12-25: "keep going up and up 1,2,3... 10,25,50,100,365"): each step is a badge
     var nextM = LADDER.filter(function (m) { return m > R.best; })[0];
-    box.appendChild(mk('p', 'hbg-rec-k', nextM ? 'Streak milestones \u00B7 next at ' + nextM + ' days' : 'Streak milestones \u00B7 all reached'));
-    var lad = mk('div', 'hbg-ladder');
+    var mk2 = mk('p', 'hbg-rec-k', 'Streak milestones \u00B7 ');
+    mk2.appendChild(mk('b', '', nextM ? 'next at ' + nextM + ' days' : 'all reached'));
+    box.appendChild(mk2);
+    var lad = mk('div', 'hbg-ladder'), lit = LADDER.filter(function (m) { return R.best >= m; }).length;
+    lad.style.setProperty('--p', lit ? (lit - 1) / (LADDER.length - 1) : 0);
     LADDER.forEach(function (m) { var x = mk('span', R.best >= m ? 'on' : m === nextM ? 'next' : '', String(m)); x.title = m + ' days in a row'; lad.appendChild(x); });
     box.appendChild(lad);
     // the last seven days: tries when solved, a cross when missed, a dot when not played
@@ -387,9 +393,9 @@
       box.appendChild(mk('p', 'hbg-rec-k', 'Tries per win'));
       var mx = Math.max.apply(null, R.dist), today = wordState(), mine = today.won ? today.g.length : 0, dl = mk('div', 'hbg-rec-dist');
       R.dist.forEach(function (n, k) {
-        var row = mk('div', 'hbg-rec-row' + (mine === k + 1 ? ' now' : ''));
+        var row = mk('div', 'hbg-rec-row' + (mine === k + 1 ? ' now' : '') + (n ? '' : ' zero'));
         row.appendChild(mk('span', 'hbg-rec-n', String(k + 1)));
-        var bar = mk('span', 'hbg-rec-bar'); var fill = mk('i', '', String(n)); fill.style.width = Math.max(8, mx ? n / mx * 100 : 0) + '%'; bar.appendChild(fill); row.appendChild(bar);
+        var bar = mk('span', 'hbg-rec-bar'); var fill = mk('i', '', String(n)); fill.style.width = (n ? Math.max(12, n / mx * 100) : 0) + '%'; fill.style.animationDelay = (k * 60) + 'ms'; bar.appendChild(fill); row.appendChild(bar);
         dl.appendChild(row);
       });
       box.appendChild(dl);

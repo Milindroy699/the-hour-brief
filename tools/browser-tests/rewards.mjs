@@ -140,7 +140,7 @@ check('"See all badges" closes the card and opens the Badges tab', !t.pop && t.t
 t = await J(`(() => ({ count: document.querySelector('.qz-tc-count').textContent, stats: [...document.querySelectorAll('.qz-tc-stat b')].map((b) => b.textContent), on: document.querySelectorAll('.qz-tc-badges li.on').length, locked: document.querySelectorAll('.qz-tc-badges li.locked').length, imgsOk: [...document.querySelectorAll('img.qz-tc-img')].every((i) => i.complete && i.naturalWidth > 0), medals: document.querySelectorAll('span.qz-tc-img.hb-medal').length, stages: document.querySelectorAll('.qz-tc-stage').length, cur: (document.querySelector('.qz-tc-stage.cur b') || {}).textContent }))()`);
 await c.shot(OUT + '/trophy.png');
 check('the trophy case counts the badges earned, with the days, best streak, perfect scores and accuracy', /^2 of 27 badges/.test(t.count) && t.stats[0] === '1' && t.stats[2] === '1' && t.stats[3] === '100%', JSON.stringify(t));
-check('every badge has its art (2 earned in colour, 25 greyed with progress; the 17 word and reading badges drawn as medallions), and all images load', t.on === 2 && t.locked === 25 && t.imgsOk && t.medals === 17, JSON.stringify(t));
+check('every badge has its art (2 earned in colour, 25 greyed with progress; the 12 word badges drawn as medallions, the 5 reading badges as enamel-pin art), and all images load', t.on === 2 && t.locked === 25 && t.imgsOk && t.medals === 12, JSON.stringify(t));
 check('the five flame stages are shown, the current one (Spark) highlighted', t.stages === 5 && t.cur === 'Spark', JSON.stringify(t));
 
 // ---- New badges: Early bird, Century ----
