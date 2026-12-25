@@ -1,0 +1,22 @@
+# What's trending (2026-12-25): Google News India business/tech headlines + Google Trends India searches, scored by
+# tools/seo/trends.mjs into learn/trends.json, which the 02:15 UTC "SEO writer" routine reads (learn/README.md ›
+# Trending today). The routine can't fetch these sites itself, so this job does.
+name: trends
+on:
+  schedule: [{ cron: '30 1 * * *' }]   # 07:00 IST, before the SEO writer (02:15 UTC)
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { token: '${{ secrets.GH_COMMIT_TOKEN || github.token }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/seo/trends.mjs
+      - run: |
+          git config user.name "hour-brief-bot"; git config user.email "bot@users.noreply.github.com"
+          git add learn/trends.json learn/trends-history.json
+          git diff --cached --quiet || { git commit -m "SEO: what's trending today"; git pull --rebase -q; git push; }

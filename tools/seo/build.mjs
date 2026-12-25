@@ -283,6 +283,8 @@ Disallow: /landing.html
 Disallow: /landing-x.html
 Disallow: /learn/signals.json
 Disallow: /learn/signals-history.json
+Disallow: /learn/trends.json
+Disallow: /learn/trends-history.json
 Disallow: /e/
 Disallow: /s/
 Disallow: /q/

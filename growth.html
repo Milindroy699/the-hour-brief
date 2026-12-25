@@ -1117,6 +1117,30 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       lpBox.appendChild(h('h3', { text: 'Pages: movement since the last run' }));
       lpBox.appendChild(table(['Page', 'Kind', 'Shown', 'Position', 'Moved'], S.pages.slice(0, 20).map(function (p) { return [h('a', { href: p.page, target: '_blank', text: p.page.slice(0, 60) }), p.sub, p.imp, p.pos, p.moved == null ? 'new' : (p.moved > 0 ? '▲ ' + p.moved : p.moved < 0 ? '▼ ' + (-p.moved) : '–')]; }), 2));
     }).catch(function () { lpBox.innerHTML = '<p class="muted">No learning-loop data yet (it runs every morning at 07:10 IST).</p>'; });
+    // Trending today (2026-12-25): learn/trends.json (tools/seo/trends.mjs via .github/workflows/trends.yml, 07:00 IST).
+    // The SEO writer writes on the first strong pick that has no recent article (learn/README.md › Trending today).
+    var trBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading what is trending…' })]);
+    seoBox.appendChild(h('h3', { text: 'Trending today (what the Learn writer may write on)' }));
+    seoBox.appendChild(trBox);
+    Promise.all([fetch('/learn/trends.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }),
+      fetch('/learn/trends-history.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { days: {} }; }).catch(function () { return { days: {} }; })]).then(function (R) {
+      var T = R[0], H = R[1].days || {};
+      var act = { write: 'to write', refresh: 'update the article', covered: 'written already' };
+      trBox.innerHTML = '';
+      trBox.appendChild(h('p', { class: 'muted', text: 'Updated ' + short(T.generated) + ' from ' + T.sources.headlines + ' Google News India business/tech headlines and ' + T.sources.trends + ' Google Trends India searches. ★ = strong (rising against its own last 7 days, big on Google Trends, or in 8+ top headlines). The writer takes the first ★ that has no recent article.' }));
+      trBox.appendChild(T.picks.length ? table(['Topic', 'Top headlines today', 'Usual', 'Google searches', 'Status', 'Example headline'], T.picks.map(function (p) {
+        return [(p.strong ? '★ ' : '') + p.topic, p.headlines, p.usual == null ? '–' : p.usual, p.searches ? p.searches.toLocaleString('en-IN') + '+' : '–',
+          p.article && p.action !== 'write' ? h('a', { href: '/learn/' + p.article + '.html', target: '_blank', text: act[p.action] }) : act[p.action], ((p.news[0] || {}).title || '').slice(0, 90)];
+      }), 1) : h('p', { class: 'muted', text: 'Nothing trending in business or tech today.' }));
+      var days = Object.keys(H).sort().reverse().slice(0, 7);
+      if (days.length) {
+        trBox.appendChild(h('h3', { text: 'Strong trends, last 7 days' }));
+        trBox.appendChild(table(['Day', 'Strong trends → Learn article'], days.map(function (d) {
+          var ps = H[d].picks || [];
+          return [d, ps.length ? h('span', {}, ps.map(function (p, i) { return h('span', {}, [document.createTextNode((i ? ' · ' : '') + p.topic + ' → '), p.slug ? h('a', { href: '/learn/' + p.slug + '.html', target: '_blank', text: 'article' }) : document.createTextNode('none')]); })) : '–'];
+        }), 0));
+      }
+    }).catch(function () { trBox.innerHTML = '<p class="muted">No trend data yet (it runs every morning at 07:00 IST).</p>'; });
     // Google Search Console (2026-12-16; api/track.js action=search): impressions, clicks, position, top searches and pages
     var gscBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading Google Search…' })]);
     seoBox.appendChild(h('h3', { text: 'Google Search (Search Console)' }));

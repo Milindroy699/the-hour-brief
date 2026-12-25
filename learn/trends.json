@@ -1,0 +1,321 @@
+{
+ "date": "2026-12-25",
+ "generated": "2026-12-25T03:45:48.021Z",
+ "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
+ "sources": {
+  "headlines": 140,
+  "trends": 10,
+  "baselineDays": 0
+ },
+ "picks": [
+  {
+   "topic": "Sensex and Nifty",
+   "type": "markets",
+   "score": 98,
+   "strong": true,
+   "rising": true,
+   "headlines": 5,
+   "usual": null,
+   "searches": 200,
+   "searchQuery": "is stock market open today",
+   "why": "5 of today’s top business/tech headlines · Google Trends India: 200+ searches (“is stock market open today”) · rising",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Sensex Today Tanks 786 Points | Nifty Below 25,300 | 2 Reasons Why Indian Share Markets Are Falling",
+     "source": "Equitymaster"
+    },
+    {
+     "title": "Taking Stock: Sensex gains 134 pts, Nifty ends above 25,500, led by realty, banks; IT drags",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Stock market outlook today, Dec 24: Sensex, Nifty prediction-DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan cues",
+     "source": "Livemint"
+    },
+    {
+     "title": "Nifty IT plunges over 2% as Coforge, Tech Mahindra, Persistent slide; IT stocks fall amid global tech...",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Nifty at 29,500 in 2027: Emkay's 2027 playbook has a warning and a buying opportunity",
+     "source": "The Economic Times"
+    },
+    {
+     "title": "Is the Stock Market Open Today? Here Are the Trading Hours for Christmas Eve and Christmas Day.",
+     "source": "Barron's",
+     "url": "https://www.barrons.com/articles/stock-market-open-closed-today-christmas-eve-christmas-day-banks-post-office-ups-fedex-0c505373"
+    }
+   ]
+  },
+  {
+   "topic": "AI models",
+   "type": "ai",
+   "score": 95,
+   "strong": true,
+   "rising": true,
+   "headlines": 7,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "7 of today’s top business/tech headlines · rising",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Not just a wedding, OpenAI agents held a festival & asked: ‘Could we have more time together?’",
+     "source": "ThePrint"
+    },
+    {
+     "title": "Watch: Bedridden Indian Woman, 82, Uses ChatGPT Skydive To Make WhatsApp Calls, Order Groceries",
+     "source": "NDTV"
+    },
+    {
+     "title": "Popular to-do app Things now works with ChatGPT and Claude",
+     "source": "TechCrunch"
+    },
+    {
+     "title": "Google Unveils Gemini Titanium Cybersecurity AI Model Which Helped Researchers Discover 100+ Zero-Day Vulnerabilities Within 48 Hours",
+     "source": "LinkedIn"
+    },
+    {
+     "title": "OpenAI Skydive already has a free, open-source alternative, and it works with local LLMs, Claude, and Gemini",
+     "source": "XDA"
+    },
+    {
+     "title": "OpenAI On How ChatGPT Search Ranks Web Results With Personalization",
+     "source": "Search Engine Roundtable"
+    }
+   ]
+  },
+  {
+   "topic": "Chips and semiconductors",
+   "type": "ai",
+   "score": 85,
+   "strong": true,
+   "rising": true,
+   "headlines": 6,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "6 of today’s top business/tech headlines · rising",
+   "action": "covered",
+   "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
+   "news": [
+    {
+     "title": "‘Lots of problems’: Trump to sign AI chip bill despite warning of trade fallout with China",
+     "source": "The Times of India"
+    },
+    {
+     "title": "China Eyes Rare Earth Export Ban as U.S. Chip War Escalates",
+     "source": "Crude Oil Prices Today | OilPrice.com"
+    },
+    {
+     "title": "US Stocks Rally: Wall Street Rallies On China Deal, Nvidia Rebound. Will India Benefit?",
+     "source": "NDTV"
+    },
+    {
+     "title": "Back as Nvidia CEO, Jensen Huang reveals who will run the company if he suddenly can't; says: In the even",
+     "source": "The Times of India"
+    },
+    {
+     "title": "Deal | Nvidia is giving away an RTX 5090",
+     "source": "Notebookcheck"
+    },
+    {
+     "title": "OnePlus launches Turbo 7 Pro with Snapdragon 8 Gen 5 chip and cooling fan, 9,000mAh battery",
+     "source": "India Today"
+    }
+   ]
+  },
+  {
+   "topic": "Gold price",
+   "type": "markets",
+   "score": 30,
+   "strong": false,
+   "rising": false,
+   "headlines": 3,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Gold prices crashed 24% in 2026: Should investors expect rate recovery in 2027? 3 factors can add glitter to metal",
+     "source": "Livemint"
+    },
+    {
+     "title": "Gold and silver extend gains as dollar eases, U.S.-China trade truce lifts Christmas Eve markets – Kitco AM Report",
+     "source": "Kitco"
+    },
+    {
+     "title": "Gold Rate Today December 24: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
+     "source": "BusinessLine"
+    }
+   ]
+  },
+  {
+   "topic": "RBI and repo rate",
+   "type": "explainer",
+   "score": 30,
+   "strong": false,
+   "rising": false,
+   "headlines": 3,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "RBI consolidates digital payment customer protection rules, sets timelines for failed transactions",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Tata Trusts to question RBI's jurisdiction over charitable trusts in response to draft NBFC norms",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Bank of Maharashtra cyber fraud: RBI steps up alert, asks banks to fix software vulnerabilities",
+     "source": "The Pioneer"
+    }
+   ]
+  },
+  {
+   "topic": "US Fed",
+   "type": "markets",
+   "score": 30,
+   "strong": false,
+   "rising": false,
+   "headlines": 3,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "'Biggest problem isn't China, it's the Fed': Trump lashes out at central bank over interest rate hikes",
+     "source": "The Economic Times"
+    },
+    {
+     "title": "Fed seen hiking in January, but big banks are 125bp apart on where rates end 2027",
+     "source": "Forex Factory"
+    },
+    {
+     "title": "Sticky US inflation keeps Fed on track for 2027 rate hikes",
+     "source": "Reuters"
+    }
+   ]
+  },
+  {
+   "topic": "China",
+   "type": "explainer",
+   "score": 30,
+   "strong": false,
+   "rising": false,
+   "headlines": 3,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "‘Lots of problems’: Trump to sign AI chip bill despite warning of trade fallout with China",
+     "source": "The Times of India"
+    },
+    {
+     "title": "'Biggest problem isn't China, it's the Fed': Trump lashes out at central bank over interest rate hikes",
+     "source": "The Economic Times"
+    },
+    {
+     "title": "Europe bets on factory know-how in AI robot race against US, China",
+     "source": "Reuters"
+    }
+   ]
+  },
+  {
+   "topic": "IPOs",
+   "type": "markets",
+   "score": 20,
+   "strong": false,
+   "rising": false,
+   "headlines": 2,
+   "usual": null,
+   "searches": null,
+   "searchQuery": null,
+   "why": "2 of today’s top business/tech headlines",
+   "action": "refresh",
+   "article": "carlsberg-india-ipo-qib-subscription-explained-offer-for-sale",
+   "news": [
+    {
+     "title": "Carlsberg India shares surge on debut, boosting interest in liquor IPOs",
+     "source": "Reuters"
+    },
+    {
+     "title": "India's Sagar Defence Engineering IPO fully booked on final day of bidding",
+     "source": "Reuters"
+    }
+   ]
+  }
+ ],
+ "trends": [
+  {
+   "query": "मुल्तान सुल्तान्स",
+   "searches": 2000,
+   "business": false
+  },
+  {
+   "query": "अजय माकन",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "డిసెంబర్ 25",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "is stock market open today",
+   "searches": 200,
+   "business": true
+  },
+  {
+   "query": "వీరేంద్ర సెహ్వాగ్",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "भारत राष्ट्रीय क्रिकेट संघ",
+   "searches": 500,
+   "business": false
+  },
+  {
+   "query": "railway",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "सोनू निगम",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "irandu vaanam review",
+   "searches": 100,
+   "business": true
+  },
+  {
+   "query": "ডেভিড ওয়ার্নার",
+   "searches": 100,
+   "business": false
+  }
+ ]
+}

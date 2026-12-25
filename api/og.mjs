@@ -59,7 +59,7 @@ function frame(date, body) {
     ]),
     h({ flexDirection: 'column', flex: 1, justifyContent: 'center', width: '100%' }, body),
     h({ justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingBottom: 38, fontSize: 25, color: C.soft, fontWeight: 400 }, [
-      h({}, 'the-hour-brief.vercel.app'),
+      h({}, 'thehourbrief.com'),
       h({ color: C.lav, fontWeight: 700 }, 'Free · no sign-up'),
     ]),
     h({ position: 'absolute', left: 0, bottom: 0, width: '100%', height: 14, background: C.bar }, undefined),
@@ -189,8 +189,8 @@ function statusCard(q) {
     ]),
     h({ flexDirection: 'column', gap: 12 }, [
       h({ fontFamily: LABEL, fontSize: 40, fontWeight: 700, color: C.ink }, 'Read the full brief'),
-      h({ fontSize: 34, color: C.green, fontWeight: 700 }, 'the-hour-brief.vercel.app'),
-      h({ fontSize: 30, color: C.soft, fontWeight: 400 }, 'Get the free app: the-hour-brief.vercel.app/app'),
+      h({ fontSize: 34, color: C.green, fontWeight: 700 }, 'thehourbrief.com'),
+      h({ fontSize: 30, color: C.soft, fontWeight: 400 }, 'Get the free app: thehourbrief.com/app'),
     ]),
   ]);
 }

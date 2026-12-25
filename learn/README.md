@@ -64,6 +64,27 @@ Choosing the query (you cannot see search volumes, so use judgement):
 - Never repeat a `keyword` already in `learn/index.json`; to cover a topic again, update the old article (set `updated`) instead of writing a near-copy.
 - Take evergreen topics from `learn/backlog.json` (oldest first) and remove the one you used.
 
+## Trending today: read `learn/trends.json` first (from 2026-12-25; owner: "if crude is trending, write on it")
+Every morning at 07:00 IST `.github/workflows/trends.yml` scores what is trending in India right now: how many of Google
+News India's top business and tech headlines mention each topic against that topic's own usual (its last 7 days), plus
+Google Trends India searches. Trending searches get most of their traffic in the first day or two, so this comes first:
+1. If `trends.json` is dated today and its first pick with `"strong": true` has `"action": "write"`, **today's new article
+   is on that trend**, whatever the weekday type (use the pick's `type`, or the type that fits better). On a refresh day,
+   do the refresh too: that is the only day you write two.
+2. A pick is a cluster ("Crude oil", "Sensex and Nifty", "AI models"). Read its `news` headlines and choose the **specific
+   story** behind the spike; the keyword is what a worried reader types today: "crude oil price today why rising",
+   "why is sensex falling today 25 december", "petrol price hike india december 2026". Put the date or month in the title
+   ("Crude oil price today (25 Dec 2026): why it jumped and what it means for India"), answer why it moved, what it
+   means for an Indian reader (petrol, rupee, inflation, stocks, EMIs, jobs), and what to watch next.
+3. The headlines in `news` are leads, not sources: find the original reports with web search and cite those (and the
+   edition's own story in `brief` when there is one). If you can't confirm the facts from real sources, skip the trend
+   and follow the weekday plan. Never invent prices, numbers or quotes; never tell readers to buy or sell.
+4. `"action": "refresh"` means a Learn article on it exists from the last 7 days (`article`): make today's piece an update
+   of that article instead of a new one (keep its slug, set `updated`, add a dated "What changed on <date>" section).
+   `"covered"` means it was written in the last 2 days: leave it and take the next strong pick, else the weekday plan.
+5. Say "Trend: <topic>" in the commit message so the Growth page can tell trend pieces apart.
+If the file is missing, not dated today, or has no strong pick, use the learning loop and weekday plan below as usual.
+
 ## Learning loop: read `learn/signals.json` first (from 2026-12-18)
 Every morning before you run, `.github/workflows/seo-signals.yml` reads Google Search Console and writes
 `learn/signals.json`: what Google shows us for, at what position, and which kinds of article earn visibility. It is the
