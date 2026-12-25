@@ -1,6 +1,8 @@
 // Store screenshots, framed: a caption on the brand background above the real app UI (headless Chrome, the app look,
 // the latest edition in the repo, light mode except the last). Replaces screenshots.mjs's bare shots (2026-11-21).
-//   node tools/brand/store-shots.mjs [--raw-only] [--only 6.3in]
+//   node tools/brand/store-shots.mjs [--raw-only] [--only 6.3in] [--xmas]
+//   --xmas: Google Play only, a Christmas set (the gift card, floating gift and the gift tree showing; night frames)
+//           -> mobile/play-store/screenshots-xmas/ (swap in for the season, back to screenshots/ after 6 Jan)
 // -> mobile/play-store/screenshots/        1080x1920  (Google Play phone)
 //    mobile/app-store/screenshots/         1320x2868  (iPhone 6.9-inch)
 //    mobile/app-store/screenshots-6.5in/   1242x2688  (iPhone 6.5-inch)
@@ -22,6 +24,7 @@ const satoriMod = await import(req.resolve('satori')); const satori = satoriMod.
 const { Resvg } = req('@resvg/resvg-js');
 
 const RAW_ONLY = process.argv.includes('--raw-only');
+const XMAS = process.argv.includes('--xmas');
 const RAW = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-shots-'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-rec-'));
 execFileSync('node', ['generate.mjs', '--dry', '--date', 'latest', '--out', tmp], { cwd: path.join(root, 'tools/audio'), stdio: 'ignore' });
@@ -42,6 +45,8 @@ const board = (code, name, kind) => ({ code, name, kind, label: kind === 'office
   todayCount: kind === 'office' ? 31 : 4, yet: [], yetCount: kind === 'office' ? 11 : 1, week: [], weekCount: 0, hist: [] });
 const pre = `window.HB_AUDIO_BASE='${B}/__audio'; window.HB_NO_SW = true; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} };
   (() => { const of = window.fetch; window.fetch = (u, o) => { u = String(u);
+    if (u.includes('/api/league') && o && String(o.body || '').includes('"op":"gift"')) { const a = JSON.parse(o.body).a;
+      return Promise.resolve(new Response(JSON.stringify(a === 'board' ? { top: [], gifters: 0, me: null } : { code: 'K7Q2MX', name: 'Priya', opens: 6, joined: 2, url: 'https://www.thehourbrief.com/g/K7Q2MX' }), { status: 200, headers: { 'Content-Type': 'application/json' } })); }
     if (u.includes('/api/league')) { const code = (new URL(u, location.href).searchParams.get('code')) || 'K7Q2MX';
       return Promise.resolve(new Response(JSON.stringify(code === 'R4D9TP' ? ${JSON.stringify(board('R4D9TP', 'Acme Product team', 'office'))} : ${JSON.stringify(board('K7Q2MX', 'Swift Otters', 'friends'))}), { status: 200, headers: { 'Content-Type': 'application/json' } })); }
     if (u.includes('/api/quiz-stats')) return Promise.resolve(new Response(JSON.stringify({ ok: true, n: 1284, dist: [40, 96, 210, 388, 350, 200] }), { status: 200 }));
@@ -74,6 +79,17 @@ const SCENES = [
     await c.ev(`HBGames.word(); 'ok'`); await c.sleep(1800); } }],
   ['08-voices', 'The best minds, every week', 'Long reads on tech, product, business and finance', false, { at: '09:30', store: named, path: '/leaders.html', wait: 3200 }],
 ];
+// The Christmas set (2026-12-25): Home with the gift card and the floating gift, the gift tree, then the usual story
+// shots; Voices makes room for the tree (Play allows 8)
+const XSCENES = [
+  SCENES[0],
+  ['02-home', 'Your morning, at a glance', 'Top stories, the quiz, today’s word game, and a gift to send', true, { at: '09:30', xmas: true, store: { ...named, 'hb-quiz-v1': streakSeed }, go: async () => {
+    await c.ev(`(function () { var g = document.querySelector('.hm-gift'), f = document.querySelector('.gf-fab'); if (f) f.remove(); if (g) { var p = g.parentElement; while (p && p.scrollHeight <= p.clientHeight + 1) p = p.parentElement; g.scrollIntoView({ block: 'start' }); if (p) p.scrollTop -= 64; } return 'ok'; })()`); await c.sleep(900); } }],
+  ['03-gift', 'Gift the app this Christmas', 'Every friend who unwraps it puts a present under your tree', true, { at: '09:30', xmas: true, store: { ...named, 'hb-quiz-v1': streakSeed, 'hb-gift-v1': JSON.stringify({ code: 'K7Q2MX', name: 'Priya', url: 'https://www.thehourbrief.com/g/K7Q2MX' }), 'hb-gift-last': '6' }, go: async () => {
+    await c.ev(`HBGift.open(); 'ok'`); await c.sleep(2200); } }],
+  SCENES[2], SCENES[4], SCENES[5], SCENES[6], SCENES[3],
+].map(([f, cap, sub, , o], i) => [String(i + 1).padStart(2, '0') + f.slice(2), cap, sub, true, o]);
+if (XMAS) SCENES.splice(0, SCENES.length, ...XSCENES);
 const clock = (iso) => `(() => { const D = Date, fixed = new D('${iso}').getTime(), t0 = D.now(); window.Date = class extends D { constructor(...a) { super(...(a.length ? a : [fixed + (D.now() - t0)])); } static now() { return fixed + (D.now() - t0); } }; })();`;
 
 async function capture(w, h, dpr, dir) {
@@ -83,12 +99,14 @@ async function capture(w, h, dpr, dir) {
     await c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: true });
     await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
     await c.goto(B + '/about.html', 200);
-    const store = { 'hb-gift-fab-x': '1', 'hb-gift-sent': String(Date.now()), 'hb-tip-v1': JSON.stringify(QUIET),   // no seasonal gift button/card in store shots
+    const store = { ...(sc.xmas ? {} : { 'hb-gift-fab-x': '1', 'hb-gift-sent': String(Date.now()) }), 'hb-tip-v1': JSON.stringify(QUIET),   // no seasonal gift button/card in store shots
       'hb-deck-nudge-v1': 'done', 'hb-swipe-hint-v1': '1', 'hb-league-v1': JSON.stringify({ mid: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', leagues: [{ code: 'R4D9TP', name: 'Acme Product team', kind: 'office' }, { code: 'K7Q2MX', name: 'Swift Otters', kind: 'friends' }] }), ...sc.store };
     await c.ev(`localStorage.clear(); sessionStorage.clear(); ${Object.entries(store).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(typeof v === 'string' ? v : JSON.stringify(v))});`).join(' ')} 'ok'`);
     await c.goto(B + (sc.path || '/'), sc.wait || 3000);
     await c.ev(`document.documentElement.style.scrollBehavior = 'auto'; document.fonts.ready.then(() => 'ok')`);
     if (sc.go) await sc.go();
+    // no badge/streak celebration over a store shot (a seeded perfect score awards one on load)
+    await c.ev(`document.querySelectorAll('.qz-cele').forEach(function (e) { e.remove(); }); document.documentElement.classList.remove('qz-cele-open'); 'ok'`); await c.sleep(300);
     await c.shot(path.join(dir, `${file}.png`));
     for (const id of ids) await c.unpreload(id);
   }
@@ -105,11 +123,11 @@ async function frame(rawFile, outFile, W, H, caption, sub, dark) {
   const pad = Math.round(W * 0.07), capH = Math.round(H * 0.2);
   const imgW = W - pad * 2, imgH = H - capH - Math.round(H * 0.035);
   const node = { type: 'div', props: { style: { width: W, height: H, display: 'flex', flexDirection: 'column', alignItems: 'center',
-    background: dark ? 'linear-gradient(180deg, #17142e 0%, #0c0d15 100%)' : 'linear-gradient(180deg, #4b2fd6 0%, #2a1a8a 100%)', fontFamily: 'Inter' },
+    background: XMAS ? 'radial-gradient(120% 70% at 50% 0%, #4a3797 0%, #241a58 45%, #100c2a 100%)' : dark ? 'linear-gradient(180deg, #17142e 0%, #0c0d15 100%)' : 'linear-gradient(180deg, #4b2fd6 0%, #2a1a8a 100%)', fontFamily: 'Inter' },
     children: [
       { type: 'div', props: { style: { height: capH, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: `0 ${pad}px`, textAlign: 'center' }, children: [
         { type: 'div', props: { style: { color: '#fff', fontSize: Math.round(W * 0.066), fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.02em' }, children: caption } },
-        { type: 'div', props: { style: { color: 'rgba(255,255,255,0.78)', fontSize: Math.round(W * 0.034), fontWeight: 400, marginTop: Math.round(H * 0.012), lineHeight: 1.3 }, children: sub } },
+        { type: 'div', props: { style: { color: XMAS ? '#f7d878' : 'rgba(255,255,255,0.78)', fontSize: Math.round(W * 0.034), fontWeight: 400, marginTop: Math.round(H * 0.012), lineHeight: 1.3 }, children: sub } },
       ] } },
       { type: 'div', props: { style: { width: imgW, height: imgH, display: 'flex', overflow: 'hidden', borderRadius: Math.round(W * 0.05), boxShadow: '0 30px 80px rgba(0,0,0,0.35)', border: `${Math.max(2, Math.round(W * 0.004))}px solid rgba(255,255,255,0.18)` }, children: [
         { type: 'img', props: { src: `data:image/png;base64,${shot.toString('base64')}`, width: imgW, style: { width: imgW, objectFit: 'cover', objectPosition: 'top' } } },
@@ -129,7 +147,8 @@ const SETS = [
   { dir: 'mobile/app-store/screenshots-duo', W: 1398, H: 2034, ipad: true },       // "iPhone Duo" (unfolded, tablet-like width)
 ];
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
-for (const set of SETS.filter((x) => !ONLY || x.dir.includes(ONLY))) {
+const RUN = XMAS ? [{ dir: 'mobile/play-store/screenshots-xmas', W: 1080, H: 1920 }] : SETS.filter((x) => !ONLY || x.dir.includes(ONLY));
+for (const set of RUN) {
   // the UI is captured at a phone (or iPad) CSS size whose shape matches the frame's picture area
   const W = set.W, H = set.H, pad = Math.round(W * 0.07), imgW = W - pad * 2, imgH = H - Math.round(H * 0.2) - Math.round(H * 0.035);
   const cssW = set.ipad ? 820 : 393, dpr = 3, cssH = Math.round(cssW * imgH / imgW);

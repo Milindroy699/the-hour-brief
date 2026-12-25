@@ -5,6 +5,7 @@
 - **Bundle:** `mobile/dist/play/TheHourBrief-1.2.1-vc20.aab` (signed, verified). It replaces 1.2.0 vc19: discard vc19 if it is still a draft or in review.
 - **Feature graphic:** `mobile/play-store/feature-graphic-1024x500.png` (re-rendered 25 Dec: today's Home, "Quiz & games" chip).
 - **Phone screenshots:** `mobile/play-store/screenshots/` 01–08 (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 9 AM sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones first.
+- **Christmas season, Play only (until 6 Jan):** use `mobile/play-store/screenshots-xmas/` 01–08 instead (Home with the gift card, the gift tree, night frames) and `mobile/play-store/icon-512-xmas.png` as the app icon (Store presence › Main store listing › Graphics; listing only, phones keep the normal icon). **On 6 Jan:** swap back to `screenshots/` and `icon-512.png`. These are listing edits, so they need no new release (Play may review them, usually within hours). App Store stays on the normal set (it only changes screenshots with a new version).
 - **Short description (76/80):** Daily AI, business & stock market news in 7 min, plus a quiz and a word game
 - **Release notes (275/500):**
 ```
