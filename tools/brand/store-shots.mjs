@@ -126,7 +126,11 @@ const FONTS = [
   { name: 'Inter', data: font('inter-latin-700-normal.woff'), weight: 700, style: 'normal' },
   { name: 'Inter', data: font('inter-latin-400-normal.woff'), weight: 400, style: 'normal' },
 ];
-async function frame(rawFile, outFile, W, H, caption, sub, dark) {
+// App Store rating line over the first App Store screenshot (owner, 2026-12-26). Apple allows it; Play doesn't (no ratings
+// on Play graphics or screenshots). Keep RATING true to the store: checked 26 Dec, 5.0 from 7 ratings (itunes lookup).
+const RATING = '5.0 on the App Store';
+const star = (s) => ({ type: 'svg', props: { width: s, height: s, viewBox: '0 0 24 24', children: [{ type: 'path', props: { fill: '#f7c948', d: 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z' } }] } });
+async function frame(rawFile, outFile, W, H, caption, sub, dark, rating) {
   const shot = fs.readFileSync(rawFile);
   const pad = Math.round(W * 0.07), capH = Math.round(H * 0.2);
   const imgW = W - pad * 2, imgH = H - capH - Math.round(H * 0.035);
@@ -134,6 +138,10 @@ async function frame(rawFile, outFile, W, H, caption, sub, dark) {
     background: XMAS ? 'radial-gradient(120% 70% at 50% 0%, #4a3797 0%, #241a58 45%, #100c2a 100%)' : dark ? 'linear-gradient(180deg, #17142e 0%, #0c0d15 100%)' : 'linear-gradient(180deg, #4b2fd6 0%, #2a1a8a 100%)', fontFamily: 'Inter' },
     children: [
       { type: 'div', props: { style: { height: capH, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: `0 ${pad}px`, textAlign: 'center' }, children: [
+        ...(rating ? [{ type: 'div', props: { style: { display: 'flex', alignItems: 'center', gap: Math.round(W * 0.006), marginBottom: Math.round(H * 0.012), padding: `${Math.round(W * 0.009)}px ${Math.round(W * 0.026)}px`, borderRadius: 999, background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.22)' }, children: [
+          ...[0, 1, 2, 3, 4].map(() => star(Math.round(W * 0.03))),
+          { type: 'div', props: { style: { color: '#fff', fontSize: Math.round(W * 0.026), fontWeight: 700, marginLeft: Math.round(W * 0.012) }, children: rating } },
+        ] } }] : []),
         { type: 'div', props: { style: { color: '#fff', fontSize: Math.round(W * 0.066), fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.02em' }, children: caption } },
         { type: 'div', props: { style: { color: XMAS ? '#f7d878' : 'rgba(255,255,255,0.78)', fontSize: Math.round(W * 0.034), fontWeight: 400, marginTop: Math.round(H * 0.012), lineHeight: 1.3 }, children: sub } },
       ] } },
@@ -166,7 +174,7 @@ for (const set of RUN) {
   const out = path.join(root, set.dir);
   fs.mkdirSync(out, { recursive: true });
   if (!SHOT) for (const f of fs.readdirSync(out)) if (f.endsWith('.png')) fs.rmSync(path.join(out, f));
-  for (const [file, caption, sub, dark] of SCENES) await frame(path.join(rawDir, `${file}.png`), path.join(out, `${file}.png`), W, H, caption, sub, dark);
+  for (const [file, caption, sub, dark] of SCENES) await frame(path.join(rawDir, `${file}.png`), path.join(out, `${file}.png`), W, H, caption, sub, dark, set.dir.includes('app-store') && file.startsWith('01-') ? RATING : '');
   console.log('wrote', set.dir);
 }
 c.close(); server.close();

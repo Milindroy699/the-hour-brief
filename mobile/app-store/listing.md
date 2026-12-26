@@ -3,7 +3,7 @@
 ## 1.2.1 (build 13), 2026-12-26: paste these
 
 - **Build:** 1.2.1 (13), archived 26 Dec (upload from Organizer). It replaces build 12 (which still says "9 AM" in the Live Activity). The App Store still shows 1.1.9 (1.2.0 was never released): if a 1.2.0 version waits in "Prepare for Submission", rename it to 1.2.1 and pick build 13.
-- **Screenshots:** 8 new framed shots in every size folder (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 5-minute sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones in App Store Connect, then upload 01–08 in order. iPhone 6.9" = `screenshots/`, 6.5" = `screenshots-6.5in/`, iPad 13" = `screenshots-ipad/`.
+- **Screenshots:** 8 new framed shots in every size folder (01 welcome, 02 Home, 03 story, 04 Listen, 05 the 5-minute sprint, 06 quiz, 07 The Hour Word, 08 Voices). Delete the old ones in App Store Connect, then upload 01–08 in order. iPhone 6.9" = `screenshots/`, 6.5" = `screenshots-6.5in/`, iPad 13" = `screenshots-ipad/`. 01 carries a "★★★★★ 5.0 on the App Store" line (26 Dec, 5.0 from 7 ratings); if the rating ever drops below 5.0, change `RATING` in `tools/brand/store-shots.mjs` and re-render 01 (`--shot 01-welcome --only app-store`). Never on Play.
 - **Subtitle:** keep **AI, Stock Market & Business** (it carries search words). "Get your morning hour back" goes in the promotional text and the description's first line instead.
 - **Promotional text (149/170, changeable any time):** Get your morning hour back: AI, business and Indian markets in 7 minutes, by 7 AM. New: the 5-minute sprint, a 7:30 AM countdown on your lock screen.
 - **Keywords:** unchanged (1.1.9 list below).
