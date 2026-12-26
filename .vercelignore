@@ -4,3 +4,5 @@ brand/promo/flyer-phone.png
 brand/promo/x-header-lady-src.png
 brand/promo/x-header-1500x500.png
 brand/promo/*.mp4
+# Growth-story screenshots (store consoles), kept in git only
+docs/story/

@@ -9,6 +9,8 @@ repeated.
 ## 26 December 2026
 
 ### Play Console snapshot (owner's screenshot, Android only)
+![Play Console overview, 26 Dec 2026](story/2026-12-26-play-console.png)
+
 The day after the Christmas gift campaign went live (25 Dec), with release 1.2.1 (vc21) in review:
 
 | Metric | Value | Change |
