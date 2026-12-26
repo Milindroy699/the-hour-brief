@@ -20,6 +20,21 @@ const short = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { da
 const pretty = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const MIN_INDEX = 2;   // fewer mentions than this: the page exists but asks not to be indexed (thin content)
 
+// Topic chips on Past editions (owner, 2026-12-26: "topic chips for voices and past editions", carefully, nothing cluttered).
+// Themes and regulators only: no people and no companies, so a chip never reads like a verdict on someone. Each reuses the
+// matching of its topic page (tools/seo/topics.json). Built into archive/topics.json on every deploy; archive-topics.js reads it.
+export const ARCHIVE_THEMES = [['startup-funding-india', 'Startup funding'], ['ipo', 'IPOs'], ['rbi', 'RBI'], ['sebi', 'SEBI'],
+  ['crude-oil', 'Crude oil'], ['semiconductors', 'Chips'], ['ai-data-centres', 'AI data centres'], ['us-fed', 'US Fed'], ['fiis', 'FIIs']];
+export function archiveTopics(found, cap = 40) {
+  // stricter than the topic pages: the headline or summary must name it (a passing mention in "why it matters" doesn't count)
+  const by = new Map(found.map(({ t, list }) => { const re = new RegExp(t.match, 'i'); return [t.slug, list.filter((x) => re.test(`${x.headline} ${x.summary || ''}`))]; }));
+  const themes = ARCHIVE_THEMES.filter(([slug]) => (by.get(slug) || []).length >= 3).map(([slug, name]) => {
+    const list = by.get(slug);
+    return { k: slug, n: name, total: list.length, s: list.slice(0, cap).map((x) => [x.date, x.id, x.headline, x.lane]) };
+  });
+  return { v: 1, themes };
+}
+
 export function loadTopics(root) {
   try { return JSON.parse(fs.readFileSync(path.join(root, 'tools/seo/topics.json'), 'utf8')); } catch { return []; }
 }

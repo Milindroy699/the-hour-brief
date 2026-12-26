@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { TODAY, todayPage, footerLinks, FOOTER_MARK } from './today.mjs';
-import { loadTopics, allStories, mentions, topicPage, topicsHub, weekPage, MIN_INDEX } from './topics.mjs';
+import { loadTopics, allStories, mentions, topicPage, topicsHub, weekPage, MIN_INDEX, archiveTopics } from './topics.mjs';
 
 const require = createRequire(import.meta.url);
 const { SITE_URL: CANON, text, clip, laneSection } = require('../../api/_edition.js');   // search-facing address
@@ -474,6 +474,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       if (list.length >= MIN_INDEX) topicRows.push({ slug: t.slug, date: list[0].date });
     }
     write('topics/index.html', topicsHub(found.map(({ t, list }) => ({ t, n: list.length, latest: list[0] || null }))));
+    try { write('archive/topics.json', JSON.stringify(archiveTopics(found))); } catch (e) { log(`seo: archive/topics.json not written: ${e.message}`); }
     const days = [...new Set(stories.map((s) => s.date))].sort().reverse().slice(0, 7);
     if (days.length) {
       const wk = days.map((d) => ({ date: d, stories: stories.filter((s) => s.date === d) }));

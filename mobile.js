@@ -1912,7 +1912,7 @@
     var pt = mk('div');
     var yn = window.HBAccount && window.HBAccount.name();
     pt.appendChild(mk('b', '', yn ? 'Hi, ' + yn : 'Your progress'));
-    pt.appendChild(mk('span', '', 'Saved on this phone. Sign in to keep it on every device.'));
+    pt.appendChild(mk('span', '', window.HBAccount && window.HBAccount.signedIn && window.HBAccount.signedIn() ? 'Saved to your account, on every phone you sign in on.' : 'Saved on this phone. Sign in to keep it on every device.'));
     pro.appendChild(av);
     pro.appendChild(pt);
     var hero = mk('div', 'you-hero');
@@ -2163,6 +2163,8 @@
     document.head.appendChild(sc);
   }
   window.HBWithSprint = withSprint;
+  // Topic chips on Past editions (archive-topics.js, 2026-12-26)
+  try { if (/^\/archive\/(index\.html)?$/.test(location.pathname)) { var ats = document.createElement('script'); ats.src = '/archive-topics.js'; ats.async = true; document.head.appendChild(ats); } } catch (e) { /* no chips */ }
   try { if (/[?&]timer=/.test(location.search) || /^\/(index\.html)?$/.test(location.pathname)) withSprint(null); } catch (e) { /* none */ }
   function openHome() { withHome(function (H) { H.open(); syncTabs(); }); }
   function closeHome() { if (window.HBHome) window.HBHome.close(); }

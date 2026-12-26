@@ -1467,9 +1467,14 @@ html.hb-you-open, html.hb-you-open body { overflow: hidden; }
 .you-pro b { display: block; font-family: var(--hb-serif); font-size: 1.2rem; font-weight: 600; }
 .you-pro div span { display: block; margin-top: 2px; font-size: 0.85rem; line-height: 1.4; color: var(--ink-soft); }
 .you-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+/* the three tiles line up (owner, 2026-12-26): an icon slot, the number, then the label, whether or not a tile has an icon or a two-line label */
+.you-stats .you-stat { display: grid; grid-template-rows: 22px auto 1fr; align-content: start; justify-items: start; row-gap: 2px; }
+.you-stats .you-stat > .you-stat-ic { grid-row: 1; }
+.you-stats .you-stat > b { grid-row: 2; margin-top: 4px; }
+.you-stats .you-stat > span:last-child { grid-row: 3; align-self: start; }
 .you-stat { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 96px; padding: 14px 12px; border-radius: 18px; border: 1px solid var(--line);
   background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.you-stat b { margin-top: auto; font-family: var(--hb-serif); font-size: 1.6rem; font-weight: 500; line-height: 1.1; }
+.you-stat b { font-family: var(--hb-serif); font-size: 1.6rem; font-weight: 500; line-height: 1.1; }
 .you-stat > span:last-child { font-size: 0.78rem; color: var(--ink-soft); }
 .you-stat-flame { background: #14122b; border-color: transparent; color: #f7f2e8; }
 .you-hero .you-stat-flame { background: rgba(255, 198, 92, 0.16); }
@@ -2065,3 +2070,17 @@ html.hb-xmas.hb-boot.hb-xskip::before, html.hb-xmas.hb-boot.hb-xskip::after, htm
 
 /* Home's reading streak, done for today: Share instead of Read (owner, 2026-12-26) */
 .hm-read-go.hm-read-sh { background: linear-gradient(135deg, #e3b341, #c9973a); color: #2b1d05; }
+
+/* Topic chips on Past editions (archive-topics.js, 2026-12-26): one quiet row that scrolls sideways, then the topic's stories */
+.at-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 4px -24px 18px; padding: 2px 24px 4px; scroll-padding: 0 24px; }
+.at-row::-webkit-scrollbar { display: none; }
+.at-chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft); font: inherit; font-size: 0.85rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.at-chip[aria-pressed="true"] { background: var(--hb-primary, #5b3df5); border-color: transparent; color: #fff; }
+.at-list[hidden], .page > .edition-card[hidden] { display: none !important; }
+.at-count { margin: 0 0 10px; font-size: 0.82rem; color: var(--ink-soft); }
+.at-stories { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); overflow: hidden; }
+.at-s + .at-s { border-top: 1px solid var(--line); }
+.at-s a { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; color: var(--ink); text-decoration: none; }
+.at-meta { font-size: 0.75rem; letter-spacing: 0.02em; color: var(--ink-soft); }
+.at-h { font-size: 0.98rem; line-height: 1.38; font-weight: 600; }
+.at-more { display: block; margin: 14px auto 24px; height: 40px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
