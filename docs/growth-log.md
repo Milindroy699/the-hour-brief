@@ -9,7 +9,7 @@ repeated.
 ## 26 December 2026
 
 ### Play Console snapshot (owner's screenshot, Android only)
-![Play Console overview, 26 Dec 2026](story/2026-12-26-play-console.png)
+![Play Console overview, 26 Dec 2026](story/2026-12-26-play-console-28d.png)
 
 The day after the Christmas gift campaign went live (25 Dec), with release 1.2.1 (vc21) in review:
 
@@ -19,7 +19,7 @@ The day after the Christmas gift campaign went live (25 Dec), with release 1.2.1
 | Device first opens | 33 | +450% |
 | Monthly active devices | 52 | +300% |
 
-- The change is against the previous period, as the Play Console overview shows it. The screenshot doesn't say which period.
+- Period: the last 28 days, compared with the 28 days before (Play Console overview).
 - Store ratings the same day: Play 5.0 (8 reviews, 50+ downloads), App Store 5.0 (7 ratings).
 - Going on in the same window:
   - gift referral campaign (25 Dec);
