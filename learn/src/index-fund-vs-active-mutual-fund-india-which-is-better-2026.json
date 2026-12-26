@@ -1,0 +1,131 @@
+{
+ "slug": "index-fund-vs-active-mutual-fund-india-which-is-better-2026",
+ "type": "finance",
+ "audience": "investor",
+ "hub": "stock-market-basics-india",
+ "keyword": "index fund vs active mutual fund india which is better",
+ "tags": [
+  "index fund vs actively managed fund india",
+  "spiva india scorecard large cap funds",
+  "direct vs regular mutual fund plan",
+  "expense ratio index fund india",
+  "do active funds beat nifty 50"
+ ],
+ "title": "Index fund vs active mutual fund in India: what the data says",
+ "description": "Do active funds beat the index in India? SPIVA data, costs, direct vs regular plans and how to choose between an index fund and an active fund. Not advice.",
+ "date": "2026-12-26",
+ "answer": "An index fund copies a market index such as the Nifty 50 at a low cost, while an active fund tries to beat it and charges more for the attempt. S&P's SPIVA India scorecard shows large-cap active funds often trail their benchmark: in 2024, 60% did. In 2025 the average large-cap fund gained 7.3% against 8.9% for the S&P India LargeMidCap.",
+ "why": "Fund costs and choices compound quietly, so picking between an index fund and an active fund can change how much of your SIP you actually keep over ten or twenty years.",
+ "sections": [
+  {
+   "h": "What is the difference between an index fund and an active mutual fund?",
+   "paras": [
+    "An index fund is a mutual fund that holds the shares of a market index, such as the Nifty 50, in the same proportions and makes no attempt to beat it. An active fund is a mutual fund where a fund manager picks stocks and tries to earn more than a benchmark index.",
+    "Because nobody has to research and choose stocks, an index fund is cheaper to run. The comparison comes down to a simple question: does the active manager's skill earn back the extra fee? A related idea is the [Sensex and Nifty](/today/sensex-nifty-today.html) themselves: both are indices, and an index fund is simply a way to own one."
+   ],
+   "list": [
+    "Index fund: tracks an index, no stock picking, lower expense ratio, return close to the index minus a small tracking error.",
+    "Active fund: manager picks stocks, higher expense ratio, return can be above or below the benchmark."
+   ]
+  },
+  {
+   "h": "Do active funds beat the index in India?",
+   "paras": [
+    "Often they do not, especially in large caps. S&P Dow Jones Indices publishes the SPIVA India Scorecard, which compares active funds with their benchmarks. In its 2024 report, S&P said the S&P India LargeMidCap index returned 15.9% and 60% of actively managed Indian Equity Large-Cap funds underperformed it.",
+    "The picture for 2025 was closer. According to the SPIVA India Year-End 2025 scorecard, the S&P India LargeMidCap index gained 8.9% in 2025, while Indian Equity Large-Cap funds gained 7.3% on an equal-weighted basis and 9.4% on an asset-weighted basis. The asset-weighted figure is higher, which means the larger funds did better than the average fund.",
+    "In the first half of 2026, S&P's mid-year scorecard reports that the S&P India LargeMidCap index fell 4.0% while the average active Indian Equity Large-Cap fund fell 5.1%.",
+    "Earlier scorecards also showed wide swings between years: S&P reported 88% of active funds trailing the S&P BSE 100 in 2022 and 52% in 2023. One year is noise, and the useful takeaway is that outperformance is not reliable from year to year. Note that S&P changed its benchmark for large-cap funds in recent editions, so percentages from different years are not strictly comparable."
+   ]
+  },
+  {
+   "h": "How much do fees differ between direct and regular plans?",
+   "paras": [
+    "A direct plan is a version of a mutual fund scheme bought straight from the fund house, with no distributor commission; a regular plan is bought through an intermediary and includes the commission inside its expense ratio. The expense ratio is the annual percentage of your money the fund deducts to cover running costs.",
+    "SEBI requires fees under heads such as investment and advisory fees in a direct plan not to exceed those in the regular plan, and it requires funds to disclose expense ratios for both plans separately. Business Standard has reported that SEBI recast the expense framework into a base expense ratio plus statutory levies and trimmed maximum limits across several asset-size slabs by roughly 10-15 basis points; check the latest SEBI circular for the exact slab figures. Business Today has also reported that direct plans become the default on fund house apps.",
+    "The practical point: compare direct plan to direct plan. An index fund's direct plan expense ratio is typically far below an active fund's, and that gap is paid every year whatever the fund's return."
+   ]
+  },
+  {
+   "h": "When can an active fund make sense?",
+   "paras": [
+    "Active management has a better case where the market is less efficient and indices are narrower or more concentrated, for example mid and small caps, where a good manager can find mispriced companies that an index would hold only by size. The evidence is mixed there too, and a fund that wins for three years can lag for the next three.",
+    "Active funds can also suit investors who want a specific style or a manager who avoids certain risks. The cost of that choice is a higher fee and the risk that the manager underperforms, which is why many investors split their money between a core index fund and a smaller active portion. This is a way to think about it, not a recommendation."
+   ]
+  },
+  {
+   "h": "How do you compare an index fund and an active fund before choosing?",
+   "paras": [
+    "Use the same checklist for both and judge over long periods, not last year's ranking. Past performance does not guarantee future returns.",
+    "Our own explainer on [what a SIP is and how it works in India](/learn/what-is-sip-and-how-does-it-work-in-india.html) shows how monthly investing smooths entry points, and the [stock market basics hub](/learn/stock-market-basics-india.html) collects the rest of the series."
+   ],
+   "list": [
+    "Expense ratio of the direct plan, compared with the category.",
+    "Tracking error for index funds: how closely it follows the index.",
+    "Rolling 5-year and 10-year returns against the benchmark for active funds, not a single calendar year.",
+    "Fund size, manager tenure and how concentrated the portfolio is.",
+    "Your own time horizon, tax position and ability to sit through a fall like the 4.0% drop in the first half of 2026."
+   ]
+  },
+  {
+   "h": "How does this fit into a daily reading habit?",
+   "paras": [
+    "Most index versus active debates are decided by costs and patience rather than by a clever pick, and both are easier when you follow what moves the market. The Hour Brief's daily edition covers what moved Sensex and Nifty and why, in about ten minutes, so you can see how index levels behave before you decide how to own them. You can also scan today's [business news from India](/today/business-news-india-today.html)."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is an index fund better than an active fund in India?",
+   "a": "Not always, but index funds are cheaper and, in large caps, many active funds have trailed their benchmark: S&P's SPIVA India found 60% of active large-cap funds underperformed in 2024. Mid and small caps are less clear-cut. Choose by cost, horizon and your comfort with risk."
+  },
+  {
+   "q": "What is the SPIVA India scorecard?",
+   "a": "SPIVA (S&P Indices Versus Active) is a report from S&P Dow Jones Indices that compares the performance of Indian active funds with their benchmark indices, published twice a year."
+  },
+  {
+   "q": "Is a direct plan better than a regular plan?",
+   "a": "A direct plan has no distributor commission, so its expense ratio is lower than the regular plan of the same scheme. You buy it yourself and get no advice from a distributor, so it suits investors comfortable choosing their own funds."
+  },
+  {
+   "q": "Can an index fund lose money?",
+   "a": "Yes. An index fund moves with the index, so it falls when the market falls. S&P's SPIVA data shows the S&P India LargeMidCap index fell 4.0% in the first half of 2026."
+  },
+  {
+   "q": "What is tracking error in an index fund?",
+   "a": "Tracking error is how much an index fund's return differs from the index it follows, caused by costs and trading. Lower is better."
+  }
+ ],
+ "brief": [
+  {
+   "title": "Sensex and Nifty each fall nearly 1% on rate and bond-yield worries (26 Dec 2026 edition)",
+   "url": "/archive/2026-12-26.html"
+  }
+ ],
+ "sources": [
+  {
+   "title": "SPIVA India Scorecard, Year-End 2025",
+   "url": "https://www.spglobal.com/spdji/en/documents/spiva/spiva-india-scorecard-year-end-2025.pdf",
+   "publisher": "S&P Dow Jones Indices"
+  },
+  {
+   "title": "SPIVA India Scorecard, Mid-Year 2026",
+   "url": "https://www.spglobal.com/spdji/en/documents/spiva/spiva-india-scorecard-mid-year-2026.pdf",
+   "publisher": "S&P Dow Jones Indices"
+  },
+  {
+   "title": "SPIVA India Year-End 2024",
+   "url": "https://www.spglobal.com/spdji/en/spiva/article/spiva-india-year-end-2024/",
+   "publisher": "S&P Dow Jones Indices"
+  },
+  {
+   "title": "Mutual fund direct plans to become default on AMC apps",
+   "url": "https://www.businesstoday.in/mutual-funds/story/bt-explainer-mutual-fund-direct-plans-to-become-default-on-amc-apps-from-november-1-what-investors-need-to-know-564461-2026-10-29",
+   "publisher": "Business Today"
+  },
+  {
+   "title": "SEBI circular on expense ratio and direct plan fees",
+   "url": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2023/1684756281533.pdf",
+   "publisher": "SEBI"
+  }
+ ]
+}
