@@ -461,6 +461,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       var KINDS = [['morning', '7:30 AM story'], ['quiz', '6 PM quiz'], ['streak', '9 PM streak'], ['comeback', 'Sunday comeback'], ['reminder', 'Set-your-reminder nudge'], ['update', 'Update-the-app nudge']];
       // identity nudges (2026-12-26): 6 PM invite and 9 PM reading streak, by who the reader wants to be, gain (+) or loss (−) framing
       [['learned', 'learned'], ['pro', 'professional'], ['friends', 'friends'], ['office', 'office']].forEach(function (t) { KINDS.push(['id_' + t[0] + '_g', 'Identity: ' + t[1] + ' (+)'], ['id_' + t[0] + '_l', 'Identity: ' + t[1] + ' (\u2212)']); });
+      KINDS.push(['nudge_question', '6 PM nudge: quiz question'], ['nudge_story', '6 PM nudge: top story']);
       var kr = [];
       P.days.forEach(function (d) {
         KINDS.forEach(function (k) {

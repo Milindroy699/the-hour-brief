@@ -774,10 +774,14 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     const lastN = +String(L[dev] || '').split('|')[1] || 1;
     if (lastDate === yesterday) { group(`streak${lastN}`, urgencyCopy('evening', { n: lastN, k: P.caughtUp(lastN), played: P.playedToday, date })).tokens.push(tok); continue; }
     if (lastDate && lastN >= 3) { group(`lapsed${lastN}`, urgencyCopy('lapsed', { n: lastN, played: P.playedToday })).tokens.push(tok); continue; }
-    // no streak worth naming: who they want to be (identity nudge), into today's brief, then the quiz
-    const ic = identityCopy(dev, date, { quiz: 1 });
-    const g = group(ic.kind, { title: ic.title, body: ic.body, url: withSrc(`${CANON}/?brief=1`, `push-${ic.kind}`) });
-    g.kind = ic.kind; g.tokens.push(tok);
+    // no streak worth naming: today's kind of nudge from the cycle (identity, the quiz's first question, or the top story)
+    const t = identityFor(dev, date).type;
+    let nc;
+    if (t === 'question' && q1) nc = { kind: 'nudge_question', title: 'Can you answer this? 🤔', body: `${q1} Five questions on today’s news, one minute.`.slice(0, 180), url: withSrc(payload.url, 'push-nudge_question') };
+    else if (t === 'story' && s && s.push && s.push.title && s.push.body) nc = { kind: 'nudge_story', title: s.push.title.slice(0, 65), body: s.push.body.slice(0, 180), url: withSrc(links(s).story, 'push-nudge_story') };
+    else { const ic = identityCopy(dev, date, { quiz: 1 }); nc = { kind: ic.kind, title: ic.title, body: ic.body, url: withSrc(`${CANON}/?brief=1`, `push-${ic.kind}`) }; }
+    const g = group(nc.kind, { title: nc.title, body: nc.body, url: nc.url });
+    g.kind = nc.kind; g.tokens.push(tok);
   }
   const plan = Object.entries(groups).map(([k, g]) => ({ group: k, phones: g.tokens.length, title: g.payload.title, body: g.payload.body }));
   if (dry) return { ok: true, dry: true, date, payload, plan, skippedPlayed, skippedStreak };
@@ -937,10 +941,14 @@ const IDENTITIES = {
   },
 };
 const ID_KEYS = Object.keys(IDENTITIES);
+// Kept generic (owner, 2026-12-26: "keep it generic and cycle between different types of nudges"): no reader picks an
+// identity; each phone cycles through six kinds of 6 PM nudge, one a day: the four identities, today's first quiz question
+// (curiosity) and today's top story (the post kit's push line).
+const NUDGE_CYCLE = [...ID_KEYS, 'question', 'story'];
 function identityFor(dev, date) {
   let h = 0; for (const ch of String(dev || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const day = Math.floor(Date.parse(String(date) + 'T00:00:00Z') / 864e5) || 0;
-  return { theme: ID_KEYS[(h + day) % ID_KEYS.length], frame: ((h >> 3) + day) % 2 ? 'l' : 'g' };
+  return { theme: ID_KEYS[(h + day) % ID_KEYS.length], frame: ((h >> 3) + day) % 2 ? 'l' : 'g', type: NUDGE_CYCLE[(h + day) % NUDGE_CYCLE.length] };
 }
 function identityCopy(dev, date, { quiz = '', streak = 0 } = {}) {
   const { theme, frame } = identityFor(dev, date), I = IDENTITIES[theme];
@@ -1162,4 +1170,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { identityCopy, sendSprintPush, quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { identityCopy, identityFor, sendSprintPush, quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
