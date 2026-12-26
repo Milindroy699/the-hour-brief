@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "window": {
-  "start": "2026-11-28",
-  "end": "2026-12-25"
+  "start": "2026-11-29",
+  "end": "2026-12-26"
  },
  "totals": {
   "imp": 82,
@@ -10,7 +10,7 @@
   "pos": 42,
   "page1": 29,
   "expected": 3.899,
-  "days": 13
+  "days": 14
  },
  "daily": [
   {
@@ -77,6 +77,11 @@
    "date": "2026-12-23",
    "imp": 23,
    "clk": 0
+  },
+  {
+   "date": "2026-12-24",
+   "imp": 2,
+   "clk": 0
   }
  ],
  "lessons": [
@@ -86,12 +91,12 @@
   "doMore": [],
   "refreshEvery": 3,
   "explore": [
+   "finance",
    "voices",
    "ai",
    "markets",
    "product",
    "explainer",
-   "finance",
    "weekly"
   ],
   "note": "Keep the weekday plan, but when a day allows a choice, pick a topic in a doMore type or from gaps; one day in three, if refresh has a candidate with 10+ impressions, revise it instead (set updated, add sections/FAQs answering its queries)."
@@ -145,11 +150,11 @@
   {
    "group": "site",
    "pages": 6,
-   "imp": 115,
+   "imp": 117,
    "clk": 7,
-   "pos": 7.4,
+   "pos": 7.3,
    "page1": 96,
-   "expected": 5.974
+   "expected": 6.174
   },
   {
    "group": "editions",
@@ -171,6 +176,17 @@
   }
  ],
  "learnByType": [
+  {
+   "type": "finance",
+   "articles": 4,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
   {
    "type": "voices",
    "articles": 4,
@@ -227,17 +243,6 @@
    "perArticle": 0
   },
   {
-   "type": "finance",
-   "articles": 3,
-   "shown": 0,
-   "imp": 0,
-   "clk": 0,
-   "pos": 0,
-   "page1": 0,
-   "expected": 0,
-   "perArticle": 0
-  },
-  {
    "type": "weekly",
    "articles": 3,
    "shown": 0,
@@ -252,7 +257,7 @@
  "learnByAudience": [
   {
    "audience": "-",
-   "articles": 26,
+   "articles": 27,
    "shown": 0,
    "imp": 0,
    "clk": 0,
@@ -271,8 +276,8 @@
    "clk": 5,
    "pos": 2.8,
    "expected": 3,
-   "was": 2.6,
-   "moved": -0.2
+   "was": 2.8,
+   "moved": 0
   },
   {
    "page": "/archive/",
@@ -282,8 +287,8 @@
    "clk": 0,
    "pos": 10,
    "expected": 1.044,
-   "was": 10.3,
-   "moved": 0.3
+   "was": 10,
+   "moved": 0
   },
   {
    "page": "/index.html",
@@ -300,12 +305,12 @@
    "page": "/contact.html",
    "group": "site",
    "sub": "/contact.html",
-   "imp": 8,
+   "imp": 10,
    "clk": 0,
-   "pos": 3.4,
-   "expected": 0.8,
+   "pos": 2.9,
+   "expected": 1,
    "was": 3.4,
-   "moved": 0
+   "moved": 0.5
   },
   {
    "page": "/learn/",
@@ -392,8 +397,8 @@
    "clk": 0,
    "pos": 3,
    "expected": 0.1,
-   "was": null,
-   "moved": null
+   "was": 3,
+   "moved": 0
   },
   {
    "page": "/archive/2026-10-12.html",
@@ -469,8 +474,8 @@
    "clk": 0,
    "pos": 5,
    "expected": 0.05,
-   "was": null,
-   "moved": null
+   "was": 5,
+   "moved": 0
   },
   {
    "page": "/archive/2026-09-21.html",
@@ -623,8 +628,8 @@
    "clk": 0,
    "pos": 7,
    "expected": 0.03,
-   "was": null,
-   "moved": null
+   "was": 7,
+   "moved": 0
   },
   {
    "page": "/archive/2026-10-28.html",
