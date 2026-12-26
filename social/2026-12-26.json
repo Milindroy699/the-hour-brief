@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-26",
+  "edition": 130,
+  "lane": "biz",
+  "storyId": "biz-3",
+  "storyTitle": "India's tech funding rises 7% to $10.3 billion through September — but three cities take 74% of it",
+  "insight": "Indian tech funding grew 7%, yet rounds fell 38% and three cities took 74%: the money is getting bigger, not broader.",
+  "linkedin": "Funding is up 7%. The number of rounds fell 38%.\n\nIndian tech raised $10.3 billion through September, per Tracxn, from just 1,134 rounds.\n\nBengaluru, Gurugram and Mumbai took 74% of it, so the startup boom is narrowing underneath.\n\nIf you build outside those three cities, the bar for a cheque just got higher.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-26\n\n#Startups #India #Funding",
+  "status": "Indian tech funding is up 7%, but rounds fell 38% and 3 cities took 74%. Bigger cheques, fewer founders. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-26",
+  "push": {
+    "title": "Funding rose 7%. Rounds fell 38%.",
+    "body": "Three cities took 74% of India's $10.3B tech funding. The boom is narrowing, not spreading."
+  },
+  "page": "Edition 130 of The Hour Brief is out. Our lead story: India's tech funding rose 7% to $10.3 billion through September, but funding rounds fell 38% and Bengaluru, Gurugram and Mumbai took 74% of the money.\n\nAI & Tech: Cloudflare says cyberattack response calls are up 3,000% since December 1 as hackers turn to autonomous AI tools.\n\nBusiness: the RBI's 50 basis point hike took the repo rate to 6%, and India's 2026 IPO haul hit a record ₹1.97 lakh crore even as investor appetite cooled.\n\nMarkets: Dalal Street stays shut until Monday, while Bitcoin heads for the first annual net outflow in US spot ETF history.\n\nSeven minutes, free, sources linked.\n\n#IndianStartups #Markets #AI",
+  "x": "Indian tech funding is up 7%. Funding rounds are down 38%.\n\nThree cities took 74% of the $10.3 billion raised through September.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-26",
+  "xpack": {
+    "thread": [
+      "Cloudflare says calls to its incident team are up 3,000% since December 1. That's the number of the day. Here's what mattered 👇",
+      "Cloudflare links the surge to hackers, including nation-states, using autonomous AI tools. It tells firms to list every exposed domain and API, especially weak test systems. AI attacks are no longer a future risk.",
+      "Singapore named a forensic inspector to probe Megaspeed and three other firms over suspected Nvidia chip diversion to China. It wants to follow the money, not only press charges.",
+      "The RBI raised the repo rate by 50 basis points to 6%, its biggest hike since 2022. It also raised its growth forecast to 7.5%. It is betting the economy can take tighter money.",
+      "India's tech funding rose 7% to $10.3 billion through September, but rounds fell 38%. Bengaluru, Gurugram and Mumbai took 74%. Bigger cheques, fewer places.",
+      "US spot Bitcoin ETFs are heading for their first-ever annual net outflow, about $7.1 to 7.5 billion. Bitcoin is down roughly 50% this year. The pullback was deeper than one bad month.",
+      "Today's thread: the watchers are under watch, and money is getting more selective. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-26"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Nvidia hit $5.8 trillion in October. US towns nearly quintupled data-center bans this year.\n\nThe biggest AI winner needs buildings that more towns now refuse.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-26/ai-5"
+      },
+      {
+        "time": "18:00",
+        "text": "India raised a record ₹1.97 lakh crore from 138 IPOs this year. A third record year in a row.\n\nBut listing gains and demand both cooled. Buyers got pickier.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-26/biz-5"
+      }
+    ],
+    "poll": {
+      "question": "By how many basis points did the RBI raise the repo rate this month?",
+      "options": [
+        "100 bps",
+        "75 bps",
+        "50 bps",
+        "25 bps"
+      ],
+      "answer": "The answer: 50 bps. The RBI took the repo rate to 6%, its biggest hike since September 2022, with a 5-1 vote. https://the-hour-brief.vercel.app/s/2026-12-26/biz-4"
+    },
+    "replies": {
+      "facts": [
+        "Cloudflare says calls to its incident response team are up about 3,000% since December 1.",
+        "Singapore appointed Nicky Tan Ng Kuang as inspector over Megaspeed and three related firms.",
+        "Google's free personal Gemini agent is live in the US, Canada, Australia and South Korea.",
+        "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backed faster post-quantum cryptography.",
+        "Nvidia's value hit $5.8 trillion in October while US data-center bans nearly quintupled in 2026.",
+        "The RBI's 50 bps hike to 6% passed on a 5-1 vote, the biggest since September 2022.",
+        "India's 2026 IPOs raised ₹1.97 lakh crore across 138 listings, a third straight record.",
+        "US spot Bitcoin ETFs face their first annual net outflow, roughly $7.1 to 7.5 billion."
+      ],
+      "searches": [
+        "Nifty Monday",
+        "Cloudflare AI attacks",
+        "RBI rate hike",
+        "Bitcoin ETF outflows"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S7",
+        "goal": "save",
+        "text": "Put this in your AI assistant: \"List every claim in this article that has a number. For each, tell me who measured it and what it is compared with.\"\n\nA 3,000% jump sounds scary until you ask: from what?",
+        "sendsTo": "a friend who reads market news and shares charts without checking the base",
+        "reply": "Today's example, a 3,000% jump in Cloudflare's incident calls: https://the-hour-brief.vercel.app/s/2026-12-26/ai-1"
+      },
+      {
+        "id": "R1",
+        "goal": "reply",
+        "text": "Old moat: being in Bengaluru. Current moat: being in Bengaluru, Gurugram or Mumbai. Next moat: ?\n\nThree cities took 74% of India's tech funding this year.",
+        "sendsTo": "a founder outside the big three cities who will argue back"
+      },
+      {
+        "id": "X3",
+        "goal": "reach",
+        "text": "Cheap cash is becoming disposable. Proof is the new moat.\n\nIndia's IPO boom set a record again, but listing gains and demand cooled. Buyers now ask about governance and valuation first.",
+        "sendsTo": "an investor friend who tracks IPO listings"
+      }
+    ]
+  },
+  "leaders": {
+    "id": "principles-2026-12-21",
+    "category": "principles",
+    "title": "You don't disagree about the facts. You disagree about how much proof is enough.",
+    "post": "Most arguments aren't about the facts. They're about how much proof is enough.\n\nJoe Folley, a Cambridge philosophy graduate, argued that we accept ancient claims on thin evidence but demand overwhelming proof for claims that would change our lives.\n\nA product manager and a finance lead can read the same data and both be right, because their bars differ.\n\nThe fix: name the bar before the big decision, scaled to how reversible it is.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-12-21\n\n#DecisionMaking #Leadership #CriticalThinking",
+    "hooks": [
+      "Best thing I read this week: it names why smart people talk past each other.",
+      "Both sides can be right when they use different evidence bars, argues one Cambridge philosopher.",
+      "Your next stalemate isn't about the data. Here's what it is about.",
+      "Before your next big decision, can you say how much proof you need?"
+    ],
+    "email": {
+      "subject": "You're not arguing about the facts",
+      "preview": "Two people, same data, different evidence bars. Naming yours can end the stalemate.",
+      "intro": "Most arguments between smart people are not about the facts. They are about how much proof each side thinks the question deserves. Joe Folley, a Cambridge philosophy graduate, made the case in a December 18, 2026 conversation with Oxford mathematician John Lennox: we accept ancient history on thin evidence, but demand overwhelming proof for claims that would reorient our lives. For work, that means a product manager and a finance lead can read the same data and both be right. The takeaway: before a big call, write down the bar of evidence you need, scaled to how reversible the decision is.\n\nRead it 👉 https://www.thehourbrief.com/voices/principles-2026-12-21.html?src=voices-email\n\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  },
+  "generatedAt": "2026-12-26T01:47:16Z"
+}
