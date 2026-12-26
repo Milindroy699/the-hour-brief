@@ -1965,37 +1965,42 @@
       }).catch(function () { /* no hint */ });
     }
 
-    sc.appendChild(mk('h2', 'you-h', 'Theme'));
-    var th = mk('div', 'you-themes');
+    // Theme (owner, 2026-12-26: "this takes a lot of space"): one row in Look and reading that opens the five tiles in a sheet
     var cur = skinChoice(), best = q.best || 0;
-    SKINS.forEach(function (sk) {
-      var open = skinUnlocked(sk), on = cur === sk.id;
-      var b = mk('button', 'you-theme' + (on ? ' on' : '') + (open ? '' : ' locked'));
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(on));
-      var sw = mk('span', 'you-sw you-sw-' + sk.id);
-      if (!open) sw.innerHTML = LOCK_SVG;
-      b.appendChild(sw);
-      var tx = mk('span', 'you-th-t');
-      tx.appendChild(mk('b', '', sk.name));
-      tx.appendChild(mk('small', '', open ? sk.sub : 'Unlocks with ' + sk.badgeName + ': ' + Math.min(best, sk.goal) + ' of ' + sk.goal + ' days in a row'));
-      if (!open) {
-        var bar = mk('span', 'you-th-bar'), fill = mk('i');
-        fill.style.width = Math.round(Math.min(1, best / sk.goal) * 100) + '%';
-        bar.appendChild(fill);
-        tx.appendChild(bar);
-        b.setAttribute('aria-label', sk.name + ', locked. ' + tx.querySelector('small').textContent);
-      }
-      b.appendChild(tx);
-      b.addEventListener('click', function () {
-        if (!open) { toast('Play ' + sk.goal + ' days in a row to unlock ' + sk.name + '.'); return; }
-        setSkin(sk.id);
-        use('theme_set');
-        drawYou();
+    function themeTiles(body) {
+      var th = mk('div', 'you-themes');
+      SKINS.forEach(function (sk) {
+        var open = skinUnlocked(sk), on = cur === sk.id;
+        var b = mk('button', 'you-theme' + (on ? ' on' : '') + (open ? '' : ' locked'));
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(on));
+        var sw = mk('span', 'you-sw you-sw-' + sk.id);
+        if (!open) sw.innerHTML = LOCK_SVG;
+        b.appendChild(sw);
+        var tx = mk('span', 'you-th-t');
+        tx.appendChild(mk('b', '', sk.name));
+        tx.appendChild(mk('small', '', open ? sk.sub : 'Unlocks with ' + sk.badgeName + ': ' + Math.min(best, sk.goal) + ' of ' + sk.goal + ' days in a row'));
+        if (!open) {
+          var bar = mk('span', 'you-th-bar'), fill = mk('i');
+          fill.style.width = Math.round(Math.min(1, best / sk.goal) * 100) + '%';
+          bar.appendChild(fill);
+          tx.appendChild(bar);
+          b.setAttribute('aria-label', sk.name + ', locked. ' + tx.querySelector('small').textContent);
+        }
+        b.appendChild(tx);
+        b.addEventListener('click', function () {
+          if (!open) { toast('Play ' + sk.goal + ' days in a row to unlock ' + sk.name + '.'); return; }
+          setSkin(sk.id);
+          use('theme_set');
+          closeSheet();
+          drawYou();
+        });
+        th.appendChild(b);
       });
-      th.appendChild(b);
-    });
-    sc.appendChild(th);
+      body.appendChild(th);
+    }
+    var curSk = SKINS.filter(function (sk) { return sk.id === cur; })[0] || SKINS[0];
+    var lockedN = SKINS.filter(function (sk) { return !skinUnlocked(sk); }).length;
 
     function group(title, items) {
       if (!items.length) return;
@@ -2016,13 +2021,13 @@
       });
       sc.appendChild(ul);
     }
-    var reading = [['textsize', ICON.aa, 'Text size', SIZE_NAMES[getSize()], function (b) { openTextSize(b); }]];
+    var reading = [['theme', '<span class="you-sw you-sw-mini you-sw-' + curSk.id + '" aria-hidden="true"></span>', 'Theme', curSk.name + (lockedN ? ' · ' + lockedN + ' more to unlock' : ''), function (b) { openSheet('Theme', themeTiles, b); }],
+      ['textsize', ICON.aa, 'Text size', SIZE_NAMES[getSize()], function (b) { openTextSize(b); }]];
     if (laneList().length) reading.push(['sections', SLIDERS_SVG, 'Sections', 'Show or hide sections', function (b) { openPrefs(b); }]);
-    reading.push(['saved', STAR_SVG, 'Saved stories', 'Stories you starred', function (b) { openSaved(b); }]);
     // Your edition (2026-12-06): which region's market and local stories show on Home, beside the global brief
     if (window.HBRegion) {
-      var RN = { us: '🇺🇸 United States', eu: '🇪🇺 UK & Europe' }, cur = window.HBRegion.get();
-      reading.push(['region', ICON.aa, 'Your edition', RN[cur] || 'The brief as it is', function (bk) {
+      var RN = { us: '🇺🇸 United States', eu: '🇪🇺 UK & Europe' }, rcur = window.HBRegion.get();
+      reading.push(['region', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>', 'Your edition', RN[rcur] || 'The brief as it is', function (bk) {
         openSheet('Your edition', function (body) {
           body.appendChild(mk('p', 'rd-size-label', 'Adds a couple of local stories to Home, alongside the brief everyone gets.'));
           [['us', RN.us], ['eu', RN.eu], ['in', '🌏 The brief as it is']].forEach(function (o) {
@@ -2035,8 +2040,6 @@
         }, bk);
       }]);
     }
-    group('Reading', reading);
-    group('Share', [['gift', GIFT_SVG, 'Gift The Hour Brief', giftSeason() ? 'Send a friend a Christmas present to unwrap' : 'Send a friend a gift link', function (b) { closeYou(); withGift(function (G) { G.open(b); }); }]]);
     var bell = document.getElementById('cap-remind');
     var remind = [];
     if (bell) remind.push(['reminder', ICON.bell, 'Daily reminder', bell.getAttribute('data-summary') || 'A morning nudge on this device', function () { closeYou(); bell.click(); }]);
@@ -2045,8 +2048,8 @@
     var spV = '', spOpt = null; try { spV = localStorage.getItem('hb-app-ver') || ''; spOpt = localStorage.getItem('hb-sprint-opt'); } catch (e) { /* off */ }
     var spAuto = /^(\d+)\.(\d+)\.(\d+)/.test(spV) && (function (x) { return x[0] > 1 || (x[0] === 1 && (x[1] > 2 || (x[1] === 2 && x[2] >= 1))); })(spV.split('.').map(Number));
     var spOn = spAuto ? spOpt !== '0' : spOpt === '1', spAt = spAuto ? '7:30 AM' : '9 AM';
-    if (/^\/(index\.html)?$/.test(location.pathname)) remind.push(['sprint', ICON.bell, 'The 5-minute sprint', spOn ? 'On: a push at ' + spAt + ' starts your five minutes' : 'Five minutes for the brief, the quiz and the word', function () { closeYou(); withSprint(function (S) { S.open(); }); }]);
-    if (remind.length) group('Reminder', remind);
+    if (/^\/(index\.html)?$/.test(location.pathname)) remind.push(['sprint', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5M12 2v3"/></svg>', 'The 5-minute sprint', spOn ? 'On: a push at ' + spAt + ' starts your five minutes' : 'Five minutes for the brief, the quiz and the word', function () { closeYou(); withSprint(function (S) { S.open(); }); }]);
+    if (remind.length) group('Your morning', remind);
     var pods = PODCASTS.filter(function (p) { return p[2]; });
     var lib = [
       ['week', ICON.week, 'This week’s recap', 'What actually mattered, every Sunday', function () { closeYou(); openWeekly('/week.html', 'app-you'); }],
@@ -2058,9 +2061,12 @@
       try { sessionStorage.setItem('hb-open-eps', '1'); } catch (e) { /* the player opens at the top */ }
       leaveTo('/?audio=1');
     }]);
+    lib.unshift(['saved', STAR_SVG, 'Saved stories', 'Stories you starred', function (b) { openSaved(b); }]);
     if (pods.length) lib.push(['podcasts', ICON.audio, 'Listen in a podcast app', pods.map(function (p) { return p[1]; }).join(' · '), function (b) { openPodcasts(b); }]);
     group('Library', lib);
-    var share = [['share', SHARE_SVG, 'Share The Hour Brief', isFeed() ? 'Send today’s edition to a friend' : 'Send this page to a friend', function () { shareEdition(); }]];
+    group('Look and reading', reading);
+    var share = [['gift', GIFT_SVG, 'Gift The Hour Brief', giftSeason() ? 'Send a friend a Christmas present to unwrap' : 'Send a friend a gift link', function (b) { closeYou(); withGift(function (G) { G.open(b); }); }],
+      ['share', SHARE_SVG, 'Share The Hour Brief', isFeed() ? 'Send today’s edition to a friend' : 'Send this page to a friend', function () { shareEdition(); }]];
     CHANNELS.forEach(function (ch) {
       share.push([ch[0], ch[0] === 'telegram' ? TG_SVG : WA_SVG, 'Follow on ' + ch[1], 'The brief every morning, free', function () {
         track('channel_out', { place: ch[0] });
@@ -2274,6 +2280,20 @@
     }
     setTimeout(syncTabs, 60);
   }
+  // The logo (and the wordmark beside it) takes you Home, as in most apps (owner, 2026-12-26). Phones and the apps only;
+  // on Home itself it scrolls back to the top. Voices inside the app frame asks the frame to switch tab.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.ab-logo, .ab-brand');
+    if (!t || e.target.closest('a[href], .rd-sheet-bg')) return;
+    if (EMBED) { e.preventDefault(); parent.postMessage({ hbTab: 'home' }, location.origin); return; }
+    if (!homeMode()) return;
+    e.preventDefault();
+    use('logo_home');
+    if (youEl && !youEl.hidden) closeYou();
+    if (homeHere()) tabGo('home');
+    else leaveTo('/');
+  });
+  if (homeMode() || EMBED) document.documentElement.classList.add('hb-logo-home');
 
   // The dedicated quiz page: a real fixed overlay, built the same way the Audio hub is (same .hub-top/.hub-scroll
   // markup and classes, so it reads as the same kind of "screen" the reader already knows from Audio, not a filtered

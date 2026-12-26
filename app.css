@@ -1483,6 +1483,9 @@ html.hb-you-open, html.hb-you-open body { overflow: hidden; }
 .you-theme.locked .you-th-t b { color: var(--ink-soft); }
 .you-sw { flex: none; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(127, 127, 127, 0.25); }
 .you-sw svg { width: 20px; height: 20px; fill: none; }
+.rd-menu .rd-item .you-sw.you-sw-mini { flex: 0 0 22px; width: 22px; height: 22px; min-width: 0; border-radius: 7px; padding: 0; }   /* the Theme row's icon in You (2026-12-26) */
+.rd-sheet .you-themes { margin-top: 4px; }
+html.hb-logo-home .ab-logo, html.hb-logo-home .ab-brand { cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* logo = Home (2026-12-26) */
 .you-sw-dawn { background: radial-gradient(circle at 70% 30%, #fbd9b4 0 22%, transparent 23%), linear-gradient(135deg, #fff7ec, #efe3fb); }
 .you-sw-midnight { background: radial-gradient(circle at 68% 32%, #f4efd8 0 14%, transparent 15%), linear-gradient(160deg, #2e2766, #0e0c20); }
 .you-sw-auto { background: linear-gradient(135deg, #fbd9b4 0%, #efe3fb 49%, #2e2766 51%, #0e0c20 100%); }

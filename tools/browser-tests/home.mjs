@@ -145,18 +145,23 @@ check('Voices has the same tabs (Home → /, Brief → /?brief=1) and the avatar
 // ---------- 4. You ----------
 await open({ store: { 'hb-quiz-v1': played2 } });
 await c.ev(`document.querySelector('.hm-top .ab-you').click()`); await c.sleep(300);
-t = await J(`(() => { const y = document.querySelector('.hb-you'); return { open: !y.hidden, stats: [...y.querySelectorAll('.you-stat')].map((s) => s.textContent), themes: [...y.querySelectorAll('.you-theme')].map((b) => b.textContent + (b.classList.contains('locked') ? ' [locked]' : '') + (b.classList.contains('on') ? ' [on]' : '')),
+const themesNow = () => J(`[...document.querySelectorAll('.rd-sheet .you-theme')].map((b) => b.textContent + (b.classList.contains('locked') ? ' [locked]' : '') + (b.classList.contains('on') ? ' [on]' : ''))`);
+t = await J(`(() => { const y = document.querySelector('.hb-you'); return { open: !y.hidden, stats: [...y.querySelectorAll('.you-stat')].map((s) => s.textContent), row: (y.querySelector('[data-act=theme]') || {}).textContent || '',
   groups: [...y.querySelectorAll('.you-h')].map((h) => h.textContent), acts: [...y.querySelectorAll('.rd-item')].map((b) => b.dataset.act), focus: document.activeElement && document.activeElement.className }; })()`);
 check('the avatar opens You, focus on its back button', t.open && /you-back/.test(t.focus), JSON.stringify(t));
 check('You shows the streak, the best streak and the badges', t.stats[0] === '2day streak' && t.stats[1] === '2best streak' && t.stats[2] === '1/27badges', t.stats.join(' | '));
+check('Theme is one row in Look and reading (owner, 2026-12-26), showing the current theme', /^ThemeDay · 2 more to unlock$/.test(t.row) && t.groups.indexOf('Look and reading') > t.groups.indexOf('Library'), JSON.stringify(t));
+await c.ev(`document.querySelector('.hb-you [data-act=theme]').click()`); await c.sleep(300);
+t.themes = await themesNow();
 check('themes: Day chosen by default, Night and Day-and-night offered, Newsprint and Markets locked with their badge', /^Day.*\[on\]$/.test(t.themes[0]) && /^Night/.test(t.themes[1]) && /^Day and night/.test(t.themes[2]) && /Newsprint.*Week warrior: 2 of 7.*\[locked\]/.test(t.themes[3]) && /Markets.*Month master: 2 of 30.*\[locked\]/.test(t.themes[4]), t.themes.join(' | '));
 check('You holds what the Menu held: reading, library, podcasts, share, channels', ['textsize', 'sections', 'saved', 'week', 'archive', 'share', 'whatsapp', 'telegram'].every((a) => t.acts.indexOf(a) >= 0), t.acts.join(','));
 await c.shot(`${OUT}/02-you.png`);
-await c.ev(`document.querySelectorAll('.you-theme')[3].click()`); await c.sleep(300);
+await c.ev(`document.querySelectorAll('.rd-sheet .you-theme')[3].click()`); await c.sleep(300);
 t = await J(`({ skin: document.documentElement.dataset.skin, toast: (document.getElementById('mob-toast') || {}).textContent || '' })`);
 check('a locked theme says how to earn it and changes nothing', t.skin === 'dawn' && /7 days in a row/.test(t.toast), JSON.stringify(t));
 await c.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await c.sleep(200);
-check('Escape closes You', !(await state()).you);
+await c.ev(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`); await c.sleep(200);
+check('Escape closes the Theme sheet, then You', !(await state()).you);
 await c.ev(`document.querySelector('.hm-top .ab-you').click()`); await c.sleep(200);
 await c.ev(`document.querySelector('.you-stat').click()`); await c.sleep(600);
 t = await J(`({ quiz: document.documentElement.classList.contains('hb-quiz-page'), you: !!document.querySelector('.hb-you:not([hidden])'), badges: !!document.querySelector('.qz-tab-badges[aria-selected=true], [data-tab=badges][aria-selected=true]') || sessionStorage.getItem('hb-qz-tab') === 'badges' })`);
@@ -165,6 +170,11 @@ await tab('today'); await waitFor(`window.HBCards && HBCards.isOpen()`, 4000); a
 await c.ev(`document.querySelector('.hb-deck .ab-menu').click()`); await c.sleep(300);
 t = await J(`({ you: !!document.querySelector('.hb-you:not([hidden])'), menu: !!document.querySelector('.rd-sheet'), cls: document.querySelector('.hb-deck .ab-menu').className })`);
 check('the Cards header has the avatar too, and it opens You, not the Menu', t.you && !t.menu && /ab-you/.test(t.cls), JSON.stringify(t));
+await c.ev(`document.querySelector('.you-back').click()`); await c.sleep(300);
+await tab('quiz'); await c.sleep(500);
+await c.ev(`document.querySelector('.hb-quizpage .ab-logo').click()`); await c.sleep(600);
+t = await state();
+check('the logo takes you Home from Challenge (owner, 2026-12-26)', t.home && !t.quiz, JSON.stringify(t));
 
 // ---------- 5. themes ----------
 await open({ at: DATE + 'T22:30:00' });
@@ -190,10 +200,11 @@ const week = { r: {}, b: { first: day(8), streak3: day(5), streak7: day(1) }, bs
 for (let k = 1; k <= 7; k++) week.r[day(k)] = { s: 4, t: 5 };
 await open({ store: { 'hb-quiz-v1': week } });
 await c.ev(`document.querySelector('.hm-top .ab-you').click()`); await c.sleep(300);
-t = await J(`[...document.querySelectorAll('.you-theme')].map((b) => b.classList.contains('locked'))`);
+await c.ev(`document.querySelector('.hb-you [data-act=theme]').click()`); await c.sleep(300);
+t = await J(`[...document.querySelectorAll('.rd-sheet .you-theme')].map((b) => b.classList.contains('locked'))`);
 check('Week warrior earned: Newsprint unlocked, Markets still locked', t.join() === 'false,false,false,false,true', t.join());
-await c.ev(`document.querySelectorAll('.you-theme')[3].click()`); await c.sleep(300);
-t = await J(`({ skin: document.documentElement.dataset.skin, theme: document.documentElement.dataset.theme, on: document.querySelectorAll('.you-theme')[3].classList.contains('on'), bg: getComputedStyle(document.querySelector('.hb-you')).backgroundColor })`);
+await c.ev(`document.querySelectorAll('.rd-sheet .you-theme')[3].click()`); await c.sleep(300);
+t = await J(`({ skin: document.documentElement.dataset.skin, theme: document.documentElement.dataset.theme, on: /Newsprint/.test(document.querySelector('.hb-you [data-act=theme]').textContent) && !document.querySelector('.rd-sheet'), bg: getComputedStyle(document.querySelector('.hb-you')).backgroundColor })`);
 check('picking Newsprint applies it at once (cream page)', t.skin === 'newsprint' && t.theme === 'light' && t.on && t.bg === 'rgb(243, 237, 225)', JSON.stringify(t));
 await c.ev(`document.querySelector('.you-back').click()`); await c.sleep(200);
 await c.shot(`${OUT}/04-home-newsprint.png`);
