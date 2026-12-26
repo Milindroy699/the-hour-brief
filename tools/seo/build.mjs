@@ -406,6 +406,8 @@ export function relatedBlock(ed, stories, { topics = [], learn = [], voices = []
     tps.length && `<b>In this edition:</b> ${tps.map((t) => a(`/topics/${t.slug}.html`, t.name)).join(' · ')}`,
     lrn.length && `<b>Learn:</b> ${lrn.map((x) => a(`/learn/${x.slug}.html`, x.title)).join(' · ')}`,
     vcs.length && `<b>Voices:</b> ${vcs.map((v) => a(`/voices/${v.id}.html`, v.title)).join(' · ')}`,
+    // Hour Brief Events (2026-12-26): internal links from every edition to the events section (/events, its own Vercel project).
+    `<b>Business events:</b> ${a('/events/this-week', 'Events this week')} · ${a('/events/next-30-days', 'Next 30 days')} · ${a('/events/guides/trade-shows-in-india-2027-calendar', 'Trade shows in India 2027')}`,
   ].filter(Boolean);
   return rows.length ? `<nav class="disclaimer seo-related" aria-label="Related reading">${rows.map((r) => `<p>${r}</p>`).join('')}</nav>` : '';
 }

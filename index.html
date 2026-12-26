@@ -650,6 +650,11 @@
   }
   .callout strong { color: var(--ink); }
 
+  .hbe-promo { margin-top: 40px; }
+  .hbe-promo a { color: var(--brand); }
+  .hbe-list { margin: 10px 0 0; padding-left: 18px; }
+  .hbe-list li { margin: 4px 0; }
+  .hbe-list li a { color: var(--ink); font-weight: 600; }
   footer.colophon {
     margin-top: 56px;
     padding-top: 22px;
@@ -714,6 +719,7 @@
     <a href="archive/" target="_blank" rel="noopener">Past Editions</a>
     <a href="podcasts.html" target="_blank" rel="noopener">Podcasts</a>
     <a href="leaders.html" target="_blank" rel="noopener">Voices</a>
+    <a href="/events/">Business Events</a>
     <a href="/contact.html">Contact</a>
   </nav>
   <!-- AI & TECH -->
@@ -1079,8 +1085,30 @@
     </div>
   </section>
 
+  <!-- Hour Brief Events block (2026-12-26): keep this in daily publishes; it lists upcoming events live from /events/events.json -->
+  <aside class="callout hbe-promo" aria-label="Business events for marketers">
+    <strong>Business events for marketers.</strong> Conferences, expos and summits across India and abroad, by industry, audience and city, with the organiser contacts to pitch for sponsorships. <a href="/events/">Browse upcoming events &rarr;</a>
+    <ul class="hbe-list" id="hbeList"></ul>
+  </aside>
+  <script>
+  (function () {
+    var ul = document.getElementById('hbeList'); if (!ul || !window.fetch) return;
+    fetch('/events/events.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.events) return;
+      var t = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+      var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var d = function (s) { return +s.slice(8, 10) + ' ' + m[+s.slice(5, 7) - 1]; };
+      j.events.filter(function (e) { return (e.end || e.start) >= t; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).slice(0, 4).forEach(function (e) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = e.url.replace(/^https?:\/\/[^/]+/, ''); a.textContent = e.name;
+        li.appendChild(a); li.appendChild(document.createTextNode(' \u00b7 ' + d(e.start) + (e.end && e.end !== e.start ? '\u2013' + d(e.end) : '') + ' \u00b7 ' + e.city));
+        ul.appendChild(li);
+      });
+    }).catch(function () {});
+  })();
+  </script>
   <footer class="colophon">
-    The Hour Brief is compiled daily from public reporting, newsletters and market data, with every summary linked back to its original source. AI &amp; Tech and Product &amp; Business draw on general technology and business press; Stock Market data covers NSE/BSE and US indices via public market reports. <a href="about.html" target="_blank" rel="noopener">How this is made →</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+    The Hour Brief is compiled daily from public reporting, newsletters and market data, with every summary linked back to its original source. AI &amp; Tech and Product &amp; Business draw on general technology and business press; Stock Market data covers NSE/BSE and US indices via public market reports. <a href="about.html" target="_blank" rel="noopener">How this is made →</a> · <a href="/events/">Business events for marketers</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
     <div class="disclaimer contact-us">
       <strong style="color:var(--ink)">Contact us:</strong> corrections, feedback or app support &mdash; <a href="mailto:milindroy101292@gmail.com">milindroy101292@gmail.com</a> &middot; <a href="/contact.html">Contact page</a>
     </div>
