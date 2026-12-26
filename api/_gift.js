@@ -95,7 +95,7 @@ async function tellPassed(code, meta, opens) {
     const dev = val(await kv(['HGET', `gift:${c}`, 'dev']));
     await pushTo(dev, {
       title: `🏆 ${meta.name || 'Someone'} just passed you on Top gifters`,
-      body: `You're #${place} now. One more friend unwrapping your gift wins your place back.`,
+      body: `You're #${place} now. Two more friends unwrapping your gift win your place back (ties go to whoever got there first).`,
     });
   }
 }
@@ -158,7 +158,8 @@ async function handle(req, res, body, { limited }) {
     await kv(['EXPIRE', set, TTL]);
     if (a === 'open' && added) {
       const opens = parseInt(val(await kv(['SCARD', set])), 10) || 1;
-      if (!HIDDEN.has(code)) await Promise.all([kv(['ZADD', 'gift:board', String(opens), code]), kv(['EXPIRE', 'gift:board', TTL])]);
+      // nt = when the gift reached its current count: the contest tie-break (owner, 2026-12-26: tied on 6 Jan, whoever got there first wins)
+      if (!HIDDEN.has(code)) await Promise.all([kv(['ZADD', 'gift:board', String(opens), code]), kv(['EXPIRE', 'gift:board', TTL]), kv(['HSET', `gift:${code}`, 'nt', String(Date.now())])]);
       await tellSender(code, meta, opens);
       if (!HIDDEN.has(code)) await tellPassed(code, meta, opens);
     }
@@ -170,7 +171,7 @@ async function handle(req, res, body, { limited }) {
 }
 
 // Top gifters (owner, 2026-12-25: "a leaderboard of how many christmas gifts they were able to get by sharing"): the 10
-// gift links the most friends unwrapped, first names only, plus the asking reader's own place when their code is theirs.
+// gift links the most friends unwrapped (ties: first to reach the count), first names only, plus the asking reader's own place when their code is theirs.
 async function rebuildBoard() {
   if (!val(await kv(['SET', 'gift:board:built', '1', 'NX', 'EX', '600']))) return;   // at most once every 10 minutes
   const map = flat(await kv(['HGETALL', 'gift:dev']));
@@ -183,21 +184,29 @@ async function rebuildBoard() {
 async function board(code, dev) {
   if (!(parseInt(val(await kv(['ZCARD', 'gift:board'])), 10) > 0)) await rebuildBoard();
   if (HIDDEN.size) await kv(['ZREM', 'gift:board', ...HIDDEN]);
-  const [top, size] = await Promise.all([kv(['ZREVRANGE', 'gift:board', '0', '9', 'WITHSCORES']), kv(['ZCARD', 'gift:board'])]);
-  const a = val(top) || [], rows = [];
+  // Ties are broken by who reached the count first (owner, 2026-12-26, for the 6 Jan contest): 'nt' is stamped when a gift
+  // reaches its current count; gifts whose count dates from before 26 Dec have no stamp and fall back to when the link was made.
+  const [top, size] = await Promise.all([kv(['ZREVRANGE', 'gift:board', '0', '49', 'WITHSCORES']), kv(['ZCARD', 'gift:board'])]);
+  const a = val(top) || [];
+  let rows = [];
   for (let i = 0; i + 1 < a.length; i += 2) rows.push({ code: a[i], n: parseInt(a[i + 1], 10) || 0 });
-  const names = await Promise.all(rows.map((r) => kv(['HGET', `gift:${r.code}`, 'name']).then(val)));
+  const metas = await Promise.all(rows.map((r) => kv(['HMGET', `gift:${r.code}`, 'name', 'nt', 't']).then((x) => val(x) || [])));
+  rows.forEach((r, i) => { r.name = metas[i][0]; r.at = parseInt(metas[i][1] || metas[i][2], 10) || Infinity; });
+  rows.sort((x, y) => y.n - x.n || x.at - y.at || (x.code < y.code ? -1 : 1));
   let me = null;
   if (code && !HIDDEN.has(code)) {
     const owner = val(await kv(['HGET', `gift:${code}`, 'dev']));
     if (owner === dev) {
-      const [rank, sc] = await Promise.all([placeOf(code), kv(['ZSCORE', 'gift:board', code])]);
-      me = { rank, n: parseInt(val(sc), 10) || 0 };
+      const k = rows.findIndex((r) => r.code === code);
+      if (k >= 0) me = { rank: k + 1, n: rows[k].n };
+      else {
+        const [rank, sc] = await Promise.all([placeOf(code), kv(['ZSCORE', 'gift:board', code])]);
+        me = { rank, n: parseInt(val(sc), 10) || 0 };
+      }
     }
   }
-  // ties share a place; no codes or device ids leave the server
-  let place = 0, prev = -1;
-  const out = rows.map((r, i) => { if (r.n !== prev) { place = i + 1; prev = r.n; } return { place, name: names[i] || 'A reader', n: r.n, me: !!(me && r.code === code) }; });
+  // one place each, ties broken by time; no codes or device ids leave the server
+  const out = rows.slice(0, 10).map((r, i) => ({ place: i + 1, name: r.name || 'A reader', n: r.n, me: !!(me && r.code === code) }));
   return { top: out, gifters: parseInt(val(size), 10) || 0, me };
 }
 

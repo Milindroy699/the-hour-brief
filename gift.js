@@ -397,7 +397,7 @@
     var w = mk('section', 'gf-lb ld'); w.setAttribute('aria-label', 'Top gifters');
     var h = mk('h4', '', '\uD83C\uDFC6 Top gifters'); w.appendChild(h);
     // the contest (owner, 2026-12-25): "winners will be announced the day the competition ends"
-    var pz = mk('p', 'pz'); pz.appendChild(mk('b', '', '\uD83C\uDF81 Christmas contest: ')); pz.appendChild(document.createTextNode('the top 3 gifters on 6 Jan win a surprise gift. Winners announced on 6 Jan.')); w.appendChild(pz);
+    var pz = mk('p', 'pz'); pz.appendChild(mk('b', '', '\uD83C\uDF81 Christmas contest: ')); pz.appendChild(document.createTextNode('the top 3 gifters on 6 Jan win a surprise gift. If presents are level, whoever got there first ranks higher. Winners announced on 6 Jan.')); w.appendChild(pz);
     var ol = mk('ol'); w.appendChild(ol);
     var nx = mk('p', 'nx', 'Loading the board\u2026'); w.appendChild(nx);
     body.appendChild(w);
@@ -423,7 +423,9 @@
       nx.innerHTML = '';
       if (!top.length) { nx.textContent = 'No presents yet. The first friend who unwraps your gift puts you at the top.'; return; }
       if (!me || !me.n) { nx.textContent = code ? 'Send your gift: one friend unwrapping it puts you on the board.' : 'Wrap a gift and send it: each friend who unwraps it is a present on the board.'; return; }
-      if (me.rank === 1) { nx.textContent = top.length > 1 && top[1].n === me.n ? 'You\u2019re tied for first. One more present takes the top spot!' : 'You\u2019re the top gifter! \uD83C\uDF89 Keep sending to stay ahead.'; return; }
+      if (me.rank === 1) { nx.textContent = top.length > 1 && top[1].n === me.n ? 'You\u2019re level for first and got there first. One more present keeps you clear on top!' : 'You\u2019re the top gifter! \uD83C\uDF89 Keep sending to stay ahead.'; return; }
+      var level = me.rank > 1 && me.rank <= top.length + 1 ? top[me.rank - 2] : null;   // just above with the same count: they got there first (tie-break, 26 Dec)
+      if (level && level.n === me.n && !level.me) { nx.appendChild(mk('b', '', '1 more present')); nx.appendChild(document.createTextNode(' to pass ' + level.name + ', who reached ' + me.n + ' first.')); return; }
       var ahead = null;
       for (var i = top.length - 1; i >= 0; i--) if (top[i].n > me.n && !top[i].me) { ahead = top[i]; break; }
       if (!ahead) { nx.textContent = 'Keep sending your gift to climb the board.'; return; }
