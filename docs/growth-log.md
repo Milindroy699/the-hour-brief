@@ -6,6 +6,25 @@ repeated.
 
 ---
 
+## 26 December 2026
+
+### Play Console snapshot (owner's screenshot, Android only)
+The day after the Christmas gift campaign went live (25 Dec), with release 1.2.1 (vc21) in review:
+
+| Metric | Value | Change |
+|---|---|---|
+| Device acquisitions | 40 | +567% |
+| Device first opens | 33 | +450% |
+| Monthly active devices | 52 | +300% |
+
+- The change is against the previous period, as the Play Console overview shows it. The screenshot doesn't say which period.
+- Store ratings the same day: Play 5.0 (8 reviews, 50+ downloads), App Store 5.0 (7 ratings).
+- Going on in the same window:
+  - gift referral campaign (25 Dec);
+  - The Hour Word as the one daily game;
+  - the 5-minute sprint;
+  - "Continue in the app" from the web.
+
 ## 13 December 2026
 
 ### Redesign and speed (Claude, after the audit)
