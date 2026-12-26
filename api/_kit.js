@@ -773,8 +773,11 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     const lastDate = String(L[dev] || '').split('|')[0];
     const lastN = +String(L[dev] || '').split('|')[1] || 1;
     if (lastDate === yesterday) { group(`streak${lastN}`, urgencyCopy('evening', { n: lastN, k: P.caughtUp(lastN), played: P.playedToday, date })).tokens.push(tok); continue; }
-    if (lastDate) { group(`lapsed${lastN >= 3 ? lastN : ''}`, urgencyCopy('lapsed', { n: lastN, played: P.playedToday })).tokens.push(tok); continue; }
-    groups.fresh.tokens.push(tok);
+    if (lastDate && lastN >= 3) { group(`lapsed${lastN}`, urgencyCopy('lapsed', { n: lastN, played: P.playedToday })).tokens.push(tok); continue; }
+    // no streak worth naming: who they want to be (identity nudge), into today's brief, then the quiz
+    const ic = identityCopy(dev, date, { quiz: 1 });
+    const g = group(ic.kind, { title: ic.title, body: ic.body, url: withSrc(`${CANON}/?brief=1`, `push-${ic.kind}`) });
+    g.kind = ic.kind; g.tokens.push(tok);
   }
   const plan = Object.entries(groups).map(([k, g]) => ({ group: k, phones: g.tokens.length, title: g.payload.title, body: g.payload.body }));
   if (dry) return { ok: true, dry: true, date, payload, plan, skippedPlayed, skippedStreak };
@@ -786,7 +789,7 @@ async function sendInsightPush({ date = istToday(), force = false, dry = false }
     let successCount = 0, failureCount = 0;
     for (const g of Object.values(groups)) {
       if (!g.tokens.length) continue;
-      const r = await sendToTokens(g.tokens, { ...g.payload, kind: ((k) => (/^streak/.test(k) ? 'streak' : k === 'games' ? 'games' : 'quiz'))(Object.keys(groups).find((x) => groups[x] === g) || '') });
+      const r = await sendToTokens(g.tokens, { ...g.payload, kind: g.kind || ((k) => (/^streak/.test(k) ? 'streak' : k === 'games' ? 'games' : 'quiz'))(Object.keys(groups).find((x) => groups[x] === g) || '') });
       successCount += r.successCount || 0; failureCount += r.failureCount || 0;
     }
     if (force) await kv(['SET', key, '1', 'EX', DEDUPE_TTL]).catch(() => {});
@@ -905,6 +908,47 @@ function peerCounts(L, date) {
   for (const v of Object.values(L)) { const [d, n] = String(v).split('|'); if (d === date) today.push(+n || 1); }
   return { playedToday: today.length, caughtUp: (n) => today.filter((m) => m >= n).length };
 }
+// ---- Identity nudges (owner, 2026-12-26: "push notifications which speak in terms of intent: the identity the user wants
+// to build: learned, professional, informed with friends circle, office groups ... in positive or negative ways") ----
+// Each phone gets one identity and one framing per day, rotating (by device and date) so every reader sees all four over
+// a few days and both a gain and a loss framing. Used where we invite someone back (18:00 for phones with no quiz streak
+// to protect, 21:00 reading-streak last call); never more pushes than before. No invented numbers or claims about others.
+// Opens are counted per identity and framing (kind id_<theme>_<g|l>, pushstats) so the copy that works can win later.
+const IDENTITIES = {
+  learned: {
+    g: ['Sharper than yesterday 🧠', 'Curious people keep up a little every day. Today’s brief takes 7 minutes.'],
+    l: ['Don’t let today go by unread', 'The news moved on today. 7 minutes and you’re caught up, not guessing.'],
+    streak: { g: (n) => `${n} days of learning something new. Today’s brief keeps the run going.`, l: (n) => `Skip today and your ${n}-day run resets at midnight. 7 minutes keeps it.` },
+  },
+  pro: {
+    g: ['Walk into tomorrow prepared 💼', 'Know what moved in AI, business and markets before your next meeting.'],
+    l: ['Don’t be the one who missed it at work', 'Someone will bring up today’s news tomorrow. 7 minutes and you’ll know the story.'],
+    streak: { g: (n) => `${n} days of showing up informed at work. Keep it going tonight.`, l: (n) => `Miss today and the ${n}-day run resets. Tomorrow’s meetings won’t wait.` },
+  },
+  friends: {
+    g: ['Be the one who knows 💬', 'When today’s news comes up with friends, have the story and the why behind it.'],
+    l: ['Your friends will be talking about it', 'Today’s biggest stories in 7 minutes, so you’re not the one catching up.'],
+    streak: { g: (n) => `${n} days of being the one who knows. Today’s brief keeps it that way.`, l: (n) => `Your ${n}-day run ends at midnight. Don’t be the one catching up tomorrow.` },
+  },
+  office: {
+    g: ['Bring something to the team chat 🏢', 'One sharp point from today’s brief is all it takes to stand out tomorrow.'],
+    l: ['Don’t walk into the office behind', 'The tech, business and market news your colleagues will mention, in 7 minutes.'],
+    streak: { g: (n) => `${n} days ahead of the office chatter. Keep the run going tonight.`, l: (n) => `Your ${n}-day run resets at midnight. Stay the one your team asks.` },
+  },
+};
+const ID_KEYS = Object.keys(IDENTITIES);
+function identityFor(dev, date) {
+  let h = 0; for (const ch of String(dev || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const day = Math.floor(Date.parse(String(date) + 'T00:00:00Z') / 864e5) || 0;
+  return { theme: ID_KEYS[(h + day) % ID_KEYS.length], frame: ((h >> 3) + day) % 2 ? 'l' : 'g' };
+}
+function identityCopy(dev, date, { quiz = '', streak = 0 } = {}) {
+  const { theme, frame } = identityFor(dev, date), I = IDENTITIES[theme];
+  if (streak) return { theme, frame, kind: `id_${theme}_${frame}`, title: `Keep your ${streak}-day reading streak 📖`, body: I.streak[frame](streak) };
+  const [title, body] = I[frame];
+  return { theme, frame, kind: `id_${theme}_${frame}`, title, body: (quiz ? `${body} Then today’s quiz: one minute.` : body).slice(0, 180) };
+}
+
 function urgencyCopy(kind, { n = 0, k = 0, played = 0, date = '' }) {
   const alt = (+String(date).slice(8, 10) || 0) % 2;
   const days = n === 1 ? '1-day' : `${n}-day`;
@@ -948,24 +992,25 @@ async function sendStreakReminder({ date = istToday(), force = false, dry = fals
   for (const [dev, v] of Object.entries(RL)) {
     const [d, n] = String(v).split('|');
     if (d !== yesterday || +n < 2 || RD.has(dev) || !T[dev] || quizTok.has(T[dev])) continue;
-    (byRead[n] = byRead[n] || []).push(T[dev]);
+    const ic = identityCopy(dev, date, { streak: +n });
+    (byRead[`${n}|${ic.kind}`] = byRead[`${n}|${ic.kind}`] || { n: +n, ic, toks: [] }).toks.push(T[dev]);
   }
   // The Hour Word streaks (owner, 2026-12-25: "give nudges for people winning on the games"): phones that solved
   // yesterday's word (a run of 2+) and haven't finished today's, and that neither push above reaches.
   const [glast, gdone] = await Promise.all([kv(['HGETALL', 'games:last']), kv(['SMEMBERS', `games:done:${date}`])]);
-  const GL = pairs(glast), GD = new Set((gdone && gdone.result) || []), taken = new Set([...quizTok, ...[].concat(...Object.values(byRead))]);
+  const GL = pairs(glast), GD = new Set((gdone && gdone.result) || []), taken = new Set([...quizTok, ...[].concat(...Object.values(byRead).map((r) => r.toks))]);
   const byWord = {};
   for (const [dev, v] of Object.entries(GL)) {
     const [d, n] = String(v).split('|');
     if (d !== yesterday || +n < 2 || GD.has(dev) || !T[dev] || taken.has(T[dev])) continue;
     (byWord[n] = byWord[n] || []).push(T[dev]);
   }
-  const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0) + Object.values(byRead).reduce((a, b) => a + b.length, 0) + Object.values(byWord).reduce((a, b) => a + b.length, 0);
+  const targets = Object.values(byStreak).reduce((a, b) => a + b.length, 0) + Object.values(byRead).reduce((a, b) => a + b.toks.length, 0) + Object.values(byWord).reduce((a, b) => a + b.length, 0);
   const P = peerCounts(L, date);
   const plan = Object.entries(byStreak).map(([n, toks]) => ({ streak: +n, phones: toks.length, toks, kind: 'streak',
     payload: { ...urgencyCopy('lastcall', { n: +n, k: P.caughtUp(+n), played: P.playedToday, date }), url: `${CANON}/archive/${date}.html#quiz` } }))
-    .concat(Object.entries(byRead).map(([n, toks]) => ({ reading: +n, phones: toks.length, toks, kind: 'readstreak',
-      payload: { title: `Keep your ${n}-day reading streak 📖`, body: 'Today’s brief is waiting: a few minutes before midnight keeps it going.', url: `${CANON}/?brief=1&src=push-read` } })))
+    .concat(Object.values(byRead).map(({ n, ic, toks }) => ({ reading: n, identity: ic.kind, phones: toks.length, toks, kind: ic.kind,
+      payload: { title: ic.title, body: ic.body, url: `${CANON}/?brief=1&src=push-read-${ic.kind}` } })))
     .concat(Object.entries(byWord).map(([n, toks]) => ({ word: +n, phones: toks.length, toks, kind: 'games',
       payload: { title: `Keep your ${n}-day Hour Word streak 🔤`, body: +n === 4 ? 'One more solve today earns the Word streak badge.' : 'Today’s five-letter word is waiting. Solve it before midnight.', url: `${CANON}/?quiz=1&g=word&src=push-wordstreak` } })));
   if (dry) return { ok: true, dry: true, date, targets, plan: plan.map(({ toks, ...p }) => p) };
@@ -1029,6 +1074,11 @@ const vge = (a, b) => { const x = String(a || '').split('.').map(Number), y = b.
 // 07:30 kit slot, it goes to EVERY phone on app 1.2.1+ with a push token, unless that phone switched the sprint off
 // (timer:on '0|…'), and returns their tokens so the headline push skips them. Those phones are kept in timer:am:<date> so
 // the 09:00 run (older apps that opted in) doesn't send them a second one.
+// The reader's own sprint (timer.js, owner 2026-12-26: "set a time for the sprint" and the length): timer:on also carries
+// '|HH:MM|minutes'. A phone with its own time other than this run's (07:30 morning, 09:00 older apps) is left out: the app
+// starts its sprint with a local notification at that time instead. Its length sets the push's own countdown.
+const SPRINT_MINS = [3, 4, 5, 6, 7, 8, 10];
+const sprintPrefs = (v) => { const p = String(v || '').split('|'); return { at: /^\d\d:\d\d$/.test(p[2] || '') ? p[2] : '', m: SPRINT_MINS.includes(+p[3]) ? +p[3] : 5 }; };
 async function sendSprintPush({ date = istToday(), force = false, dry = false, owner = false, morning = false } = {}) {
   const key = morning ? `push:timer-am:${date}` : `push:timer:${date}`;
   if (owner) force = true;   // a test to the owner's own phones: never blocks or uses up the day's real send
@@ -1039,34 +1089,42 @@ async function sendSprintPush({ date = istToday(), force = false, dry = false, o
   const owners = owner ? (((await kv(['SMEMBERS', 'push:owner']).catch(() => null)) || {}).result || []) : null;
   let pick;
   if (owners) pick = Object.fromEntries(owners.map((d) => [d, '1|owner']));
-  else if (morning) pick = Object.fromEntries(Object.keys(tokens).filter((d) => vge(ver[d], SPRINT_NATIVE) && !/^0\|/.test(on[d] || '')).map((d) => [d, '1|auto']));
+  else if (morning) pick = Object.fromEntries(Object.keys(tokens).filter((d) => vge(ver[d], SPRINT_NATIVE) && !/^0\|/.test(on[d] || '') && [ '', '07:30' ].includes(sprintPrefs(on[d]).at)).map((d) => [d, /^1\|/.test(on[d] || '') ? on[d] : '1|auto']));
   else {
     const am = new Set((((await kv(['SMEMBERS', `timer:am:${date}`]).catch(() => null)) || {}).result) || []);
-    pick = Object.fromEntries(Object.entries(on).filter(([d]) => !am.has(d)));
+    pick = Object.fromEntries(Object.entries(on).filter(([d, v]) => !am.has(d) && ['', '09:00'].includes(sprintPrefs(v).at)));
   }
   const devs = [];
   for (const [dev, v] of Object.entries(pick)) {
     if (!/^1\|/.test(v) || !tokens[dev]) continue;
     const p = pf[dev] === 'ios' ? 'ios' : 'android', native = vge(ver[dev], SPRINT_NATIVE);
-    targets.push({ token: tokens[dev], pf: p, native, lat: p === 'ios' && native ? lat[dev] || '' : '' });
+    targets.push({ token: tokens[dev], pf: p, native, lat: p === 'ios' && native ? lat[dev] || '' : '', m: sprintPrefs(v).m });
     devs.push(dev);
   }
-  const end = Date.now() + 5 * 60 * 1000;
-  const by = new Date(end + 5.5 * 3600 * 1000), hm = `${by.getUTCHours() % 12 || 12}:${String(by.getUTCMinutes()).padStart(2, '0')}`;
-  const payload = {
-    title: morning ? 'Your morning sprint starts now ⏱' : 'Your 5-minute sprint starts now ⏱',
-    body: morning ? `Today’s brief is in. Swipe it, take the quiz and play The Hour Word by ${hm}.` : `The brief, the quiz and The Hour Word, done by ${hm}. Tap to start.`,
-    url: `${CANON}/?timer=1&end=${end}&src=push-timer`,
-    image: `${CANON}/api/og?type=timer&v=1`,
-    end,
+  const made = (m) => {
+    const end = Date.now() + m * 60 * 1000;
+    const by = new Date(end + 5.5 * 3600 * 1000), hm = `${by.getUTCHours() % 12 || 12}:${String(by.getUTCMinutes()).padStart(2, '0')}`;
+    return {
+      title: morning ? 'Your morning sprint starts now ⏱' : `Your ${m}-minute sprint starts now ⏱`,
+      body: morning ? `Today’s brief is in. Swipe it, take the quiz and play The Hour Word by ${hm}.` : `The brief, the quiz and The Hour Word, done by ${hm}. Tap to start.`,
+      url: `${CANON}/?timer=1&end=${end}&src=push-timer`,
+      image: `${CANON}/api/og?type=timer&v=1`,
+      name: `The ${m}-minute sprint`,
+      end,
+    };
   };
+  const payload = made(5);
   const split = { live: targets.filter((t) => t.lat).length, countdown: targets.filter((t) => t.pf === 'android' && t.native).length };
   if (dry) return { ok: true, dry: true, date, owner, phones: targets.length, ...split, versions: owner ? targets.map((t) => t.pf + (t.native ? ' 1.2.1+' : ' older')) : undefined, payload };
   if (!targets.length) return { ok: true, skipped: morning ? 'no phones on ' + SPRINT_NATIVE + '+' : 'nobody joined', date, tokens: [] };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
   if (!owner && !(await claim(key, force))) return { ok: true, skipped: 'already sent', tokens: [] };
   try {
-    const r = await sendSprint(targets, payload);
+    const r = { live: 0, countdown: 0, plain: 0, failed: 0 };
+    for (const m of [...new Set(targets.map((t) => t.m))]) {             // one send per length: each has its own end time
+      const g = await sendSprint(targets.filter((t) => t.m === m), made(m));
+      for (const k of Object.keys(r)) r[k] += g[k] || 0;
+    }
     if (!owner) await kv(['EXPIRE', key, String(3 * 86400)]).catch(() => null);
     if (morning) { await kv(['SADD', `timer:am:${date}`, ...devs]).catch(() => null); await kv(['EXPIRE', `timer:am:${date}`, String(2 * 86400)]).catch(() => null); }
     return { ok: true, date, phones: targets.length, ...r, tokens: morning ? targets.map((t) => t.token) : undefined };
@@ -1104,4 +1162,4 @@ async function pairTelegram({ dry = false } = {}) {
   return { ok: true, dry, chat: list[0] };
 }
 
-module.exports = { sendSprintPush, quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };
+module.exports = { identityCopy, sendSprintPush, quizPack, gamesPack, sendGamesPack, sendGamesLaunch, sendGiftLaunch, sendXMedia, sendRedditDraft, withSrc, voicesLink, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, morningPushPayload, channelStats, snapshotChannels, deliverXSlot, xScore, replyTarget, planWeek, PLAN_START, tgWithButtons, weekLink, hasWeekly, xIntent, redditSubmit, sendReviewReminder, APP_LINKS, WA_CHANNEL, appLink, withApp, withWhatsApp, deepLinks, beforeTags, primaryPost, leadersWhatsApp, notifyOwner, istToday, loadSocial, links, deliverKit, sendInsightPush, pairOwnerPhone, pairTelegram };

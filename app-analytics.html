@@ -348,6 +348,30 @@
     c.appendChild(h('p', { class: 'muted', style: 'font-size:.8rem;margin:0', text: 'Each count starts on the day the app began recording it per device: quiz from 21 Nov, brief reading from 23 Dec, The Hour Word from 25 Dec, Voices from 25 Dec. A person on two devices counts twice.' }));
     return c;
   }
+  // Sprint feedback (timer.js finish screen, 2026-12-26): the newest first, with the reader's sprint length and time
+  var FBK = null;
+  function loadFb() {
+    fetch('/api/track?action=sprintfb&key=' + encodeURIComponent(key), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) { FBK = d.items || []; render(); })
+      .catch(function () { /* the rest of the page still works */ });
+  }
+  function sprintFbCard() {
+    var c = card('Sprint feedback', 'Asked on the 5-minute sprint\u2019s finish screen: after the first sprint, then every 4th, at most 3 answers per phone.');
+    if (!FBK) { c.appendChild(h('p', { class: 'muted', text: 'Loading\u2026' })); return c; }
+    var faces = { 1: '\uD83D\uDE15 Not great', 2: '\uD83D\uDE42 Good', 3: '\uD83E\uDD29 Loved it' }, n = { 1: 0, 2: 0, 3: 0 };
+    FBK.forEach(function (x) { n[x.mood] = (n[x.mood] || 0) + 1; });
+    c.appendChild(h('div', { class: 'kpis' }, [3, 2, 1].map(function (m) { return kpi(faces[m], fmt(n[m] || 0), '', h('span', { text: FBK.length ? Math.round(100 * (n[m] || 0) / FBK.length) + '% of ' + fmt(FBK.length) : 'none yet' })); })));
+    var when = function (t) { var x = new Date(t + 5.5 * 3600 * 1000).toISOString(); return shortD(x.slice(0, 10)) + ', ' + x.slice(11, 16); };
+    var rows = FBK.slice(0, 60).map(function (x) {
+      return h('tr', {}, [h('td', { style: 'text-align:left', text: when(x.t) }), h('td', { style: 'text-align:left', text: faces[x.mood] || '' }), h('td', { style: 'text-align:left', text: x.text || '\u2013' }),
+        h('td', { text: (x.n || 0) + '/3' }), h('td', { text: (x.m || 5) + ' min' + (x.at ? ' · ' + x.at : '') }), h('td', { text: x.pf || '' })]);
+    });
+    var t = h('table', {}, [h('thead', {}, [h('tr', {}, ['When (IST)', 'Mood', 'What they said', 'Done', 'Their sprint', 'Phone'].map(function (x, i) { return h('th', { text: x, style: i < 3 ? 'text-align:left' : '' }); }))]),
+      h('tbody', {}, rows.length ? rows : [h('tr', {}, [h('td', { colspan: '6', class: 'muted', style: 'text-align:left', text: 'No feedback yet.' })])])]);
+    c.appendChild(h('div', { class: 'scroll' }, [t]));
+    return c;
+  }
   function referralCard() {
     var c = card('Referral: Christmas gifts', 'Who wrapped a gift link with their name, how many friends unwrapped it, tapped to get the app (counted from 25 Dec; installs show in Play Console under utm_source=gift), and read a brief.');
     if (!U) { c.appendChild(h('p', { class: 'muted', text: 'Loading…' })); return c; }
@@ -619,7 +643,7 @@
     var P = periods();
     var y = window.scrollY;
     app.textContent = '';
-    [usersCard, referralCard, growth, habit, landing, platforms, comeBack, numbers].forEach(function (fn) { app.appendChild(fn(P)); });
+    [usersCard, referralCard, sprintFbCard, growth, habit, landing, platforms, comeBack, numbers].forEach(function (fn) { app.appendChild(fn(P)); });
     window.scrollTo(0, y);
   }
   function syncFilters() {
@@ -651,6 +675,7 @@
     document.getElementById('filters').hidden = false;
     app.classList.add('loading');
     loadUsers();
+    loadFb();
     fetch('/api/track?action=app&days=' + Math.max(S.days * 2, 14) + (S.end ? '&end=' + S.end : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
       .then(function (r) { if (r.status === 401) throw new Error('key'); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
       .then(function (d) { data = d; app.classList.remove('loading'); render(); stamp(); })

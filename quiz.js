@@ -697,6 +697,7 @@
       if (Array.isArray(a) && a.length < N && a.every(function (x, k) { return typeof x === 'number' && x >= 0 && x < questions[k].options.length; })) picks = a;
     } catch (e) { /* start fresh */ }
   }
+  window.HBQuizClose = function () { closePlayer(); };   // timer.js: the sprint moving on to the next step
   // Home's Play: straight into the player (or the score, if today's is done).
   window.HBQuizPlay = function () {
     if (saved && !practice) { if (window.HBQuizTab) window.HBQuizTab('quiz'); return false; }

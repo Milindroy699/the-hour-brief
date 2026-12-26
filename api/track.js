@@ -27,7 +27,7 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
 // app_link_*: visits to the smart app link (/app), by platform it sent them to.
 // push_*: the app's notification permission state and token errors, reported once per launch (diagnostics).
-const ALLOWED_EVENTS = new Set(['listen_play', 'app_link_ios', 'app_link_android', 'app_link_desktop', 'push_perm_granted', 'push_perm_denied', 'push_perm_other', 'push_reg_error', 'push_open', 'push_recv', 'reminder_state', 'timer_state', 'timer_lat', 'quiz_done', 'read_day', 'games_done', 'voices_read', 'nav_fail_loaded', 'nav_fail_loading',
+const ALLOWED_EVENTS = new Set(['listen_play', 'app_link_ios', 'app_link_android', 'app_link_desktop', 'push_perm_granted', 'push_perm_denied', 'push_perm_other', 'push_reg_error', 'push_open', 'push_recv', 'reminder_state', 'timer_state', 'timer_lat', 'sprint_fb', 'quiz_done', 'read_day', 'games_done', 'voices_read', 'nav_fail_loaded', 'nav_fail_loading',
   // the website (mobile.js): one visit a day per browser by kind, and the phone "Get the app" bar
   'web_open_ios', 'web_open_android', 'web_open_desktop', 'install_nudge_shown', 'install_nudge_tap',
   // growth: a tap on a podcast-app link (place = which app), and the app prompts' views (place = where)
@@ -50,7 +50,7 @@ const FEATURES = new Set(['open', 'today', 'cards_view', 'story_save', 'story_sh
   'nudge_home_no', 'nudge_home_stop', 'nudge_score', 'nudge_save', 'nudge_save_tap', 'onb_name', 'name_later', 'name_set',
   'rate_ask', 'rate_yes', 'rate_later', 'rate_never', 'onb_tour', 'widget_tip_seen', 'update_seen', 'update_tap', 'update_later', 'region_auto', 'region_set', 'region_open', 'privacy_open', 'widget_tip_ok', 'widget_tip_later', 'widget_pin_ask', 'widget_pinned', 'notif_hint_seen', 'notif_hint_tap', 'state_restored',
   'theme_nudge_seen', 'theme_nudge_night', 'theme_nudge_auto', 'theme_nudge_day',
-  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy', 'gift_fab', 'gift_fab_hide', 'gift_fab_move', 'timer_open', 'timer_start', 'timer_step', 'timer_done', 'timer_join', 'timer_leave', 'timer_card_later']);
+  'word_start', 'word_done', 'word_win', 'word_share', 'shuffle_start', 'shuffle_done', 'shuffle_share', 'games_open', 'games_record', 'games_badges', 'saved_folder_new', 'saved_folder_move', 'gift_open', 'gift_made', 'gift_home', 'gift_send_wa', 'gift_send_share', 'gift_send_copy', 'gift_fab', 'gift_fab_hide', 'gift_fab_move', 'timer_open', 'timer_start', 'timer_step', 'timer_auto', 'timer_custom', 'timer_fb', 'timer_rate', 'timer_done', 'timer_join', 'timer_leave', 'timer_card_later']);
 
 const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
@@ -453,6 +453,15 @@ module.exports = async (req, res) => {
   }
   // Users by activity + the gift referral list (app-analytics.html, 2026-12-25): distinct phones/browsers that ever played the
   // quiz, read a brief, read Voices or played The Hour Word, from the event:<name>:devices:<date> sets (counted per device id)
+  if (req.method === 'GET' && req.query && req.query.action === 'sprintfb') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
+    const r = await kv(['LRANGE', 'fb:sprint', '0', '199']).catch(() => null);
+    res.status(200).json({ items: ((r && r.result) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) });
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'users') {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');
@@ -637,7 +646,20 @@ module.exports = async (req, res) => {
     if (event === 'reminder_state' && deviceId) jobs.push(kv(['HSET', 'reminder:on', deviceId, (body.on ? '1|' : '0|') + today]));
     // The 9 AM sprint (timer.js): who joined it (timer:on deviceId -> '1|<date>' / '0|<date>'), and the iPhone app's Live
     // Activity push-to-start token (timer:lat deviceId -> hex), which lets the 09:00 push start the lock-screen countdown
-    if (event === 'timer_state' && deviceId) jobs.push(kv(['HSET', 'timer:on', deviceId, (body.on ? '1|' : '0|') + today]));
+    // + the reader's own time and length (2026-12-26): '1|<date>|HH:MM|minutes' (_kit.sprintPrefs)
+    if (event === 'timer_state' && deviceId) {
+      const at = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(body.at || '')) ? String(body.at) : '', m = [3, 4, 5, 6, 7, 8, 10].includes(+body.m) ? String(+body.m) : '';
+      jobs.push(kv(['HSET', 'timer:on', deviceId, (body.on ? '1|' : '0|') + today + (at || m ? `|${at}|${m}` : '')]));
+    }
+    // How the sprint went (timer.js finish screen): mood 1-3 and an optional line; one per phone a day, the last 500 kept
+    // (app-analytics.html › Sprint feedback, ?action=sprintfb)
+    if (event === 'sprint_fb' && deviceId && [1, 2, 3].includes(+body.mood)) {
+      const once = await kv(['SET', `fb:sprint:${deviceId}:${today}`, '1', 'NX', 'EX', '90000']).catch(() => null);
+      if (once && once.result === 'OK') {
+        const row = { t: Date.now(), mood: +body.mood, text: String(body.text || '').replace(/\s+/g, ' ').trim().slice(0, 280), m: +body.m || 5, at: String(body.at || '').slice(0, 5), pf: ['ios', 'android', 'web'].includes(body.pf) ? body.pf : '', n: Math.min(3, Math.max(0, +body.n || 0)) };
+        jobs.push(kv(['LPUSH', 'fb:sprint', JSON.stringify(row)]), kv(['LTRIM', 'fb:sprint', '0', '499']));
+      }
+    }
     if (event === 'timer_lat' && deviceId && /^[0-9a-f]{32,400}$/i.test(String(body.token || ''))) jobs.push(kv(['HSET', 'timer:lat', deviceId, String(body.token).toLowerCase()]));
     if (event === 'quiz_done' && deviceId) {
       const d = String(body.date || ''), n = parseInt(body.streak, 10);
@@ -660,7 +682,7 @@ module.exports = async (req, res) => {
     }
     jobs.push(kv(['INCR', `event:${event}:${today}`]));
     if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `open_${body.platform}`, '1']));
-    if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android') && /^(morning|quiz|streak|readstreak|games|gift|timer|comeback|owner|reminder|update)$/.test(String(body.kind || ''))) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `${body.kind}|open_${body.platform}`, '1']));
+    if (event === 'push_open' && (body.platform === 'ios' || body.platform === 'android') && /^(morning|quiz|streak|readstreak|games|gift|timer|comeback|owner|reminder|update|id_(learned|pro|friends|office)_[gl])$/.test(String(body.kind || ''))) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `${body.kind}|open_${body.platform}`, '1']));
     // shown on the phone (iPhone: the notification extension reports each push it receives, app 1.1.8+)
     if (event === 'push_recv' && (body.platform === 'ios' || body.platform === 'android')) jobs.push(kv(['HINCRBY', `pushstats:${today}`, `recv_${body.platform}`, '1']));
     if (deviceId) jobs.push(kv(['SADD', `event:${event}:devices:${today}`, deviceId]));

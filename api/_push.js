@@ -257,7 +257,7 @@ async function sendSprint(targets, p) {
     if (t.pf === 'ios' && t.lat) {
       msgs.push([t, { token: t.token, apns: { liveActivityToken: t.lat, headers: { 'apns-priority': '10' }, payload: { aps: {
         timestamp: Math.floor(now / 1000), event: 'start', 'content-state': { done: 0, total: 3 }, 'stale-date': endS,
-        'attributes-type': 'SprintAttributes', attributes: { endEpoch: p.end / 1000, title: 'The 5-minute sprint' },
+        'attributes-type': 'SprintAttributes', attributes: { endEpoch: p.end / 1000, title: p.name || 'The 5-minute sprint' },
         alert: { title, body: p.body }, sound: 'default', 'interruption-level': 'time-sensitive',
       } } } }]);
     } else if (t.pf === 'android' && t.native) {

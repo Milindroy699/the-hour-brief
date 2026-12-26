@@ -353,7 +353,8 @@
       });
     }
 
-    LN.addListener('localNotificationActionPerformed', function () { location.assign('/'); });
+    // 8302 is the sprint at the reader's own time (timer.js opens it), not this reminder
+    LN.addListener('localNotificationActionPerformed', function (a) { if (a && a.notification && a.notification.id === 8302) return; location.assign('/'); });
 
     var btn = document.createElement('button');
     btn.id = 'cap-remind';
