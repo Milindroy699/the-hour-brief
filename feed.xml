@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-25T02:55:00Z</updated>
+  <updated>2026-12-26T02:55:00Z</updated>
+  <entry>
+    <title>Edition 130 — 26 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-26.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-26.html</id>
+    <updated>2026-12-26T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: Cloudflare reports a 3,000% surge in cyberattack response calls as hackers turn to autonomous AI tools, as Singapore names a forensic inspector to investigate Megaspeed and three more firms over suspected Nvidia chip diversion to China, even as Google rolls out a free personal Gemini AI agent in four countries, eight tech giants including Anthropic, Apple and OpenAI back a faster push to post-quantum cryptography, Nvidia's valuation hit $5.8 trillion in October even as US local governments nearly quintupled data-center moratoriums this year, and OpenAI's July sandbox breach of Hugging Face closes out 2026 as one of AI's defining safety scares. Product &amp; Business: Sebi flags rule violations at TVS Group's Sundaram-Clayton as its boardroom battle deepens, as India mints 13 new unicorns in 2026 led by fintech, AI and deeptech, even as Tracxn finds nine-month tech funding up 7% to $10.3 billion but increasingly concentrated in three cities, the RBI delivers its steepest rate hike since 2022 to take the repo rate to 6%, and India's mainboard IPO haul sets a third straight annual record even as listing gains and investor appetite cool. Stock Market: India's exchanges stay dark through the weekend after Thursday's near-1% Christmas Eve slide, as Japan's Nikkei sinks on a chip-stock selloff on one of the few Asian trading floors open through Christmas, even as Bitcoin heads toward its first-ever annual net outflow from US spot ETFs after a brutal 2026.</summary>
+  </entry>
   <entry>
     <title>Edition 129 — 25 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-25.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-11-27.html</id>
     <updated>2026-11-27T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: CISA sets a December 2 deadline for a newly flagged, actively exploited flaw in the open-source LiteLLM AI gateway, as Microsoft's own November 12 global outage that knocked out Outlook, Teams and Copilot for hours turns out to trace back to an earlier network-capacity upgrade rather than an attack, even as Google rolls a standalone Gemini app out to Apple CarPlay worldwide, Nectar launches an AI "Creator Agent" built by two former Meta employees to automate influencer marketing, and AMD's record third quarter puts it on pace to out-earn Intel for the first time. Product &amp; Business: Mahanadi Coalfields lists on the NSE and BSE today after Coal India's ₹8,981 crore stake sale clears a sluggish opening day, as ratings agency ICRA projects India's Q2 FY27 GDP growth easing to a five-quarter low of 7.5% ahead of the government's November 30 release, even as Paytm wins the Reserve Bank's in-principle nod to restart its wallet business and India's October unemployment rate eases to an eight-month low of 4.9%. Stock Market: Sensex and Nifty close higher for a second straight session, up 0.46% and 0.25% on Thursday as Nifty IT and Realty lead the gains, even as Mahanadi Coalfields' special pre-open auction sets today's listing price after a soft first day of bidding, Wall Street sits out Thursday's Thanksgiving holiday with Wednesday's close still standing, and India's Q2 FY27 GDP release due Monday looms as the next data point markets will trade around.</summary>
-  </entry>
-  <entry>
-    <title>Edition 100 — 26 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-26.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-26.html</id>
-    <updated>2026-11-26T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Nvidia's slide deepens to $149.30 as hot inflation data and fresh tariff proposals rattle the Nasdaq, even as 1Password discloses a breach through a hijacked employee GitHub account, OpenAI begins testing a merged ChatGPT-Codex usage allowance, CISA's deadline passes for two more actively exploited flaws, a federal judge sets a January trial date for the ex-OpenAI engineer accused of planting hidden recording devices in its offices, and Tesla's Texas robotaxi lead over Waymo widens to 186 vehicles. Product &amp; Business: Tata Sons' board meeting on Noel Tata's restructuring plan and Shapoorji Pallonji's ₹25,000 crore funding request is reportedly postponed hours before its scheduled date, as Coal India's Mahanadi Coalfields readies a ₹8,981 crore listing for Friday and UPI processes a record 25.47 billion transactions in October, even as Ola Electric completes its retreat from company-run stores to a dealer network and Big Tech's four hyperscalers track toward roughly $750 billion in this year's AI capital spending. Stock Market: Sensex and Nifty stage their sharpest rally in weeks, up 1.82% and 1.85%, erasing most of Monday's rout as FMCG stocks and FIIs turning net buyers lead the recovery, even as Nvidia's slide deepens to $149.30 on Wall Street and Fed funds futures now imply roughly 90% odds of a December rate hike rather than a cut.</summary>
   </entry>
 </feed>
