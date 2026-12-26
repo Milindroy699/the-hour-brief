@@ -1,24 +1,266 @@
 {
- "date": "2026-12-25",
- "generated": "2026-12-25T03:46:23.023Z",
+ "date": "2026-12-26",
+ "generated": "2026-12-26T07:39:33.672Z",
  "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
  "sources": {
   "headlines": 140,
   "trends": 10,
-  "baselineDays": 0
+  "baselineDays": 1
  },
  "picks": [
   {
-   "topic": "Sensex and Nifty",
-   "type": "markets",
-   "score": 98,
+   "topic": "China",
+   "type": "explainer",
+   "score": 65,
    "strong": true,
    "rising": true,
+   "headlines": 4,
+   "usual": 0,
+   "searches": null,
+   "searchQuery": null,
+   "why": "4 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Trump plans to sign bill restricting China's access to AI chips, risking fresh trade tensions",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "China’s First 8-Inch Silicon Photonics Fab Trails TSMC and GlobalFoundries’ 12-Inch Lines, But Its 90nm Process Needs No EUV Scanners to Scale AI",
+     "source": "Wccftech"
+    },
+    {
+     "title": "China's central bank to keep 'moderately loose' policy",
+     "source": "Forex Factory"
+    },
+    {
+     "title": "Nikkei falls as chipmaking shares track U.S. declines; China stocks retreat",
+     "source": "Investing.com"
+    }
+   ]
+  },
+  {
+   "topic": "Christmas",
+   "type": "ai",
+   "score": 65,
+   "strong": true,
+   "rising": true,
+   "headlines": 4,
+   "usual": 0,
+   "searches": null,
+   "searchQuery": null,
+   "why": "4 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Christmas 2026: Is December 25 a public holiday? Are banks, schools open?",
+     "source": "Business Standard"
+    },
+    {
+     "title": "Australia's biggest banks have cancelled Christmas holidays for some of their employees as they continue",
+     "source": "The Times of India"
+    },
+    {
+     "title": "Christmas 2026: Smartphones, speakers, power bank and other devices from Nothing, Samsung, Realme and oth",
+     "source": "The Times of India"
+    },
+    {
+     "title": "Cheil India creates Christmas print ad for Samsung’s Galaxy Book6 Series",
+     "source": "IMPACT Magazine"
+    }
+   ]
+  },
+  {
+   "topic": "Samsung",
+   "type": "ai",
+   "score": 55,
+   "strong": true,
+   "rising": true,
+   "headlines": 3,
+   "usual": 0,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Samsung unveils new soundbars ahead of CES 2027: Check features, details",
+     "source": "Business Standard"
+    },
+    {
+     "title": "Samsung's new mobile chief vows to prioritize existing Galaxy users",
+     "source": "NewsBytes"
+    },
+    {
+     "title": "Cheil India creates Christmas print ad for Samsung’s Galaxy Book6 Series",
+     "source": "IMPACT Magazine"
+    }
+   ]
+  },
+  {
+   "topic": "RBI and repo rate",
+   "type": "explainer",
+   "score": 50,
+   "strong": false,
+   "rising": false,
+   "headlines": 2,
+   "usual": 3,
+   "searches": 1000,
+   "searchQuery": "upi",
+   "why": "2 of today’s top business/tech headlines (usual: 3.0) · Google Trends India: 1,000+ searches (“upi”)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "India's forex reserves rise to $700.87 billion in week ended December 18: RBI",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "UPI Money Deducted, But Payment Failed? RBI Has New Rules",
+     "source": "NDTV"
+    },
+    {
+     "title": "साइबर अटैक में बैंक से चोरी हुआ आपका पैसा तो वापस मिलेगा? जान लें RBI के नियम",
+     "source": "AajTak",
+     "url": "https://www.aajtak.in/business/news/story/bank-of-india-cyber-incident-banking-fraud-rules-responsbility-liability-customer-refund-dpmx-smsr-2730562-2026-12-25"
+    },
+    {
+     "title": "डिजिटल भुगतान विफल होने पर ग्राहकों को प्रतिदिन 100 रुपये मुआवजा देगा बैंक",
+     "source": "News On AIR",
+     "url": "https://newsonair.gov.in/hi/%E0%A4%A1%E0%A4%BF%E0%A4%9C%E0%A4%BF%E0%A4%9F%E0%A4%B2-%E0%A4%AD%E0%A5%81%E0%A4%97%E0%A4%A4%E0%A4%BE%E0%A4%A8-%E0%A4%B5%E0%A4%BF%E0%A4%AB%E0%A4%B2-%E0%A4%B9%E0%A5%8B%E0%A4%A8%E0%A5%87-%E0%A4%AA/"
+    },
+    {
+     "title": "RBI ने बदला यूपीआई का नियम, एचडीएफसी, एसबीआई समेत इन बैंकों पर सख्त नियम",
+     "source": "Amar Ujala",
+     "url": "https://www.amarujala.com/video/india-news/rbi-on-upi-payment-failure-earn-100-for-every-day-of-delay-2026-12-25"
+    }
+   ]
+  },
+  {
+   "topic": "UPI and payments",
+   "type": "explainer",
+   "score": 50,
+   "strong": false,
+   "rising": false,
+   "headlines": 2,
+   "usual": 1,
+   "searches": 1000,
+   "searchQuery": "upi",
+   "why": "2 of today’s top business/tech headlines (usual: 1.0) · Google Trends India: 1,000+ searches (“upi”)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "UPI Money Deducted, But Payment Failed? RBI Has New Rules",
+     "source": "NDTV"
+    },
+    {
+     "title": "Paytm, Pine Labs, MobiKwik shares slide up to 7% as govt defers UPI MDR rollout",
+     "source": "Fortune India"
+    },
+    {
+     "title": "साइबर अटैक में बैंक से चोरी हुआ आपका पैसा तो वापस मिलेगा? जान लें RBI के नियम",
+     "source": "AajTak",
+     "url": "https://www.aajtak.in/business/news/story/bank-of-india-cyber-incident-banking-fraud-rules-responsbility-liability-customer-refund-dpmx-smsr-2730562-2026-12-25"
+    },
+    {
+     "title": "डिजिटल भुगतान विफल होने पर ग्राहकों को प्रतिदिन 100 रुपये मुआवजा देगा बैंक",
+     "source": "News On AIR",
+     "url": "https://newsonair.gov.in/hi/%E0%A4%A1%E0%A4%BF%E0%A4%9C%E0%A4%BF%E0%A4%9F%E0%A4%B2-%E0%A4%AD%E0%A5%81%E0%A4%97%E0%A4%A4%E0%A4%BE%E0%A4%A8-%E0%A4%B5%E0%A4%BF%E0%A4%AB%E0%A4%B2-%E0%A4%B9%E0%A5%8B%E0%A4%A8%E0%A5%87-%E0%A4%AA/"
+    },
+    {
+     "title": "RBI ने बदला यूपीआई का नियम, एचडीएफसी, एसबीआई समेत इन बैंकों पर सख्त नियम",
+     "source": "Amar Ujala",
+     "url": "https://www.amarujala.com/video/india-news/rbi-on-upi-payment-failure-earn-100-for-every-day-of-delay-2026-12-25"
+    }
+   ]
+  },
+  {
+   "topic": "AI models",
+   "type": "ai",
+   "score": 50,
+   "strong": false,
+   "rising": false,
    "headlines": 5,
-   "usual": null,
-   "searches": 200,
-   "searchQuery": "is stock market open today",
-   "why": "5 of today’s top business/tech headlines · Google Trends India: 200+ searches (“is stock market open today”) · rising",
+   "usual": 7,
+   "searches": null,
+   "searchQuery": null,
+   "why": "5 of today’s top business/tech headlines (usual: 7.0)",
+   "action": "covered",
+   "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
+   "news": [
+    {
+     "title": "OpenAI chief scientist Jakub Pachocki attended AI agents' wedding inside a video game they built themselv",
+     "source": "The Times of India"
+    },
+    {
+     "title": "Modder uses Claude to unlock a locked dimming setting on a Gigabyte OLED",
+     "source": "MLQ.ai"
+    },
+    {
+     "title": "How To Check ChatGPT Search Without Memory, Per OpenAI’s Help Page",
+     "source": "Search Engine Journal"
+    },
+    {
+     "title": "Google Antigravity resets Gemini quota as holiday surprise",
+     "source": "9to5Google"
+    },
+    {
+     "title": "Things 3.26 opens MCP public beta to ChatGPT, Claude, Grok",
+     "source": "AI Weekly"
+    }
+   ]
+  },
+  {
+   "topic": "Chips and semiconductors",
+   "type": "ai",
+   "score": 50,
+   "strong": false,
+   "rising": false,
+   "headlines": 5,
+   "usual": 6,
+   "searches": null,
+   "searchQuery": null,
+   "why": "5 of today’s top business/tech headlines (usual: 6.0)",
+   "action": "covered",
+   "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
+   "news": [
+    {
+     "title": "Trump plans to sign bill restricting China's access to AI chips, risking fresh trade tensions",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Almost a year after Nvidia lost $250 billion in one day to a 'Google deal,' Jensen Huang's company’s 'fea",
+     "source": "The Times of India"
+    },
+    {
+     "title": "Former Nvidia Partner Megaspeed Faces Criminal Charges in Singapore",
+     "source": "WSJ"
+    },
+    {
+     "title": "OnePlus launches Turbo 7 Pro with Snapdragon 8 Gen 5 chip and cooling fan, 9,000mAh battery",
+     "source": "India Today"
+    },
+    {
+     "title": "Hybrid neural operator accelerates lithography modeling for compact advanced semiconductor chips",
+     "source": "AIP.ORG"
+    }
+   ]
+  },
+  {
+   "topic": "Sensex and Nifty",
+   "type": "markets",
+   "score": 40,
+   "strong": false,
+   "rising": false,
+   "headlines": 4,
+   "usual": 5,
+   "searches": null,
+   "searchQuery": null,
+   "why": "4 of today’s top business/tech headlines (usual: 5.0)",
    "action": "write",
    "article": null,
    "news": [
@@ -27,238 +269,69 @@
      "source": "Equitymaster"
     },
     {
-     "title": "Taking Stock: Sensex gains 134 pts, Nifty ends above 25,500, led by realty, banks; IT drags",
-     "source": "Moneycontrol.com"
-    },
-    {
-     "title": "Stock market outlook today, Dec 24: Sensex, Nifty prediction-DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan cues",
-     "source": "Livemint"
-    },
-    {
-     "title": "Nifty IT plunges over 2% as Coforge, Tech Mahindra, Persistent slide; IT stocks fall amid global tech...",
-     "source": "Moneycontrol.com"
-    },
-    {
-     "title": "Nifty at 29,500 in 2027: Emkay's 2027 playbook has a warning and a buying opportunity",
+     "title": "Stock market traders will lose 9 holidays in 2027 to weekends. Here’s what you'll miss and what you'll get",
      "source": "The Economic Times"
     },
     {
-     "title": "Is the Stock Market Open Today? Here Are the Trading Hours for Christmas Eve and Christmas Day.",
-     "source": "Barron's",
-     "url": "https://www.barrons.com/articles/stock-market-open-closed-today-christmas-eve-christmas-day-banks-post-office-ups-fedex-0c505373"
-    }
-   ]
-  },
-  {
-   "topic": "AI models",
-   "type": "ai",
-   "score": 95,
-   "strong": true,
-   "rising": true,
-   "headlines": 7,
-   "usual": null,
-   "searches": null,
-   "searchQuery": null,
-   "why": "7 of today’s top business/tech headlines · rising",
-   "action": "covered",
-   "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
-   "news": [
-    {
-     "title": "Not just a wedding, OpenAI agents held a festival & asked: ‘Could we have more time together?’",
-     "source": "ThePrint"
-    },
-    {
-     "title": "Watch: Bedridden Indian Woman, 82, Uses ChatGPT Skydive To Make WhatsApp Calls, Order Groceries",
-     "source": "NDTV"
-    },
-    {
-     "title": "Popular to-do app Things now works with ChatGPT and Claude",
-     "source": "TechCrunch"
-    },
-    {
-     "title": "Google Unveils Gemini Titanium Cybersecurity AI Model Which Helped Researchers Discover 100+ Zero-Day Vulnerabilities Within 48 Hours",
-     "source": "LinkedIn"
-    },
-    {
-     "title": "OpenAI's Skydive, Priced at Up to $500 a Month, Gets Free Open-Source Rival 'Dive Makeup'",
-     "source": "BigGo Finance"
-    },
-    {
-     "title": "OpenAI On How ChatGPT Search Ranks Web Results With Personalization",
-     "source": "Search Engine Roundtable"
-    }
-   ]
-  },
-  {
-   "topic": "Chips and semiconductors",
-   "type": "ai",
-   "score": 85,
-   "strong": true,
-   "rising": true,
-   "headlines": 6,
-   "usual": null,
-   "searches": null,
-   "searchQuery": null,
-   "why": "6 of today’s top business/tech headlines · rising",
-   "action": "covered",
-   "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
-   "news": [
-    {
-     "title": "‘Lots of problems’: Trump to sign AI chip bill despite warning of trade fallout with China",
-     "source": "The Times of India"
-    },
-    {
-     "title": "China Eyes Rare Earth Export Ban as U.S. Chip War Escalates",
-     "source": "Crude Oil Prices Today | OilPrice.com"
-    },
-    {
-     "title": "US Stocks Rally: Wall Street Rallies On China Deal, Nvidia Rebound. Will India Benefit?",
-     "source": "NDTV"
-    },
-    {
-     "title": "Back as Nvidia CEO, Jensen Huang reveals who will run the company if he suddenly can't; says: In the even",
-     "source": "The Times of India"
-    },
-    {
-     "title": "Deal | Nvidia is giving away an RTX 5090",
-     "source": "Notebookcheck"
-    },
-    {
-     "title": "OnePlus launches Turbo 7 Pro with Snapdragon 8 Gen 5 chip and cooling fan, 9,000mAh battery",
-     "source": "India Today"
-    }
-   ]
-  },
-  {
-   "topic": "Gold price",
-   "type": "markets",
-   "score": 30,
-   "strong": false,
-   "rising": false,
-   "headlines": 3,
-   "usual": null,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "Gold prices crashed 24% in 2026: Should investors expect rate recovery in 2027? 3 factors can add glitter to metal",
-     "source": "Livemint"
-    },
-    {
-     "title": "Gold and silver extend gains as dollar eases, U.S.-China trade truce lifts Christmas Eve markets – Kitco AM Report",
-     "source": "Kitco"
-    },
-    {
-     "title": "Gold Rate Today December 24: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
-     "source": "BusinessLine"
-    }
-   ]
-  },
-  {
-   "topic": "RBI and repo rate",
-   "type": "explainer",
-   "score": 30,
-   "strong": false,
-   "rising": false,
-   "headlines": 3,
-   "usual": null,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "RBI bars exclusivity in cross-border remittances, allows UPI, cards to be linked to FASTags",
+     "title": "Chartist Talk: Will Nifty's 25,000 support come under pressure? Sudeep Shah bets on 2 smallcaps,...",
      "source": "Moneycontrol.com"
     },
     {
-     "title": "Tata Trusts to question RBI's jurisdiction over charitable trusts in response to draft NBFC norms",
-     "source": "Moneycontrol.com"
-    },
-    {
-     "title": "Bank of Maharashtra cyber fraud: RBI steps up alert, asks banks to fix software vulnerabilities",
-     "source": "The Pioneer"
-    }
-   ]
-  },
-  {
-   "topic": "IPOs",
-   "type": "markets",
-   "score": 20,
-   "strong": false,
-   "rising": false,
-   "headlines": 2,
-   "usual": null,
-   "searches": null,
-   "searchQuery": null,
-   "why": "2 of today’s top business/tech headlines",
-   "action": "refresh",
-   "article": "carlsberg-india-ipo-qib-subscription-explained-offer-for-sale",
-   "news": [
-    {
-     "title": "Carlsberg India shares surge on debut, boosting interest in liquor IPOs",
-     "source": "Reuters"
-    },
-    {
-     "title": "India's Sagar Defence Engineering IPO fully booked on final day of bidding",
-     "source": "Reuters"
+     "title": "Top Nifty stocks of 2026: Eternal, Adani Ports, 8 others defy weakness as Nifty dips almost 4%",
+     "source": "The Economic Times"
     }
    ]
   }
  ],
  "trends": [
   {
-   "query": "मुल्तान सुल्तान्स",
-   "searches": 2000,
-   "business": false
-  },
-  {
-   "query": "अजय माकन",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "డిసెంబర్ 25",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "is stock market open today",
-   "searches": 200,
-   "business": true
-  },
-  {
-   "query": "వీరేంద్ర సెహ్వాగ్",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "भारत राष्ट्रीय क्रिकेट संघ",
+   "query": "బిగ్ బాస్",
    "searches": 500,
    "business": false
   },
   {
-   "query": "railway",
-   "searches": 100,
+   "query": "umar khalid",
+   "searches": 200,
    "business": false
   },
   {
-   "query": "सोनू निगम",
-   "searches": 100,
+   "query": "sa vs eng",
+   "searches": 20000,
    "business": false
   },
   {
-   "query": "irandu vaanam review",
-   "searches": 100,
+   "query": "upi",
+   "searches": 1000,
    "business": true
   },
   {
-   "query": "ডেভিড ওয়ার্নার",
-   "searches": 100,
+   "query": "ಷೇರು ಮಾರುಕಟ್ಟೆ",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "ന്യൂസ്",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "குடியுரிமை",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "காவல்துறை",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "six vs hea",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "మార్కెట్",
+   "searches": 500,
    "business": false
   }
  ]
