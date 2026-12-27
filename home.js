@@ -989,7 +989,7 @@
           row.appendChild(mk('span', 'md-meta', m.maker + ' · ' + aiDay(m.released)));
           row.appendChild(mk('b', 'md-row-t', m.name));
           row.appendChild(mk('span', 'md-row-go', 'Use cases, benefits, limits \u203a'));
-          row.addEventListener('click', function () { if (HC.use) HC.use('ai_model_row'); closeDeck(); setTimeout(function () { openAI(null, [{ m: m }]); }, 200); });
+          row.addEventListener('click', function () { if (HC.use) HC.use('ai_model_row'); closeDeck(); setTimeout(function () { openAI(null, [{ m: m }], function () { openAI('all'); }); }, 200); });
           b.appendChild(row);
         });
       }
@@ -1030,14 +1030,14 @@
     if (m) {
       var more = mk('a', 'md-page', 'Full page on the web');
       more.href = '/ai/models/' + m.id + '.html';
-      more.addEventListener('click', function (e) { e.preventDefault(); closeDeck(); go('/ai/models/' + m.id + '.html'); });
+      more.addEventListener('click', function (e) { e.preventDefault(); closeDeck(true); go('/ai/models/' + m.id + '.html'); });
       body.appendChild(more);
     }
     sc.appendChild(body);
     return card;
   }
   var closeDeck = function () {};
-  function openAI(focus, only) {
+  function openAI(focus, only, onClose) {
     tap();
     if (HC.use) HC.use('ai_open');
     if (!aiData) { go('/ai/'); return; }
@@ -1046,6 +1046,7 @@
     if (!cards.length) { go('/ai/'); return; }
     var start = 0;
     if (focus) cards.forEach(function (c, k) { if (c.x === focus || (c.m && modelFor(focus) === c.m)) start = start || k; });
+    if (focus === 'all') { cards.forEach(function (c, k) { if (c.all) start = k; }); focus = null; }
     if (focus && !start && cards[0].x !== focus && !(cards[0].m && modelFor(focus) === cards[0].m)) start = cards.length - 1;
     var md = mk('div', 'md');
     md.setAttribute('role', 'dialog');
@@ -1119,12 +1120,13 @@
       else if (e.key === 'ArrowRight') track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
       else if (e.key === 'ArrowLeft') track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
     }
-    closeDeck = function () {
+    closeDeck = function (leaving) {
       document.removeEventListener('keydown', key);
       document.documentElement.classList.remove('sv-on');
       md.classList.add('md-out');
       setTimeout(function () { if (md.parentNode) md.parentNode.removeChild(md); }, 180);
       closeDeck = function () {};
+      if (onClose && !leaving) setTimeout(onClose, 200);   // a model opened from the catch-all card returns there (owner, 2026-12-27)
     };
     document.addEventListener('keydown', key);
     x.addEventListener('click', function () { closeDeck(); });
