@@ -281,15 +281,15 @@
     var t = [], you = function (act) { return function () { if (window.HBYouGo) window.HBYouGo(act); }; };
     var nat = native();
     if (window.HBGift && window.HBGift.season && window.HBGift.season())
-      t.push({ id: 'gift', k: 'This season', title: 'Gift The Hour Brief', text: 'Wrap a free gift link for a friend. They unwrap it, and it lands under your tree. The top gifters are announced on 6 January.', cta: 'Send a gift', go: function () { window.HBGift.open(); } });
+      t.push({ id: 'gift', where: 'Home \u203a the gift button, or You \u203a Gift The Hour Brief', k: 'This season', title: 'Gift The Hour Brief', text: 'Wrap a free gift link for a friend. They unwrap it, and it lands under your tree. The top gifters are announced on 6 January.', cta: 'Send a gift', go: function () { window.HBGift.open(); } });
     if (aiData && aiData.items && aiData.items.length)
-      t.push({ id: 'ai', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
-    t.push({ id: 'saved', k: 'Tip', title: 'Save stories into folders', text: 'Tap the star on any story to save it. Then file it into your own folders, like Interview prep or Ideas, and find it later under You \u203a Saved stories.', cta: 'Open saved stories', go: you('saved') });
-    if (nat) t.push({ id: 'reminder', k: 'Tip', title: 'Get it every morning', text: 'Set a daily reminder for the time that suits you. The brief is ready by 7 AM.', cta: 'Set my reminder', go: you('reminder') });
-    t.push({ id: 'audio', k: 'Tip', title: 'Listen instead', text: 'Every edition has a short audio episode. Play it on your commute; it keeps going when your screen is off.', cta: 'Audio episodes', go: you('episodes') });
-    t.push({ id: 'word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Keep a streak and collect badges.', cta: 'Play today\u2019s word', go: function () { if (window.HBQuizTab) window.HBQuizTab('games'); setTimeout(function () { if (window.HBGames) window.HBGames.word(); }, 400); } });
-    t.push({ id: 'sections', k: 'Tip', title: 'Only the sections you want', text: 'Hide what you don\u2019t read: AI & Tech, Business or Stock Market. Show them again any time.', cta: 'Choose sections', go: you('sections') });
-    t.push({ id: 'theme', k: 'Tip', title: 'Make it yours', text: 'Pick a theme. Night is easy on your eyes after dark, and a streak unlocks more.', cta: 'Pick a theme', go: you('theme') });
+      t.push({ id: 'ai', where: 'Home \u203a the New in AI ring', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
+    t.push({ id: 'saved', where: 'You \u203a Saved stories', k: 'Tip', title: 'Save stories into folders', text: 'Tap the bookmark on any story to save it. Then file it into your own folders, like Interview prep or Ideas.', cta: 'Open saved stories', go: you('saved') });
+    if (nat) t.push({ id: 'reminder', where: 'You \u203a Your morning \u203a Daily reminder', k: 'Tip', title: 'Get it every morning', text: 'Set a daily reminder for the time that suits you. The brief is ready by 7 AM.', cta: 'Set my reminder', go: you('reminder') });
+    t.push({ id: 'audio', where: 'You \u203a Audio episodes, or the play button on Brief', k: 'Tip', title: 'Listen instead', text: 'Every edition has a short audio episode. Play it on your commute; it keeps going when your screen is off.', cta: 'Audio episodes', go: you('episodes') });
+    t.push({ id: 'word', where: 'Challenge \u203a The Hour Word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Keep a streak and collect badges.', cta: 'Play today\u2019s word', go: function () { if (window.HBQuizTab) window.HBQuizTab('games'); setTimeout(function () { if (window.HBGames) window.HBGames.word(); }, 400); } });
+    t.push({ id: 'sections', where: 'You \u203a Sections', k: 'Tip', title: 'Only the sections you want', text: 'Hide what you don\u2019t read: AI & Tech, Business or Stock Market. Show them again any time.', cta: 'Choose sections', go: you('sections') });
+    t.push({ id: 'theme', where: 'You \u203a Theme', k: 'Tip', title: 'Make it yours', text: 'Pick a theme. Night is easy on your eyes after dark, and a streak unlocks more.', cta: 'Pick a theme', go: you('theme') });
     return t;
   }
   function tipsRing() {
@@ -309,7 +309,7 @@
       if (HC.use) HC.use('tips_open');
       try { localStorage.setItem(TIPS_SEEN, '1'); } catch (e) { /* ignore */ }
       b.classList.add('seen');
-      storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
+      storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
     });
     return { el: b, fresh: !seen };
   }
@@ -369,9 +369,13 @@
       if (s.tip) {
         img.removeAttribute('src');
         txt.style.backgroundImage = '';
+        var shot = mk('img', 'sv-tip-shot'); shot.src = s.src; shot.alt = ''; shot.decoding = 'async';
+        shot.onerror = function () { shot.remove(); };
+        txt.appendChild(shot);
         txt.appendChild(mk('span', 'sv-text-k', s.k));
         txt.appendChild(mk('b', 'sv-text-w', s.title));
         txt.appendChild(mk('p', 'sv-text-p', s.text));
+        if (s.where) txt.appendChild(mk('span', 'sv-tip-where', 'Where: ' + s.where));
       } else if (s.before) {
         img.removeAttribute('src');
         txt.style.backgroundImage = s.img ? 'linear-gradient(180deg, rgba(11,10,20,0.35), rgba(11,10,20,0.92) 55%), url(' + s.img + ')' : '';
