@@ -280,12 +280,22 @@
   function tipsList() {
     var t = [], you = function (act) { return function () { if (window.HBYouGo) window.HBYouGo(act); }; };
     var nat = native();
+    if (nat && !appBuild) knowBuild();
     if (window.HBGift && window.HBGift.season && window.HBGift.season())
       t.push({ id: 'gift', where: 'Home \u203a the gift button, or You \u203a Gift The Hour Brief', k: 'This season', title: 'Gift The Hour Brief', text: 'Wrap a free gift link for a friend. They unwrap it, and it lands under your tree. The top gifters are announced on 6 January.', cta: 'Send a gift', go: function () { window.HBGift.open(); } });
     if (aiData && aiData.items && aiData.items.length)
       t.push({ id: 'ai', where: 'Home \u203a the New in AI ring', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
     t.push({ id: 'saved', where: 'You \u203a Saved stories', k: 'Tip', title: 'Save stories into folders', text: 'Tap the bookmark on any story to save it. Then file it into your own folders, like Interview prep or Ideas.', cta: 'Open saved stories', go: you('saved') });
     if (nat) t.push({ id: 'reminder', where: 'You \u203a Your morning \u203a Daily reminder', k: 'Tip', title: 'Get it every morning', text: 'Set a daily reminder for the time that suits you. The brief is ready by 7 AM.', cta: 'Set my reminder', go: you('reminder') });
+    // the home-screen widget (owner, 2026-12-27: "doesn't need to be extra screen … keep it in the what's new")
+    var wb = appBuild && WIDGET_BUILD[appBuild.pf], pinned = false;
+    try { pinned = !!(window.HBNative && window.HBNative.widgetCount && window.HBNative.widgetCount() > 0); } catch (e) { pinned = false; }
+    if (nat && wb && appBuild.n >= wb && !pinned) {
+      var ios = appBuild.pf === 'ios', pin = !ios && canPin();
+      t.push({ id: 'widget', where: ios ? 'Home screen \u203a hold \u203a + \u203a Hour Brief' : 'Home screen \u203a hold \u203a Widgets \u203a The Hour Brief', k: 'Tip', title: 'The brief on your home screen',
+        text: pin ? 'Add the widget: the top story in AI, business and markets every morning, one tap from your home screen.' : ios ? 'Touch and hold an empty spot on your home screen, tap +, search for \u201cHour Brief\u201d and add the widget.' : 'Touch and hold an empty spot on your home screen, tap Widgets, find The Hour Brief and drag it on.',
+        cta: pin ? 'Add the widget' : 'Got it', go: function () { if (pin) { try { window.HBNative.pinWidget(); } catch (e) { /* the steps are on the slide */ } } } });
+    }
     t.push({ id: 'audio', where: 'You \u203a Audio episodes, or the play button on Brief', k: 'Tip', title: 'Listen instead', text: 'Every edition has a short audio episode. Play it on your commute; it keeps going when your screen is off.', cta: 'Audio episodes', go: you('episodes') });
     t.push({ id: 'word', where: 'Challenge \u203a The Hour Word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Keep a streak and collect badges.', cta: 'Play today\u2019s word', go: function () { if (window.HBQuizTab) window.HBQuizTab('games'); setTimeout(function () { if (window.HBGames) window.HBGames.word(); }, 400); } });
     t.push({ id: 'sections', where: 'You \u203a Sections', k: 'Tip', title: 'Only the sections you want', text: 'Hide what you don\u2019t read: AI & Tech, Business or Stock Market. Show them again any time.', cta: 'Choose sections', go: you('sections') });
@@ -1413,7 +1423,7 @@
     if (!appBuild) knowBuild();
     var upd = updateCard(otherAsk);                       // a newer app version comes first
     if (upd) scroller.appendChild(upd);
-    var wtip = upd ? null : widgetCard(otherAsk);
+    var wtip = null;   // the widget lives in What's new now, not as a card on Home (owner, 2026-12-27: less information overload)
     if (wtip) scroller.appendChild(wtip);
     if (!rateTried && !wtip && !upd) { rateTried = true; rateEl = rateCard(otherAsk); }
     if (rateEl && rateEl.isConnected !== false) scroller.appendChild(rateEl);

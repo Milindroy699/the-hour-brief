@@ -48,7 +48,7 @@
     return once().catch(function () { return new Promise(function (res) { setTimeout(res, 900); }).then(once); });
   }
   // What the account keeps, as this phone has it
-  var KEYS = { quiz: 'hb-quiz-v1', saved: 'hb-saved-v1', folders: 'hb-saved-folders-v1', league: 'hb-league-v1', prefs: 'hb-prefs-v1' };
+  var KEYS = { quiz: 'hb-quiz-v1', saved: 'hb-saved-v1', folders: 'hb-saved-folders-v1', league: 'hb-league-v1', prefs: 'hb-prefs-v1', read: 'hb-read-v1', games: 'hb-games-v1' };   // read + games: the reading streak and The Hour Word record (owner, 2026-12-27: a reinstall lost the streak)
   function gather() {
     var d = {};
     for (var k in KEYS) { var v = json(KEYS[k], undefined); if (v !== undefined) d[k] = v; }
@@ -327,7 +327,7 @@
     return l;
   }
   // after signing in, if the merged copy brought back things this page has drawn already, start the page again with them
-  function afterSignIn(ch) { closeLayer(); if (ch && (ch.quiz || ch.saved || ch.prefs)) setTimeout(function () { location.reload(); }, 340); }
+  function afterSignIn(ch) { closeLayer(); if (ch && (ch.quiz || ch.saved || ch.prefs || ch.read || ch.games)) setTimeout(function () { location.reload(); }, 340); }
 
   function openSignIn(reason) {
     // someone who never had the welcome (a nudge, or You): the whole of it, ending in sign-up (owner, 2026-11-29)
@@ -436,6 +436,10 @@
     s1.appendChild(mk('h1', 'onb-title', 'Get your morning hour back.'));
     s1.appendChild(mk('p', 'onb-lead', 'AI, business and the Indian markets. In 7 minutes, by 7 AM. Every story links to its source.'));
     slides.push(s1);
+    // a returning reader after a reinstall (owner, 2026-12-27): straight to sign-in, which brings back streaks, badges and saves
+    var back = btn('onb-have', 'Used it before? Sign in to get your streak back');
+    back.addEventListener('click', function () { use('onb_have_account'); set(ONB, 'done:' + today()); closeLayer(); setTimeout(function () { openSignIn('returning'); }, 260); });
+    s1.appendChild(back);
     // 1a. why (owner, 2026-11-29: "tell the objective or why of this app ... a daily reading habit without the fluff on topics
     // that matter, that help you grow, supported with audio and deep reads, critical thinking synthesised from top voices, and
     // a quiz to make sure you read well and have fun"). A week of days lighting up (the habit), then the four promises in turn.

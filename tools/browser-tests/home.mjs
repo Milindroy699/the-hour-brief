@@ -179,7 +179,7 @@ t = await state();
 check('the logo takes you Home from Challenge (owner, 2026-12-26)', t.home && !t.quiz, JSON.stringify(t));
 
 // ---------- 5. themes ----------
-await open({ at: DATE + 'T22:30:00' });
+await open({ at: DATE + 'T22:30:00', store: { 'hb-theme-nudge-v1': { n: 5 }, 'hb-test-nudge-wait': '1' } });   // a reader on their 3rd+ day (owner, 2026-12-27)
 t = await state();
 check('after 8 PM: still Day by default (owner, 2026-12-23), Good evening', t.skin === 'dawn' && t.theme === 'light' && (await c.ev(`document.querySelector('.hm-greet').textContent.indexOf('Good evening.') === 0`)), JSON.stringify(t));
 await c.sleep(1200);

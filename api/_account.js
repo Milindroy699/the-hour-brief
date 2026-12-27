@@ -97,6 +97,23 @@ function mergeLeagues(a, b, mid) {
   if (!id && !leagues.length) return undefined;                          // never played in a league: nothing to keep
   return { ...obj(b), ...obj(a), mid: id, leagues };
 }
+// the reading streak (hb-read-v1: d = edition dates read, best) and The Hour Word (hb-games-v1: word[date] = the day's game),
+// added 2026-12-27 after a reinstall lost a reader's streak: every day read on either side counts; a finished game wins
+function mergeRead(a, b) {
+  if (!a && !b) return undefined;
+  a = obj(a); b = obj(b);
+  const days = [...new Set([...(Array.isArray(a.d) ? a.d : []), ...(Array.isArray(b.d) ? b.d : [])].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-90);
+  return { ...b, ...a, d: days, best: Math.max(Number(a.best) || 0, Number(b.best) || 0) };
+}
+function mergeGames(a, b) {
+  if (!a && !b) return undefined;
+  a = obj(a); b = obj(b);
+  const word = { ...obj(b.word) };
+  for (const [d, g] of Object.entries(obj(a.word))) { const o = word[d]; if (!o || (!o.done && (g.done || (g.g || []).length > (o.g || []).length))) word[d] = g; }
+  const keep = Object.keys(word).sort().slice(-120), w = {};
+  keep.forEach((d) => { w[d] = word[d]; });
+  return { ...b, ...a, word: w };
+}
 // server = what the account has; phone = what this phone sends. Choices (sections, text size, theme) follow the phone.
 function merge(server, phone, mid) {
   server = obj(server); phone = obj(phone);
@@ -105,6 +122,8 @@ function merge(server, phone, mid) {
     saved: mergeSaved(server.saved, phone.saved),
     folders: mergeFolders(server.folders, phone.folders),
     league: mergeLeagues(server.league, phone.league, mid),
+    read: mergeRead(server.read, phone.read),
+    games: mergeGames(server.games, phone.games),
     prefs: phone.prefs !== undefined ? phone.prefs : server.prefs,
     lanes: phone.lanes !== undefined ? phone.lanes : server.lanes,
     textsize: phone.textsize !== undefined ? phone.textsize : server.textsize,

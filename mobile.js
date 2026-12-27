@@ -2226,7 +2226,7 @@
     // immediately asks me to change the theme … push theme change to later when user uses the app already for some time"):
     // from the reader's third day with the app, after a minute in it this visit, with nothing else open
     if ((st.n || 0) < 3) return;
-    if (!themeNudge.waited) { themeNudge.waited = 1; setTimeout(themeNudge, 60000); return; }
+    if (!themeNudge.waited) { themeNudge.waited = 1; var wt = 60000; try { if (/^(localhost|127\.)/.test(location.hostname) && localStorage.getItem('hb-test-nudge-wait')) wt = 0; } catch (e) { /* ignore */ } setTimeout(themeNudge, wt); return; }
     if (document.hidden || document.querySelector('.hb-onb, .sv, .md, .hb-you.open, .rd-sheet, [role=dialog]:not(.hb-thnudge)') || document.documentElement.classList.contains('hb-onb-open')) { setTimeout(themeNudge, 20000); return; }
     if (night && (st.nights || 0) < 3 && st.last !== day) {
       st.last = day; st.nights = (st.nights || 0) + 1; save();

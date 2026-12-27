@@ -1573,6 +1573,7 @@ html.hb-onb-open .tab-bar, html.hb-onb-open .tab-switch, html.hb-onb-open .hm-li
 .onb-kick { margin: 0 0 10px; font-family: var(--hb-label); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #ffd88a; }
 .onb-title { margin: 0; font-family: var(--hb-serif); font-size: 2.05rem; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
 .onb-lead { margin: 16px 0 0; font-size: 1.02rem; line-height: 1.55; color: var(--o-soft); }
+.onb-have { display: block; margin: 14px auto 0; padding: 6px 4px; border: 0; background: none; color: #ffd88a; font: inherit; font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .onb-h { margin: 0 0 18px; font-family: var(--hb-serif); font-size: 1.85rem; font-weight: 500; line-height: 1.15; }
 .onb-list, .onb-tips { display: flex; flex-direction: column; gap: 12px; }
 /* the "why" slide (account.js 1a): one short reel of four illustrated scenes, story bars on top, the caption below */
