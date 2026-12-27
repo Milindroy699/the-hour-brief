@@ -430,10 +430,59 @@ async function makeEveningReel(q, when, dir) {
   fs.unlinkSync(png);
 }
 
+// The AI model evening post (owner, 2026-12-27: "the day we post about models, skip the quiz"): when the AI tracker logs a
+// model released on the edition date or the day before (ai/models.json, sourced fields only), the 18:30 slot carries a model
+// card instead of the quiz, so the day's order stays carousel, Reel, then one evening post. A model is posted once (ig:ai-models).
+function aiModelCard(m, art, when) {
+  const uses = (m.use_cases || []).slice(0, 3).map((u) => { const t = u.replace(/^Use it to /, ''); return t.charAt(0).toUpperCase() + t.slice(1); });
+  return el({ width: W, height: H, position: 'relative', background: NIGHT }, [
+    art ? fadedArt(art, 760, 40, 98) : null,
+    shade(300, '20,18,43'),
+    el({ position: 'absolute', left: 0, bottom: 0, width: W, flexDirection: 'column', padding: '0 64px 44px', gap: 18 }, [
+      kicker(`New in AI · ${when}`),
+      el({ fontFamily: 'Newsreader, NewsreaderExt', fontWeight: 500, fontSize: m.name.length > 24 ? 64 : 76, lineHeight: 1.05, color: '#fff' }, clip(m.name, 40)),
+      el({ fontFamily: 'Inter, InterExt', fontSize: 26, color: LILAC }, clip(`${m.maker}${m.type ? ' · ' + m.type : ''}`, 70)),
+      el({ fontFamily: 'Space Grotesk, SpaceExt', fontWeight: 700, fontSize: 22, letterSpacing: 2, textTransform: 'uppercase', color: '#ffd88a', marginTop: 10 }, 'Use it to'),
+      el({ flexDirection: 'column', gap: 12 }, uses.map((u) => el({ gap: 16, padding: '14px 22px', borderRadius: 20, background: 'rgba(255,255,255,0.10)', border: '2px solid rgba(255,255,255,0.16)', fontFamily: 'Inter, InterExt', fontSize: 26, lineHeight: 1.3, color: '#fff' }, clip(u, 110)))),
+      el({ marginTop: 22, width: '100%' }, [brandRow('Benefits and limits in the app')]),
+    ]),
+  ].filter(Boolean));
+}
+async function newAIModel(date) {
+  let list = [];
+  try { list = JSON.parse(fs.readFileSync(path.join(ROOT, 'ai/models.json'), 'utf8')).models || []; } catch (e) { return null; }
+  const y = new Date(Date.parse(date + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const fresh = list.filter((m) => m.released >= y && m.released <= date && (m.use_cases || []).length && m.what)
+    .sort((a, b) => b.released.localeCompare(a.released));
+  for (const m of fresh) {
+    const done = await kv(['SISMEMBER', 'ig:ai-models', m.id]).catch(() => 0);
+    if (!Number(done) || arg('--force-ai')) return m;
+  }
+  return null;
+}
+async function makeAIEvening(m, date, outDir) {
+  const when = new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const buf = await fetch(`${PUBLIC}/social/ai-art/${m.id}-${m.released}.jpg`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((b) => (b ? Buffer.from(b) : null)).catch(() => null);
+  const dir = path.join(outDir, date);
+  fs.mkdirSync(dir, { recursive: true });
+  await render(aiModelCard(m, buf ? `data:image/jpeg;base64,${buf.toString('base64')}` : null, when), path.join(dir, 'evening.jpg'));
+  const uses = (m.use_cases || []).slice(0, 3).map((u) => `• ${u}`);
+  const watch = (m.limits || [])[0];
+  const cap = [`New in AI: ${m.name} from ${m.maker} 🤖`, '', m.what, '', ...uses, ...(watch ? ['', `Worth knowing: ${watch}`] : []),
+    ...(m.access ? ['', `Where to try it: ${m.access}`] : []), '', 'Benefits, limits and every new model: link in bio.', '',
+    ...(buf ? ['Illustration is AI-generated.', ''] : []),
+    '#AI #artificialintelligence #newAI #tech #AItools #dailybrief'].join('\n').slice(0, 2150);
+  const meta = { v: 1, kind: 'evening', type: 'ai-model', model: m.id, date, style: 'ai-model', styleName: 'AI model card', image: 'evening.jpg', question: null, caption: cap, madeAt: new Date().toISOString() };
+  fs.writeFileSync(path.join(dir, 'evening.json'), JSON.stringify(meta, null, 1));
+  console.log(`made the evening AI model post for ${date}: ${m.name}`);
+  return meta;
+}
+
 async function makeEvening(date, outDir) {
   const html = fs.readFileSync(date === 'latest' ? path.join(ROOT, 'index.html') : (fs.existsSync(path.join(ROOT, `archive/${date}.html`)) ? path.join(ROOT, `archive/${date}.html`) : path.join(ROOT, 'index.html')), 'utf8');
   const ed = readEdition(html);
   if (date !== 'latest' && ed.date !== date) throw new Error(`no edition for ${date} (index.html is ${ed.date})`);
+  if (!arg('--no-ai')) { const am = await newAIModel(ed.date); if (am) return makeAIEvening(am, ed.date, outDir); }
   const morning = await fetch(`${PUBLIC}/social/ig/${ed.date}/meta.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   let plan = null;
   try { plan = JSON.parse((await kv(['GET', 'ig:style:plan'])) || 'null'); } catch (e) { plan = null; }
@@ -506,6 +555,7 @@ async function postEvening(date, { dry, force }) {
   const rec = { id: p.id, url: link.permalink || '', style: meta.style, kind: 'evening', at: new Date().toISOString() };
   await kv(['SET', key, JSON.stringify(rec), 'EX', String(120 * 86400)]);
   await kv(['SADD', 'ig:evenings', date]);
+  if (meta.model) await kv(['SADD', 'ig:ai-models', meta.model]);
   console.log(`instagram evening post: ${JSON.stringify(rec)}`);
 }
 
