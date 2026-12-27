@@ -2239,3 +2239,9 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 .sv-is-tip .sv-text-w { font-size: 1.8rem; margin: 6px 0 10px; }
 .sv-is-tip .sv-text-p { font-size: 0.98rem; line-height: 1.45; margin: 0; }
 .sv-tip-where { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-size: 13px; color: #ffd88a; }
+/* Quiz and Word rings (home.js playRing) */
+.hm-ring-playic { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: #fff; }
+.hm-ring-pquiz .hm-ring-playic { background: radial-gradient(circle at 30% 25%, #ffd88a, #e8b04b 55%, #a8721c); color: #1a1430; }
+.hm-ring-pquiz .hm-ring-playic b { font-family: var(--hb-serif); font-size: 34px; font-weight: 600; line-height: 1; }
+.hm-ring-pword .hm-ring-playic { grid-template-columns: repeat(2, 18px); gap: 3px; place-content: center; background: radial-gradient(circle at 30% 25%, #57d9a3, #1f8f62 60%, #0f4a33); }
+.hm-ring-pword .hm-ring-playic i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; background: rgba(255, 255, 255, 0.92); color: #0f4a33; font: 700 11px/1 var(--hb-label, sans-serif); font-style: normal; }

@@ -82,7 +82,7 @@ check('Today\'s mix: the lead story, the daily games, the 9 AM sprint, the newes
 check('Explore: each section, then Voices, This week, Past editions, Listen', t.tiles.slice(-4).join('|') === 'Voices|This week|Past editions|Listen' && t.tiles.length >= 6, t.tiles.join('|'));
 check('Top stories, Most read in Voices, the quiz card and the Listen bar are there', t.tops >= 3 && t.voices >= 3 && t.quizBig && t.listen && t.labels.indexOf('Most read in Voices') >= 0 && t.labels.indexOf('More stories') >= 0, JSON.stringify(t));
 check('story pictures are the edition\'s own story art', t.arts);
-t = await J(`(() => { const r = [...document.querySelectorAll('.hm-scroll .hm-ring')]; const h = document.querySelector('.hm-hello'); const row = document.querySelector('.hm-rings'); return { n: r.length, right: !!row && h.compareDocumentPosition(row) === 4 && row.previousElementSibling === h, imgs: r.every((x) => x.querySelector('img, .hm-ring-word, .hm-ring-tipsic')) }; })()`);
+t = await J(`(() => { const r = [...document.querySelectorAll('.hm-scroll .hm-ring')]; const h = document.querySelector('.hm-hello'); const row = document.querySelector('.hm-rings'); return { n: r.length, right: !!row && h.compareDocumentPosition(row) === 4 && row.previousElementSibling === h, imgs: r.every((x) => x.querySelector('img, .hm-ring-word, .hm-ring-tipsic, .hm-ring-playic')) }; })()`);
 check('today\'s top stories as rings right under the greeting (owner, 2026-12-27)', t.n >= 3 && t.right && t.imgs, JSON.stringify(t));
 await c.sleep(600);
 t = await J(`[...document.querySelectorAll('.hm-vcard:not(.hm-aicard) .hm-card-t')].map((x) => x.textContent)`);

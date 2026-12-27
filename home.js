@@ -257,6 +257,18 @@
       row.appendChild(b);
     });
     if (aiRing) row.insertBefore(aiRing, row.firstChild);
+    // today's quiz and The Hour Word as stories too (owner, 2026-12-27: "two more stories, one for the quiz and one for the game");
+    // seen once played today
+    function playRing(id, label, aria, icon, done, fn) {
+      var r = mk('button', 'hm-ring hm-ring-play hm-ring-p' + id + (done ? ' seen' : ''));
+      r.type = 'button'; r.dataset.id = id; r.setAttribute('role', 'listitem'); r.setAttribute('aria-label', aria);
+      var o = mk('span', 'hm-ring-o'); o.innerHTML = '<span class="hm-ring-playic" aria-hidden="true">' + icon + '</span>';
+      r.appendChild(o); r.appendChild(mk('span', 'hm-ring-n', label));
+      r.addEventListener('click', function () { if (HC.use) HC.use('ring_' + id); fn(); });
+      row.appendChild(r);
+    }
+    if (quizHere()) playRing('quiz', 'Quiz', 'Today\u2019s quiz', '<b>?</b>', !!q().played, playQuiz);
+    if (window.HBGames) playRing('word', 'Word', 'The Hour Word', '<i>H</i><i>O</i><i>U</i><i>R</i>', !gamesLeft().word, function () { openGames('word'); });
     var tr = tipsRing();
     if (tr) { if (tr.fresh) row.insertBefore(tr.el, row.firstChild); else row.appendChild(tr.el); }   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
     return row;
@@ -305,7 +317,9 @@
   function tipsRing() {
     var list = tipsList();
     if (!list.length) return null;
-    var seen = false; try { seen = localStorage.getItem(TIPS_SEEN) === '1'; } catch (e) { /* ignore */ }
+    // a new or changed tip makes it unseen again, so it moves back to first like a fresh story (owner, 2026-12-27)
+    var sig = list.map(function (x) { return x.id; }).join(','), seen = false;
+    try { seen = localStorage.getItem(TIPS_SEEN) === sig; } catch (e) { /* ignore */ }
     var b = mk('button', 'hm-ring hm-ring-tips' + (seen ? ' seen' : ''));
     b.type = 'button';
     b.dataset.id = 'tips';
@@ -317,7 +331,7 @@
     b.appendChild(mk('span', 'hm-ring-n', 'What\u2019s new'));
     b.addEventListener('click', function () {
       if (HC.use) HC.use('tips_open');
-      try { localStorage.setItem(TIPS_SEEN, '1'); } catch (e) { /* ignore */ }
+      try { localStorage.setItem(TIPS_SEEN, sig); } catch (e) { /* ignore */ }
       b.classList.add('seen');
       storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
     });
