@@ -348,7 +348,7 @@
   }
   function storyViewer(list, start) {
     if (document.querySelector('.sv')) return;
-    var dur = STORY_MS, i = start, t0 = 0, left = STORY_MS, timer = 0, raf = 0, held = false;
+    var dur = STORY_MS, i = start, t0 = 0, left = STORY_MS, timer = 0, raf = 0, held = false, learnt = function () {};
     var sv = mk('div', 'sv');
     sv.setAttribute('role', 'dialog');
     sv.setAttribute('aria-modal', 'true');
@@ -481,7 +481,7 @@
       var p = e.changedTouches ? e.changedTouches[0] : e, dy = p.clientY - y0, dx = p.clientX - x0, long = Date.now() - downAt > 220;
       downAt = 0;
       if (dy > 90 && Math.abs(dy) > Math.abs(dx)) { close(); return; }
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { sv.dataset.skip = '1'; held = false; if (dx < 0) next(); else prev(); return; }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { sv.dataset.skip = '1'; held = false; learnt(); if (dx < 0) next(); else prev(); return; }
       if (held) { resume(); if (long) e.preventDefault(); }
       if (long) sv.dataset.skip = '1';
     }
@@ -489,8 +489,8 @@
     stage.addEventListener('touchmove', move, { passive: true });
     stage.addEventListener('touchend', up);
     function tapGo(f) { return function () { if (sv.dataset.skip) { delete sv.dataset.skip; return; } f(); }; }
-    prevZ.addEventListener('click', tapGo(prev));
-    nextZ.addEventListener('click', tapGo(next));
+    prevZ.addEventListener('click', tapGo(function () { learnt(); prev(); }));
+    nextZ.addEventListener('click', tapGo(function () { learnt(); next(); }));
     cta.addEventListener('click', function () {
       var s = list[i];
       if (s.tip) { if (HC.use) HC.use('tip_' + s.tipId); close(); setTimeout(s.go, 220); return; }
@@ -499,6 +499,25 @@
       if (s.quiz) playQuiz(); else openStory(s.id);
     });
     show();
+    // teach the swipe (owner, 2026-12-27: "a slight nudge that they can slide right or left … stop it after you see they have
+    // learnt it"): a hint and a small sideways nudge each time the stories open, until the reader has moved between stories
+    // by hand twice (a tap on the side or a swipe; the timer moving on doesn't count)
+    var SV_LEARN = 'hb-sv-learnt-v1', moves = 0, hint = null;
+    try { moves = Number(localStorage.getItem(SV_LEARN)) || 0; } catch (e) { moves = 2; }
+    if (moves < 2 && list.length > 1) {
+      hint = mk('div', 'sv-hint');
+      hint.innerHTML = '<span class="sv-hint-hand" aria-hidden="true"></span><span>Swipe or tap the sides for more</span>';
+      sv.appendChild(hint);
+      setTimeout(function () { stage.classList.add('sv-nudge'); }, 500);
+      setTimeout(function () { stage.classList.remove('sv-nudge'); }, 1900);
+    }
+    learnt = function () {
+      if (moves >= 2) return;
+      moves += 1;
+      try { localStorage.setItem(SV_LEARN, String(moves)); } catch (e) { /* ignore */ }
+      if (hint) { hint.classList.add('gone'); var h = hint; hint = null; setTimeout(function () { h.remove(); }, 300); }
+      if (moves >= 2 && HC.use) HC.use('stories_learnt');
+    };
     try { sv.setAttribute('tabindex', '-1'); sv.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   }
 

@@ -2245,3 +2245,13 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 .hm-ring-pquiz .hm-ring-playic b { font-family: var(--hb-serif); font-size: 34px; font-weight: 600; line-height: 1; }
 .hm-ring-pword .hm-ring-playic { grid-template-columns: repeat(2, 18px); gap: 3px; place-content: center; background: radial-gradient(circle at 30% 25%, #57d9a3, #1f8f62 60%, #0f4a33); }
 .hm-ring-pword .hm-ring-playic i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; background: rgba(255, 255, 255, 0.92); color: #0f4a33; font: 700 11px/1 var(--hb-label, sans-serif); font-style: normal; }
+/* story viewer: the swipe hint (home.js storyViewer) */
+.sv-hint { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 76px); z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; transform: translateX(-50%); background: rgba(11, 10, 20, 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: sv-hint-in 0.35s ease-out both; transition: opacity 0.25s; }
+.sv-hint.gone { opacity: 0; }
+.sv-hint-hand { position: relative; width: 26px; height: 14px; }
+.sv-hint-hand::before { content: ""; position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: #e8b04b; animation: sv-hint-dot 1.4s ease-in-out infinite; }
+@keyframes sv-hint-dot { 0% { left: 16px; opacity: 0; } 20% { opacity: 1; } 80% { left: 0; opacity: 1; } 100% { left: 0; opacity: 0; } }
+@keyframes sv-hint-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+.sv-stage.sv-nudge { animation: sv-nudge 1.2s ease-in-out; }
+@keyframes sv-nudge { 0%, 100% { transform: none; } 30% { transform: translateX(-28px); } 55% { transform: translateX(6px); } 75% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sv-stage.sv-nudge { animation: none; } .sv-hint-hand::before { animation: none; left: 8px; } }
