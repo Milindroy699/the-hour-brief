@@ -799,7 +799,7 @@
     knowAI();
     var rec = aiRecent();
     if (!rec.length) return null;
-    var s = section('New in AI', 'See all', function () { openAI(); });
+    var s = section('New in AI', 'All models', function () { openAI(); });
     var rl = rail('hm-ai');
     rec.slice(0, 6).forEach(function (x) {
       var b = mk('button', 'hm-card hm-vcard hm-aicard');
@@ -813,49 +813,159 @@
     s.appendChild(rl);
     return s;
   }
+  // ---- New in AI as cards (owner, 2026-12-27: "separate story pages for each model … key benefits, fallbacks … use cases",
+  // "a card view", "nice background imagery"): a full-screen deck that opens on the tapped item and swipes sideways to the
+  // rest. One card per launch in the row (a model launch shows the full model card), then the other models, then one card
+  // with everything that launched. Each model has its own picture (tools/social/ai-art.mjs). Text scrolls inside a card.
+  var AI_ART = (window.HB_AUDIO_BASE || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev') + '/social/ai-art/';
+  function modelFor(x) {
+    var ms = aiData && aiData.models || [], n = (x.name || '').toLowerCase();
+    for (var i = 0; i < ms.length; i++) { var m = (ms[i].name || '').toLowerCase(); if (m && (n === m || n.indexOf(m) === 0 || m.indexOf(n) === 0)) return ms[i]; }
+    return null;
+  }
+  function aiCards() {
+    var cards = [], used = [];
+    aiRecent().slice(0, 6).forEach(function (x) {
+      var m = x.kind === 'model' ? modelFor(x) : null;
+      if (m && used.indexOf(m) >= 0) return;
+      if (m) used.push(m);
+      cards.push({ x: x, m: m });
+    });
+    (aiData && aiData.models || []).slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }).forEach(function (m) { if (used.indexOf(m) < 0) cards.push({ m: m }); });
+    if (aiData && aiData.items && aiData.items.length) cards.push({ all: true });
+    return cards;
+  }
+  function aiList(title, arr, cls) {
+    if (!arr || !arr.length) return null;
+    var w = mk('section', 'md-sec' + (cls ? ' ' + cls : ''));
+    w.appendChild(mk('h3', 'md-h', title));
+    var ul = mk('ul', 'md-ul');
+    arr.forEach(function (t) { ul.appendChild(mk('li', '', t)); });
+    w.appendChild(ul);
+    return w;
+  }
+  function aiSrcs(arr) {
+    var p = mk('p', 'md-src');
+    arr = arr.filter(function (o) { return o && o.url; });
+    p.appendChild(document.createTextNode(arr.length > 1 ? 'Sources: ' : 'Source: '));
+    arr.forEach(function (o, k) {
+      if (!o || !o.url) return;
+      if (k) p.appendChild(document.createTextNode(' · '));
+      var a = mk('a', '', o.name); a.href = o.url; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
+    });
+    return p;
+  }
+  function aiCard(c) {
+    var card = mk('article', 'md-card');
+    var sc = mk('div', 'md-scroll');
+    card.appendChild(sc);
+    var hero = mk('div', 'md-hero');
+    var m = c.m, x = c.x;
+    if (c.all) {
+      hero.classList.add('md-hero-all');
+      hero.appendChild(mk('span', 'md-chip', 'Everything that launched'));
+      hero.appendChild(mk('h2', 'md-name', 'Just launched in AI'));
+      sc.appendChild(hero);
+      var b = mk('div', 'md-body');
+      (aiData.items || []).slice().sort(function (p, q) { return p.date < q.date ? 1 : -1; }).slice(0, 20).forEach(function (it) {
+        var row = mk('div', 'md-row');
+        row.appendChild(mk('span', 'md-meta', (AI_KIND[it.kind] || 'New') + ' · ' + it.maker + ' · ' + aiDay(it.date)));
+        row.appendChild(mk('b', 'md-row-t', it.name));
+        row.appendChild(mk('p', '', it.use));
+        row.appendChild(aiSrcs([it.source]));
+        b.appendChild(row);
+      });
+      b.appendChild(mk('p', 'md-note', 'Only things you can use today, from each maker’s announcement or a named news report. Nothing here is a ranking.'));
+      sc.appendChild(b);
+      return card;
+    }
+    if (m) hero.style.backgroundImage = 'linear-gradient(180deg, rgba(11,10,20,0) 30%, rgba(11,10,20,0.92) 100%), url(' + AI_ART + m.id + '-' + m.released + '.jpg)';
+    hero.appendChild(mk('span', 'md-chip', x ? (AI_KIND[x.kind] || 'New') + ' · ' + aiDay(x.date) : (m.type + (m.open ? ' · Open weights' : ''))));
+    hero.appendChild(mk('h2', 'md-name', m ? m.name : x.name));
+    hero.appendChild(mk('span', 'md-maker', (m ? m.maker : x.maker) + (m ? ' · released ' + aiDay(m.released) : '')));
+    sc.appendChild(hero);
+    var body = mk('div', 'md-body');
+    body.appendChild(mk('p', 'md-what', m ? m.what : x.what));
+    var uses = m ? (m.use_cases || (m.good_for || []).map(function (g) { return g; })) : [x.use];
+    var u = aiList(m && m.use_cases ? 'Use it to…' : 'Good for', m && m.use_cases ? uses.map(function (t) { return t.replace(/^Use it to /, ''); }) : uses, 'md-use');
+    if (u) body.appendChild(u);
+    if (m) { var bn = aiList('Why people pick it', m.benefits, 'md-good'); if (bn) body.appendChild(bn); }
+    if (m) { var lm = aiList('Watch out for', m.limits, 'md-bad'); if (lm) body.appendChild(lm); }
+    var tr = mk('section', 'md-sec');
+    tr.appendChild(mk('h3', 'md-h', 'How to try it'));
+    tr.appendChild(mk('p', '', m ? m.access : x.access));
+    body.appendChild(tr);
+    body.appendChild(aiSrcs(m ? [m.source].concat(m.sources || []) : [x.source]));
+    if (m) {
+      var more = mk('a', 'md-page', 'Full page on the web');
+      more.href = '/ai/models/' + m.id + '.html';
+      more.addEventListener('click', function (e) { e.preventDefault(); closeDeck(); go('/ai/models/' + m.id + '.html'); });
+      body.appendChild(more);
+    }
+    sc.appendChild(body);
+    return card;
+  }
+  var closeDeck = function () {};
   function openAI(focus) {
     tap();
     if (HC.use) HC.use('ai_open');
-    if (!HC.sheet) { go('/ai/'); return; }
-    HC.sheet('New in AI', function (body) {
-      body.classList.add('ai-sheet');
-      body.appendChild(mk('p', 'ai-intro', 'What launched, what it\u2019s good for, and the latest model of every major AI family. Updated every morning.'));
-      function src(o) { var a = mk('a', 'ai-src', 'Source: ' + o.source.name); a.href = o.source.url; a.target = '_blank'; a.rel = 'noopener'; return a; }
-      var items = (aiData && aiData.items || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 15), hit = null;
-      if (items.length) {
-        body.appendChild(mk('h3', 'ai-h', 'Just launched'));
-        items.forEach(function (x) {
-          var it = mk('div', 'ai-it');
-          it.appendChild(mk('span', 'ai-meta', (AI_KIND[x.kind] || 'New') + ' \u00b7 ' + x.maker + ' \u00b7 ' + aiDay(x.date)));
-          it.appendChild(mk('b', 'ai-name', x.name));
-          it.appendChild(mk('p', '', x.what));
-          it.appendChild(mk('p', 'ai-use', x.use));
-          it.appendChild(mk('p', 'ai-acc', x.access));
-          it.appendChild(src(x));
-          body.appendChild(it);
-          if (focus && x === focus) hit = it;
-        });
-      }
-      var ms = aiData && aiData.models || [];
-      if (ms.length) {
-        body.appendChild(mk('h3', 'ai-h', 'The latest AI models'));
-        ms.slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }).forEach(function (m) {
-          var it = mk('div', 'ai-it');
-          it.appendChild(mk('span', 'ai-meta', m.type + ' \u00b7 ' + m.maker + ' \u00b7 ' + aiDay(m.released)));
-          it.appendChild(mk('b', 'ai-name', m.name));
-          it.appendChild(mk('p', '', m.what));
-          var ul = mk('ul', 'ai-good');
-          (m.good_for || []).forEach(function (g) { ul.appendChild(mk('li', '', g)); });
-          it.appendChild(mk('span', 'ai-k', 'Good for'));
-          it.appendChild(ul);
-          it.appendChild(mk('p', 'ai-acc', m.access));
-          it.appendChild(src(m));
-          body.appendChild(it);
-        });
-      }
-      body.appendChild(mk('p', 'ai-note', 'From each maker\u2019s own announcement or a named news report. Claims are the makers\u2019 own; nothing here is a ranking.'));
-      if (hit) setTimeout(function () { try { hit.scrollIntoView({ block: 'start' }); hit.classList.add('ai-hit'); } catch (e) { /* fine */ } }, 260);
-    });
+    if (!aiData) { go('/ai/'); return; }
+    if (document.querySelector('.md')) return;
+    var cards = aiCards();
+    if (!cards.length) { go('/ai/'); return; }
+    var start = 0;
+    if (focus) cards.forEach(function (c, k) { if (c.x === focus || (c.m && modelFor(focus) === c.m)) start = start || k; });
+    if (focus && !start && cards[0].x !== focus && !(cards[0].m && modelFor(focus) === cards[0].m)) start = cards.length - 1;
+    var md = mk('div', 'md');
+    md.setAttribute('role', 'dialog');
+    md.setAttribute('aria-modal', 'true');
+    md.setAttribute('aria-label', 'New in AI');
+    var top = mk('div', 'md-top');
+    var cnt = mk('span', 'md-count');
+    top.appendChild(cnt);
+    var x = mk('button', 'md-x');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    top.appendChild(x);
+    var track = mk('div', 'md-track');
+    cards.forEach(function (c) { track.appendChild(aiCard(c)); });
+    var dots = mk('div', 'md-dots');
+    cards.forEach(function () { dots.appendChild(mk('i')); });
+    md.appendChild(track);
+    md.appendChild(top);
+    md.appendChild(dots);
+    var hint = null, seenHint = false;
+    try { seenHint = !!localStorage.getItem('hb-md-hint'); } catch (e) { /* show it */ }
+    if (!seenHint && cards.length > 1) { hint = mk('span', 'md-hint', 'Swipe for more models →'); md.appendChild(hint); setTimeout(function () { hint.classList.add('gone'); }, 4500); try { localStorage.setItem('hb-md-hint', '1'); } catch (e) { /* fine */ } }
+    document.body.appendChild(md);
+    document.documentElement.classList.add('sv-on');
+    var cur = -1, swiped = false;
+    function mark(i) {
+      if (i === cur) return;
+      if (cur >= 0 && !swiped) { swiped = true; if (HC.use) HC.use('ai_swipe'); if (hint) hint.classList.add('gone'); }
+      cur = i;
+      cnt.textContent = (i + 1) + ' / ' + cards.length;
+      Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); });
+    }
+    var raf = 0;
+    track.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { mark(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); }); }, { passive: true });
+    requestAnimationFrame(function () { track.scrollLeft = start * track.clientWidth; mark(start); });
+    function key(e) {
+      if (e.key === 'Escape') closeDeck();
+      else if (e.key === 'ArrowRight') track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
+      else if (e.key === 'ArrowLeft') track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
+    }
+    closeDeck = function () {
+      document.removeEventListener('keydown', key);
+      document.documentElement.classList.remove('sv-on');
+      md.classList.add('md-out');
+      setTimeout(function () { if (md.parentNode) md.parentNode.removeChild(md); }, 180);
+      closeDeck = function () {};
+    };
+    document.addEventListener('keydown', key);
+    x.addEventListener('click', function () { closeDeck(); });
+    try { md.setAttribute('tabindex', '-1'); md.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   }
   window.HBAIOpen = function () { if (!aiData) { knowAI(); return false; } openAI(); return true; };
   function canPin() { try { return !!(window.HBNative && window.HBNative.canPinWidget && window.HBNative.canPinWidget()); } catch (e) { return false; } }

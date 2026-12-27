@@ -9,6 +9,8 @@ Why (owner, 2026-12-27): most people care about three things: **which AI models 
 for**, and **which new tools are launching**. Every entry answers those three.
 
 Check before committing: `node tools/seo/ai.mjs --check` (exit code 0 = fine). Never commit a file that fails.
+`--check` also adds a page stub `ai/models/<id>.html` for any new model id: **commit those files too** (the host only serves
+pages that exist in git; the deploy fills them in).
 
 ## Rules (all entries)
 - **Released only.** Something people can use today (app, website, API or download), not an announcement, a waitlist,
@@ -47,6 +49,22 @@ Check before committing: `node tools/seo/ai.mjs --check` (exit code 0 = fine). N
   `launches.json`.
 - Keep 8-20 families. Drop a family when its latest model is over 12 months old and nobody uses it.
 - `good_for`: things a reader can actually try, starting with a verb. Only uses the maker or a solid report supports.
+
+### The model card fields (owner, 2026-12-27: one card per model in the app and one search page per model)
+Every model also carries these. They fill the swipeable model cards on Home and `/ai/models/<id>.html`:
+```json
+      "use_cases": ["Use it to turn a 40-page RFP into a one-page bid/no-bid summary", "Use it to ..."],   // 3-5, each starts "Use it to ", max 140
+      "benefits": ["Handles a whole codebase or a 300-page PDF in one go (1M-token context, per Anthropic)"],    // 2-4, max 160: why people pick it
+      "limits": ["Slower and pricier than Sonnet for quick everyday questions (Anthropic's own guidance)"],      // 0-3, max 160: what to watch out for
+      "sources": [{ "name": "The Verge review", "url": "https://..." }]                                          // 0-4 more sources, besides `source`
+```
+- **Use cases first**: concrete jobs a working professional or student can do, in plain words, with an Indian example where natural.
+- **Benefits and limits are claims, so each one needs support** in `source` or `sources` (the maker's announcement, model
+  card, docs or pricing page; or a named review or test by a known outlet). Say whose claim it is when it's a maker claim.
+- **Limits only when sourced.** Makers' own stated limits (model card "limitations", higher price, slower speed, region or
+  plan restrictions, knowledge cutoff, no image input…) count. **If nothing sourced exists, use `[]`**: never guess a
+  weakness, never compare with a named rival unless the source does.
+- Same no-rankings rule: no "best", "ahead of", "#1".
 
 ## `ai/launches.json`: what launched, newest first
 ```json

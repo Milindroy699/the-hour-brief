@@ -10,6 +10,11 @@ import path from 'node:path';
 import { shell as learnShell } from './learn.mjs';
 
 const CANON = 'https://www.thehourbrief.com';
+// One picture per model (tools/social/ai-art.mjs, on R2): named by id and release day, so a new model in a family gets a new one
+export const AI_ART = 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev/social/ai-art/';
+export const artOf = (m) => `${AI_ART}${m.id}-${m.released}.jpg`;
+export const modelRel = (m) => `ai/models/${m.id}.html`;
+const ready = (m) => Array.isArray(m.use_cases) && m.use_cases.length >= 3 && Array.isArray(m.benefits);
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pretty = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const short = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -46,7 +51,12 @@ export function check(root) {
     if (!Array.isArray(x.good_for) || x.good_for.length < 2 || x.good_for.length > 5 || !x.good_for.every((g) => txt(g, 90))) errs.push(`${at}: good_for needs 2-5 short uses`);
     if (typeof x.open !== 'boolean') errs.push(`${at}: open must be true or false`);
     if (!url(x.source)) errs.push(`${at}: source needs name and https url`);
-    for (const k of ranky(x, ['name', 'what', 'good_for', 'access'])) errs.push(`${at}: ${k} reads like a ranking (no leaderboards or "best")`);
+    // the model card fields (optional until filled; checked when present)
+    if (x.use_cases != null && (!Array.isArray(x.use_cases) || x.use_cases.length < 3 || x.use_cases.length > 5 || !x.use_cases.every((g) => txt(g, 140) && /^Use it to /.test(g)))) errs.push(`${at}: use_cases needs 3-5 lines starting "Use it to " (max 140)`);
+    if (x.benefits != null && (!Array.isArray(x.benefits) || x.benefits.length < 2 || x.benefits.length > 4 || !x.benefits.every((g) => txt(g, 160)))) errs.push(`${at}: benefits needs 2-4 lines (max 160)`);
+    if (x.limits != null && (!Array.isArray(x.limits) || x.limits.length > 3 || !x.limits.every((g) => txt(g, 160)))) errs.push(`${at}: limits needs 0-3 lines (max 160)`);
+    if (x.sources != null && (!Array.isArray(x.sources) || x.sources.length > 4 || !x.sources.every(url))) errs.push(`${at}: sources needs 0-4 {name, https url}`);
+    for (const k of ranky(x, ['name', 'what', 'good_for', 'access', 'use_cases', 'benefits', 'limits'])) errs.push(`${at}: ${k} reads like a ranking (no leaderboards or "best")`);
   });
   const seen = new Set();
   items.forEach((x, i) => {
@@ -70,7 +80,7 @@ const CTA = `<section class="ln-cta"><b>New in AI, every morning</b><p>The Hour 
 <div class="ln-cta-row"><a class="ln-btn" href="/app?src=ai-tracker">Get the app</a><a class="ln-alt ln-btn" href="/index.html?src=ai-tracker">Read today’s brief</a></div></section>`;
 const NOTE = `<p class="ln-note">Compiled by The Hour Brief’s AI editor from each maker’s own announcement or a named news report, linked on every entry. Benchmarks and claims are the makers’ own. Nothing here is a ranking or a paid placement.</p>`;
 function shell(o) {
-  return learnShell({ title: fitTitle(o.title), description: fitDesc(o.desc), url: o.url, ld: o.ld, type: 'website', section: 'ai', noindex: o.noindex, main: `${o.body}\n${CTA}\n${NOTE}` });
+  return learnShell({ title: fitTitle(o.title), description: fitDesc(o.desc), url: o.url, ld: o.ld, image: o.image, type: 'website', section: 'ai', noindex: o.noindex, main: `${o.body}\n${CTA}\n${NOTE}` });
 }
 const crumbs = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 const faqLd = (faq) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
@@ -79,7 +89,7 @@ const src = (s) => `<p class="src">Source: <a href="${esc(s.url)}" target="_blan
 
 function modelLi(m, h = 'h3') {
   return `<li class="s" id="${esc(m.id)}"><span class="lane">${esc(m.type)} · ${esc(m.maker)} · released ${esc(pretty(m.released))}${m.open ? ' · open weights' : ''}</span>
-<${h}>${esc(m.name)}</${h}><p class="take">${esc(m.what)}</p>
+<${h}><a href="/ai/models/${esc(m.id)}.html">${esc(m.name)}</a></${h}><p class="take">${esc(m.what)}</p>
 <p><b>Good for:</b></p><ul>${m.good_for.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
 <p><b>How to use it:</b> ${esc(m.access)}</p>${src(m.source)}</li>`;
 }
@@ -157,6 +167,38 @@ ${faqHtml(faq)}`;
       crumbs([['The Hour Brief', CANON + '/'], ['AI tracker', CANON + '/ai/'], ['New AI tools', url]]), faqLd(faq)] }) });
   }
 
+  // 4. One page per model (owner, 2026-12-27): what it is, what to use it for, why people pick it, what to watch out for
+  for (const m of models) {
+    const url = `${CANON}/ai/models/${m.id}.html`;
+    const uses = m.use_cases || m.good_for.map((g) => 'Use it to ' + g.charAt(0).toLowerCase() + g.slice(1));
+    const title = `${m.name}: what it is, use cases, benefits and limits (${monthYear(upd)})`;
+    const desc = `${m.name} by ${m.maker}, released ${pretty(m.released)}: what it is, what you can use it for, why people pick it, what to watch out for and how to try it.`;
+    const srcs = [m.source, ...(m.sources || [])];
+    const answer = `${m.name} is ${m.maker}'s latest ${m.type.toLowerCase()} model, released on ${pretty(m.released)}. ${m.what}`;
+    const faq = [
+      [`What is ${m.name}?`, answer],
+      [`What can I use ${m.name} for?`, uses.slice(0, 3).join('. ') + '.'],
+      ...(m.benefits ? [[`Why use ${m.name}?`, m.benefits.join(' ')]] : []),
+      ...(m.limits && m.limits.length ? [[`What are the limitations of ${m.name}?`, m.limits.join(' ')]] : []),
+      [`How can I try ${m.name}?`, m.access],
+    ];
+    const others = models.filter((x) => x !== m).slice(0, 6);
+    const body = `<nav class="ln-crumbs"><a href="/">The Hour Brief</a> › <a href="/ai/">AI tracker</a> › <a href="/ai/latest-ai-models.html">Latest AI models</a> › ${esc(m.name)}</nav>
+<div class="ai-hero" style="background-image:linear-gradient(180deg,rgba(11,10,20,.05),rgba(11,10,20,.85)),url(${esc(artOf(m))})"><span class="lane">${esc(m.type)} · ${esc(m.maker)} · released ${esc(pretty(m.released))}${m.open ? ' · open weights' : ''}</span><h1>${esc(m.name)}</h1></div>
+<div class="ln-answer"><b>In short</b><p>${esc(answer)}</p></div>
+<h2>What can you use ${esc(m.name)} for?</h2><ul>${uses.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+${m.benefits ? `<h2>Why people pick it</h2><ul>${m.benefits.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+${m.limits && m.limits.length ? `<h2>What to watch out for</h2><ul>${m.limits.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
+<h2>How to try it</h2><p>${esc(m.access)}</p>
+<p class="src">Sources: ${srcs.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>`).join(' · ')}</p>
+${faqHtml(faq)}
+${others.length ? `<h2>Other recent AI models</h2><ul>${others.map((x) => `<li><a href="/ai/models/${esc(x.id)}.html">${esc(x.name)}</a> (${esc(x.maker)})</li>`).join('')}</ul>` : ''}`;
+    pages.push({ rel: modelRel(m), url, date: m.released, html: shell({ title, desc, url, body, image: artOf(m), noindex: !ready(m), ld: [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url, inLanguage: 'en-IN', dateModified: upd,
+        about: { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', author: { '@type': 'Organization', name: m.maker }, datePublished: m.released, url: m.source.url } },
+      crumbs([['The Hour Brief', CANON + '/'], ['AI tracker', CANON + '/ai/'], ['Latest AI models', CANON + '/ai/latest-ai-models.html'], [m.name, url]]), faqLd(faq)] }) });
+  }
+
   // 3. Hub
   {
     const url = `${CANON}/ai/`;
@@ -170,7 +212,7 @@ ${faqHtml(faq)}`;
 ${week.length ? `<ul class="s">${week.slice(0, 6).map(launchLi).join('\n')}</ul>` : '<p class="meta">Nothing new went live this week. The latest launches are on the <a href="/ai/new-ai-tools.html">new AI tools page</a>.</p>'}
 <p class="more"><a href="/ai/new-ai-tools.html">Every launch this month →</a></p>
 <h2>The latest AI models</h2>
-<ul class="s">${models.map((m) => `<li class="s"><span class="lane">${esc(m.type)} · ${esc(m.maker)} · ${esc(short(m.released))}</span><h3><a href="/ai/latest-ai-models.html#${esc(m.id)}">${esc(m.name)}</a></h3><p><b>Good for:</b> ${esc(m.good_for.slice(0, 3).join(' · '))}</p></li>`).join('\n')}</ul>
+<ul class="s">${models.map((m) => `<li class="s"><span class="lane">${esc(m.type)} · ${esc(m.maker)} · ${esc(short(m.released))}</span><h3><a href="/ai/models/${esc(m.id)}.html">${esc(m.name)}</a></h3><p><b>Good for:</b> ${esc(m.good_for.slice(0, 3).join(' · '))}</p></li>`).join('\n')}</ul>
 <p class="more"><a href="/ai/latest-ai-models.html">What’s new in each model and how to use it →</a></p>`;
     pages.push({ rel: 'ai/index.html', url, date: upd, html: shell({ title, desc, url, body, noindex: thin, ld: [
       { '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: desc, url, inLanguage: 'en-IN', dateModified: upd,
@@ -185,5 +227,15 @@ if (import.meta.url === `file://${process.argv[1]}` && process.argv.includes('--
   const root = path.resolve(import.meta.dirname, '../..');
   const errs = check(root), { models, items } = loadAI(root);
   if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
+  // a stub for each new model's page, so the host serves it (the deploy fills it in): commit these
+  const made = [];
+  for (const m of models) {
+    const f = path.join(root, modelRel(m));
+    if (fs.existsSync(f)) continue;
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>${esc(m.name)} | The Hour Brief</title></head><body><p><a href="/ai/">AI tracker</a></p></body></html>\n`);
+    made.push(modelRel(m));
+  }
+  if (made.length) console.log(`ai: page stubs added (commit them): ${made.join(', ')}`);
   console.log(`ai: OK (${models.length} models, ${items.length} launches)`);
 }

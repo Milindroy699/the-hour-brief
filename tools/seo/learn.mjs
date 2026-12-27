@@ -173,7 +173,7 @@ const TRACK = String.raw`/* Learn analytics (api/track.js learn:<date>): a view 
 // The page shell for Learn and Voices (2026-12-13 redesign: the landing page's night theme, one top menu across the site's
 // reading sections, category chips that filter instantly, a search box on hubs, card grids, a reading-progress bar).
 //   section: 'learn' | 'voices' (highlights the menu)   chips: [[key, label]] category filters (hub pages)
-export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false, noindex = false }) {
+export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false, noindex = false, image = '' }) {
   const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics'], ['/ai/', 'AI tracker', 'ai'], ['/?landing=1', 'About the app', '']];
   return `<!DOCTYPE html>
 <html lang="en-IN">
@@ -185,7 +185,7 @@ export function shell({ title, description, url, ld, type, main, section = 'lear
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#0b0a1a">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="The Hour Brief"><meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${CANON}/og-image.png?v=5">
+<meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${image ? esc(image) : CANON + '/og-image.png?v=5'}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@Thehourbrief">
 <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
@@ -231,6 +231,9 @@ h2 { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; line-height
 .ln-guides { margin: 18px 0; } .ln-guides ul { list-style: none; padding: 0; display: grid; gap: 8px; } .ln-guides li { padding: 10px 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 10px; }
 .ln-lede { font-size: 1.08rem; max-width: 62ch; }
 article p, article li { color: #e6e1fb; }
+.ai-hero { min-height: 260px; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; border-radius: 22px; background: #1a1636 center / cover no-repeat; margin: 14px 0 8px; }
+.ai-hero h1 { margin: 6px 0 0; color: #fff; }
+.ai-hero .lane { color: #f3d48a; }
 .ln-answer { margin: 22px 0; padding: 18px 20px; border-radius: 18px; background: linear-gradient(135deg, rgba(124,92,255,0.22), rgba(124,92,255,0.06)); border: 1px solid rgba(180,162,255,0.3); }
 .ln-answer b { font: 700 0.72rem/1 var(--label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .ln-answer p { margin: 8px 0 0; font-size: 1.05rem; }
