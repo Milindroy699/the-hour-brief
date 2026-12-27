@@ -2216,8 +2216,11 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 .md-arrow { position: absolute; top: 16vh; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(11, 10, 20, 0.45); color: #fff; cursor: pointer;
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
 .md-arrow[hidden] { display: none; }
-.md-row-m { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; }
-.md-row-go { display: block; margin-top: 4px; font-size: 13px; color: #e8b04b; }
+.md-row-m { position: relative; display: block; width: 100%; margin: 0 0 10px; padding: 14px 44px 14px 14px; text-align: left; font: inherit; color: inherit; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s, transform 0.15s; }
+.md-row-m:active { background: rgba(255, 255, 255, 0.12); transform: scale(0.985); }
+.md-row-m::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-right: 2px solid #e8b04b; border-top: 2px solid #e8b04b; transform: rotate(45deg); }
+.md-row-m p { margin: 4px 0 0; }
+.md-row-go { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: #e8b04b; }
 .md-next { min-height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 28px;
   background: radial-gradient(120% 80% at 70% 15%, rgba(108, 83, 245, 0.5), transparent 60%), radial-gradient(90% 70% at 10% 90%, rgba(232, 176, 75, 0.22), transparent 60%), #17132e; }
 .md-next .md-what { margin: 0 0 14px; }

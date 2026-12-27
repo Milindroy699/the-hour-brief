@@ -986,11 +986,14 @@
       if (rest.length) {
         b.appendChild(mk('h3', 'md-h', 'Also launched in the last two weeks'));
         rest.forEach(function (it) {
-          var row = mk('div', 'md-row');
+          // every row opens its own card on top (owner, 2026-12-27: "conjectures and other stories have a detailed sub story")
+          var row = mk('button', 'md-row md-row-m');
+          row.type = 'button';
           row.appendChild(mk('span', 'md-meta', (AI_KIND[it.kind] || 'New') + ' · ' + it.maker + ' · ' + aiDay(it.date)));
           row.appendChild(mk('b', 'md-row-t', it.name));
           row.appendChild(mk('p', '', it.use));
-          row.appendChild(aiSrcs([it.source]));
+          row.appendChild(mk('span', 'md-row-go', 'What it is, how to try it'));
+          row.addEventListener('click', function () { if (HC.use) HC.use('ai_launch_row'); var mm = it.kind === 'model' ? modelFor(it) : null; openAI(null, [{ x: it, m: mm }], null, true); });
           b.appendChild(row);
         });
       }
@@ -1002,7 +1005,7 @@
           row.type = 'button';
           row.appendChild(mk('span', 'md-meta', m.maker + ' · ' + aiDay(m.released)));
           row.appendChild(mk('b', 'md-row-t', m.name));
-          row.appendChild(mk('span', 'md-row-go', 'Use cases, benefits, limits \u203a'));
+          row.appendChild(mk('span', 'md-row-go', 'Use cases, benefits, limits'));
           row.addEventListener('click', function () { if (HC.use) HC.use('ai_model_row'); openAI(null, [{ m: m }], null, true); });   // on top of the deck: closing it shows this card again (owner, 2026-12-27)
           b.appendChild(row);
         });
@@ -1069,6 +1072,7 @@
     var top = mk('div', 'md-top');
     var cnt = mk('span', 'md-count');
     top.appendChild(cnt);
+    if (cards.length < 2) cnt.style.visibility = 'hidden';
     var x = mk('button', 'md-x');
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
@@ -1077,7 +1081,7 @@
     var track = mk('div', 'md-track');
     cards.forEach(function (c) { track.appendChild(aiCard(c)); });
     var dots = mk('div', 'md-dots');
-    cards.forEach(function () { dots.appendChild(mk('i')); });
+    if (cards.length > 1) cards.forEach(function () { dots.appendChild(mk('i')); });   // one card: no progress bar (it showed as a white line)
     md.appendChild(track);
     md.appendChild(top);
     md.appendChild(dots);
