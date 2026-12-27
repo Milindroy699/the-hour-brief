@@ -80,9 +80,9 @@ check('greeting by the hour, with the real story count', t.greet.indexOf('Good m
 check('the edition line reads "Edition N · day"', /^Edition \d+ · \w{3}, \d+ \w{3} \d{4}$/.test(t.kick), t.kick);
 check('Today\'s mix: the lead story, the daily games, the 9 AM sprint, the newest Voices piece, the quiz', t.mix.join(',') === 'hm-lead,hm-games,hm-sprint,hm-voice,hm-qz-sm', t.mix.join(','));
 check('Explore: each section, then Voices, This week, Past editions, Listen', t.tiles.slice(-4).join('|') === 'Voices|This week|Past editions|Listen' && t.tiles.length >= 6, t.tiles.join('|'));
-check('Top stories, Most read in Voices, the quiz card and the Listen bar are there', t.tops >= 3 && t.voices >= 3 && t.quizBig && t.listen && t.labels.indexOf('Most read in Voices') >= 0, JSON.stringify(t));
+check('Top stories, Most read in Voices, the quiz card and the Listen bar are there', t.tops >= 3 && t.voices >= 3 && t.quizBig && t.listen && t.labels.indexOf('Most read in Voices') >= 0 && t.labels.indexOf('More stories') >= 0, JSON.stringify(t));
 check('story pictures are the edition\'s own story art', t.arts);
-t = await J(`(() => { const r = [...document.querySelectorAll('.hm-scroll .hm-ring')]; const h = document.querySelector('.hm-hello'); const row = document.querySelector('.hm-rings'); return { n: r.length, right: !!row && h.compareDocumentPosition(row) === 4 && row.previousElementSibling === h, imgs: r.every((x) => x.querySelector('img')) }; })()`);
+t = await J(`(() => { const r = [...document.querySelectorAll('.hm-scroll .hm-ring')]; const h = document.querySelector('.hm-hello'); const row = document.querySelector('.hm-rings'); return { n: r.length, right: !!row && h.compareDocumentPosition(row) === 4 && row.previousElementSibling === h, imgs: r.every((x) => x.querySelector('img, .hm-ring-word')) }; })()`);
 check('today\'s top stories as rings right under the greeting (owner, 2026-12-27)', t.n >= 3 && t.right && t.imgs, JSON.stringify(t));
 await c.sleep(600);
 t = await J(`[...document.querySelectorAll('.hm-vcard:not(.hm-aicard) .hm-card-t')].map((x) => x.textContent)`);

@@ -198,9 +198,25 @@
     }
     if (picks.length < 3) return null;
     var seen = ringSeen();
+    var bf = beforeItem();
     var row = mk('div', 'hm-rings');
     row.setAttribute('role', 'list');
     row.setAttribute('aria-label', 'Today’s top stories');
+    // "Before the news" as a story too (owner, 2026-12-27), first in the row: the word's picture, its reflection in full
+    if (bf) {
+      var bb = mk('button', 'hm-ring hm-ring-before' + (seen.indexOf('before') >= 0 ? ' seen' : ''));
+      bb.type = 'button';
+      bb.dataset.id = 'before';
+      bb.setAttribute('role', 'listitem');
+      bb.setAttribute('aria-label', 'Before the news: ' + bf.word);
+      var bo = mk('span', 'hm-ring-o');
+      if (bf.img) { var bi = mk('img', 'hm-ring-img'); bi.src = bf.img; bi.alt = ''; bi.decoding = 'async'; bo.appendChild(bi); }
+      else bo.appendChild(mk('span', 'hm-ring-img hm-ring-word', (bf.word || 'B').charAt(0).toUpperCase()));
+      bb.appendChild(bo);
+      bb.appendChild(mk('span', 'hm-ring-n', bf.word || 'Before'));
+      bb.addEventListener('click', function () { if (HC.use) HC.use('home_stories'); storyViewer(viewList(picks, bf), 0); });
+      row.appendChild(bb);
+    }
     picks.forEach(function (p, n) {
       var it = p[0], id = it.dataset.storyId;
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
@@ -217,7 +233,7 @@
       b.appendChild(mk('span', 'hm-ring-n', name));
       b.addEventListener('click', function () {
         if (HC.use) HC.use('home_stories');
-        if (p[2] >= 0) { storyViewer(picks, n); return; }
+        if (p[2] >= 0) { storyViewer(viewList(picks, bf), n + (bf ? 1 : 0)); return; }
         ringMark(id); openStory(id);
       });
       row.appendChild(b);
@@ -227,12 +243,25 @@
 
   // ---- the story viewer: the Instagram slides, full screen, with a bar per story ----
   var STORY_MS = 7000;
-  function storyViewer(picks, start) {
+  function beforeItem() {
+    var pt = document.querySelector('.pause-text');
+    var text = pt && pt.textContent.replace(/\s+/g, ' ').trim();
+    if (!text) return null;
+    var pw = pt.querySelector('.pause-word'), wa = window.HBWordArt && window.HBWordArt();
+    return { before: true, id: 'before', word: pw ? pw.textContent.trim() : '', text: text, img: wa ? wa.src : '', lane: 'Before the news', head: 'Before the news' };
+  }
+  // the viewer's list: Before the news, then the Instagram story slides (when they exist), then the quiz slide
+  function viewList(picks, bf) {
+    var list = bf ? [bf] : [], ig = igMeta;
+    if (ig && picks.length && picks[0][2] >= 0) {
+      picks.forEach(function (p) { list.push({ id: p[0].dataset.storyId, src: IG_BASE + ig.date + '/' + ig.slides[p[2] + 1], lane: laneName(p[1]), head: headline(p[0]) }); });
+      if (ig.quiz && ig.slides[6] && quizHere()) list.push({ quiz: true, src: IG_BASE + ig.date + '/' + ig.slides[6], lane: 'Today’s quiz', head: 'Today’s quiz question' });
+    }
+    return list;
+  }
+  function storyViewer(list, start) {
     if (document.querySelector('.sv')) return;
-    var ig = igMeta, d = ig.date;
-    var list = picks.map(function (p) { return { id: p[0].dataset.storyId, src: IG_BASE + d + '/' + ig.slides[p[2] + 1], lane: laneName(p[1]), head: headline(p[0]) }; });
-    if (ig.quiz && ig.slides[6] && quizHere()) list.push({ quiz: true, src: IG_BASE + d + '/' + ig.slides[6], lane: 'Today’s quiz', head: 'Today’s quiz question' });
-    var i = start, t0 = 0, left = STORY_MS, timer = 0, raf = 0, held = false;
+    var dur = STORY_MS, i = start, t0 = 0, left = STORY_MS, timer = 0, raf = 0, held = false;
     var sv = mk('div', 'sv');
     sv.setAttribute('role', 'dialog');
     sv.setAttribute('aria-modal', 'true');
@@ -253,6 +282,8 @@
     var img = mk('img', 'sv-img');
     img.decoding = 'async';
     stage.appendChild(img);
+    var txt = mk('div', 'sv-text');
+    stage.appendChild(txt);
     var prevZ = mk('button', 'sv-tap sv-prev'); prevZ.type = 'button'; prevZ.setAttribute('aria-label', 'Previous story');
     var nextZ = mk('button', 'sv-tap sv-next'); nextZ.type = 'button'; nextZ.setAttribute('aria-label', 'Next story');
     stage.appendChild(prevZ);
@@ -269,13 +300,22 @@
     function show() {
       var s = list[i];
       for (var k = 0; k < list.length; k++) fill(k, k < i ? 1 : 0);
-      img.src = s.src;
-      img.alt = s.head;
+      txt.textContent = '';
+      sv.classList.toggle('sv-is-text', !!s.before);
+      if (s.before) {
+        img.removeAttribute('src');
+        txt.style.backgroundImage = s.img ? 'linear-gradient(180deg, rgba(11,10,20,0.35), rgba(11,10,20,0.92) 55%), url(' + s.img + ')' : '';
+        txt.appendChild(mk('span', 'sv-text-k', 'Before the news'));
+        if (s.word) txt.appendChild(mk('b', 'sv-text-w', s.word));
+        txt.appendChild(mk('p', 'sv-text-p', s.text));
+      } else { img.src = s.src; img.alt = s.head; }
       who.textContent = s.lane;
-      cta.textContent = s.quiz ? 'Play today’s quiz' : 'Read the story';
+      cta.textContent = s.quiz ? 'Play today’s quiz' : s.before ? (list.length > 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
       if (!s.quiz) ringMark(s.id);
       warm(i + 1);
-      left = STORY_MS;
+      // a reflection gets time to be read: about 4 words a second, 10-30 seconds
+      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : STORY_MS;
+      dur = left;
       run();
     }
     function run() {
@@ -283,19 +323,20 @@
       if (held) return;
       t0 = Date.now();
       timer = setTimeout(next, left);
-      (function step() { fill(i, 1 - Math.max(0, left - (Date.now() - t0)) / STORY_MS); raf = requestAnimationFrame(step); })();
+      (function step() { fill(i, 1 - Math.max(0, left - (Date.now() - t0)) / dur); raf = requestAnimationFrame(step); })();
     }
     function pause() { if (held) return; held = true; clearTimeout(timer); cancelAnimationFrame(raf); left = Math.max(0, left - (Date.now() - t0)); }
     function resume() { if (!held) return; held = false; run(); }
     // the end (owner, 2026-12-27: "when people are done with the stories give them a prompt to check all the stories")
     var ended = false, end = null;
     function finish() {
+      if (!list.some(function (x) { return !x.quiz && !x.before; })) { close(); return; }   // only the reflection: nothing to sum up
       clearTimeout(timer); cancelAnimationFrame(raf);
       for (var k = 0; k < list.length; k++) fill(k, 1);
       ended = true;
       var items = Array.prototype.slice.call(document.querySelectorAll('section.lane .item[data-story-id]'));
       var seenIds = list.map(function (x) { return x.id; }), rest = items.filter(function (it) { return seenIds.indexOf(it.dataset.storyId) < 0; });
-      var n = items.length, top = list.filter(function (x) { return !x.quiz; }).length;
+      var n = items.length, top = list.filter(function (x) { return !x.quiz && !x.before; }).length;
       end = mk('div', 'sv-end');
       end.appendChild(mk('b', 'sv-end-t', 'You’ve seen today’s top ' + top + '.'));
       end.appendChild(mk('p', 'sv-end-p', n > top ? 'There are ' + n + ' stories in today’s brief. The other ' + rest.length + ' take about ' + minutes(rest) + (minutes(rest) === 1 ? ' minute.' : ' minutes.') : 'That’s the whole brief for today.'));
@@ -320,7 +361,7 @@
     }
     function unfinish() { ended = false; if (end && end.parentNode) end.parentNode.removeChild(end); end = null; cta.hidden = false; sv.classList.remove('sv-ended'); }
     function next() { if (ended) return; if (i < list.length - 1) { i++; show(); } else finish(); }
-    function prev() { if (ended) { unfinish(); show(); return; } if (i > 0) { i--; show(); } else { left = STORY_MS; run(); } }
+    function prev() { if (ended) { unfinish(); show(); return; } if (i > 0) { i--; show(); } else { left = dur; run(); } }
     function close() {
       clearTimeout(timer); cancelAnimationFrame(raf);
       document.removeEventListener('keydown', key);
@@ -354,6 +395,7 @@
     nextZ.addEventListener('click', tapGo(next));
     cta.addEventListener('click', function () {
       var s = list[i];
+      if (s.before) { if (list.length > 1) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
       close();
       if (s.quiz) playQuiz(); else openStory(s.id);
     });
@@ -1158,10 +1200,15 @@
     if (!LITE) scroller.appendChild(exS);
 
     // Top stories: the first two of each section, after the lead
+    // the rings at the top already hold the top stories (owner, 2026-12-27: "is top stories and the stories at the top both
+    // same"), so this row is the rest: "More stories", every story not in a ring, in section order
+    var inRings = rings ? Array.prototype.map.call(rings.querySelectorAll('.hm-ring'), function (b) { return b.dataset.id; }) : [];
     var tops = [];
-    L.forEach(function (l) { storiesOf(l).slice(0, 2).forEach(function (it) { if (it !== lead) tops.push([it, l]); }); });
+    if (inRings.length) L.forEach(function (l) { storiesOf(l).forEach(function (it) { if (it !== lead && inRings.indexOf(it.dataset.storyId) < 0) tops.push([it, l]); }); });
+    else L.forEach(function (l) { storiesOf(l).slice(0, 2).forEach(function (it) { if (it !== lead) tops.push([it, l]); }); });
+    tops = tops.slice(0, 10);
     if (tops.length) {
-      var tsS = section('Top stories', 'All ' + all.length, function () { tab('today'); });
+      var tsS = section(inRings.length ? 'More stories' : 'Top stories', 'All ' + all.length, function () { tab('today'); });
       var tr = rail();
       tops.forEach(function (p) { tr.appendChild(storyCard(p[0], p[1], false)); });
       tsS.appendChild(tr);
