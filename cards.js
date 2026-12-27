@@ -797,6 +797,7 @@
     ui.count.textContent = where + ' · ' + (idx + 1) + ' / ' + cards.length;
     // the last card reached: the brief is finished (timer.js counts the sprint's first step done here, not on opening)
     if (c.kind === 'end') { try { document.dispatchEvent(new CustomEvent('hb:deck-end')); } catch (e) { /* old browser */ } }
+    if (c.kind === 'story') { try { document.dispatchEvent(new CustomEvent('hb:card', { detail: { id: c.item.getAttribute('data-story-id') } })); } catch (e) { /* old browser */ } }   // Home's story rings
     ui.prev.disabled = idx <= 0;
     ui.next.disabled = idx >= cards.length - 1;
     cards.forEach(function (x, i) {

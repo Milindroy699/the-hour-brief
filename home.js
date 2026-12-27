@@ -142,6 +142,225 @@
     return b;
   }
 
+  // ---- Today's stories as rings (owner, 2026-12-27: "the top stories of the day at the top, like Instagram stories") ----
+  // A row of round pictures right under the greeting: the lead, then the first two of each section. A tap opens the card deck
+  // at that story (the same full-screen deck as everywhere); a ring turns grey once its card has been seen, today only.
+  var RING_KEY = 'hb-rings';
+  function ringDate() { var e = document.querySelector('[data-edition-date]'); return (e && e.getAttribute('data-edition-date')) || editionLine(); }
+  function ringSeen() {
+    try { var v = JSON.parse(localStorage.getItem(RING_KEY) || 'null'); return v && v.d === ringDate() ? v.ids : []; } catch (e) { return []; }
+  }
+  function ringMark(id) {
+    if (!id) return;
+    var ids = ringSeen();
+    if (ids.indexOf(id) >= 0) return;
+    ids.push(id);
+    try { localStorage.setItem(RING_KEY, JSON.stringify({ d: ringDate(), ids: ids.slice(-60) })); } catch (e) { /* this visit only */ }
+    var b = el && el.querySelector('.hm-ring[data-id="' + id + '"]');
+    if (b) b.classList.add('seen');
+  }
+  document.addEventListener('hb:card', function (e) { ringMark(e.detail && e.detail.id); });
+  // The stories are the day's Instagram carousel (owner, 2026-12-27: "the ones which we are putting up on instagram"), made at
+  // 09:45 IST by tools/social/insta.mjs on R2 at social/ig/<date>/ (1 cover, 2-6 the five stories, 7 the quiz, 8 the app).
+  // A ring opens those slides full screen, story by story; before they exist (7:00-9:45) the rings are the edition's top
+  // stories and open the card deck.
+  var IG_BASE = (window.HB_AUDIO_BASE || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev') + '/social/ig/';
+  var igMeta = null, igAsked = false;
+  function edDate() { var e = document.querySelector('[data-edition-date]'); return (e && e.getAttribute('data-edition-date')) || ''; }
+  function loadIG() {
+    var d = edDate();
+    if (!d) return null;
+    if (!igMeta) { try { var c = JSON.parse(localStorage.getItem('hb-ig') || 'null'); if (c && c.date === d) igMeta = c; } catch (e) { /* none */ } }
+    if (!igAsked && !igMeta) {
+      igAsked = true;
+      fetch(IG_BASE + d + '/meta.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        if (!m || m.date !== d || !m.stories || !m.slides) return;
+        igMeta = { date: m.date, slides: m.slides, stories: m.stories.map(function (x) { return { id: x.id }; }), quiz: !!m.quizQ };
+        try { localStorage.setItem('hb-ig', JSON.stringify(igMeta)); } catch (e) { /* this visit only */ }
+        if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw(true);
+      }).catch(function () { /* the edition's picks stay */ });
+    }
+    return igMeta;
+  }
+  function storyRings(L, lead) {
+    var picks = [], ig = loadIG();
+    function byId(id) { return document.querySelector('.item[data-story-id="' + id + '"]'); }
+    if (ig) {
+      ig.stories.forEach(function (x, k) {
+        var it = byId(x.id), l = it && it.closest('section.lane');
+        if (it && l) picks.push([it, l, k]);
+      });
+    }
+    if (picks.length < 3) {
+      picks = [];
+      if (lead) picks.push([lead, L[0], -1]);
+      L.forEach(function (l) { storiesOf(l).slice(0, 2).forEach(function (it) { if (it !== lead) picks.push([it, l, -1]); }); });
+    }
+    if (picks.length < 3) return null;
+    var seen = ringSeen();
+    var row = mk('div', 'hm-rings');
+    row.setAttribute('role', 'list');
+    row.setAttribute('aria-label', 'Today’s top stories');
+    picks.forEach(function (p, n) {
+      var it = p[0], id = it.dataset.storyId;
+      var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
+      var name = (info && info.who) || laneName(p[1]);
+      var b = mk('button', 'hm-ring hm-ring-' + laneKey(p[1]) + (seen.indexOf(id) >= 0 ? ' seen' : ''));
+      b.type = 'button';
+      b.dataset.id = id;
+      b.setAttribute('role', 'listitem');
+      b.setAttribute('aria-label', headline(it));
+      var o = mk('span', 'hm-ring-o');
+      var im = art(it, 'hm-ring-img');
+      if (im) o.appendChild(im);
+      b.appendChild(o);
+      b.appendChild(mk('span', 'hm-ring-n', name));
+      b.addEventListener('click', function () {
+        if (HC.use) HC.use('home_stories');
+        if (p[2] >= 0) { storyViewer(picks, n); return; }
+        ringMark(id); openStory(id);
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  // ---- the story viewer: the Instagram slides, full screen, with a bar per story ----
+  var STORY_MS = 7000;
+  function storyViewer(picks, start) {
+    if (document.querySelector('.sv')) return;
+    var ig = igMeta, d = ig.date;
+    var list = picks.map(function (p) { return { id: p[0].dataset.storyId, src: IG_BASE + d + '/' + ig.slides[p[2] + 1], lane: laneName(p[1]), head: headline(p[0]) }; });
+    if (ig.quiz && ig.slides[6] && quizHere()) list.push({ quiz: true, src: IG_BASE + d + '/' + ig.slides[6], lane: 'Today’s quiz', head: 'Today’s quiz question' });
+    var i = start, t0 = 0, left = STORY_MS, timer = 0, raf = 0, held = false;
+    var sv = mk('div', 'sv');
+    sv.setAttribute('role', 'dialog');
+    sv.setAttribute('aria-modal', 'true');
+    sv.setAttribute('aria-label', 'Today’s top stories');
+    var bars = mk('div', 'sv-bars');
+    list.forEach(function () { var s = mk('span', 'sv-bar'); s.appendChild(mk('i')); bars.appendChild(s); });
+    sv.appendChild(bars);
+    var top = mk('div', 'sv-top');
+    var who = mk('span', 'sv-who');
+    top.appendChild(who);
+    var x = mk('button', 'sv-x');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    top.appendChild(x);
+    sv.appendChild(top);
+    var stage = mk('div', 'sv-stage');
+    var img = mk('img', 'sv-img');
+    img.decoding = 'async';
+    stage.appendChild(img);
+    var prevZ = mk('button', 'sv-tap sv-prev'); prevZ.type = 'button'; prevZ.setAttribute('aria-label', 'Previous story');
+    var nextZ = mk('button', 'sv-tap sv-next'); nextZ.type = 'button'; nextZ.setAttribute('aria-label', 'Next story');
+    stage.appendChild(prevZ);
+    stage.appendChild(nextZ);
+    sv.appendChild(stage);
+    var cta = mk('button', 'sv-cta');
+    cta.type = 'button';
+    sv.appendChild(cta);
+    document.body.appendChild(sv);
+    document.documentElement.classList.add('sv-on');
+    // the next slide's picture, ahead of time
+    function warm(k) { if (list[k]) { var w = new Image(); w.src = list[k].src; } }
+    function fill(k, f) { var b = bars.children[k]; if (b) b.firstChild.style.transform = 'scaleX(' + f + ')'; }
+    function show() {
+      var s = list[i];
+      for (var k = 0; k < list.length; k++) fill(k, k < i ? 1 : 0);
+      img.src = s.src;
+      img.alt = s.head;
+      who.textContent = s.lane;
+      cta.textContent = s.quiz ? 'Play today’s quiz' : 'Read the story';
+      if (!s.quiz) ringMark(s.id);
+      warm(i + 1);
+      left = STORY_MS;
+      run();
+    }
+    function run() {
+      cancelAnimationFrame(raf); clearTimeout(timer);
+      if (held) return;
+      t0 = Date.now();
+      timer = setTimeout(next, left);
+      (function step() { fill(i, 1 - Math.max(0, left - (Date.now() - t0)) / STORY_MS); raf = requestAnimationFrame(step); })();
+    }
+    function pause() { if (held) return; held = true; clearTimeout(timer); cancelAnimationFrame(raf); left = Math.max(0, left - (Date.now() - t0)); }
+    function resume() { if (!held) return; held = false; run(); }
+    // the end (owner, 2026-12-27: "when people are done with the stories give them a prompt to check all the stories")
+    var ended = false, end = null;
+    function finish() {
+      clearTimeout(timer); cancelAnimationFrame(raf);
+      for (var k = 0; k < list.length; k++) fill(k, 1);
+      ended = true;
+      var items = Array.prototype.slice.call(document.querySelectorAll('section.lane .item[data-story-id]'));
+      var seenIds = list.map(function (x) { return x.id; }), rest = items.filter(function (it) { return seenIds.indexOf(it.dataset.storyId) < 0; });
+      var n = items.length, top = list.filter(function (x) { return !x.quiz; }).length;
+      end = mk('div', 'sv-end');
+      end.appendChild(mk('b', 'sv-end-t', 'You’ve seen today’s top ' + top + '.'));
+      end.appendChild(mk('p', 'sv-end-p', n > top ? 'There are ' + n + ' stories in today’s brief. The other ' + rest.length + ' take about ' + minutes(rest) + (minutes(rest) === 1 ? ' minute.' : ' minutes.') : 'That’s the whole brief for today.'));
+      var all = mk('button', 'sv-cta sv-end-go', n > top ? 'Read all ' + n + ' stories' : 'Open today’s brief');
+      all.type = 'button';
+      all.addEventListener('click', function () {
+        if (HC.use) HC.use('home_stories_all');
+        var first = document.querySelector('section.lane .item[data-story-id]');
+        close();
+        if (first) openStory(first.dataset.storyId); else tab('today');
+      });
+      end.appendChild(all);
+      var home = mk('button', 'sv-end-home', 'Back to Home');
+      home.type = 'button';
+      home.addEventListener('click', close);
+      end.appendChild(home);
+      stage.appendChild(end);
+      cta.hidden = true;
+      who.textContent = '';
+      sv.classList.add('sv-ended');
+      try { all.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+    function unfinish() { ended = false; if (end && end.parentNode) end.parentNode.removeChild(end); end = null; cta.hidden = false; sv.classList.remove('sv-ended'); }
+    function next() { if (ended) return; if (i < list.length - 1) { i++; show(); } else finish(); }
+    function prev() { if (ended) { unfinish(); show(); return; } if (i > 0) { i--; show(); } else { left = STORY_MS; run(); } }
+    function close() {
+      clearTimeout(timer); cancelAnimationFrame(raf);
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('visibilitychange', vis);
+      document.documentElement.classList.remove('sv-on');
+      sv.classList.add('sv-out');
+      setTimeout(function () { if (sv.parentNode) sv.parentNode.removeChild(sv); }, 200);
+    }
+    function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); }
+    function vis() { if (document.hidden) pause(); else resume(); }
+    document.addEventListener('keydown', key);
+    document.addEventListener('visibilitychange', vis);
+    x.addEventListener('click', close);
+    // press and hold pauses (as on Instagram); a quick tap moves on; a swipe down closes
+    var downAt = 0, y0 = 0, x0 = 0, moved = false;
+    function down(e) { downAt = Date.now(); moved = false; var p = e.touches ? e.touches[0] : e; y0 = p.clientY; x0 = p.clientX; setTimeout(function () { if (downAt && !moved) pause(); }, 220); }
+    function move(e) { var p = e.touches ? e.touches[0] : e; if (Math.abs(p.clientY - y0) > 12 || Math.abs(p.clientX - x0) > 12) moved = true; }
+    function up(e) {
+      var p = e.changedTouches ? e.changedTouches[0] : e, dy = p.clientY - y0, dx = p.clientX - x0, long = Date.now() - downAt > 220;
+      downAt = 0;
+      if (dy > 90 && Math.abs(dy) > Math.abs(dx)) { close(); return; }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { sv.dataset.skip = '1'; held = false; if (dx < 0) next(); else prev(); return; }
+      if (held) { resume(); if (long) e.preventDefault(); }
+      if (long) sv.dataset.skip = '1';
+    }
+    stage.addEventListener('touchstart', down, { passive: true });
+    stage.addEventListener('touchmove', move, { passive: true });
+    stage.addEventListener('touchend', up);
+    function tapGo(f) { return function () { if (sv.dataset.skip) { delete sv.dataset.skip; return; } f(); }; }
+    prevZ.addEventListener('click', tapGo(prev));
+    nextZ.addEventListener('click', tapGo(next));
+    cta.addEventListener('click', function () {
+      var s = list[i];
+      close();
+      if (s.quiz) playQuiz(); else openStory(s.id);
+    });
+    show();
+    try { sv.setAttribute('tabindex', '-1'); sv.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+
   // the badge strip: only when today's quiz earned a new badge. One streak on Home (owner, 2026-12-25: "keeping two streaks
   // makes the ux heavy"): the reading streak has the card; the quiz streak lives in the header's flame pill, the quiz card
   // in Today's mix and the quiz nudge.
@@ -809,6 +1028,9 @@
     h1.appendChild(mk('b', '', all.length + (all.length === 1 ? ' story, ' : ' stories, ') + minutes(all) + ' minutes.'));
     hello.appendChild(h1);
     scroller.appendChild(hello);
+    // today's top stories as rings, first thing under the greeting
+    var rings = storyRings(L, L[0] && storiesOf(L[0])[0]);
+    if (rings) scroller.appendChild(rings);
     // Challenge right under the greeting (owner, 2026-12-19), the streak first thing on opening
     var rs = readStrip();
     if (rs) scroller.appendChild(rs);

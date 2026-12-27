@@ -73,7 +73,7 @@ t = await J(`[...document.querySelectorAll('.tab-bar:not([data-early]) .tab')].m
 check('the tabs are Home · Today · Voices · Challenge', t.join('|') === 'home:Home|today:Today|leaders:Voices|quiz:Challenge', t.join('|'));
 t = await J(`(() => { const s = document.querySelector('.hm-scroll'); return { greet: s.querySelector('.hm-greet').textContent, kick: s.querySelector('.hm-kick').textContent,
   mix: [...s.querySelectorAll('.hm-mix > *:not(.hm-gift)')].map((x) => x.className.split(' ').filter((k) => !['hm-bg', 'qz-vid', 'qz-still', 'hm-hasvid'].includes(k)).pop()), tiles: [...s.querySelectorAll('.hm-tile b')].map((x) => x.textContent),
-  tops: s.querySelectorAll('.hm-story').length, voices: s.querySelectorAll('.hm-vcard').length, labels: [...s.querySelectorAll('.hm-label')].map((x) => x.textContent),
+  tops: s.querySelectorAll('.hm-story').length, voices: s.querySelectorAll('.hm-vcard:not(.hm-aicard)').length, labels: [...s.querySelectorAll('.hm-label')].map((x) => x.textContent),
   listen: !!document.querySelector('.hm-listen') && getComputedStyle(document.querySelector('.hm-listen')).display !== 'none', quizBig: !!s.querySelector('.hm-qzbig'),
   arts: [...s.querySelectorAll('.hm-art')].every((i) => /\\/brand\\/stories\\//.test(i.src)) }; })()`);
 check('greeting by the hour, with the real story count', t.greet.indexOf('Good morning.') === 0 && t.greet.indexOf(STORIES + ' stories') > 0, t.greet);
@@ -82,8 +82,10 @@ check('Today\'s mix: the lead story, the daily games, the 9 AM sprint, the newes
 check('Explore: each section, then Voices, This week, Past editions, Listen', t.tiles.slice(-4).join('|') === 'Voices|This week|Past editions|Listen' && t.tiles.length >= 6, t.tiles.join('|'));
 check('Top stories, Most read in Voices, the quiz card and the Listen bar are there', t.tops >= 3 && t.voices >= 3 && t.quizBig && t.listen && t.labels.indexOf('Most read in Voices') >= 0, JSON.stringify(t));
 check('story pictures are the edition\'s own story art', t.arts);
+t = await J(`(() => { const r = [...document.querySelectorAll('.hm-scroll .hm-ring')]; const h = document.querySelector('.hm-hello'); const row = document.querySelector('.hm-rings'); return { n: r.length, right: !!row && h.compareDocumentPosition(row) === 4 && row.previousElementSibling === h, imgs: r.every((x) => x.querySelector('img')) }; })()`);
+check('today\'s top stories as rings right under the greeting (owner, 2026-12-27)', t.n >= 3 && t.right && t.imgs, JSON.stringify(t));
 await c.sleep(600);
-t = await J(`[...document.querySelectorAll('.hm-vcard .hm-card-t')].map((x) => x.textContent)`);
+t = await J(`[...document.querySelectorAll('.hm-vcard:not(.hm-aicard) .hm-card-t')].map((x) => x.textContent)`);
 check('Most read in Voices is ranked by real views (the most viewed comes first)', t[0] === oldest.title, t[0] + ' vs ' + oldest.title);
 t = await J(`({ ach: !!document.querySelector('.hm-ach'), qz: [...document.querySelectorAll('.hm-qz')].map((x) => x.textContent).join('|'), nudge: [...document.querySelectorAll('.hm-nudge')].map((b) => b.textContent).join('|') })`);
 check('a 2-day quiz streak not yet played today: no second streak card (owner, 2026-12-25); the quiz card and the nudge carry it', !t.ach && /2-day quiz streak/.test(t.qz) && /1 more day to On a roll/.test(t.qz) && /Keep your 2-day quiz streak/.test(t.nudge), JSON.stringify(t));
