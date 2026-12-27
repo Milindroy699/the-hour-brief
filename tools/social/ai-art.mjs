@@ -30,10 +30,17 @@ const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
 const { models = [] } = JSON.parse(fs.readFileSync(path.join(root, 'ai/models.json'), 'utf8'));
 fs.mkdirSync(out, { recursive: true });
 let made = 0;
-for (const m of models) {
-  const name = `${m.id}-${m.released}.jpg`;
+// no two models share a scene (owner wants each to look like its own): the kind's list first, then any unused scene
+const ALL = Object.values(SCENES).flat(), taken = new Set();
+function sceneFor(m) {
+  const list = SCENES[kindOf(m)], h = hash(m.id);
+  for (let i = 0; i < list.length; i++) { const sc = list[(h + i) % list.length]; if (!taken.has(sc)) { taken.add(sc); return sc; } }
+  for (let i = 0; i < ALL.length; i++) { const sc = ALL[(h + i) % ALL.length]; if (!taken.has(sc)) { taken.add(sc); return sc; } }
+  return list[h % list.length];
+}
+for (const m of models.slice().sort((a, b) => (a.id < b.id ? -1 : 1))) {
+  const name = `${m.id}-${m.released}.jpg`, scene = sceneFor(m), k = kindOf(m);
   if (!force) { const r = await fetch(PUBLIC + name, { method: 'HEAD' }).catch(() => null); if (r && r.ok) { console.log(`have ${name}`); continue; } }
-  const k = kindOf(m), list = SCENES[k], scene = list[hash(m.id) % list.length];
   let buf = null;
   for (let t = 0; !buf && t < 3; t++) { try { buf = await generate(`${scene}. ${STYLE} ${GUARD}`, 'klein', { width: 1024, height: 768 }); } catch (e) { console.warn(`${m.id}: ${e.message}`); } }
   if (!buf) { console.warn(`${m.id}: no picture (kept the plain background)`); continue; }
