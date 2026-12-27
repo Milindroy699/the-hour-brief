@@ -54,6 +54,7 @@ const JOB_BY_SCHEDULE = {
   '15 4 * * *': 'ig-morning',     // 09:45 IST: the Instagram carousel
   '15 6 * * *': 'ig-morning',     // 11:45 IST: again, in case the edition was late (the workflow skips a date already posted)
   '0 13 * * *': 'ig-evening',     // 18:30 IST: the evening quiz image
+  '30 1 * * *': 'trends',         // 07:00 IST: what's trending (trends.yml), before the 07:45 SEO writer; GitHub's own schedule ran ~6 h late
 };
 // The X growth plan's Telegram parts ride on these same slots (see deliverXSlot in _kit.js); each sends at most once a day.
 const X_SLOT_BY_SCHEDULE = { '30 4 * * *': 'thread', '30 5 * * *': 'replies', '30 9 * * *': 'afternoon', '30 12 * * *': 'evening', '30 13 * * *': 'score' };
@@ -93,6 +94,19 @@ async function startInstagram(kind, { dry = false } = {}) {
       'You can post it by hand: GitHub > Actions > Instagram carousel > Run workflow (tick "Post it").', `ig:start-fail:${istToday()}`);
   } catch (e) { out.alert = { ok: false, error: e.message }; }
   return out;
+}
+
+// Start .github/workflows/trends.yml on time (2026-12-27: its GitHub schedule ran at ~13:00 IST, after the SEO writer).
+async function startTrends({ dry = false } = {}) {
+  if (dry) return { ok: true, dry: true };
+  const token = process.env.GH_COMMIT_TOKEN;
+  if (!token) return { ok: false, error: 'GH_COMMIT_TOKEN not configured' };
+  const r = await fetch('https://api.github.com/repos/Milindroy699/the-hour-brief/actions/workflows/trends.yml/dispatches', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'the-hour-brief' },
+    body: JSON.stringify({ ref: 'main' }), signal: AbortSignal.timeout(15000),
+  });
+  return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
 }
 
 function authorized(req) {
@@ -213,6 +227,7 @@ module.exports = async (req, res) => {
       }
       case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
+      case 'trends': return send(await startTrends({ dry }));
       case 'streak': return send({ ok: true, streak: await sendStreakReminder({ dry, force }) });
       case 'digest': break;
       case 'kit': {
