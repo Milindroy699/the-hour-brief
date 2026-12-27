@@ -156,6 +156,33 @@ async function tg(method, payload) {
   if (!data.ok) throw new Error(`telegram ${method}: ${data.description || 'failed'}`);
   return data.result;
 }
+// Pictures for the text posts (owner, 2026-12-27: "imagery for the social media statuses as well which you send on
+// telegram"): each post gets a picture to save and attach, sent just before its text so the text stays whole and copyable.
+// Only pictures that already exist: the day's story photos (story-art.yml), a model's art, the branded quote card.
+const ART_R2 = () => (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
+const artCache = {};
+async function storyArt(date) {
+  if (!(date in artCache)) {
+    artCache[date] = await fetch(`${ART_R2()}/social/art/${date}/index.json`, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
+      .then((r) => (r.ok ? r.json() : null)).then((m) => (m && m.date === date && m.stories ? m : null)).catch(() => null);
+  }
+  return artCache[date];
+}
+// the photo for a story id, else the n-th story's photo (in the index's order), else null
+async function storyPhoto(date, id, n = 0) {
+  const m = await storyArt(date);
+  if (!m) return null;
+  const st = (id && m.stories[id]) || Object.values(m.stories).filter((x) => x && x.f)[n];
+  const key = st && Object.keys(m.stories).find((k) => m.stories[k] === st);
+  return st && st.f ? { url: `${ART_R2()}/social/art/${date}/${st.f}`, credit: st.credit || '', id: key } : null;
+}
+// one picture, best effort: a failed picture never stops the post's text
+async function tgPicture(chat, url, note) {
+  if (!url) return false;
+  try { await tg('sendPhoto', { chat_id: chat, photo: url, ...(note ? { caption: String(note).slice(0, 1024) } : {}) }); return true; } catch (e) { return false; }
+}
+const picNote = (what, p) => `🖼 Picture for the ${what}: save it and attach it to the post.${p && p.credit ? `\n${p.credit} (keep this credit in the post or alt text)` : ''}`;
+
 async function toTelegram(s, l) {
   if (!process.env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'telegram bot not set up' };
   const chat = await telegramChat();
@@ -174,6 +201,8 @@ async function toTelegramWhatsApp(s) {
   const d = await buildDigest().catch(() => null);
   const off = { link_preview_options: { is_disabled: true } };
   if (d && d.whatsapp && (!s.date || d.date === s.date)) {
+    const ph = await storyPhoto(s.date || d.date, s.storyId, 0);
+    await tgPicture(chat, ph ? ph.url : null, picNote('WhatsApp channel post', ph));
     await tg('sendMessage', { chat_id: chat, text: '🟢 WhatsApp channel post: copy the next message and paste it in your channel.', ...off });
     await tg('sendMessage', { chat_id: chat, text: String(d.whatsapp).slice(0, 4096), ...off });
   }
@@ -191,6 +220,12 @@ async function toTelegramPost(s, l, ctx = {}) {
   if (!chat) return { ok: false, skipped: 'telegram not paired yet (message the bot, then pair)' };
   const p = primaryPost(s);
   const head = ctx.memberPosted ? `✅ Posted to your LinkedIn profile · ${p.label}` : `LinkedIn post · ${p.label}`;
+  if (!ctx.memberPosted) {
+    let ph = null;
+    if (p.kind === 'leaders') { try { const w = leadersWhatsApp(s); ph = w && w.image ? { url: w.image } : null; } catch (e) { /* none */ } }
+    else ph = await storyPhoto(s.date, p.kind === 'insight' ? s.storyId : null, 0);
+    await tgPicture(chat, ph ? ph.url : l.image, picNote('LinkedIn post', ph));
+  }
   await tg('sendMessage', { chat_id: chat, text: `${head}\n\n${withApp(p.text, 'linkedin')}`.slice(0, 4096), link_preview_options: { is_disabled: true } });
   return { ok: true, kind: p.kind };
 }
@@ -267,6 +302,7 @@ async function toTelegramAI(s) {
   const chat = await telegramChat();
   if (!chat) return { ok: false, skipped: 'telegram not paired yet' };
   const t = aiPostTexts(m);
+  await tgPicture(chat, `${ART_R2()}/social/ai-art/${m.id}-${m.released}.jpg`, picNote('LinkedIn and X posts on ' + m.name));
   await tg('sendMessage', { chat_id: chat, text: `LinkedIn · New AI model\n\n${t.li}`.slice(0, 4096), link_preview_options: { is_disabled: true } });
   await tgWithButtons(chat, `X post · New AI model\n\n${t.x}`, [{ text: '𝕏  Post on X', url: xIntent(t.x) }]);
   return { ok: true, model: m.id };
@@ -299,6 +335,8 @@ async function toTelegramX(s) {
   const chat = await telegramChat();
   if (!chat) return { ok: false, skipped: 'telegram not paired yet' };
   const text = deepLinks(s.x, s, 'x');
+  const ph = await storyPhoto(s.date, s.storyId, 0);
+  await tgPicture(chat, ph ? ph.url : links(s).image, picNote('X post', ph));
   await tgWithButtons(chat, `X post · tap the button, check it, then Post\n\n${text}`, [{ text: '𝕏  Post on X', url: xIntent(text) }]);
   return { ok: true };
 }
@@ -480,6 +518,7 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
   try {
     if (slot === 'thread') {
       const posts = x.thread.map((t) => tagLinks(t, 'x-thread'));
+      if (!dry) { const ph = await storyPhoto(date, null, 1); await tgPicture(chat, ph && ph.url, picNote('thread’s first post', ph)); }
       out.push(await send(`🧵 Today’s X thread (${posts.length} posts)\nPost 1 with the button, then reply to your own post with 2, 3… in order.\n\n1/${posts.length}\n${posts[0]}`, [{ text: '𝕏  Post 1 on X', url: xIntent(posts[0]) }]));
       for (let i = 1; i < posts.length; i++) out.push(await send(`${i + 1}/${posts.length}\n${posts[i]}`));
       out.push(...(await sendNative(x, 0, send)));
@@ -487,6 +526,7 @@ async function deliverXSlot({ slot, date = istToday(), force = false, dry = fals
     } else if (slot === 'replies' || slot === 'evening') {
       if (slot === 'evening') {
         const p2 = x.posts && x.posts[1];
+        if (p2 && !dry) { const ph = await storyPhoto(date, null, 2); await tgPicture(chat, ph && ph.url, picNote('18:00 post', ph)); }
         if (p2) { const [t, link] = splitLink(tagLinks(p2.text || p2, 'x')); out.push(await send(`⏰ 18:00 post\n\n${t}${link ? `\n\nThen reply to your own post with:\n${link}` : ''}`, [{ text: '𝕏  Post on X', url: xIntent(t) }])); }
         out.push(...(await sendNative(x, 2, send)));
         if (x.poll && x.poll.question && Array.isArray(x.poll.options)) {
