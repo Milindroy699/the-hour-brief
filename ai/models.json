@@ -1,4 +1,218 @@
 {
-  "updated": "",
-  "models": []
+  "updated": "2026-12-27",
+  "models": [
+    {
+      "id": "openai-gpt",
+      "name": "GPT-6.3 Astra",
+      "maker": "OpenAI",
+      "released": "2026-12-11",
+      "type": "Chat and reasoning",
+      "what": "OpenAI's newest ChatGPT model. It adds native audio and video understanding plus a persistent mode that can run for 24 hours; OpenAI says it leads on 7 of 9 published benchmarks over GPT-6.2 Astra.",
+      "good_for": [
+        "Hold a live voice or video conversation with ChatGPT about a problem",
+        "Keep a long research or coding task running for a full day",
+        "Get help debugging code with stronger coding benchmark scores",
+        "Have ChatGPT watch a shared screen or video and answer questions about it"
+      ],
+      "access": "ChatGPT Plus, Pro, Business and Enterprise plans; API as gpt-6.3-astra.",
+      "open": false,
+      "source": { "name": "OpenAI", "url": "https://openai.com/index/introducing-gpt-6-3-astra/" }
+    },
+    {
+      "id": "openai-image",
+      "name": "ChatGPT Images 2.5",
+      "maker": "OpenAI",
+      "released": "2026-09-08",
+      "type": "Image",
+      "what": "OpenAI's newest image-generation model. It sharpens detail, improves precise editing and generates faster than ChatGPT Images 2.0, OpenAI says.",
+      "good_for": [
+        "Generate a product mockup or ad image from a text description",
+        "Edit one part of an existing photo without redrawing the rest",
+        "Create posters, slides or infographics with accurate on-image text",
+        "Produce quick draft illustrations for a presentation"
+      ],
+      "access": "ChatGPT app on Free, Plus, Pro and Business plans; via the API as part of OpenAI's image tools.",
+      "open": false,
+      "source": { "name": "OpenAI", "url": "https://openai.com/index/introducing-chatgpt-images-2-5/" }
+    },
+    {
+      "id": "anthropic-claude",
+      "name": "Claude Opus 5.6",
+      "maker": "Anthropic",
+      "released": "2026-12-21",
+      "type": "Chat and reasoning",
+      "what": "Anthropic's newest flagship model, released alongside Claude Sonnet 5.6. Both improve on the 5.5 models at coding and professional work; Opus 5.6 handles long, complex jobs with less guidance.",
+      "good_for": [
+        "Work through a long, multi-step coding project with minimal hand-holding",
+        "Read and interpret charts, diagrams or 3D designs",
+        "Automate everyday bug fixes, reports and forms with Sonnet 5.6",
+        "Run agentic software development tasks inside Claude Code"
+      ],
+      "access": "Claude apps and Claude Code on paid plans (Sonnet 5.6 also free); API as claude-opus-5-6 and claude-sonnet-5-6; also on AWS, Google Cloud and Microsoft Foundry.",
+      "open": false,
+      "source": { "name": "Anthropic", "url": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6" }
+    },
+    {
+      "id": "google-gemini",
+      "name": "Gemini 4 Neon",
+      "maker": "Google",
+      "released": "2026-11-18",
+      "type": "Chat and reasoning",
+      "what": "Google's newest Gemini model. It has a 1-million-token context window and four selectable thinking levels, sitting between the Carbon and Hydrogen tiers in capability.",
+      "good_for": [
+        "Summarize or analyze very large documents, codebases or datasets in one go",
+        "Switch between fast answers and deeper step-by-step reasoning",
+        "Build and debug complex multi-step automations",
+        "Build custom AI tools in Google AI Studio or Antigravity"
+      ],
+      "access": "Gemini API and Google AI Studio for developers; Gemini app for Google AI Pro and Ultra subscribers. API priced near $3 per million input tokens, $15 per million output tokens.",
+      "open": false,
+      "source": { "name": "Google", "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/" }
+    },
+    {
+      "id": "google-veo",
+      "name": "Gemini Omni Flash",
+      "maker": "Google",
+      "released": "2026-05-19",
+      "type": "Video",
+      "what": "Google's newest video-generation model, extending the Veo line into a conversational tool that creates and edits video from text, images, audio or existing video clips.",
+      "good_for": [
+        "Generate a short video clip from a text description or photo",
+        "Edit an existing video scene using natural-language instructions",
+        "Turn a still image into a short animated clip for social media",
+        "Create quick video content for YouTube Shorts"
+      ],
+      "access": "Gemini app and Google Flow for AI Plus, Pro and Ultra subscribers; free on YouTube Shorts and YouTube Create.",
+      "open": false,
+      "source": { "name": "TechCrunch", "url": "https://techcrunch.com/2026/05/19/googles-gemini-omni-turns-images-audio-and-text-into-video-and-thats-just-the-start/" }
+    },
+    {
+      "id": "meta-llama",
+      "name": "Muse Wonder",
+      "maker": "Meta",
+      "released": "2026-10-12",
+      "type": "Chat and reasoning",
+      "what": "Meta's newest and most capable model, from Meta Superintelligence Labs. It succeeds the Llama line under Meta's new Muse brand and adds long-term memory for personal and professional agents.",
+      "good_for": [
+        "Build a custom AI agent using the Meta Model API or Muse Code",
+        "Run long personal or work tasks that need memory across sessions",
+        "Use it as the model behind a paid Meta AI assistant subscription"
+      ],
+      "access": "Meta Model API and Muse Code now; rolling out later to Muse app subscribers ($20 or $100 a month).",
+      "open": false,
+      "source": { "name": "Meta", "url": "https://about.fb.com/news/2026/10/introducing-muse-wonder-models/" }
+    },
+    {
+      "id": "xai-grok",
+      "name": "Grok 4.7",
+      "maker": "xAI",
+      "released": "2026-09-21",
+      "type": "Chat and reasoning",
+      "what": "xAI's newest flagship model. It improves coding and knowledge-work performance over Grok 4.6 at the same price and speed, xAI says.",
+      "good_for": [
+        "Get coding help through GitHub Copilot or the xAI API",
+        "Run longer agentic tasks in Grok Build or Cursor",
+        "Ask general knowledge or research questions in the Grok app"
+      ],
+      "access": "Grok app, X, Cursor, Grok Build and the xAI API; priced from $2 per million input tokens and $6 per million output tokens.",
+      "open": false,
+      "source": { "name": "Decrypt", "url": "https://decrypt.co/378824/xai-launches-grok-4-7" }
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral Large 4",
+      "maker": "Mistral AI",
+      "released": "2026-10-06",
+      "type": "Chat and reasoning",
+      "what": "Mistral's newest and largest model, in public preview on the API. It is a 1.05-trillion-parameter mixture-of-experts system with a 1-million-token context window.",
+      "good_for": [
+        "Test Mistral's largest model via the preview API before general release",
+        "Handle long documents with its 1-million-token context window",
+        "Compare enterprise AI workloads against Mistral's prior Large 3 model"
+      ],
+      "access": "Public preview on Mistral's API/Mistral Studio for developers; pricing and full general availability not yet published.",
+      "open": false,
+      "source": { "name": "Mistral AI", "url": "https://docs.mistral.ai/resources/release-notes/2026-10-06-mistral-large-4-public-preview" }
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek V4-Pro",
+      "maker": "DeepSeek",
+      "released": "2026-08-13",
+      "type": "Open-weights",
+      "what": "DeepSeek's official flagship model, superseding its April preview. A 1.6-trillion-parameter mixture-of-experts model DeepSeek says leads open rival models on math and coding.",
+      "good_for": [
+        "Download and self-host a large open-weight model for coding tasks",
+        "Run agentic workflows via the DeepSeek API at low cost",
+        "Fine-tune or adapt the model for a specific coding or maths task"
+      ],
+      "access": "Open weights free to download; DeepSeek web, mobile app and API, with peak and off-peak pricing.",
+      "open": true,
+      "source": { "name": "The News International", "url": "https://www.thenews.com.pk/latest/1412183-deepseek-officially-launches-v4-pro-as-chinas-ai-race-heats-up" }
+    },
+    {
+      "id": "alibaba-qwen",
+      "name": "Qwen4-35B-A3B",
+      "maker": "Alibaba",
+      "released": "2026-12-04",
+      "type": "Open-weights",
+      "what": "Alibaba's first open-weight model in the Qwen4 series. It natively accepts text, image and video input, supports a 1-million-token context window, and offers four adjustable reasoning levels.",
+      "good_for": [
+        "Download and run a multimodal open model locally or on your own server",
+        "Build a vision-plus-text application with commercial-use rights",
+        "Process a very large document or long video with the 1M-token context"
+      ],
+      "access": "Free download on Hugging Face under Apache 2.0; an official Qwen API is planned.",
+      "open": true,
+      "source": { "name": "TechNode", "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/" }
+    },
+    {
+      "id": "microsoft-mai",
+      "name": "MAI Image 2.6",
+      "maker": "Microsoft",
+      "released": "2026-10-27",
+      "type": "Image",
+      "what": "Microsoft's in-house image-generation model, now generally available in Microsoft Foundry. Microsoft says it ranks second on the Arena text-to-image leaderboard, ahead of Google, Meta and xAI's image models.",
+      "good_for": [
+        "Generate marketing or product images through Microsoft Foundry or Azure AI",
+        "Build image generation into a Microsoft 365 Copilot or custom app",
+        "Compare image quality against other models before choosing one for a project"
+      ],
+      "access": "Microsoft Foundry and Azure AI Foundry (API, usage-based pricing); a faster, cheaper MAI-Image-2.6-Flash variant is also available.",
+      "open": false,
+      "source": { "name": "Microsoft AI", "url": "https://microsoft.ai/news/mai-image-2-6-launches-at-no-2-on-arena-ahead-of-google-meta-and-xai" }
+    },
+    {
+      "id": "amazon-nova",
+      "name": "Amazon Ergo",
+      "maker": "Amazon",
+      "released": "2026-12-01",
+      "type": "Open-weights",
+      "what": "Amazon's first homegrown open-weight AI model, for coding and agentic tasks. AWS says the 1.1-trillion-parameter model completed tasks 3.5 times faster and far cheaper than Claude Opus 5.5.",
+      "good_for": [
+        "Self-host or customize a large open model for coding on your own infrastructure",
+        "Run fast, low-cost agentic coding tasks through Amazon Bedrock",
+        "Fine-tune the model for a specific workflow using Amazon SageMaker AI"
+      ],
+      "access": "Free weights download (Amazon Ergo Open-Weights License); Amazon Bedrock API from about $1 per million input tokens, $3 per million output tokens.",
+      "open": true,
+      "source": { "name": "AWS", "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/" }
+    },
+    {
+      "id": "sarvam",
+      "name": "Sarvam-105B-1711",
+      "maker": "Sarvam AI",
+      "released": "2026-11-22",
+      "type": "Chat and reasoning",
+      "what": "Sarvam's upgraded 105-billion-parameter Indian-language model, post-trained for better instruction-following, tool-calling and Indic-language performance on Sarvam's own benchmarks.",
+      "good_for": [
+        "Build Indian-language chatbots or voice assistants that follow instructions reliably",
+        "Run the model yourself on a single workstation GPU using a 4-bit build",
+        "Use tool-calling to connect the model to apps or agents"
+      ],
+      "access": "Free, open weights on Hugging Face (Apache 2.0); Sarvam Token Factory API from \u20b910 per million input tokens.",
+      "open": true,
+      "source": { "name": "Sarvam AI", "url": "https://www.sarvam.ai/blogs/sarvam-105b-1711/" }
+    }
+  ]
 }
