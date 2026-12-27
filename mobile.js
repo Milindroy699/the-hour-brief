@@ -1830,6 +1830,12 @@
     document.removeEventListener('keydown', youKey);
     if (youPrev && youPrev.focus && document.contains(youPrev)) { try { youPrev.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   }
+  // open You and tap one of its rows (the What's new tips, home.js: owner, 2026-12-27)
+  window.HBYouGo = function (act) {
+    openYou();
+    setTimeout(function () { var b = document.querySelector('.hb-you [data-act="' + act + '"]'); if (b) b.click(); }, 380);
+    return !!document.querySelector('.hb-you');
+  };
   function openYou(returnTo) {
     youPrev = returnTo || document.activeElement;
     if (!youEl) {

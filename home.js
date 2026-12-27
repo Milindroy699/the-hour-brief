@@ -256,7 +256,9 @@
       });
       row.appendChild(b);
     });
-    if (aiRing) row.insertBefore(aiRing, row.firstChild);   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
+    if (aiRing) row.insertBefore(aiRing, row.firstChild);
+    var tr = tipsRing();
+    if (tr) { if (tr.fresh) row.insertBefore(tr.el, row.firstChild); else row.appendChild(tr.el); }   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
     return row;
   }
 
@@ -270,6 +272,48 @@
     return { before: true, id: 'before', word: pw ? pw.textContent.trim() : '', text: text, img: wa ? wa.src : '', lane: 'Before the news', head: 'Before the news' };
   }
   // the viewer's list: Before the news, then the Instagram story slides (when they exist), then the quiz slide
+  // ---- What's new: how to get more from the app (owner, 2026-12-27: "a story for what's new … sections, how to use the app
+  // better, AI updates, save stories under folders, set reminders, events like the current event, themes … use it for
+  // onboarding and to improve cross-sell and learning"). Text slides in the story viewer; each one's button opens the
+  // feature itself. Only tips this device can use are shown. A new reader sees the ring first; once seen, it moves last.
+  var TIPS_SEEN = 'hb-tips-seen-v1';
+  function tipsList() {
+    var t = [], you = function (act) { return function () { if (window.HBYouGo) window.HBYouGo(act); }; };
+    var nat = native();
+    if (window.HBGift && window.HBGift.season && window.HBGift.season())
+      t.push({ id: 'gift', k: 'This season', title: 'Gift The Hour Brief', text: 'Wrap a free gift link for a friend. They unwrap it, and it lands under your tree. The top gifters are announced on 6 January.', cta: 'Send a gift', go: function () { window.HBGift.open(); } });
+    if (aiData && aiData.items && aiData.items.length)
+      t.push({ id: 'ai', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
+    t.push({ id: 'saved', k: 'Tip', title: 'Save stories into folders', text: 'Tap the star on any story to save it. Then file it into your own folders, like Interview prep or Ideas, and find it later under You \u203a Saved stories.', cta: 'Open saved stories', go: you('saved') });
+    if (nat) t.push({ id: 'reminder', k: 'Tip', title: 'Get it every morning', text: 'Set a daily reminder for the time that suits you. The brief is ready by 7 AM.', cta: 'Set my reminder', go: you('reminder') });
+    t.push({ id: 'audio', k: 'Tip', title: 'Listen instead', text: 'Every edition has a short audio episode. Play it on your commute; it keeps going when your screen is off.', cta: 'Audio episodes', go: you('episodes') });
+    t.push({ id: 'word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Keep a streak and collect badges.', cta: 'Play today\u2019s word', go: function () { if (window.HBQuizTab) window.HBQuizTab('games'); setTimeout(function () { if (window.HBGames) window.HBGames.word(); }, 400); } });
+    t.push({ id: 'sections', k: 'Tip', title: 'Only the sections you want', text: 'Hide what you don\u2019t read: AI & Tech, Business or Stock Market. Show them again any time.', cta: 'Choose sections', go: you('sections') });
+    t.push({ id: 'theme', k: 'Tip', title: 'Make it yours', text: 'Pick a theme. Night is easy on your eyes after dark, and a streak unlocks more.', cta: 'Pick a theme', go: you('theme') });
+    return t;
+  }
+  function tipsRing() {
+    var list = tipsList();
+    if (!list.length) return null;
+    var seen = false; try { seen = localStorage.getItem(TIPS_SEEN) === '1'; } catch (e) { /* ignore */ }
+    var b = mk('button', 'hm-ring hm-ring-tips' + (seen ? ' seen' : ''));
+    b.type = 'button';
+    b.dataset.id = 'tips';
+    b.setAttribute('role', 'listitem');
+    b.setAttribute('aria-label', 'What\u2019s new: tips for the app');
+    var o = mk('span', 'hm-ring-o');
+    o.innerHTML = '<span class="hm-ring-tipsic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>';
+    b.appendChild(o);
+    b.appendChild(mk('span', 'hm-ring-n', 'What\u2019s new'));
+    b.addEventListener('click', function () {
+      if (HC.use) HC.use('tips_open');
+      try { localStorage.setItem(TIPS_SEEN, '1'); } catch (e) { /* ignore */ }
+      b.classList.add('seen');
+      storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
+    });
+    return { el: b, fresh: !seen };
+  }
+
   function viewList(picks, bf) {
     var list = bf ? [bf] : [], ig = igMeta;
     if (ig && picks.length && picks[0][2] >= 0) {
@@ -320,8 +364,15 @@
       var s = list[i];
       for (var k = 0; k < list.length; k++) fill(k, k < i ? 1 : 0);
       txt.textContent = '';
-      sv.classList.toggle('sv-is-text', !!s.before);
-      if (s.before) {
+      sv.classList.toggle('sv-is-text', !!(s.before || s.tip));
+      sv.classList.toggle('sv-is-tip', !!s.tip);
+      if (s.tip) {
+        img.removeAttribute('src');
+        txt.style.backgroundImage = '';
+        txt.appendChild(mk('span', 'sv-text-k', s.k));
+        txt.appendChild(mk('b', 'sv-text-w', s.title));
+        txt.appendChild(mk('p', 'sv-text-p', s.text));
+      } else if (s.before) {
         img.removeAttribute('src');
         txt.style.backgroundImage = s.img ? 'linear-gradient(180deg, rgba(11,10,20,0.35), rgba(11,10,20,0.92) 55%), url(' + s.img + ')' : '';
         txt.appendChild(mk('span', 'sv-text-k', 'Before the news'));
@@ -329,11 +380,11 @@
         txt.appendChild(mk('p', 'sv-text-p', s.text));
       } else { img.src = s.src; img.alt = s.head; }
       who.textContent = s.lane;
-      cta.textContent = s.quiz ? 'Play today’s quiz' : s.before ? (list.length > 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
-      if (!s.quiz) ringMark(s.id);
+      cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (list.length > 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
+      if (!s.quiz && !s.tip) ringMark(s.id);
       warm(i + 1);
       // a reflection gets time to be read: about 4 words a second, 10-30 seconds
-      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : STORY_MS;
+      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : s.tip ? Math.max(6000, s.text.split(' ').length * 260) : STORY_MS;
       dur = left;
       run();
     }
@@ -349,7 +400,7 @@
     // the end (owner, 2026-12-27: "when people are done with the stories give them a prompt to check all the stories")
     var ended = false, end = null;
     function finish() {
-      if (!list.some(function (x) { return !x.quiz && !x.before; })) { close(); return; }   // only the reflection: nothing to sum up
+      if (!list.some(function (x) { return !x.quiz && !x.before && !x.tip; })) { close(); return; }   // only the reflection: nothing to sum up
       clearTimeout(timer); cancelAnimationFrame(raf);
       for (var k = 0; k < list.length; k++) fill(k, 1);
       ended = true;
@@ -414,6 +465,7 @@
     nextZ.addEventListener('click', tapGo(next));
     cta.addEventListener('click', function () {
       var s = list[i];
+      if (s.tip) { if (HC.use) HC.use('tip_' + s.tipId); close(); setTimeout(s.go, 220); return; }
       if (s.before) { if (list.length > 1) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
       close();
       if (s.quiz) playQuiz(); else openStory(s.id);
