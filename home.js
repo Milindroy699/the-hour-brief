@@ -217,6 +217,24 @@
       bb.addEventListener('click', function () { if (HC.use) HC.use('home_before'); storyViewer(viewList(picks, bf), 0); });
       row.appendChild(bb);
     }
+    // New in AI as a ring too (owner, 2026-12-27: "add a story for the AI models as well"): the newest model's picture,
+    // opens the model cards; last in the row, after the day's stories
+    var aiRing = null;
+    knowAI();
+    var ams = aiData && aiData.models && aiData.models.length ? aiData.models.slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }) : null;
+    if (ams) {
+      aiRing = mk('button', 'hm-ring hm-ring-newai' + (seen.indexOf('ai') >= 0 ? ' seen' : ''));
+      aiRing.type = 'button';
+      aiRing.dataset.id = 'ai';
+      aiRing.setAttribute('role', 'listitem');
+      aiRing.setAttribute('aria-label', 'New in AI: the latest AI models');
+      var ao = mk('span', 'hm-ring-o');
+      var ai = mk('img', 'hm-ring-img'); ai.src = AI_ART + ams[0].id + '-' + ams[0].released + '.jpg'; ai.alt = ''; ai.decoding = 'async';
+      ao.appendChild(ai);
+      aiRing.appendChild(ao);
+      aiRing.appendChild(mk('span', 'hm-ring-n', 'New in AI'));
+      aiRing.addEventListener('click', function () { if (HC.use) HC.use('home_stories'); ringMark('ai'); openAI(); });
+    }
     picks.forEach(function (p, n) {
       var it = p[0], id = it.dataset.storyId;
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
@@ -238,6 +256,7 @@
       });
       row.appendChild(b);
     });
+    if (aiRing) row.appendChild(aiRing);
     return row;
   }
 
@@ -790,7 +809,7 @@
     if (aiTried) return;
     aiTried = true;
     Promise.all(['launches', 'models'].map(function (f) { return fetch('/ai/' + f + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }))
-      .then(function (r) { aiData = { items: (r[0] && r[0].items) || [], models: (r[1] && r[1].models) || [] }; if (shown && aiRecent().length) draw(true); });
+      .then(function (r) { aiData = { items: (r[0] && r[0].items) || [], models: (r[1] && r[1].models) || [] }; if (shown && (aiRecent().length || aiData.models.length)) draw(true); });
   }
   function aiRecent() { var from = istDay(14); return aiData ? aiData.items.filter(function (x) { return x && x.date >= from; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }) : []; }
   var AI_KIND = { model: 'New model', tool: 'New tool', feature: 'New feature' };
