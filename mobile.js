@@ -2222,6 +2222,12 @@
     var day = new Date(now.getTime() - (hr < 5 ? 864e5 : 0)).toDateString();
     var save = function () { try { localStorage.setItem(NUDGE_KEY, JSON.stringify(st)); } catch (e) { /* ignore */ } };
     if (st.opens !== day) { st.opens = day; st.n = (st.n || 0) + 1; save(); }
+    // not straight after install or an update, and never over another screen (owner, 2026-12-27: "after app update, it
+    // immediately asks me to change the theme … push theme change to later when user uses the app already for some time"):
+    // from the reader's third day with the app, after a minute in it this visit, with nothing else open
+    if ((st.n || 0) < 3) return;
+    if (!themeNudge.waited) { themeNudge.waited = 1; setTimeout(themeNudge, 60000); return; }
+    if (document.hidden || document.querySelector('.hb-onb, .sv, .md, .hb-you.open, .rd-sheet, [role=dialog]:not(.hb-thnudge)') || document.documentElement.classList.contains('hb-onb-open')) { setTimeout(themeNudge, 20000); return; }
     if (night && (st.nights || 0) < 3 && st.last !== day) {
       st.last = day; st.nights = (st.nights || 0) + 1; save();
       var bar = mk('div', 'hb-thnudge');
