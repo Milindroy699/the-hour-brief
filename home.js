@@ -1352,8 +1352,14 @@
     if (fresh) mix.appendChild(voiceCard(fresh, true));
     if (quizHere() && !LITE) mix.appendChild(quizCard(info, true));
     // Christmas and New Year (2026-12-25): "Gift The Hour Brief to a friend", first in line (gift.js)
-    var gc = window.HBGift && window.HBGift.card();
-    if (gc) mix.insertBefore(gc, mix.firstChild);
+    // owner, 2026-12-27: once a reader has tapped anything on it, it stays off their Home (the floating gift button still opens it)
+    var giftDone = false;
+    try { giftDone = localStorage.getItem('hb-gift-card-done') === '1'; } catch (e) { /* ignore */ }
+    var gc = !giftDone && window.HBGift && window.HBGift.card();
+    if (gc) {
+      gc.addEventListener('click', function () { try { localStorage.setItem('hb-gift-card-done', '1'); } catch (e) { /* ignore */ } }, true);
+      mix.insertBefore(gc, mix.firstChild);
+    }
     mixS.appendChild(mix);
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
