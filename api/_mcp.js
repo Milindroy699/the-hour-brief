@@ -234,7 +234,7 @@ const TOOLS = [
         .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, Math.min(40, Math.max(1, limit | 0 || 15)))
         .map((x) => {
           const card = x.kind === 'model' ? models.find((q) => x.name.toLowerCase().startsWith(q.name.toLowerCase()) || q.name.toLowerCase().startsWith(x.name.toLowerCase())) : null;
-          return { date: x.date, name: x.name, maker: x.maker, kind: x.kind, what: x.what, use_it_to: x.use, access: x.access, source: x.source,
+          return { date: x.date, name: x.name, maker: x.maker, kind: x.kind, what: x.what, use_it_to: x.use, access: x.access, source: x.source, ...(x.top ? { top_today: true } : {}), ...(x.explained_by ? { explained_by: x.explained_by } : {}),
             ...(card ? { model_id: card.id, model_page: `${SITE_URL}/ai/models/${card.id}.html` } : {}) };
         });
       return { updated: l.updated, since, launches: items, all_launches_page: `${SITE_URL}/ai/new-ai-tools.html`, models_page: `${SITE_URL}/ai/latest-ai-models.html`,

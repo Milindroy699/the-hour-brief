@@ -816,9 +816,9 @@
   function aiDay(d) { try { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return d; } }
   function aiSection() {
     knowAI();
-    var rec = aiRecent();
+    var rec = aiTop();   // the day's top events only (owner, 2026-12-27); the rest is one tap away in the cards
     if (!rec.length) return null;
-    var s = section('New in AI', 'All models', function () { openAI(); });
+    var s = section('New in AI', 'See everything', function () { openAI(); });
     var rl = rail('hm-ai');
     rec.slice(0, 6).forEach(function (x) {
       var b = mk('button', 'hm-card hm-vcard hm-aicard');
@@ -842,16 +842,26 @@
     for (var i = 0; i < ms.length; i++) { var m = (ms[i].name || '').toLowerCase(); if (m && (n === m || n.indexOf(m) === 0 || m.indexOf(n) === 0)) return ms[i]; }
     return null;
   }
+  // The day's top AI events only (owner, 2026-12-27: "synthesise … show the top events only daily, otherwise information
+  // overload … ensure nothing is missed"): the edition run marks at most 3 launches a day "top" (ai/README.md); the deck
+  // shows those as full cards, then ONE card with everything else from the week and every tracked model, so nothing is lost.
+  function aiTop() {
+    var rec = aiRecent(), from = istDay(3);
+    var top = rec.filter(function (x) { return x.top && x.date >= from; });
+    if (!top.length) top = rec.filter(function (x) { return x.top; });
+    if (!top.length) top = rec;
+    return top.slice(0, 3);
+  }
   function aiCards() {
     var cards = [], used = [];
-    aiRecent().slice(0, 6).forEach(function (x) {
+    var top = aiTop();
+    top.forEach(function (x) {
       var m = x.kind === 'model' ? modelFor(x) : null;
       if (m && used.indexOf(m) >= 0) return;
       if (m) used.push(m);
       cards.push({ x: x, m: m });
     });
-    (aiData && aiData.models || []).slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }).forEach(function (m) { if (used.indexOf(m) < 0) cards.push({ m: m }); });
-    if (aiData && aiData.items && aiData.items.length) cards.push({ all: true });
+    if (aiData && ((aiData.items || []).length || (aiData.models || []).length)) cards.push({ all: true, shown: top });
     if (cards.length && storyRingNext()) cards.push({ next: true });   // owner, 2026-12-27: after the AI cards, offer the top stories
     return cards;
   }
@@ -901,19 +911,37 @@
     }
     if (c.all) {
       hero.classList.add('md-hero-all');
-      hero.appendChild(mk('span', 'md-chip', 'Everything that launched'));
-      hero.appendChild(mk('h2', 'md-name', 'Just launched in AI'));
+      hero.appendChild(mk('span', 'md-chip', 'Nothing missed'));
+      hero.appendChild(mk('h2', 'md-name', 'Everything else in AI'));
       sc.appendChild(hero);
       var b = mk('div', 'md-body');
-      (aiData.items || []).slice().sort(function (p, q) { return p.date < q.date ? 1 : -1; }).slice(0, 20).forEach(function (it) {
-        var row = mk('div', 'md-row');
-        row.appendChild(mk('span', 'md-meta', (AI_KIND[it.kind] || 'New') + ' · ' + it.maker + ' · ' + aiDay(it.date)));
-        row.appendChild(mk('b', 'md-row-t', it.name));
-        row.appendChild(mk('p', '', it.use));
-        row.appendChild(aiSrcs([it.source]));
-        b.appendChild(row);
-      });
-      b.appendChild(mk('p', 'md-note', 'Only things you can use today, from each maker’s announcement or a named news report. Nothing here is a ranking.'));
+      var shown = c.shown || [], from7 = istDay(14);
+      var rest = (aiData.items || []).filter(function (it) { return it.date >= from7 && shown.indexOf(it) < 0; }).sort(function (p, q) { return p.date < q.date ? 1 : -1; });
+      if (rest.length) {
+        b.appendChild(mk('h3', 'md-h', 'Also launched in the last two weeks'));
+        rest.forEach(function (it) {
+          var row = mk('div', 'md-row');
+          row.appendChild(mk('span', 'md-meta', (AI_KIND[it.kind] || 'New') + ' · ' + it.maker + ' · ' + aiDay(it.date)));
+          row.appendChild(mk('b', 'md-row-t', it.name));
+          row.appendChild(mk('p', '', it.use));
+          row.appendChild(aiSrcs([it.source]));
+          b.appendChild(row);
+        });
+      }
+      var ms = (aiData.models || []).slice().sort(function (p, q) { return p.released < q.released ? 1 : -1; });
+      if (ms.length) {
+        b.appendChild(mk('h3', 'md-h', 'The latest model from each family'));
+        ms.forEach(function (m) {
+          var row = mk('button', 'md-row md-row-m');
+          row.type = 'button';
+          row.appendChild(mk('span', 'md-meta', m.maker + ' · ' + aiDay(m.released)));
+          row.appendChild(mk('b', 'md-row-t', m.name));
+          row.appendChild(mk('span', 'md-row-go', 'Use cases, benefits, limits \u203a'));
+          row.addEventListener('click', function () { if (HC.use) HC.use('ai_model_row'); closeDeck(); setTimeout(function () { openAI(null, [{ m: m }]); }, 200); });
+          b.appendChild(row);
+        });
+      }
+      b.appendChild(mk('p', 'md-note', 'Only things you can use today, from each maker\u2019s announcement or a named news report. Nothing here is a ranking.'));
       sc.appendChild(b);
       return card;
     }
@@ -937,6 +965,16 @@
     tr.appendChild(mk('p', '', m ? m.access : x.access));
     body.appendChild(tr);
     body.appendChild(aiSrcs(m ? [m.source].concat(m.sources || []) : [x.source]));
+    // the creator video that explains it (ai/README.md: explained_by is never the source)
+    var ex = x && x.explained_by;
+    if (ex && ex.url) {
+      var ep = mk('p', 'md-src md-explained');
+      ep.appendChild(document.createTextNode('Explained by '));
+      var ea = mk('a', '', ex.name + ' \u25b6'); ea.href = ex.url; ea.target = '_blank'; ea.rel = 'noopener';
+      ea.addEventListener('click', function () { if (HC.use) HC.use('ai_creator'); });
+      ep.appendChild(ea);
+      body.appendChild(ep);
+    }
     if (m) {
       var more = mk('a', 'md-page', 'Full page on the web');
       more.href = '/ai/models/' + m.id + '.html';
@@ -947,12 +985,12 @@
     return card;
   }
   var closeDeck = function () {};
-  function openAI(focus) {
+  function openAI(focus, only) {
     tap();
     if (HC.use) HC.use('ai_open');
     if (!aiData) { go('/ai/'); return; }
     if (document.querySelector('.md')) return;
-    var cards = aiCards();
+    var cards = only || aiCards();
     if (!cards.length) { go('/ai/'); return; }
     var start = 0;
     if (focus) cards.forEach(function (c, k) { if (c.x === focus || (c.m && modelFor(focus) === c.m)) start = start || k; });

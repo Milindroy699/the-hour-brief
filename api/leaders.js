@@ -453,6 +453,73 @@ async function logRun(entry) {
   } catch (e) { /* logging must never fail the run */ }
 }
 
+// ---- AI creators: launch leads for the AI tracker (owner, 2026-12-27) ----
+// Daily (Vercel cron, ?job=ai, 06:00 IST, before the 06:20 edition run): read each creator's uploads feed (free), keep
+// videos from the last 3 days whose title or description looks like a launch, transcribe at most AI_YTT_MONTHLY of them
+// a month (the rest of the 25/month free plan stays with Voices), and commit ai/creator-leads.json (last 14 days). The
+// edition routine (ai/README.md) confirms each launch at the maker's own source; a video is only ever a lead and an
+// "Explained by" link, never the source.
+const AI_YTT_MONTHLY = parseInt(process.env.AI_YTT_MONTHLY, 10) || 8;
+const LAUNCH_RE = /\b(new|launch(es|ed)?|released?|just|introduc\w*|is here|now (available|live|free)|drops?|updates?|news|announc\w*|gpt|chatgpt|claude|gemini|grok|llama|sora|veo|midjourney|copilot|deepseek|qwen|mistral|perplexity|openai|anthropic|nano banana|antigravity|agent)\b/i;
+function aiFeedEntries(xml) {
+  return (xml.match(/<entry\b[\s\S]*?<\/entry>/g) || []).map((b) => ({
+    videoId: (b.match(/<yt:videoId>([^<]+)</) || [])[1],
+    title: decodeEntities((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ''),
+    published: (b.match(/<published>([^<]+)</) || [])[1] || '',
+    description: decodeEntities((b.match(/<media:description>([\s\S]*?)<\/media:description>/) || [])[1] || '').slice(0, 3000),
+  })).filter((e) => e.videoId);
+}
+async function ghFile(p) {
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${p}?ref=main`, { headers: { Authorization: `Bearer ${GH_COMMIT_TOKEN}`, Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) return null;
+  const j = await r.json();
+  return { sha: j.sha, json: JSON.parse(Buffer.from(j.content, 'base64').toString('utf8')) };
+}
+async function runAICreators({ dry = false } = {}) {
+  const { creators } = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'ai', 'creators.json'), 'utf8'));
+  const now = Date.now(), cutoff = now - 3 * 86400e3, keepFrom = new Date(now - 14 * 86400e3).toISOString();
+  const report = { found: [], transcribed: 0, errors: [] };
+  const prev = await ghFile('ai/creator-leads.json');
+  const leads = ((prev && prev.json.leads) || []).filter((l) => l.published >= keepFrom);
+  const have = new Set(leads.map((l) => l.videoId));
+  const fresh = [];
+  for (const c of creators) {
+    try {
+      const xml = await getText(`https://www.youtube.com/feeds/videos.xml?playlist_id=UULF${c.channel.slice(2)}`);
+      aiFeedEntries(xml).forEach((e) => {
+        if (have.has(e.videoId) || Date.parse(e.published) < cutoff || !LAUNCH_RE.test(`${e.title} ${e.description.slice(0, 400)}`)) return;
+        fresh.push({ creator: c.name, videoId: e.videoId, url: `https://www.youtube.com/watch?v=${e.videoId}`, title: e.title, published: e.published, description: e.description });
+      });
+    } catch (e) { report.errors.push(`${c.name}: ${e.message}`); }
+  }
+  report.found = fresh.map((f) => `${f.creator}: ${f.title}`);
+  // Transcripts: roundups first ("AI news", "N AI updates"), then newest; one account with room is enough.
+  const month = new Date().toISOString().slice(0, 7), aiKey = `ai:ytt:${month}`;
+  const usedAI = parseInt(await kv(['GET', aiKey]), 10) || 0;
+  const budget = await transcriptBudget();
+  const acct = budget.accounts.find((a) => a.remaining > 0);
+  const n = Math.max(0, Math.min(AI_YTT_MONTHLY - usedAI, acct ? acct.remaining : 0, 2));
+  const pick = fresh.slice().sort((a, b) => (/(news|updates|roundup)/i.test(b.title) - /(news|updates|roundup)/i.test(a.title)) || (a.published < b.published ? 1 : -1)).slice(0, n);
+  report.wouldTranscribe = pick.map((p) => p.title);
+  if (dry) return { ...report, aiTranscriptsUsed: `${usedAI}/${AI_YTT_MONTHLY}` };
+  if (pick.length && acct) {
+    await kv(['INCRBY', acct.counter, String(pick.length)]); await kv(['EXPIRE', acct.counter, String(40 * 86400)]);
+    await kv(['INCRBY', aiKey, String(pick.length)]); await kv(['EXPIRE', aiKey, String(40 * 86400)]);
+    const got = await fetchTranscripts(pick.map((p) => p.videoId), acct.account.token);
+    pick.forEach((p) => { if (got.texts[p.videoId]) { p.transcript = got.texts[p.videoId].slice(0, 20000); report.transcribed += 1; } });
+    if (got.error) report.errors.push(`transcripts: ${got.error}`);
+  }
+  if (!fresh.length) return { ...report, committed: false };
+  const body = { updated: new Date().toISOString(), note: 'Leads only: confirm every launch at the maker\u2019s own source before adding it (ai/README.md).', leads: [...fresh, ...leads] };
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/ai/creator-leads.json`, {
+    method: 'PUT', headers: { Authorization: `Bearer ${GH_COMMIT_TOKEN}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `AI tracker: ${fresh.length} creator lead(s)`, content: Buffer.from(JSON.stringify(body, null, 1)).toString('base64'), branch: 'main', ...(prev ? { sha: prev.sha } : {}) }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) throw new Error(`GitHub commit failed (${r.status})`);
+  return { ...report, committed: true };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -465,6 +532,11 @@ module.exports = async (req, res) => {
     return;
   }
   const dry = (req.query || {}).dry === '1';
+  if ((req.query || {}).job === 'ai') {
+    try { res.status(200).json({ ok: true, ...(await runAICreators({ dry })) }); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    return;
+  }
   if (dry) {
     try { res.status(200).json({ ok: true, ...(await runFetch({ dry: true })) }); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }

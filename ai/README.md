@@ -88,5 +88,25 @@ Every model also carries these. They fill the swipeable model cards on Home and 
 - Each morning: add launches from the last 1-2 days (0-5 a day; **zero is fine**, never pad). No duplicates: same
   `name` + `maker` is one entry.
 - Keep 90 days; drop older items.
+- `top` (optional, true): **the day's top events, at most 3 a day** (`--check` enforces it). The app's New in AI cards show
+  only these as full cards; everything else sits on one "Everything else in AI" card and on the web pages, so nothing is
+  lost. Owner, 2026-12-27: "synthesise the information and show the top events only daily, otherwise there will be too much
+  AI and information overload … think from the user's hat and ensure nothing is missed."
+  Pick by what changes things for a working professional or student: a new flagship model from a major lab, something
+  free/usable by millions today (in India too), or a launch several creators covered (see creator leads). Not: minor
+  version bumps, enterprise-only betas, developer-only SDK changes. A day with nothing big gets 0 or 1 top item; never pad.
+- `explained_by` (optional): `{ "name": "Vaibhav Sisinty", "url": "https://www.youtube.com/watch?v=..." }` when a watched
+  creator's video explains this launch well. It is shown as "Explained by" next to the source; it is **never** the source.
+
+## Creator leads: `ai/creator-leads.json` (read it every morning)
+A Vercel job (api/leaders.js `?job=ai`, 06:00 IST) reads the uploads of the AI creators in `ai/creators.json` (Vaibhav
+Sisinty, Matt Wolfe, The AI Advantage, Skill Leap AI, Varun Mayya) and commits the last 14 days of launch-looking videos:
+title, description and, for a few a month, the full transcript. Use them so **nothing important is missed**:
+1. Go through every lead from the last 3 days. For each launch it mentions, find the maker's own announcement (or a named
+   news report). Confirmed and released → add it (or it is already there). Not confirmed, announced-only, a rumour, a
+   waitlist, or the creator's opinion → leave it out. Never copy a claim, number or ranking from a video.
+2. A launch two or more creators covered is a strong `top` candidate.
+3. Add `explained_by` with the clearest creator video about it (one link). Roundup videos ("28 AI updates") explain many
+   launches: link them only when the video clearly covers that launch.
 - `kind: tool` covers new apps, agents, browser extensions, developer tools and AI features that are a product of their
   own. Indian launches are welcome when they are real and usable.

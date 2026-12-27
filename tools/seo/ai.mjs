@@ -69,9 +69,14 @@ export function check(root) {
     if (!url(x.source)) errs.push(`${at}: source needs name and https url`);
     if (x.story != null && !/^\d{4}-\d{2}-\d{2}#[a-z]+-\d+$/.test(x.story)) errs.push(`${at}: story must look like 2026-12-26#ai-3`);
     for (const k of ranky(x, ['name', 'what', 'use', 'access'])) errs.push(`${at}: ${k} reads like a ranking (no leaderboards or "best")`);
+    if (x.top != null && typeof x.top !== 'boolean') errs.push(`${at}: top must be true or false`);
+    if (x.explained_by != null && !(x.explained_by.name && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{6,}$/.test(x.explained_by.url || ''))) errs.push(`${at}: explained_by needs name and a youtube.com/watch url`);
     const key = `${String(x.name).toLowerCase()}|${String(x.maker).toLowerCase()}`;
     if (seen.has(key)) errs.push(`${at}: duplicate`); seen.add(key);
   });
+  const perDay = {};
+  items.forEach((x) => { if (x && x.top) perDay[x.date] = (perDay[x.date] || 0) + 1; });
+  for (const [d, n] of Object.entries(perDay)) if (n > 3) errs.push(`${d}: ${n} items marked top (max 3 a day)`);
   return errs;
 }
 
