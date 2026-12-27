@@ -32,6 +32,9 @@ export function check(root) {
   const errs = [], { models, items } = loadAI(root);
   const url = (s) => s && typeof s.url === 'string' && /^https:\/\/[^\s]+$/.test(s.url) && typeof s.name === 'string' && s.name.trim();
   const txt = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[<>]|\*\*|\]\(/.test(v);
+  // No rankings: leaderboard places and "best/ahead of" claims stay out of the visible text.
+  const RANK = /\b(leaderboards?|rank(s|ed|ing)?|ahead of|best|#\s?1|number one|top[- ]ranked)\b/i;
+  const ranky = (x, keys) => keys.filter((k) => [].concat(x[k] || []).some((v) => typeof v === 'string' && RANK.test(v)));
   const ids = new Set();
   models.forEach((x, i) => {
     const at = `models[${i}] ${x && x.name}`;
@@ -43,6 +46,7 @@ export function check(root) {
     if (!Array.isArray(x.good_for) || x.good_for.length < 2 || x.good_for.length > 5 || !x.good_for.every((g) => txt(g, 90))) errs.push(`${at}: good_for needs 2-5 short uses`);
     if (typeof x.open !== 'boolean') errs.push(`${at}: open must be true or false`);
     if (!url(x.source)) errs.push(`${at}: source needs name and https url`);
+    for (const k of ranky(x, ['name', 'what', 'good_for', 'access'])) errs.push(`${at}: ${k} reads like a ranking (no leaderboards or "best")`);
   });
   const seen = new Set();
   items.forEach((x, i) => {
@@ -54,6 +58,7 @@ export function check(root) {
     if (x.use && !/^Use it to /.test(x.use)) errs.push(`${at}: use must start with "Use it to "`);
     if (!url(x.source)) errs.push(`${at}: source needs name and https url`);
     if (x.story != null && !/^\d{4}-\d{2}-\d{2}#[a-z]+-\d+$/.test(x.story)) errs.push(`${at}: story must look like 2026-12-26#ai-3`);
+    for (const k of ranky(x, ['name', 'what', 'use', 'access'])) errs.push(`${at}: ${k} reads like a ranking (no leaderboards or "best")`);
     const key = `${String(x.name).toLowerCase()}|${String(x.maker).toLowerCase()}`;
     if (seen.has(key)) errs.push(`${at}: duplicate`); seen.add(key);
   });

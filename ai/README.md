@@ -16,7 +16,7 @@ Check before committing: `node tools/seo/ai.mjs --check` (exit code 0 = fine). N
 - **A real, working source**, preferably the maker's own announcement, docs or release notes. A news report (Reuters,
   The Verge, TechCrunch, The Information is paywalled: avoid) when there is no official post.
 - **Never invent** a name, date, price, benchmark or feature. If a fact can't be confirmed, leave it out.
-- **No rankings and no "best".** Benchmarks only as the maker's claim ("Google says it leads on…"), never as our verdict.
+- **No rankings and no "best".** Benchmarks only as the maker's claim ("Google says it leads on…"), never as our verdict. Leave out leaderboard places and "ahead of X" lines entirely, even when the maker says them; `--check` rejects "rank", "leaderboard", "ahead of", "best" and "#1".
 - **Plain words** for a working professional or student in India: what changed and what they can do with it. No jargon
   without a one-line explanation. Prices in the maker's currency, with ₹ when the maker publishes an Indian price.
 - Text fields are plain text: no HTML, no markdown.

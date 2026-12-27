@@ -172,7 +172,7 @@
       "maker": "Microsoft",
       "released": "2026-10-27",
       "type": "Image",
-      "what": "Microsoft's in-house image-generation model, now generally available in Microsoft Foundry. Microsoft says it ranks second on the Arena text-to-image leaderboard, ahead of Google, Meta and xAI's image models.",
+      "what": "Microsoft's in-house image-generation model, now generally available in Microsoft Foundry.",
       "good_for": [
         "Generate marketing or product images through Microsoft Foundry or Azure AI",
         "Build image generation into a Microsoft 365 Copilot or custom app",
