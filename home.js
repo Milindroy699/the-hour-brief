@@ -214,7 +214,7 @@
       else bo.appendChild(mk('span', 'hm-ring-img hm-ring-word', (bf.word || 'B').charAt(0).toUpperCase()));
       bb.appendChild(bo);
       bb.appendChild(mk('span', 'hm-ring-n', bf.word || 'Before'));
-      bb.addEventListener('click', function () { if (HC.use) HC.use('home_stories'); storyViewer(viewList(picks, bf), 0); });
+      bb.addEventListener('click', function () { if (HC.use) HC.use('home_before'); storyViewer(viewList(picks, bf), 0); });
       row.appendChild(bb);
     }
     picks.forEach(function (p, n) {
@@ -1083,7 +1083,8 @@
     // "Before the news" (owner, 2026-11-29: moved here from the Brief's first card): the day's reflection, its key word as the
     // title, three lines, tap for the rest
     var pt = document.querySelector('.pause-text');
-    if (pt && pt.textContent.trim()) {
+    // not when it is already the first story ring (owner, 2026-12-27: "we can save the space")
+    if (pt && pt.textContent.trim() && !(rings && rings.querySelector('.hm-ring-before'))) {
       var bn = mk('button', 'hm-before' + (LITE ? ' hm-before-sm' : ''));
       bn.type = 'button';
       bn.setAttribute('aria-expanded', 'false');
@@ -1094,7 +1095,7 @@
       if (wa && !LITE) { var th = mk('img', 'hm-before-img'); th.src = wa.src; th.alt = ''; th.decoding = 'async'; bn.appendChild(th); bn.classList.add('has-img'); }
       bn.appendChild(mk('span', 'hm-before-t', pt.textContent.replace(/\s+/g, ' ').trim()));
       bn.appendChild(mk('span', 'hm-before-more', 'Read more'));
-      bn.addEventListener('click', function () { tap(); openBefore(pw ? pw.textContent.trim() : '', pt.textContent.replace(/\s+/g, ' ').trim(), all); });
+      bn.addEventListener('click', function () { tap(); if (HC.use) HC.use('home_before'); openBefore(pw ? pw.textContent.trim() : '', pt.textContent.replace(/\s+/g, ' ').trim(), all); });
       scroller.appendChild(bn);
     }
     // a quiet sign-in reminder for someone anonymous with something worth keeping (account.js decides; once per visit)
