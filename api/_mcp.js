@@ -6,11 +6,11 @@ const usage = require('./_usage');
 const { CANON, SITE_URL, DATE_RE, ID_RE, LANE_LABEL, text, laneSection, loadEdition } = require('./_edition');
 
 const PROTOCOL = '2025-06-18';
-const SERVER = { name: 'the-hour-brief', title: 'The Hour Brief', version: '1.0.0', websiteUrl: SITE_URL };
+const SERVER = { name: 'the-hour-brief', title: 'The Hour Brief', version: '1.1.0', websiteUrl: SITE_URL };
 const INSTRUCTIONS =
   "The Hour Brief is a free daily news brief published every morning in India (IST): AI & Tech, Product & Business, and the Indian stock market (Sensex, Nifty). " +
   'Each story is a short summary with a one-line Takeaway and a link to its original source; cite the original source and the Hour Brief link. ' +
-  'For daily delivery, call get_follow_links (app, WhatsApp, Telegram, email, or a scheduled task in this assistant for every morning after 7:30 AM IST). Ready-made prompts are available (morning_brief, quiz_me, market_today, week_catch_up, follow_topic). Editions are written by an AI agent directed by one person; the Stock Market section is reviewed after publishing (corrections: ' + SITE_URL + '/corrections.html). Nothing here is investment advice.';
+  'For daily delivery, call get_follow_links (app, WhatsApp, Telegram, email, or a scheduled task in this assistant for every morning after 7:30 AM IST). For AI models and tools that just launched, use latest_ai_launches and get_ai_model (released items only, sourced, no rankings). Ready-made prompts are available (morning_brief, whats_new_in_ai, quiz_me, market_today, week_catch_up, follow_topic). Editions are written by an AI agent directed by one person; the Stock Market section is reviewed after publishing (corrections: ' + SITE_URL + '/corrections.html). Nothing here is investment advice.';
 
 async function get(path, type = 'text') {
   const ctl = new AbortController();
@@ -212,6 +212,57 @@ const TOOLS = [
     },
   },
   {
+    name: 'latest_ai_launches',
+    title: 'New AI models and tools',
+    description: 'AI models, tools and features that were actually released (not announced or rumoured), newest first, each with what it is, what to use it for, where to get it and its source. Filter by days, maker (e.g. "OpenAI", "Google"), kind (model, tool, feature) or words. Use for questions like "what AI models launched this week?" or "anything new from Anthropic?". No rankings: it does not say which model is best.',
+    inputSchema: { type: 'object', properties: {
+      days: { type: 'integer', minimum: 1, maximum: 90, default: 14, description: 'Only launches from the last N days.' },
+      maker: { type: 'string', description: 'Company name, e.g. "OpenAI".' },
+      kind: { type: 'string', enum: ['model', 'tool', 'feature'] },
+      query: { type: 'string', description: 'Words to match in the name or description, e.g. "video" or "coding".' },
+      limit: { type: 'integer', minimum: 1, maximum: 40, default: 15 } } },
+    annotations: RO,
+    run: async ({ days = 14, maker, kind, query, limit = 15 }) => {
+      const [l, m] = await Promise.all([get('/ai/launches.json', 'json'), get('/ai/models.json', 'json')]);
+      if (!l) throw new Error('The AI tracker is not available right now. Try ' + SITE_URL + '/ai/');
+      const since = new Date(Date.now() + 5.5 * 3600e3 - Math.min(90, Math.max(1, days | 0 || 14)) * 86400e3).toISOString().slice(0, 10);
+      const models = (m && m.models) || [];
+      const words = String(query || '').toLowerCase().split(/\W+/).filter((w) => w.length > 1);
+      const mk = String(maker || '').toLowerCase().trim();
+      const items = (l.items || []).filter((x) => x.date >= since && (!kind || x.kind === kind) && (!mk || String(x.maker).toLowerCase().includes(mk))
+        && (!words.length || words.every((w) => `${x.name} ${x.maker} ${x.what} ${x.use}`.toLowerCase().includes(w))))
+        .sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, Math.min(40, Math.max(1, limit | 0 || 15)))
+        .map((x) => {
+          const card = x.kind === 'model' ? models.find((q) => x.name.toLowerCase().startsWith(q.name.toLowerCase()) || q.name.toLowerCase().startsWith(x.name.toLowerCase())) : null;
+          return { date: x.date, name: x.name, maker: x.maker, kind: x.kind, what: x.what, use_it_to: x.use, access: x.access, source: x.source,
+            ...(card ? { model_id: card.id, model_page: `${SITE_URL}/ai/models/${card.id}.html` } : {}) };
+        });
+      return { updated: l.updated, since, launches: items, all_launches_page: `${SITE_URL}/ai/new-ai-tools.html`, models_page: `${SITE_URL}/ai/latest-ai-models.html`,
+        note: 'Released items only, each with its source. Call get_ai_model with a model_id for use cases, benefits and sourced limits.' };
+    },
+  },
+  {
+    name: 'get_ai_model',
+    title: 'AI model card',
+    description: 'One AI model in plain English: what it is, use cases ("Use it to…"), key benefits, limits (only where a source states them), how to access it, whether it is open, and sources. Pass a model_id from latest_ai_launches, or a name such as "Claude", "GPT" or "Gemini"; with no argument, lists every tracked model.',
+    inputSchema: { type: 'object', properties: { model: { type: 'string', description: 'model_id or a model name.' } } },
+    annotations: RO,
+    run: async ({ model }) => {
+      const m = await get('/ai/models.json', 'json');
+      const list = (m && m.models) || [];
+      if (!list.length) throw new Error('The AI tracker is not available right now. Try ' + SITE_URL + '/ai/');
+      const row = (x) => ({ model_id: x.id, name: x.name, maker: x.maker, released: x.released, type: x.type, page: `${SITE_URL}/ai/models/${x.id}.html` });
+      const q = String(model || '').toLowerCase().trim();
+      if (!q) return { updated: m.updated, models: list.slice().sort((a, b) => (a.released < b.released ? 1 : -1)).map(row) };
+      const x = list.find((y) => y.id === q) || list.find((y) => y.name.toLowerCase() === q)
+        || list.find((y) => y.name.toLowerCase().includes(q) || `${y.maker} ${y.name}`.toLowerCase().includes(q));
+      if (!x) return { found: false, message: 'No tracked model matches that. Pick one below.', models: list.map(row) };
+      return { ...row(x), what: x.what, use_cases: x.use_cases || x.good_for || [], benefits: x.benefits || [], limits: x.limits || [],
+        access: x.access, open_weights: !!x.open, sources: (x.sources && x.sources.length ? x.sources : [x.source]).filter(Boolean),
+        note: 'Facts come from the cited sources; limits are listed only when a source states them. No rankings.' };
+    },
+  },
+  {
     name: 'get_follow_links',
     title: 'Get The Hour Brief daily',
     description: 'Ways to get The Hour Brief every morning: the app (iPhone, Android), WhatsApp and Telegram channels, podcast, email, RSS, and how to set up a daily scheduled task in this assistant. Use when someone asks how to follow, subscribe or get it daily.',
@@ -269,6 +320,8 @@ async function subscribe(email, ctx = {}) {
 const PROMPTS = [
   { name: 'morning_brief', title: "Today's Hour Brief", description: "Read me today's brief in two minutes.",
     text: () => "Use The Hour Brief (get_today_brief) and give me today's brief in about two minutes of reading: for each section (AI & Tech, Product & Business, Stock Market), one line on the big picture, then the stories as short bullets with the takeaway. Link each story. End with the one thing I should remember today." },
+  { name: 'whats_new_in_ai', title: "What's new in AI", description: 'The AI models and tools released in the last two weeks, and what to use each for.',
+    text: () => "Use The Hour Brief's latest_ai_launches (days 14) to tell me what AI models and tools were released recently. Group them as models, tools and features; for each give one line on what it is and one on what I could use it for, with the source link. For the newest model, call get_ai_model and add its benefits and any sourced limits. Don't rank them." },
   { name: 'quiz_me', title: 'Quiz me on the news', description: "Play today's 5-question news quiz.",
     text: () => "Quiz me with The Hour Brief's daily quiz (get_daily_quiz). Ask one question at a time with the options, wait for my answer, tell me if I'm right with a one-line explanation, then move on. Give my score at the end and the link to play it in the app." },
   { name: 'market_today', title: 'Indian markets today', description: 'Sensex, Nifty and what moved, in plain English.',
@@ -360,3 +413,4 @@ module.exports = async function mcp(req, res) {
   return res.status(200).send(JSON.stringify(batch ? replies : replies[0]));
 };
 module.exports.TOOLS = TOOLS;
+module.exports.handle = handle;
