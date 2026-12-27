@@ -1003,7 +1003,7 @@
           row.appendChild(mk('span', 'md-meta', m.maker + ' · ' + aiDay(m.released)));
           row.appendChild(mk('b', 'md-row-t', m.name));
           row.appendChild(mk('span', 'md-row-go', 'Use cases, benefits, limits \u203a'));
-          row.addEventListener('click', function () { if (HC.use) HC.use('ai_model_row'); closeDeck(); setTimeout(function () { openAI(null, [{ m: m }], function () { openAI('all'); }); }, 200); });
+          row.addEventListener('click', function () { if (HC.use) HC.use('ai_model_row'); openAI(null, [{ m: m }], null, true); });   // on top of the deck: closing it shows this card again (owner, 2026-12-27)
           b.appendChild(row);
         });
       }
@@ -1051,11 +1051,11 @@
     return card;
   }
   var closeDeck = function () {};
-  function openAI(focus, only, onClose) {
+  function openAI(focus, only, onClose, stacked) {
     tap();
     if (HC.use) HC.use('ai_open');
     if (!aiData) { go('/ai/'); return; }
-    if (document.querySelector('.md')) return;
+    if (document.querySelector('.md') && !stacked) return;
     var cards = only || aiCards();
     if (!cards.length) { go('/ai/'); return; }
     var start = 0;
@@ -1129,17 +1129,21 @@
         }, 700);
       }
     });
+    var under = stacked ? closeDeck : null;   // the deck below, back in charge when this one closes
+    if (stacked) md.classList.add('md-stacked');
     function key(e) {
+      if (md !== [].slice.call(document.querySelectorAll('.md:not(.md-out)')).pop()) return;   // only the top deck answers keys
       if (e.key === 'Escape') closeDeck();
       else if (e.key === 'ArrowRight') track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
       else if (e.key === 'ArrowLeft') track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
     }
     closeDeck = function (leaving) {
       document.removeEventListener('keydown', key);
-      document.documentElement.classList.remove('sv-on');
+      if (!under) document.documentElement.classList.remove('sv-on');
       md.classList.add('md-out');
       setTimeout(function () { if (md.parentNode) md.parentNode.removeChild(md); }, 180);
-      closeDeck = function () {};
+      closeDeck = under || function () {};
+      if (under && leaving) under(true);
       if (onClose && !leaving) setTimeout(onClose, 200);   // a model opened from the catch-all card returns there (owner, 2026-12-27)
     };
     document.addEventListener('keydown', key);

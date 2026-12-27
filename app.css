@@ -2161,6 +2161,10 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 /* New in AI as cards (owner, 2026-12-27): a full-screen deck, one card per model, swipe sideways; text scrolls in a card */
 .md { position: fixed; inset: 0; z-index: 9998; background: #0b0a14; color: #f4f1ff; animation: sv-in 0.2s ease-out; }
 .md.md-out { opacity: 0; transition: opacity 0.16s; }
+.md.md-stacked { z-index: 9999; animation: md-push 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.md.md-stacked.md-out { opacity: 1; transform: translateX(100%); transition: transform 0.2s ease-in; }
+@keyframes md-push { from { transform: translateX(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .md.md-stacked { animation: none; } .md.md-stacked.md-out { transform: none; opacity: 0; } }
 .md-track { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .md-track::-webkit-scrollbar { display: none; }
 .md-card { flex: none; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; }
