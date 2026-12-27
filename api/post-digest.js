@@ -54,6 +54,7 @@ const JOB_BY_SCHEDULE = {
   '15 4 * * *': 'ig-morning',     // 09:45 IST: the Instagram carousel
   '15 6 * * *': 'ig-morning',     // 11:45 IST: again, in case the edition was late (the workflow skips a date already posted)
   '0 13 * * *': 'ig-evening',     // 18:30 IST: the evening quiz image
+  '0 3 * * *': 'trends-check',   // 08:30 IST: did trends land before the writer, and is the article on the trend? Telegram
   '30 1 * * *': 'trends',         // 07:00 IST: what's trending (trends.yml), before the 07:45 SEO writer; GitHub's own schedule ran ~6 h late
 };
 // The X growth plan's Telegram parts ride on these same slots (see deliverXSlot in _kit.js); each sends at most once a day.
@@ -107,6 +108,41 @@ async function startTrends({ dry = false } = {}) {
     body: JSON.stringify({ ref: 'main' }), signal: AbortSignal.timeout(15000),
   });
   return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
+}
+
+// Daily check (owner, 2026-12-27: "update me on telegram"): trends committed before the 02:15 UTC SEO writer, a Learn
+// article today, and on the strong trend when there is one. Telegram on 28 Dec either way (first day of the fix), then only
+// when something is wrong.
+async function trendsCheck({ dry = false } = {}) {
+  const token = process.env.GH_COMMIT_TOKEN;
+  const H = { Accept: 'application/vnd.github+json', 'User-Agent': 'the-hour-brief', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  const day = new Date().toISOString().slice(0, 10);
+  const api = (q) => fetch(`https://api.github.com/repos/Milindroy699/the-hour-brief/${q}`, { headers: H, signal: AbortSignal.timeout(15000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const since = `${day}T00:00:00Z`;
+  const [tc, lc, tj] = await Promise.all([
+    api(`commits?path=learn/trends.json&since=${since}`), api(`commits?path=learn/src&since=${since}`),
+    api('contents/learn/trends.json?ref=main'),
+  ]);
+  let t = null; try { t = tj && JSON.parse(Buffer.from(tj.content, 'base64').toString('utf8')); } catch (e) { t = null; }
+  const ist = (iso) => new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(11, 16) + ' IST';
+  const tAt = tc && tc.length ? tc[tc.length - 1].commit.author.date : null;
+  const art = (lc || []).find((c) => /^Learn:/.test(c.commit.message));
+  const pick = t && (t.picks || []).find((p) => p.strong && p.action === 'write');
+  const wrong = [];
+  const lines = [];
+  if (!tAt) wrong.push('Trends did not run today.');
+  else { lines.push(`Trends: ${ist(tAt)}`); if (tAt > `${day}T02:15:00Z`) wrong.push(`Trends landed at ${ist(tAt)}, after the 07:45 writer.`); }
+  if (!art) wrong.push('No Learn article today.');
+  else lines.push(`Article: ${art.commit.message.split('\n')[0].replace(/^Learn:\s*/, '')} (${ist(art.commit.author.date)})`);
+  if (pick) {
+    lines.push(`Strong trend: ${pick.topic} (${pick.why})`);
+    const words = String(pick.topic).toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+    if (art && !words.some((w) => art.commit.message.toLowerCase().includes(w))) wrong.push(`The article is not on the strong trend "${pick.topic}".`);
+  } else lines.push('No strong trend today: the weekday article type is fine.');
+  const msg = `${wrong.length ? '⚠️ SEO trends check: something is wrong' : '✅ SEO trends check: all good'}\n\n${[...wrong, ...lines].join('\n')}`;
+  if (dry) return { ok: true, dry: true, msg };
+  if (!wrong.length && day !== '2026-12-28') return { ok: true, quiet: true, msg };
+  return { ok: true, msg, sent: await notifyOwner(msg, `trends-check:${day}`) };
 }
 
 function authorized(req) {
@@ -228,6 +264,7 @@ module.exports = async (req, res) => {
       case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
       case 'trends': return send(await startTrends({ dry }));
+      case 'trends-check': return send(await trendsCheck({ dry }));
       case 'streak': return send({ ok: true, streak: await sendStreakReminder({ dry, force }) });
       case 'digest': break;
       case 'kit': {
