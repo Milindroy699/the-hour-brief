@@ -271,7 +271,36 @@
     if (window.HBGames) playRing('word', 'Word', 'The Hour Word', '<i>H</i><i>O</i><i>U</i><i>R</i>', !gamesLeft().word, function () { openGames('word'); });
     var tr = tipsRing();
     if (tr) { if (tr.fresh) row.insertBefore(tr.el, row.firstChild); else row.appendChild(tr.el); }   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
+    // unread first (owner, 2026-12-27: "if some story is not viewed and rest are, show the unread ones first"); the default
+    // order holds inside each group. Only when the row is drawn, so a ring never jumps while the reader is looking at it.
+    Array.prototype.filter.call(row.children, function (r) { return r.classList.contains('seen'); }).forEach(function (r) { row.appendChild(r); });
+    warmStories(viewList(picks, bf), ams);
     return row;
+  }
+  // load the stories' pictures in the background once Home is drawn (owner, 2026-12-27: "the images appear loaded already"):
+  // the story slides, the AI cards' art, the What's new shots. The browser keeps them, so the viewer opens on a loaded picture.
+  var warmed = {};
+  function warmStories(list, ams) {
+    var urls = list.map(function (s) { return s.src || s.img; });
+    if (ams) {
+      ams.slice(0, 6).forEach(function (m) { urls.push(AI_ART + m.id + '-' + m.released + '.jpg'); });
+      try { aiTop().forEach(function (x) { var m = x.kind === 'model' ? modelFor(x) : (aiData.models || []).filter(function (q) { return q.maker === x.maker; })[0]; if (m) urls.push(AI_ART + m.id + '-' + m.released + '.jpg'); }); } catch (e) { /* ignore */ }
+    }
+    try { tipsList().forEach(function (t) { urls.push('/brand/tips/' + t.id + '.jpg'); }); } catch (e) { /* ignore */ }
+    urls = urls.filter(function (u, k) { return u && !warmed[u] && urls.indexOf(u) === k; });
+    if (!urls.length) return;
+    var go = function () {
+      var k = 0;
+      (function next() {   // two at a time, so Home's own pictures are not held up
+        if (k >= urls.length) return;
+        var u = urls[k++]; warmed[u] = 1;
+        var im = new Image(); im.decoding = 'async';
+        im.onload = im.onerror = next;
+        im.src = u;
+      })();
+      setTimeout(function () { (function n2() { if (k >= urls.length) return; var u = urls[k++]; warmed[u] = 1; var im = new Image(); im.onload = im.onerror = n2; im.src = u; })(); }, 50);
+    };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 600);
   }
 
   // ---- the story viewer: the Instagram slides, full screen, with a bar per story ----
