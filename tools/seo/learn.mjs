@@ -174,7 +174,7 @@ const TRACK = String.raw`/* Learn analytics (api/track.js learn:<date>): a view 
 // reading sections, category chips that filter instantly, a search box on hubs, card grids, a reading-progress bar).
 //   section: 'learn' | 'voices' (highlights the menu)   chips: [[key, label]] category filters (hub pages)
 export function shell({ title, description, url, ld, type, main, section = 'learn', chips = null, search = false, noindex = false }) {
-  const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics'], ['/?landing=1', 'About the app', '']];
+  const nav = [['/index.html?src=' + section + '-nav', 'Today’s brief', ''], ['/voices/', 'Voices', 'voices'], ['/learn/', 'Learn', 'learn'], ['/topics/', 'Topics', 'topics'], ['/ai/', 'AI tracker', 'ai'], ['/?landing=1', 'About the app', '']];
   return `<!DOCTYPE html>
 <html lang="en-IN">
 <head>

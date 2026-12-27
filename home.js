@@ -520,6 +520,83 @@
     s.appendChild(rl);
     return s;
   }
+  // New in AI (owner, 2026-12-27: "the latest ai models, how these models can be of use to them, what new tools are getting
+  // launched"): ai/launches.json + ai/models.json, kept current by the morning edition run (ai/README.md). A rail on Home only
+  // when something launched in the last two weeks; its sheet has the launches and the latest model of every family. The same
+  // data builds the search pages /ai/ (tools/seo/ai.mjs).
+  var aiData = null, aiTried = false;
+  function knowAI() {
+    if (aiTried) return;
+    aiTried = true;
+    Promise.all(['launches', 'models'].map(function (f) { return fetch('/ai/' + f + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }))
+      .then(function (r) { aiData = { items: (r[0] && r[0].items) || [], models: (r[1] && r[1].models) || [] }; if (shown && aiRecent().length) draw(true); });
+  }
+  function aiRecent() { var from = istDay(14); return aiData ? aiData.items.filter(function (x) { return x && x.date >= from; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }) : []; }
+  var AI_KIND = { model: 'New model', tool: 'New tool', feature: 'New feature' };
+  function aiDay(d) { try { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return d; } }
+  function aiSection() {
+    knowAI();
+    var rec = aiRecent();
+    if (!rec.length) return null;
+    var s = section('New in AI', 'See all', function () { openAI(); });
+    var rl = rail('hm-ai');
+    rec.slice(0, 6).forEach(function (x) {
+      var b = mk('button', 'hm-card hm-vcard hm-aicard');
+      b.type = 'button';
+      b.appendChild(tag((AI_KIND[x.kind] || 'New') + ' · ' + x.maker, 'hm-tag-ai'));
+      b.appendChild(mk('span', 'hm-card-t', x.name));
+      b.appendChild(mk('span', 'hm-ai-use', x.use));
+      b.addEventListener('click', function () { openAI(x); });
+      rl.appendChild(b);
+    });
+    s.appendChild(rl);
+    return s;
+  }
+  function openAI(focus) {
+    tap();
+    if (HC.use) HC.use('ai_open');
+    if (!HC.sheet) { go('/ai/'); return; }
+    HC.sheet('New in AI', function (body) {
+      body.classList.add('ai-sheet');
+      body.appendChild(mk('p', 'ai-intro', 'What launched, what it\u2019s good for, and the latest model of every major AI family. Updated every morning.'));
+      function src(o) { var a = mk('a', 'ai-src', 'Source: ' + o.source.name); a.href = o.source.url; a.target = '_blank'; a.rel = 'noopener'; return a; }
+      var items = (aiData && aiData.items || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 15), hit = null;
+      if (items.length) {
+        body.appendChild(mk('h3', 'ai-h', 'Just launched'));
+        items.forEach(function (x) {
+          var it = mk('div', 'ai-it');
+          it.appendChild(mk('span', 'ai-meta', (AI_KIND[x.kind] || 'New') + ' \u00b7 ' + x.maker + ' \u00b7 ' + aiDay(x.date)));
+          it.appendChild(mk('b', 'ai-name', x.name));
+          it.appendChild(mk('p', '', x.what));
+          it.appendChild(mk('p', 'ai-use', x.use));
+          it.appendChild(mk('p', 'ai-acc', x.access));
+          it.appendChild(src(x));
+          body.appendChild(it);
+          if (focus && x === focus) hit = it;
+        });
+      }
+      var ms = aiData && aiData.models || [];
+      if (ms.length) {
+        body.appendChild(mk('h3', 'ai-h', 'The latest AI models'));
+        ms.slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }).forEach(function (m) {
+          var it = mk('div', 'ai-it');
+          it.appendChild(mk('span', 'ai-meta', m.type + ' \u00b7 ' + m.maker + ' \u00b7 ' + aiDay(m.released)));
+          it.appendChild(mk('b', 'ai-name', m.name));
+          it.appendChild(mk('p', '', m.what));
+          var ul = mk('ul', 'ai-good');
+          (m.good_for || []).forEach(function (g) { ul.appendChild(mk('li', '', g)); });
+          it.appendChild(mk('span', 'ai-k', 'Good for'));
+          it.appendChild(ul);
+          it.appendChild(mk('p', 'ai-acc', m.access));
+          it.appendChild(src(m));
+          body.appendChild(it);
+        });
+      }
+      body.appendChild(mk('p', 'ai-note', 'From each maker\u2019s own announcement or a named news report. Claims are the makers\u2019 own; nothing here is a ranking.'));
+      if (hit) setTimeout(function () { try { hit.scrollIntoView({ block: 'start' }); hit.classList.add('ai-hit'); } catch (e) { /* fine */ } }, 260);
+    });
+  }
+  window.HBAIOpen = function () { if (!aiData) { knowAI(); return false; } openAI(); return true; };
   function canPin() { try { return !!(window.HBNative && window.HBNative.canPinWidget && window.HBNative.canPinWidget()); } catch (e) { return false; } }
   var widgetShownThisVisit = null;
   function widgetCard(busy) {
@@ -807,6 +884,9 @@
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
     var regS = regionSection();
     if (regS) scroller.appendChild(regS);
+    // New in AI: right after the mix, only when something launched in the last two weeks
+    var aiS = LITE ? null : aiSection();
+    if (aiS) scroller.appendChild(aiS);
 
     // nudges: only what is still worth doing today
     var nud = rail('hm-nudges');

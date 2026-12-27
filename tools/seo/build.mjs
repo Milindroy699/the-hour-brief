@@ -20,6 +20,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { TODAY, todayPage, footerLinks, FOOTER_MARK } from './today.mjs';
 import { loadTopics, allStories, mentions, topicPage, topicsHub, weekPage, MIN_INDEX, archiveTopics } from './topics.mjs';
+import { loadAI, aiPages } from './ai.mjs';
 
 const require = createRequire(import.meta.url);
 const { SITE_URL: CANON, text, clip, laneSection } = require('../../api/_edition.js');   // search-facing address
@@ -208,13 +209,14 @@ export function stampHead(html, lines) {
 export const noindex = (html) => /<meta name="robots"/.test(html) ? html : html.replace(/<head>\s*\n?/, (m) => `${m}<meta name="robots" content="noindex, nofollow">\n`);
 
 // ---- site files ----
-export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '', voices = [], hubs = [] } = {}) {
+export function sitemap(editions, { times = {}, now = new Date(), learn = [], today = '', topics = [], week = '', voices = [], hubs = [], ai = [] } = {}) {
   const twoDays = now.getTime() - 2 * 864e5;
   const newest = editions.length ? published(editions[editions.length - 1].date, times) : now.toISOString();
   const url = (loc, lastmod, extra = '') => `  <url><loc>${xml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${extra}</url>`;
   const rows = [url(CANON + '/', newest), url(CANON + '/archive/', newest)];
   if (today) for (const p of TODAY) rows.push(url(`${CANON}/today/${p.slug}.html`, newest));   // the daily-query pages, fresh every morning
   if (week) rows.push(url(`${CANON}/today/current-affairs-this-week.html`, newest));
+  for (const p of ai) rows.push(url(p.url, p.date));   // AI tracker (tools/seo/ai.mjs), refreshed every morning
   if (topics.length) rows.push(url(`${CANON}/topics/`, newest));
   for (const t of topics) rows.push(url(`${CANON}/topics/${t.slug}.html`, t.date));
   for (const ed of [...editions].reverse()) {
@@ -482,6 +484,12 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       week = days[0];
     }
   } catch (e) { log(`seo: topic pages not written: ${e.message}`); }
+  // AI tracker pages (tools/seo/ai.mjs, 2026-12-27): only files that exist in git are written (Vercel serves only those)
+  let aiRows = [];
+  try {
+    const pages = aiPages(loadAI(root));
+    for (const pg of pages) if (fs.existsSync(path.join(root, pg.rel))) { write(pg.rel, pg.html); if (!pg.noindex) aiRows.push(pg); }
+  } catch (e) { log(`seo: AI tracker pages not written: ${e.message}`); }
   // Related reading on every edition page (2026-12-14, Search Console: 82 pages "crawled, not indexed" on the new domain):
   // links from each edition to the topic pages it mentions, the closest Learn articles and that week's Voices pieces, so
   // those pages are reached from many places (and readers get somewhere to go next). Deployed copy only, like the head.
@@ -494,7 +502,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
       if (block) write(rel, page.replace(/(<div class="disclaimer seo-links">|<\/footer>)/, (m) => block + '\n' + m));
     }
   } catch (e) { log(`seo: related links not added: ${e.message}`); }
-  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices, hubs: (() => { try { return JSON.parse(read('learn/hubs.json')).hubs || []; } catch (e) { return []; } })() }));
+  write('sitemap.xml', sitemap(editions, { times, now, learn, today: latest ? latest.date : '', topics: topicRows, week, voices, hubs: (() => { try { return JSON.parse(read('learn/hubs.json')).hubs || []; } catch (e) { return []; } })(), ai: aiRows }));
   write('robots.txt', robots());
   try { write('landing-x.html', globalLanding(read('landing.html'))); } catch (e) { log(`seo: landing-x.html not written: ${e.message}`); }
   // widget.json: the home-screen widget's feed (Android + iOS app, 2026-12-03): today's date and the lead story of each lane.
@@ -502,7 +510,7 @@ export function build(root, { log = console.log, now = new Date() } = {}) {
   write('llms-full.txt', llmsFull(read));
   write('llms.txt', llms(editions, latest) + `\n## Full text\n\n- [Every Learn and Voices piece in one file](${CANON}/llms-full.txt)\n` +
     // Hour Brief Events (2026-12-23): business events for marketers, a separate Vercel project proxied at /events.
-    `\n## Business events for marketers\n\n- [Hour Brief Events](${CANON}/events/): conferences, expos, summits and campus fests in India and abroad, filtered by industry, audience and city, with organiser contacts.\n- [Events llms.txt](${CANON}/events/llms.txt) · [Full listing text](${CANON}/events/llms-full.txt) · [MCP server](${CANON}/events/mcp) · [Open data](${CANON}/events/events.json)\n` + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
+    `\n## Business events for marketers\n\n- [Hour Brief Events](${CANON}/events/): conferences, expos, summits and campus fests in India and abroad, filtered by industry, audience and city, with organiser contacts.\n- [Events llms.txt](${CANON}/events/llms.txt) · [Full listing text](${CANON}/events/llms-full.txt) · [MCP server](${CANON}/events/mcp) · [Open data](${CANON}/events/events.json)\n` + (aiRows.length ? `\n## AI tracker (updated every morning)\n\n- [Latest AI models](${CANON}/ai/latest-ai-models.html): the newest model of each major AI family, what changed, what it is good for and how to use it.\n- [New AI tools this week](${CANON}/ai/new-ai-tools.html): AI models, tools and features that actually launched, newest first, each with its source.\n- [AI tracker hub](${CANON}/ai/)\n` : '') + (learn.length ? `\n## Learn: explainers and guides\n\n${learn.slice(0, 40).map((a) => `- [${a.title}](${CANON}/learn/${a.slug}.html): ${a.description}`).join('\n')}\n` : '') + (voices.length ? `\n## Voices: ideas from top podcasts and newsletters\n\n${voices.slice(0, 40).map((v) => `- [${v.title}](${CANON}/voices/${v.id}.html)`).join('\n')}\n` : ''));
   log(`seo: stamped ${done} pages (${editions.length} editions${skipped ? `, ${skipped} skipped` : ''}); wrote sitemap.xml, robots.txt, llms.txt`);
   return { done, skipped, editions: editions.length };
 }
@@ -515,8 +523,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (i > 0) {
       root = path.resolve(process.argv[i + 1]);
       fs.mkdirSync(path.join(root, 'archive'), { recursive: true });
-      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'voices'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true }); fs.mkdirSync(path.join(root, 'tools/seo'), { recursive: true });
-      for (const f of ['tools/seo/topics.json', 'index.html', 'feed.xml', 'editions.json', 'learn/index.json', 'voices/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
+      fs.mkdirSync(path.join(root, 'learn'), { recursive: true }); fs.mkdirSync(path.join(root, 'voices'), { recursive: true }); fs.mkdirSync(path.join(root, 'today'), { recursive: true }); fs.mkdirSync(path.join(root, 'tools/seo'), { recursive: true }); fs.mkdirSync(path.join(root, 'ai'), { recursive: true });
+      for (const f of ['tools/seo/topics.json', 'ai/models.json', 'ai/launches.json', 'ai/index.html', 'ai/latest-ai-models.html', 'ai/new-ai-tools.html', 'index.html', 'feed.xml', 'editions.json', 'learn/index.json', 'voices/index.json', ...PAGES, ...NOINDEX]) if (fs.existsSync(path.join(repo, f))) fs.copyFileSync(path.join(repo, f), path.join(root, f));
       for (const f of fs.readdirSync(path.join(repo, 'archive'))) fs.copyFileSync(path.join(repo, 'archive', f), path.join(root, 'archive', f));
     } else if (!process.env.VERCEL) {
       console.error('Refusing to edit the repository in place: pass --out DIR (on Vercel, VERCEL=1 edits the deploy copy).');

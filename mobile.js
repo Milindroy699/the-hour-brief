@@ -1643,7 +1643,7 @@
     if (!NATIVE && !EMBED && band && !document.querySelector('.ab-sections')) {   // EMBED: Voices inside the app frame, where Capacitor isn't there (2026-12-14)
       var secs = mk('nav', 'ab-sections');
       secs.setAttribute('aria-label', 'Sections');
-      [['/index.html', 'Today’s brief', /^\/(index\.html)?$|^\/archive\//.test(location.pathname)], ['/voices/', 'Voices', false], ['/learn/', 'Learn', false], ['/topics/', 'Topics', false], ['/?landing=1', 'About the app', false]]
+      [['/index.html', 'Today’s brief', /^\/(index\.html)?$|^\/archive\//.test(location.pathname)], ['/voices/', 'Voices', false], ['/learn/', 'Learn', false], ['/topics/', 'Topics', false], ['/ai/', 'AI tracker', false], ['/?landing=1', 'About the app', false]]
         .forEach(function (x) { var a = mk('a', x[2] ? 'on' : '', x[1]); a.href = x[0]; if (x[2]) a.setAttribute('aria-current', 'page'); secs.appendChild(a); });
       inner.insertBefore(secs, bar);                  // inline on desktop, its own row on phones (app.css), like the other pages
       var ga = mk('a', 'ab-getapp', 'Get the app');
@@ -2406,7 +2406,7 @@
   }
   // listen.js builds the same header row (see buildHub() there) — it is a separate file/closure, so the actions it
   // needs are handed across here rather than duplicated.
-  window.HBChrome = { homeMode: function () { return homeMode(); }, openLane: openLane, warmCards: function () { if (cardsOk()) withCards(function () { /* ready for the first tap */ }, function () { /* tried */ }); }, textSize: openTextSize, saved: openSaved, menu: menuOrYou, refreshSaved: refreshSaved, back: backTarget, you: openYou, closeYou: closeYou, tab: function (n) { tabGo(n); }, leave: function (u) { leaveTo(u); }, openCards: function (o) { openCards(o); }, use: function (f) { use(f); }, cardsOk: function () { return cardsOk(); }, view: function () { return getView(); }, laneName: function (el) { return laneName(el); }, icons: { aa: ICON.aa, star: STAR_SVG, sliders: SLIDERS_SVG, back: ICON.back, you: YOU_SVG, flame: FLAME_SVG } };
+  window.HBChrome = { homeMode: function () { return homeMode(); }, openLane: openLane, warmCards: function () { if (cardsOk()) withCards(function () { /* ready for the first tap */ }, function () { /* tried */ }); }, textSize: openTextSize, saved: openSaved, menu: menuOrYou, refreshSaved: refreshSaved, back: backTarget, you: openYou, closeYou: closeYou, tab: function (n) { tabGo(n); }, leave: function (u) { leaveTo(u); }, openCards: function (o) { openCards(o); }, use: function (f) { use(f); }, sheet: function (t, b, r) { openSheet(t, b, r); }, cardsOk: function () { return cardsOk(); }, view: function () { return getView(); }, laneName: function (el) { return laneName(el); }, icons: { aa: ICON.aa, star: STAR_SVG, sliders: SLIDERS_SVG, back: ICON.back, you: YOU_SVG, flame: FLAME_SVG } };
   // The List | Cards switch: a floating pill, appended straight to body (see below) — centred just above the tab
   // bar in List, top-right of the deck in Cards. An earlier version nested it inside .tab-bar itself instead,
   // specifically to remove a recurring real-device bug (list content bleeding through a seam between two
