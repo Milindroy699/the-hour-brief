@@ -2200,8 +2200,16 @@ html.sv-on, html.sv-on body { overflow: hidden; }
   background: linear-gradient(0deg, rgba(11, 10, 20, 0.95) 40%, rgba(11, 10, 20, 0)); pointer-events: none; }
 .md-dots i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); transition: background 0.2s; }
 .md-dots i.on { background: #fff; }
-.md-hint { position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #14122b; font-size: 13px; font-weight: 700;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); animation: md-nudge 1.6s ease-in-out 0.6s 2; pointer-events: none; transition: opacity 0.3s; }
+.md-hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 34px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94); color: #14122b; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); pointer-events: none; transition: opacity 0.3s; }
 .md-hint.gone { opacity: 0; }
-@keyframes md-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-10px); } }
-@media (prefers-reduced-motion: reduce) { .md { animation: none; } .md-hint { animation: none; } }
+/* a finger dragging left, on a loop, until the first swipe */
+.md-hint-hand { position: relative; width: 26px; height: 16px; }
+.md-hint-hand::before { content: ""; position: absolute; top: 2px; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #6c53f5; box-shadow: 0 0 0 4px rgba(108, 83, 245, 0.25); animation: md-drag 1.4s ease-in-out infinite; }
+@keyframes md-drag { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateX(-14px); opacity: 1; } 100% { transform: translateX(-14px); opacity: 0; } }
+.md-arrow { position: absolute; top: 30vh; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(11, 10, 20, 0.45); color: #fff; cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.md-arrow[hidden] { display: none; }
+.md-arrow-next { right: 10px; }
+.md-arrow-prev { left: 10px; }
+@media (prefers-reduced-motion: reduce) { .md { animation: none; } .md-hint-hand::before { animation: none; } }

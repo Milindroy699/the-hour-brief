@@ -171,7 +171,8 @@ ${faqHtml(faq)}`;
   for (const m of models) {
     const url = `${CANON}/ai/models/${m.id}.html`;
     const uses = m.use_cases || m.good_for.map((g) => 'Use it to ' + g.charAt(0).toLowerCase() + g.slice(1));
-    const title = `${m.name}: what it is, use cases, benefits and limits (${monthYear(upd)})`;
+    const mon = new Date(upd + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const title = `${m.name}: use cases, benefits and limits (${mon})`;
     const desc = `${m.name} by ${m.maker}, released ${pretty(m.released)}: what it is, what you can use it for, why people pick it, what to watch out for and how to try it.`;
     const srcs = [m.source, ...(m.sources || [])];
     const answer = `${m.name} is ${m.maker}'s latest ${m.type.toLowerCase()} model, released on ${pretty(m.released)}. ${m.what}`;

@@ -218,7 +218,7 @@
       row.appendChild(bb);
     }
     // New in AI as a ring too (owner, 2026-12-27: "add a story for the AI models as well"): the newest model's picture,
-    // opens the model cards; last in the row, after the day's stories
+    // opens the model cards; first in the row
     var aiRing = null;
     knowAI();
     var ams = aiData && aiData.models && aiData.models.length ? aiData.models.slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }) : null;
@@ -256,7 +256,7 @@
       });
       row.appendChild(b);
     });
-    if (aiRing) row.appendChild(aiRing);
+    if (aiRing) row.insertBefore(aiRing, row.firstChild);   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
     return row;
   }
 
@@ -957,22 +957,54 @@
     md.appendChild(track);
     md.appendChild(top);
     md.appendChild(dots);
-    var hint = null, seenHint = false;
-    try { seenHint = !!localStorage.getItem('hb-md-hint'); } catch (e) { /* show it */ }
-    if (!seenHint && cards.length > 1) { hint = mk('span', 'md-hint', 'Swipe for more models →'); md.appendChild(hint); setTimeout(function () { hint.classList.add('gone'); }, 4500); try { localStorage.setItem('hb-md-hint', '1'); } catch (e) { /* fine */ } }
+    // teaching the swipe (owner, 2026-12-27: "give UI or nudge to teach how to swipe through cards"): until this reader has
+    // swiped once, a hint stays up and the deck peeks at the next card on opening; arrows on the edges always (tap works too)
+    var learnt = false;
+    try { learnt = !!localStorage.getItem('hb-md-swiped'); } catch (e) { /* teach */ }
+    var hint = null;
+    if (!learnt && cards.length > 1) {
+      hint = mk('span', 'md-hint');
+      hint.appendChild(mk('i', 'md-hint-hand'));
+      hint.appendChild(document.createTextNode('Swipe for more models'));
+      md.appendChild(hint);
+    }
+    function arrow(dir) {
+      var a = mk('button', 'md-arrow md-arrow-' + (dir > 0 ? 'next' : 'prev'));
+      a.type = 'button';
+      a.setAttribute('aria-label', dir > 0 ? 'Next model' : 'Previous model');
+      a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (dir > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7') + '"/></svg>';
+      a.addEventListener('click', function () { track.scrollTo({ left: (cur + dir) * track.clientWidth, behavior: 'smooth' }); });
+      md.appendChild(a);
+      return a;
+    }
+    var nextA = cards.length > 1 ? arrow(1) : null, prevA = cards.length > 1 ? arrow(-1) : null;
     document.body.appendChild(md);
     document.documentElement.classList.add('sv-on');
     var cur = -1, swiped = false;
     function mark(i) {
       if (i === cur) return;
-      if (cur >= 0 && !swiped) { swiped = true; if (HC.use) HC.use('ai_swipe'); if (hint) hint.classList.add('gone'); }
+      if (cur >= 0 && !swiped) { swiped = true; if (HC.use) HC.use('ai_swipe'); if (hint) hint.classList.add('gone'); try { localStorage.setItem('hb-md-swiped', '1'); } catch (e) { /* fine */ } }
       cur = i;
       cnt.textContent = (i + 1) + ' / ' + cards.length;
+      if (nextA) nextA.hidden = i >= cards.length - 1;
+      if (prevA) prevA.hidden = i <= 0;
       Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); });
     }
     var raf = 0;
     track.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { mark(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); }); }, { passive: true });
-    requestAnimationFrame(function () { track.scrollLeft = start * track.clientWidth; mark(start); });
+    requestAnimationFrame(function () {
+      track.scrollLeft = start * track.clientWidth; mark(start);
+      // the peek: slide a fifth of the way to the next card and back, so the next one shows itself
+      if (!learnt && start < cards.length - 1 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        setTimeout(function () {
+          if (swiped || !md.parentNode) return;
+          var w = track.clientWidth, base = start * w;
+          track.style.scrollSnapType = 'none';
+          track.scrollTo({ left: base + w * 0.2, behavior: 'smooth' });
+          setTimeout(function () { track.scrollTo({ left: base, behavior: 'smooth' }); setTimeout(function () { track.style.scrollSnapType = ''; }, 450); }, 520);
+        }, 700);
+      }
+    });
     function key(e) {
       if (e.key === 'Escape') closeDeck();
       else if (e.key === 'ArrowRight') track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
