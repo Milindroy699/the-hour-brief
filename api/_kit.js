@@ -238,6 +238,40 @@ async function toTelegramLeaders(s) {
   return { ok: true };
 }
 
+// New AI model (owner, 2026-12-27): when the AI tracker logs a model released today or yesterday, send ready-made
+// LinkedIn + X posts built only from ai/models.json's sourced fields (no writing step, nothing invented). Owner posts by hand.
+function aiPostTexts(m) {
+  const page = (src) => withSrc(`${SITE_URL}/ai/models/${m.id}.html`, src);
+  const uses = (m.use_cases || []).slice(0, 3).map((u) => { const t = u.replace(/^Use it to /, ''); return `• ${t.charAt(0).toUpperCase()}${t.slice(1)}`; });
+  const watch = (m.limits || [])[0];
+  const li = [`New AI model: ${m.name} from ${m.maker}.`, '', m.what, '', 'What you can use it for:', ...uses,
+    ...(watch ? ['', `Worth knowing: ${watch}`] : []), ...(m.access ? ['', `Where to try it: ${m.access}`] : []),
+    '', `Use cases, benefits and limits in one page: ${page('linkedin')}`].join('\n');
+  const first = (m.use_cases || [])[0] || '';
+  let x = `New AI model: ${m.name} (${m.maker}).\n\n${m.what}`;
+  if (first && (x.length + first.length) < 230) x += `\n\n${first}`;
+  return { li, x: `${x}\n\n${page('x')}` };
+}
+async function newAIModel(date) {
+  const r = await fetch(`${CANON}/ai/models.json`, { cache: 'no-store' }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const list = ((await r.json().catch(() => ({}))).models || []);
+  const y = new Date(Date.parse(date + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  return list.filter((m) => m.released >= y && m.released <= date && (m.use_cases || []).length && m.what)
+    .sort((a, b) => b.released.localeCompare(a.released))[0] || null;
+}
+async function toTelegramAI(s) {
+  const m = await newAIModel(s.date || istToday());
+  if (!m) return { ok: true, skipped: 'no new AI model today or yesterday' };
+  if (!process.env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'telegram bot not set up' };
+  const chat = await telegramChat();
+  if (!chat) return { ok: false, skipped: 'telegram not paired yet' };
+  const t = aiPostTexts(m);
+  await tg('sendMessage', { chat_id: chat, text: `LinkedIn · New AI model\n\n${t.li}`.slice(0, 4096), link_preview_options: { is_disabled: true } });
+  await tgWithButtons(chat, `X post · New AI model\n\n${t.x}`, [{ text: '𝕏  Post on X', url: xIntent(t.x) }]);
+  return { ok: true, model: m.id };
+}
+
 async function toOwnerPush(s, l) {
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
   const tokens = await ownerTokens();
@@ -659,7 +693,7 @@ async function deliverKit({ date = istToday(), force = false, dry = false, only 
   const l = links(s);
   if (dry) return { ok: true, dry: true, date, social: s, links: l };
   const result = { ok: true, date };
-  for (const [name, fn] of [['telegram', toTelegram], ['telegramWhatsApp', toTelegramWhatsApp], ['telegramPost', toTelegramPost], ['telegramLeaders', toTelegramLeaders], ['telegramShort', toTelegramShort], ['telegramX', toTelegramX], ['telegramWeekly', toTelegramWeekly], ['ownerPush', toOwnerPush]]) {
+  for (const [name, fn] of [['telegram', toTelegram], ['telegramWhatsApp', toTelegramWhatsApp], ['telegramPost', toTelegramPost], ['telegramLeaders', toTelegramLeaders], ['telegramShort', toTelegramShort], ['telegramX', toTelegramX], ['telegramWeekly', toTelegramWeekly], ['telegramAI', toTelegramAI], ['ownerPush', toOwnerPush]]) {
     if (only && name !== only) continue;
     const key = `kit:${name}:${date}`;
     if (!(await claim(key, force))) { result[name] = { ok: true, skipped: 'already sent' }; continue; }
