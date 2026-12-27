@@ -1035,6 +1035,33 @@
     try { sh.setAttribute('tabindex', '-1'); sh.focus({ preventScroll: true }); } catch (e) { /* ignore */ }   // focus the sheet, not the × (no ring on open)
   }
 
+  // the Home block a tap landed in, for the per-block counters (api/track.js FEATURES hm_*)
+  var HM_LABELS = { 'Today’s mix': 'mix', 'New in AI': 'ai', 'Explore': 'explore', 'More stories': 'more', 'Top stories': 'more', 'Most read in Voices': 'voices' };
+  function homePart(t) {
+    var blk = t; while (blk && blk.parentNode !== scroller) blk = blk.parentNode;
+    if (!blk) return null;
+    var c = blk.classList;
+    if (c.contains('hm-rings')) return 'rings';
+    if (c.contains('hm-read')) return 'streak';
+    if (c.contains('hm-ach')) return 'badge';
+    if (c.contains('hm-before')) return 'before';
+    if (c.contains('hm-nudges')) return 'nudges';
+    if (c.contains('hm-qzbig')) return 'quiz';
+    if (c.contains('hm-more-links')) return 'links';
+    if (c.contains('hm-sec')) {
+      var lb = blk.querySelector('.hm-label'), name = lb ? lb.textContent.trim() : '';
+      var key = HM_LABELS[name] || (/For you in/.test(name) ? 'region' : 'section');
+      if (key === 'mix') {
+        var card = t.closest('.hm-mix > *');
+        if (!card) return 'mix';
+        var cc = card.classList;
+        return 'mix_' + (cc.contains('hm-gift') ? 'gift' : cc.contains('hm-weekcard') ? 'week' : cc.contains('hm-lead') ? 'lead' : cc.contains('hm-games') ? 'games' : cc.contains('hm-sprint') ? 'sprint' : cc.contains('hm-voice') ? 'voice' : cc.contains('hm-qz') ? 'quiz' : 'other');
+      }
+      return key;
+    }
+    return 'asks';                                     // the sign-in, update, widget and rating cards
+  }
+
   // ---- drawing ----
   function greeting(hour) { return hour < 5 ? 'Good evening.' : hour < 12 ? 'Good morning.' : hour < 17 ? 'Good afternoon.' : 'Good evening.'; }
   // The lighter Home (owner, 2026-12-06: feedback that Home was crowded): one job per section, the quiz in one place, no
@@ -1271,6 +1298,14 @@
     top.appendChild(brand);
     top.appendChild(acts);
     scroller = mk('div', 'hub-scroll hm-scroll');
+    // which part of Home gets the tap (owner, 2026-12-27: "engagement breakdown for the home page"): one counter per block,
+    // read in growth.html › Analytics › Home. Counted before the block's own handler runs (it may close Home).
+    scroller.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t || !t.closest('button, a')) return;
+      var k = homePart(t);
+      if (k && HC.use) HC.use('hm_' + k);
+    }, true);
     el.appendChild(top);
     el.appendChild(scroller);
     listenBtn = mk('button', 'hm-listen');

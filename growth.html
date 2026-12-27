@@ -434,6 +434,25 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     // Push notifications by platform (api/track.js?action=push; counted from 2026-12-03): sent to Firebase, accepted for delivery,
     // refused, and tapped open. "Accepted" is as far as Firebase reports; a phone that is off or has notifications off still counts.
     // Accounts (2026-12-06): counts only; numbers and emails aren't stored (see api/track.js action=accounts)
+    // Home, block by block (owner, 2026-12-27: "engagement breakdown for the home page"): the people who opened Home, and how
+    // many of them tapped each part of it (mobile app + phone web; home.js homePart → hm_* counters, counted from 27 Dec)
+    var homeBox = h('div', {}, [h('p', { class: 'note', text: 'Loading…' })]);
+    main.appendChild(card('Home: what people tap', 'Last 14 days, app and phone web. People = devices that tapped that part at least once a day, added up over the days; % is of the people who opened Home. Per-part counting started 27 Dec 2026.', homeBox));
+    fetch('/api/track?action=app&days=14&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (A) {
+      homeBox.innerHTML = '';
+      if (!A || !A.days) { homeBox.appendChild(h('p', { class: 'note', text: 'Could not load the Home numbers.' })); return; }
+      var PF = ['ios', 'android', 'web'];
+      var ppl = function (f) { var t = 0; A.days.forEach(function (d) { PF.forEach(function (p) { t += (d.f && d.f['u|' + f + '|' + p]) || 0; }); }); return t; };
+      var use = function (f) { var t = 0; A.days.forEach(function (d) { PF.forEach(function (p) { t += (d.f && d.f[f + '|' + p]) || 0; }); }); return t; };
+      var H = ppl('home');
+      var parts = [['hm_rings', 'Story rings (top)'], ['home_before', '· Before the news opened'], ['home_stories_all', '· End screen: Read all'], ['hm_streak', 'Reading streak'], ['hm_badge', 'New badge strip'], ['hm_before', 'Before the news card (old)'],
+        ['hm_asks', 'Sign-in / update / widget / rating cards'], ['hm_mix_gift', 'Mix: Gift a friend'], ['hm_mix_week', 'Mix: This week (Sundays)'], ['hm_mix_lead', 'Mix: Lead story'], ['hm_mix_games', 'Mix: The Hour Word'],
+        ['hm_mix_sprint', 'Mix: 5-minute sprint'], ['hm_mix_voice', 'Mix: Newest Voices piece'], ['hm_mix_quiz', 'Mix: Quiz card'], ['hm_region', 'For you in (US/UK/EU)'], ['ai_open', 'New in AI'], ['hm_nudges', 'Nudge chips'],
+        ['hm_explore', 'Explore tiles'], ['hm_more', 'More stories'], ['hm_voices', 'Most read in Voices'], ['hm_quiz', 'Quiz (bottom)'], ['hm_links', 'Bottom links (lighter Home)']];
+      var rows = parts.map(function (p) { var n = ppl(p[0]); return [p[1], n, use(p[0]), H ? Math.round(n / H * 100) + '%' : '–']; });
+      homeBox.appendChild(h('div', { class: 'tiles' }, [tile('Opened Home', fmt(H), 'people-days, 14 days'), tile('Tapped a story ring', fmt(ppl('hm_rings')), H ? pct(ppl('hm_rings'), H) + ' of them' : ''), tile('Opened Before the news', fmt(ppl('home_before')), H ? pct(ppl('home_before'), H) + ' of them' : '')]));
+      homeBox.appendChild(table(['Part of Home', 'People', 'Taps', '% of Home'], rows, 1));
+    }).catch(function () { homeBox.innerHTML = ''; homeBox.appendChild(h('p', { class: 'note', text: 'Could not load the Home numbers.' })); });
     var accBox = h('div', {}, [h('p', { class: 'note', text: 'Loading…' })]);
     main.appendChild(card('Accounts', 'People who signed in, by method. Counts only: phone numbers are never stored, and Google/Apple sign-ins keep only an account id.', accBox));
     fetch('/api/track?action=accounts&key=' + encodeURIComponent(key), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (A) {
