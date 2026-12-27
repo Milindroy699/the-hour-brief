@@ -852,6 +852,7 @@
     });
     (aiData && aiData.models || []).slice().sort(function (a, b) { return a.released < b.released ? 1 : -1; }).forEach(function (m) { if (used.indexOf(m) < 0) cards.push({ m: m }); });
     if (aiData && aiData.items && aiData.items.length) cards.push({ all: true });
+    if (cards.length && storyRingNext()) cards.push({ next: true });   // owner, 2026-12-27: after the AI cards, offer the top stories
     return cards;
   }
   function aiList(title, arr, cls) {
@@ -874,12 +875,30 @@
     });
     return p;
   }
+  function storyRingNext() { return document.querySelector('.hm-rings .hm-ring:not(.hm-ring-newai):not(.hm-ring-before)'); }
   function aiCard(c) {
     var card = mk('article', 'md-card');
     var sc = mk('div', 'md-scroll');
     card.appendChild(sc);
     var hero = mk('div', 'md-hero');
     var m = c.m, x = c.x;
+    if (c.next) {
+      card.classList.add('md-card-next');
+      var nx = mk('div', 'md-next');
+      nx.appendChild(mk('span', 'md-chip', 'You\u2019re up to date on AI'));
+      nx.appendChild(mk('h2', 'md-name', 'Next: today\u2019s top stories'));
+      nx.appendChild(mk('p', 'md-what', 'The five stories that mattered most today, one tap each.'));
+      var go1 = mk('button', 'md-next-go', 'Watch the top stories');
+      go1.type = 'button';
+      go1.addEventListener('click', function () { if (HC.use) HC.use('ai_next'); var r = storyRingNext(); closeDeck(); if (r) setTimeout(function () { r.click(); }, 200); });
+      var go2 = mk('button', 'md-next-home', 'Back to Home');
+      go2.type = 'button';
+      go2.addEventListener('click', function () { closeDeck(); });
+      nx.appendChild(go1);
+      nx.appendChild(go2);
+      sc.appendChild(nx);
+      return card;
+    }
     if (c.all) {
       hero.classList.add('md-hero-all');
       hero.appendChild(mk('span', 'md-chip', 'Everything that launched'));
