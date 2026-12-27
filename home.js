@@ -879,7 +879,9 @@
       sc.appendChild(b);
       return card;
     }
-    if (m) hero.style.backgroundImage = 'linear-gradient(180deg, rgba(11,10,20,0) 30%, rgba(11,10,20,0.92) 100%), url(' + AI_ART + m.id + '-' + m.released + '.jpg)';
+    // a launch that isn't a tracked model (a tool, a feature) borrows its maker's model picture
+    var pic = m || (x && (aiData.models || []).filter(function (q) { return q.maker === x.maker; })[0]);
+    if (pic) hero.style.backgroundImage = 'linear-gradient(180deg, rgba(11,10,20,0) 30%, rgba(11,10,20,0.92) 100%), url(' + AI_ART + pic.id + '-' + pic.released + '.jpg)';
     hero.appendChild(mk('span', 'md-chip', x ? (AI_KIND[x.kind] || 'New') + ' · ' + aiDay(x.date) : (m.type + (m.open ? ' · Open weights' : ''))));
     hero.appendChild(mk('h2', 'md-name', m ? m.name : x.name));
     hero.appendChild(mk('span', 'md-maker', (m ? m.maker : x.maker) + (m ? ' · released ' + aiDay(m.released) : '')));
@@ -887,7 +889,8 @@
     var body = mk('div', 'md-body');
     body.appendChild(mk('p', 'md-what', m ? m.what : x.what));
     var uses = m ? (m.use_cases || (m.good_for || []).map(function (g) { return g; })) : [x.use];
-    var u = aiList(m && m.use_cases ? 'Use it to…' : 'Good for', m && m.use_cases ? uses.map(function (t) { return t.replace(/^Use it to /, ''); }) : uses, 'md-use');
+    var useTo = uses.length && uses.every(function (t) { return /^Use it to /.test(t); });
+    var u = aiList(useTo ? 'Use it to…' : 'Good for', useTo ? uses.map(function (t) { return t.replace(/^Use it to /, ''); }) : uses, 'md-use');
     if (u) body.appendChild(u);
     if (m) { var bn = aiList('Why people pick it', m.benefits, 'md-good'); if (bn) body.appendChild(bn); }
     if (m) { var lm = aiList('Watch out for', m.limits, 'md-bad'); if (lm) body.appendChild(lm); }
