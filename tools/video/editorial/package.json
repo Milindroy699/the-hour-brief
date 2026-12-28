@@ -1,0 +1,7 @@
+{
+  "name": "hour-brief-editorial",
+  "private": true,
+  "type": "module",
+  "description": "3D scenes for the daily explainer. Its own package, so that a problem here can never stop the plain version.",
+  "dependencies": { "esbuild": "0.28.2", "playwright": "1.49.1", "three": "0.188.0" }
+}

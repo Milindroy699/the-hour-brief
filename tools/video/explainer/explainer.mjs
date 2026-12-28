@@ -11,12 +11,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
+import { createHash } from 'node:crypto';
 import { Worker, isMainThread, workerData } from 'node:worker_threads';
 import { Resvg } from '@resvg/resvg-js';
 import { buildUnits } from '../../audio/script.mjs';
 import { frame, GRAIN, SPEC, LOOKS, END } from './scenes.mjs';
 import { fontFiles, missing } from './text.mjs';
 import { makeSound } from './sound.mjs';
+import { planEditorial } from '../editorial/timing.mjs';
+import { keySpan } from '../editorial/layout.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '../../..');
 const run = promisify(execFile), FPS = 30, W = 1080, H = 1920;
@@ -35,7 +38,7 @@ export function storyOf(html, id) {
 
 // ---- the check ----
 const WORDS = { 50: ['half'], 33.3: ['one-third', 'a third'], 66.7: ['two-thirds'], 25: ['a quarter', 'one-quarter'], 75: ['three-quarters', 'three quarters'] };
-export function check(s, html, date) {
+export function check(s, html, date, strict = false) {          // strict: also what only the 3D look needs (the writer's check)
   const bad = [], err = (m) => bad.push(m);
   if (!s || typeof s !== 'object') return ['not a JSON object'];
   if (s.date !== date) err(`date must be ${date}`);
@@ -75,13 +78,19 @@ export function check(s, html, date) {
     if (v === undefined || v === '') { if (need) err(`${where} is missing`); return; }
     text(v, max, where); if (/\.(name|who)$/.test(where)) named(v, where);
   };
-  const obj = (v, spec, where) => { if (!v || typeof v !== 'object') { err(`${where} is missing`); return; } for (const [k, r] of Object.entries(spec)) field(v[k], r, `${where}.${k}`); for (const k of Object.keys(v)) if (!(k in spec) && !['say', 'h', 'art'].includes(k)) err(`${where}.${k}: not a field here (${Object.keys(spec).join(', ')})`); };
+  const obj = (v, spec, where) => { if (!v || typeof v !== 'object') { err(`${where} is missing`); return; } for (const [k, r] of Object.entries(spec)) field(v[k], r, `${where}.${k}`); for (const k of Object.keys(v)) if (!(k in spec) && !['say', 'h', 'art', 'key'].includes(k)) err(`${where}.${k}: not a field here (${Object.keys(spec).join(', ')})`); };
   sc.forEach((x, i) => {
     const w = `scene ${i + 1}`;
     if (!x || !SPEC[x.art]) { err(`${w}: art must be one of ${Object.keys(SPEC).join(', ')}`); return; }
     if (typeof x.say !== 'string' || x.say.length < 14 || x.say.length > 90) err(`${w}.say: 14 to 90 characters (it is ${String(x.say || '').length}), so the scene lasts about 1.5 to 5 seconds`);
     if (!Array.isArray(x.h) || x.h.length !== 2) err(`${w}.h: two lines`); else x.h.forEach((l, k) => { text(l, 24, `${w}.h[${k}]`); if (!l) err(`${w}.h[${k}] is empty`); });
     obj(x, SPEC[x.art], w);
+    if (x.key !== undefined || strict) {
+      if (typeof x.key !== 'string' || !x.key) err(`${w}.key is missing: 1 to 3 words of "say" to show very big`);
+      else if (x.key.length > 18 || x.key.split(/\s+/).length > 3) err(`${w}.key: at most 3 words and 18 characters: "${x.key}"`);
+      else if (!keySpan(String(x.say).split(/\s+/), x.key)) err(`${w}.key: "${x.key}" is not in its "say", word for word`);
+      else if ([x.stamp, x.value, x.big, x.show].some((v) => v && norm(v).toLowerCase() === norm(x.key).toLowerCase())) err(`${w}.key: "${x.key}" is already on the drawing, pick other words`);
+    }
     if (x.art === 'share' && !x.big && !nums.has(String(x.pct))) err(`${w}.big is needed: the story says it in words, so ${x.pct}% must not be shown`);
     if (x.art === 'quote' && x.text && !st.all.toLowerCase().includes(norm(x.text).toLowerCase().replace(/[.,]$/, ''))) err(`${w}.text: a quote must be word for word from the story`);
     if (i && sc[i - 1].art === x.art) err(`${w}: the same drawing twice in a row`);
@@ -133,8 +142,8 @@ if (!isMainThread && workerData && workerData.explainer) await chunk(workerData)
 // where the drawing makes a sound: when its stamp lands
 const HIT = { people: (x) => (x.stamp ? (x.doc ? 1.2 : 1) : 0), person: (x) => (x.stamp ? 0.95 : 0), scale: () => 0.78, deadline: () => 0.6, split: () => 0.62, doc: (x) => (x.stamp ? 1 : 0), chip: (x) => (x.stamp ? 0.95 : 0), item: (x) => (x.icon === 'gavel' ? 0.68 : x.stamp ? 0.95 : 0), place: (x) => (x.stamp ? 0.9 : 0), versus: () => 0.6, phone: (x) => (x.stamp ? 1.1 : 0) };
 
-export async function make({ script, html, date, manifest, mp3, work, out }) {
-  const T0 = Date.now(), tick = (m) => console.log(`explainer +${((Date.now() - T0) / 1000).toFixed(1)}s ${m}`);
+// the story's part of the recording, and the plan for the plain look
+async function prepare({ script, html, date, manifest, mp3, work }) {
   const bad = check(script, html, date);
   if (bad.length) throw new Error(`script not right: ${bad.join('; ')}`);
   const st = storyOf(html, script.story), q = manifest.modes.quick, i = q.cues.findIndex((c) => c.id === `story:${script.story}`);
@@ -144,18 +153,45 @@ export async function make({ script, html, date, manifest, mp3, work, out }) {
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', a.toFixed(3), '-t', voice.toFixed(3), '-i', mp3, '-ar', '48000', vwav]);
   const { stderr } = await run('ffmpeg', ['-i', vwav, '-af', 'silencedetect=noise=-34dB:d=0.13', '-f', 'null', '-']);
   const pauses = [...stderr.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1] - 0.04).filter((p) => p > 0.4 && p < voice - 0.4);
-  const plan = planOf(script, st.rawSay, voice, pauses), n = Math.round(plan.total * FPS);
+  return { st, vwav, voice, pauses, plan: planOf(script, st.rawSay, voice, pauses) };
+}
+
+// ---- the 3D look (tools/video/editorial, owner's choice 2026-12-29) ----
+// Its frames take a computer without a graphics card about 5 seconds each, so short.yml shares them between several: prepare3d()
+// writes the plan, editorial/render.mjs draws a share of the frames, make() joins them. Anything missing: the plain look.
+const idOf = (script, manifest) => createHash('sha1').update(JSON.stringify([script, manifest.modes.quick.file])).digest('hex').slice(0, 12);
+export async function prepare3d(o, file) {
+  const { st, vwav, voice, pauses, plan } = await prepare(o); let at = 0, heard = null;
+  const scenes = plan.scenes.map((x, i) => { const say = st.rawSay.slice(at, at + norm(o.script.scenes[i].say).length); at += say.length + 1; return { ...o.script.scenes[i], say, start: x.start, end: x.end }; });
+  try { heard = JSON.parse((await run(process.env.PYTHON || 'python3', [path.join(import.meta.dirname, '../editorial/words.py'), vwav], { maxBuffer: 1e7, timeout: 240000 })).stdout); } catch (e) { console.warn('::warning::no word times, estimating them:', String(e.message).split('\n')[0]); }
+  const p = { id: idOf(o.script, o.manifest), fps: FPS, ...planEditorial(o.script, scenes, voice, heard, END, pauses) }; p.frames = Math.round(p.total * FPS);
+  fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(p)); console.log(`3D plan: ${p.scenes.length} scenes, ${p.frames} frames, word times ${p.heard ? 'heard' : 'estimated'}`); return p;
+}
+const HIT3 = { people: (x) => (x.stamp ? (x.doc ? 1.2 : 0.95) : 0), person: (x) => (x.stamp ? 0.95 : 0), split: () => 0.62, scale: () => 0.75, deadline: () => 0.7, doc: (x) => (x.stamp ? 0.95 : 0), place: (x) => (x.stamp ? 0.95 : 0), chip: (x) => (x.stamp ? 0.95 : 0), phone: (x) => (x.stamp ? 1.05 : 0), number: () => 0.4, versus: () => 0.47, item: () => 0.42 };
+function frames3d(dir, id) {                                       // the plan and its frames, only when every one is there
+  if (!dir || !fs.existsSync(path.join(dir, 'plan.json'))) return null;
+  const p = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json'), 'utf8')); let miss = 0;
+  if (p.id !== id) { console.warn('::warning::the 3D frames are for another script or recording: plain look'); return null; }
+  for (let i = 0; i < p.frames; i++) { const f = path.join(dir, `${String(i).padStart(5, '0')}.jpg`); if (!fs.existsSync(f) || fs.statSync(f).size < 5000) miss++; }
+  if (miss) { console.warn(`::warning::${miss} of ${p.frames} 3D frames are missing: plain look`); return null; }
+  return p;
+}
+
+export async function make({ script, html, date, manifest, mp3, work, out, frames }) {
+  const T0 = Date.now(), tick = (m) => console.log(`explainer +${((Date.now() - T0) / 1000).toFixed(1)}s ${m}`);
+  const { st, vwav, voice, pauses, plan: flat } = await prepare({ script, html, date, manifest, mp3, work }), p3 = frames3d(frames, idOf(script, manifest)), plan = p3 || flat, n = Math.round(plan.total * FPS), hits = p3 ? HIT3 : HIT;
   tick(`${voice.toFixed(1)}s of voice, ${pauses.length} pauses, ${plan.scenes.length} scenes, ${n} frames`);
   const J = Math.max(2, Math.min(6, os.availableParallelism() - (process.env.CI ? 0 : 2))), files = [];
   const grain = path.join(work, 'grain.png'); fs.writeFileSync(grain, new Resvg(GRAIN).render().asPng());
-  await Promise.all(Array.from({ length: J }, (_, j) => new Promise((ok, no) => {
+  if (p3) { files.push(path.join(work, 'ex-3d.mp4')); await run('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), '-vf', 'scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', files[0]]); }
+  else await Promise.all(Array.from({ length: J }, (_, j) => new Promise((ok, no) => {
     const file = path.join(work, `ex-${j}.mp4`); files[j] = file;
     const w = new Worker(new URL(import.meta.url), { workerData: { explainer: true, plan, a: Math.round(n * j / J), b: Math.round(n * (j + 1) / J), file, grain } });
     w.on('error', no); w.on('exit', (c) => (c ? no(new Error(`drawing part ${j + 1} stopped`)) : ok()));
   })));
   tick('drawn');
   const wav = path.join(work, 'music.wav');
-  makeSound(wav, { total: plan.total, cuts: [...plan.scenes.slice(1).map((x) => x.start), voice], hits: plan.scenes.map((x) => { const h = HIT[x.art] ? HIT[x.art](x) : 0; return h && h < x.end - x.start ? x.start + h : 0; }).filter(Boolean), end: voice, day: Math.round(Date.parse(date) / 864e5) });
+  makeSound(wav, { total: plan.total, cuts: [...plan.scenes.slice(1).map((x) => x.start), voice], hits: plan.scenes.map((x) => { const h = hits[x.art] ? hits[x.art](x) : 0; return h && h < x.end - x.start ? x.start + h : 0; }).filter(Boolean), end: voice, day: Math.round(Date.parse(date) / 864e5) });
   fs.writeFileSync(path.join(work, 'ex.txt'), files.map((f) => `file '${f}'`).join('\n'));
   fs.mkdirSync(out, { recursive: true });
   const mp4 = path.join(out, `${date}.mp4`), app = path.join(out, `${date}-app.mp4`);
@@ -169,7 +205,7 @@ export async function make({ script, html, date, manifest, mp3, work, out }) {
     run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ct.toFixed(2), '-i', mp4, '-frames:v', '1', '-q:v', '3', path.join(out, `${date}.jpg`)]),
   ]);
   tick('joined');
-  return { mp4, app, plan, story: st };
+  return { mp4, app, plan, story: st, look: p3 ? '3d' : '2d' };
 }
 
 // one picture with the middle of every scene and the end card, for looking at
@@ -186,7 +222,7 @@ if (isMainThread && import.meta.url === `file://${process.argv[1]}`) {
   const html = fs.readFileSync(path.join(REPO, 'archive', `${date}.html`), 'utf8');
   if (mode === '--say') { for (const u of buildUnits(html, 'quick').filter((x) => x.kind === 'story')) console.log(`${u.id.slice(6)}  (about ${Math.round(u.text.length / 14.5)}s)  ${u.text}`); process.exit(0); }
   let s; try { s = JSON.parse(fs.readFileSync(scriptPath(date), 'utf8')); } catch (e) { console.error(`cannot read ${scriptPath(date)}: ${e.message}`); process.exit(1); }
-  const bad = check(s, html, date);
+  const bad = check(s, html, date, true);
   if (bad.length) { console.error(`NOT OK, ${bad.length} to fix:\n- ${bad.join('\n- ')}`); if (mode === '--check') process.exit(1); }
   else console.log(`OK: ${s.scenes.length} scenes on ${s.story}`);
   if (mode === '--frames') { const f = a.indexOf('--out') > 0 ? a[a.indexOf('--out') + 1] : path.join(os.tmpdir(), `explainer-${date}.png`); framesSheet(s, html, f); console.log(f); }
