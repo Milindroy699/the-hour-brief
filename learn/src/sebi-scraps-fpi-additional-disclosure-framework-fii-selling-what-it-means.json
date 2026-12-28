@@ -4,13 +4,26 @@
   "audience": "investor",
   "hub": "stock-market-basics-india",
   "keyword": "sebi scraps additional disclosure framework fpi what it means for investors",
-  "tags": ["fii selling dii buying explained", "what is an fpi in india", "sebi board meeting 22 december 2026", "why are foreign investors selling indian stocks"],
+  "tags": [
+    "fii selling dii buying explained",
+    "what is an fpi in india",
+    "sebi board meeting 22 december 2026",
+    "why are foreign investors selling indian stocks"
+  ],
   "title": "SEBI scraps extra FPI disclosure rule: what it means for you",
   "description": "SEBI's board scrapped the 2023 extra disclosure rule for foreign investors on 22 Dec 2026. What FPIs, FIIs and DIIs are, and why flows matter to you.",
   "date": "2026-12-23",
   "answer": "On 22 December 2026, the Securities and Exchange Board of India (SEBI) board approved scrapping the Additional Disclosure Framework (ADF) it introduced in 2023, which made certain foreign portfolio investors (FPIs) disclose every owner behind them down to individuals. It takes effect once the FPI Regulations are amended. The aim is to make it easier for foreign money to invest in India.",
   "why": "Foreign money moves Sensex and Nifty day to day, so a rule that makes it easier or harder for FPIs to invest affects the market your SIP and portfolio sit in.",
   "sections": [
+    {
+      "h": "What changed on 28 December 2026?",
+      "paras": [
+        "As of 24 December 2026, foreign portfolio investors had net withdrawn about ₹1.06 lakh crore (₹1.06 trillion) from Indian equities in 2026, according to depository data reported by [Millennium Post](https://www.millenniumpost.in/business/fpis-pull-out-over-1-lakh-crore-from-indian-equities-in-2026-earnings-recovery-may-revive-inflows-next-year-688495). Reports cite elevated crude oil, a weaker rupee, high valuations and slower corporate earnings as the causes. The gap narrowed because FPIs bought a record ₹1.56 lakh crore in November and a net ₹31,958 crore so far in December.",
+        "In the holiday-shortened week ended 24 December 2026, the Sensex fell 1,475.2 points (1.76%) to 82,179.20 and the Nifty 50 fell 448.15 points (1.74%) to 25,280.40, their sharpest weekly loss in two months, as FIIs sold about ₹13,805 crore and DIIs bought about ₹13,358 crore, per [Nation Press](https://www.nationpress.com/business/sensex-nifty-post-worst-week-in-two-months). Rising US bond yields were among the reasons cited.",
+        "Looking ahead, JM Financial's Venkatesh Balasubramaniam expects FPIs to turn net buyers in 2027 with inflows of $10-15 billion, but not at November's pace, as quoted in [TradingView's report](https://www.tradingview.com/news/moodys:4af44bad44b43:0-fpis-pull-out-rs-1-06-lakh-cr-from-indian-equities-in-2026-inflows-may-return-in-2027/). That is one analyst's view, not a forecast to rely on. The 28 December edition also lists FII net selling of ₹1,855 crore and DII net buying of ₹2,211 crore on 24 December ([edition](/archive/2026-12-28.html)). Track the daily numbers on [today's Sensex and Nifty page](/today/sensex-nifty-today.html)."
+      ]
+    },
     {
       "h": "What did SEBI decide on 22 December 2026?",
       "paras": [
@@ -91,18 +104,72 @@
     {
       "q": "Will scrapping the rule make the Sensex go up?",
       "a": "Not by itself. The rule is meant to reduce friction for foreign investors, but flows depend mainly on global rates, earnings and growth. This article is not investment advice."
+    },
+    {
+      "q": "How much have foreign investors pulled out of Indian equities in 2026?",
+      "a": "As of 24 December 2026, FPIs had net withdrawn about ₹1.06 lakh crore from Indian equities in 2026, after record buying of ₹1.56 lakh crore in November narrowed a much larger gap."
     }
   ],
   "brief": [
-    { "title": "SEBI scraps the extra disclosure framework for foreign portfolio investors", "url": "/archive/2026-12-23.html#mkt-3" },
-    { "title": "Sensex and Nifty fall for a second day as crude holds above $90", "url": "/archive/2026-12-23.html#mkt-1" }
+    {
+      "title": "The 28 December edition: SEBI eases FPI rules, FII and DII flows",
+      "url": "/archive/2026-12-28.html"
+    },
+    {
+      "title": "SEBI scraps the extra disclosure framework for foreign portfolio investors",
+      "url": "/archive/2026-12-23.html#mkt-3"
+    },
+    {
+      "title": "Sensex and Nifty fall for a second day as crude holds above $90",
+      "url": "/archive/2026-12-23.html#mkt-1"
+    }
   ],
   "sources": [
-    { "title": "SEBI board clears easier FPI disclosure rules, cuts SME IPO application size to Rs 1 lakh", "url": "https://www.deccanherald.com/business/sebi-board-clears-easier-fpi-disclosure-rules-cuts-sme-ipo-application-size-to-rs-1-lakh-4263858", "publisher": "Deccan Herald" },
-    { "title": "SEBI removes FPI disclosure framework: can easier regulations bring foreign investors back to India?", "url": "https://www.businesstoday.in/markets/story/sebi-removes-fpi-disclosure-framework-can-easier-regulations-bring-foreign-investors-back-to-india-575103-2026-12-22", "publisher": "BusinessToday" },
-    { "title": "Sebi scraps additional FPI disclosures, shifts compliance onus to promoters", "url": "https://www.business-standard.com/markets/news/sebi-scraps-additional-fpi-disclosures-shifts-compliance-onus-to-promoters-126122201260_1.html", "publisher": "Business Standard" },
-    { "title": "Sebi board decides to scrap additional disclosure framework for FPIs", "url": "https://theprint.in/economy/sebi-board-decides-to-scrap-additional-disclosure-framework-for-fpis/3133838/", "publisher": "The Print" },
-    { "title": "Market close report 22 December 2026: Sensex, Nifty decline for second day", "url": "https://hdfcsky.com/news/market-close-report-today-december-22-2026-sensex-nifty-decline-for-second-day-as-oil-remains-on-boil", "publisher": "HDFC Sky" },
-    { "title": "How major US stock indexes fared Tuesday, 12/22/2026", "url": "https://www.seattletimes.com/business/how-major-us-stock-indexes-fared-tuesday-12-22-2026/", "publisher": "Seattle Times / AP" }
-  ]
+    {
+      "title": "SEBI board clears easier FPI disclosure rules, cuts SME IPO application size to Rs 1 lakh",
+      "url": "https://www.deccanherald.com/business/sebi-board-clears-easier-fpi-disclosure-rules-cuts-sme-ipo-application-size-to-rs-1-lakh-4263858",
+      "publisher": "Deccan Herald"
+    },
+    {
+      "title": "SEBI removes FPI disclosure framework: can easier regulations bring foreign investors back to India?",
+      "url": "https://www.businesstoday.in/markets/story/sebi-removes-fpi-disclosure-framework-can-easier-regulations-bring-foreign-investors-back-to-india-575103-2026-12-22",
+      "publisher": "BusinessToday"
+    },
+    {
+      "title": "Sebi scraps additional FPI disclosures, shifts compliance onus to promoters",
+      "url": "https://www.business-standard.com/markets/news/sebi-scraps-additional-fpi-disclosures-shifts-compliance-onus-to-promoters-126122201260_1.html",
+      "publisher": "Business Standard"
+    },
+    {
+      "title": "Sebi board decides to scrap additional disclosure framework for FPIs",
+      "url": "https://theprint.in/economy/sebi-board-decides-to-scrap-additional-disclosure-framework-for-fpis/3133838/",
+      "publisher": "The Print"
+    },
+    {
+      "title": "Market close report 22 December 2026: Sensex, Nifty decline for second day",
+      "url": "https://hdfcsky.com/news/market-close-report-today-december-22-2026-sensex-nifty-decline-for-second-day-as-oil-remains-on-boil",
+      "publisher": "HDFC Sky"
+    },
+    {
+      "title": "How major US stock indexes fared Tuesday, 12/22/2026",
+      "url": "https://www.seattletimes.com/business/how-major-us-stock-indexes-fared-tuesday-12-22-2026/",
+      "publisher": "Seattle Times / AP"
+    },
+    {
+      "title": "FPIs pull out over Rs 1 lakh crore from Indian equities in 2026; earnings recovery may revive inflows next year",
+      "url": "https://www.millenniumpost.in/business/fpis-pull-out-over-1-lakh-crore-from-indian-equities-in-2026-earnings-recovery-may-revive-inflows-next-year-688495",
+      "publisher": "Millennium Post"
+    },
+    {
+      "title": "Sensex, Nifty log sharpest weekly loss in 2 months as FIIs sell",
+      "url": "https://www.nationpress.com/business/sensex-nifty-post-worst-week-in-two-months",
+      "publisher": "Nation Press"
+    },
+    {
+      "title": "FPIs Pull Out Rs 1.06 Lakh Cr From Indian Equities In 2026; Inflows May Return In 2027",
+      "url": "https://www.tradingview.com/news/moodys:4af44bad44b43:0-fpis-pull-out-rs-1-06-lakh-cr-from-indian-equities-in-2026-inflows-may-return-in-2027/",
+      "publisher": "TradingView News"
+    }
+  ],
+  "updated": "2026-12-28"
 }
