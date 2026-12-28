@@ -324,5 +324,40 @@
     "kind": "topic",
     "match": "SoftBank",
     "added": "2026-12-21"
+  },
+  {
+    "slug": "carlsberg",
+    "name": "Carlsberg",
+    "kind": "topic",
+    "match": "Carlsberg",
+    "added": "2026-12-28"
+  },
+  {
+    "slug": "phonepe",
+    "name": "PhonePe",
+    "kind": "topic",
+    "match": "PhonePe",
+    "added": "2026-12-28"
+  },
+  {
+    "slug": "congress",
+    "name": "Congress",
+    "kind": "topic",
+    "match": "Congress",
+    "added": "2026-12-28"
+  },
+  {
+    "slug": "bitcoin",
+    "name": "Bitcoin",
+    "kind": "topic",
+    "match": "Bitcoin",
+    "added": "2026-12-28"
+  },
+  {
+    "slug": "diis",
+    "name": "DIIs",
+    "kind": "topic",
+    "match": "DIIs",
+    "added": "2026-12-28"
   }
 ]
