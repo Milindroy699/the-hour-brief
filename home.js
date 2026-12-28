@@ -286,7 +286,7 @@
       ams.slice(0, 6).forEach(function (m) { urls.push(AI_ART + m.id + '-' + m.released + '.jpg'); });
       try { aiTop().forEach(function (x) { var m = x.kind === 'model' ? modelFor(x) : (aiData.models || []).filter(function (q) { return q.maker === x.maker; })[0]; if (m) urls.push(AI_ART + m.id + '-' + m.released + '.jpg'); }); } catch (e) { /* ignore */ }
     }
-    try { tipsList().forEach(function (t) { urls.push('/brand/tips/' + t.id + '.jpg'); }); } catch (e) { /* ignore */ }
+    try { tipsList().forEach(function (t) { urls.push(t.shot || '/brand/tips/' + t.id + '.jpg'); }); } catch (e) { /* ignore */ }
     urls = urls.filter(function (u, k) { return u && !warmed[u] && urls.indexOf(u) === k; });
     if (!urls.length) return;
     var go = function () {
@@ -318,10 +318,27 @@
   // onboarding and to improve cross-sell and learning"). Text slides in the story viewer; each one's button opens the
   // feature itself. Only tips this device can use are shown. A new reader sees the ring first; once seen, it moves last.
   var TIPS_SEEN = 'hb-tips-seen-v1';
+  // a nudge leaves the moment its job is done (owner, 2026-12-28: "after signing in the nudge is still there"): signed in →
+  // every sign-in ask on the page goes, without waiting for the next visit
+  document.addEventListener('hb:account', function () {
+    if (!(window.HBAccount && window.HBAccount.signedIn())) return;
+    accCard = null;
+    document.querySelectorAll('.acc-nudge').forEach(function (n) { n.style.transition = 'opacity .25s, max-height .3s'; n.style.opacity = '0'; setTimeout(function () { n.remove(); }, 300); });
+  });
   function tipsList() {
     var t = [], you = function (act) { return function () { if (window.HBYouGo) window.HBYouGo(act); }; };
     var nat = native();
     if (nat && !appBuild) knowBuild();
+    // a new version, quietly (owner, 2026-12-28: "silently nudge users that a new version is live"): the first tip in What's
+    // new. Its id carries the version, so the ring turns unread and moves first once per release; no popup.
+    if (nat && appBuild) knowLatest();
+    if (nat && appBuild && latest && latest.version && appBuild.v && newer(latest.version, appBuild.v)) {
+      var ios = appBuild.pf === 'ios', url = ios ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief';
+      t.push({ id: 'update-' + latest.version, shot: '/brand/logo-256.png', where: ios ? 'App Store \u203a The Hour Brief' : 'Google Play \u203a The Hour Brief', k: 'New version',
+        title: 'Version ' + latest.version + ' is live', text: (latest.news ? latest.news + ' ' : '') + 'You have ' + appBuild.v + '. Updating takes a minute; your streak and saved stories stay.',
+        cta: ios ? 'Update on the App Store' : 'Update on Google Play',
+        go: function () { if (HC.use) HC.use('update_tap'); var P = (window.Capacitor && window.Capacitor.Plugins) || {}; if (P.Browser) P.Browser.open({ url: url }).catch(function () { window.open(url, '_system'); }); else window.open(url, '_system'); } });
+    }
     if (window.HBGift && window.HBGift.season && window.HBGift.season())
       t.push({ id: 'gift', where: 'Home \u203a the gift button, or You \u203a Gift The Hour Brief', k: 'This season', title: 'Gift The Hour Brief', text: 'Wrap a free gift link for a friend. They unwrap it, and it lands under your tree. The top gifters are announced on 6 January.', cta: 'Send a gift', go: function () { window.HBGift.open(); } });
     if (aiData && aiData.items && aiData.items.length)
@@ -362,7 +379,7 @@
       if (HC.use) HC.use('tips_open');
       try { localStorage.setItem(TIPS_SEEN, sig); } catch (e) { /* ignore */ }
       b.classList.add('seen');
-      storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
+      storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: x.shot || '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
     });
     return { el: b, fresh: !seen };
   }
