@@ -1,13 +1,17 @@
 name: Daily short
 
-# The day's vertical video (YouTube Shorts / Instagram Reels / WhatsApp status): "3 things that mattered today", cut from the
-# morning recording by tools/video/short.mjs. Free: it only reuses the recording (no Sarvam). Runs after each "Daily audio"
+# The day's vertical video (YouTube Shorts / Instagram Reels / X / the app's stories). From 2026-12-29: an illustrated explainer
+# of the day's biggest story (script social/explainer/<date>.json, written about 07:10 IST by the "Explainer writer" task; made
+# by tools/video/explainer/). No script by 08:45 IST, or it fails: the older "3 things that mattered today" cut by short.mjs. Free: it only reuses the recording (no Sarvam). Runs after each "Daily audio"
 # run, or by hand. Published to R2 as shorts/<date>.mp4 / .jpg / .json; the post kit (share-kit.html and the Telegram kit
 # message) picks it up from there. Its own folder, because audio.yml syncs audio/<date>/ with --delete.
 on:
   workflow_run:
     workflows: ['Daily audio']
     types: [completed]
+  push:
+    branches: [main]
+    paths: ['social/explainer/*.json']
   workflow_dispatch:
     inputs:
       date:
@@ -46,7 +50,7 @@ jobs:
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
         run: node tools/video/publish.mjs --check
   short:
-    if: (github.event_name == 'workflow_dispatch' && !inputs.check) || github.event.workflow_run.conclusion == 'success'
+    if: (github.event_name == 'workflow_dispatch' && !inputs.check) || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30   # v2 can wait up to 10 min for the story pictures
     env:
@@ -77,6 +81,8 @@ jobs:
         env:
           DATE: ${{ inputs.date }}
           FORCE: ${{ inputs.force }}
+          EVENT: ${{ github.event_name }}
+          EXPLAINER: ${{ vars.SHORT_EXPLAINER }}           # "off" = back to the three headlines
         run: |
           d="${DATE:-latest}"
           if [ "$d" = "latest" ]; then d=$(node -e "import('./tools/audio/script.mjs').then(m=>console.log(m.editionMeta(require('fs').readFileSync('index.html','utf8')).date))"); fi
@@ -84,11 +90,14 @@ jobs:
           audio=$(curl -fsS "$R2_PUBLIC_URL/audio/$d/manifest.json" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).modes.quick.file" 2>/dev/null || true)
           if [ -z "$audio" ]; then echo "no recording for $d yet"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           made=$(curl -fsS "$R2_PUBLIC_URL/shorts/$d.json" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).audio" 2>/dev/null || true)
-          if [ "$made" = "$audio" ] && [ "$FORCE" != "true" ]; then echo "short for $d already matches $audio"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "$made" = "$audio" ] && [ "$FORCE" != "true" ]; then echo "short for $d already matches $audio"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # the recording is ready before the explainer's script: wait for it (its push starts this again) until 08:45 IST
+          if [ ! -f "social/explainer/$d.json" ] && [ "$EVENT" != "workflow_dispatch" ] && [ "$EXPLAINER" != "off" ] && [ "$(date -u +%H%M)" -lt 0315 ]; then echo "waiting for social/explainer/$d.json"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - name: Make the short
         if: steps.which.outputs.skip != '1'
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}     # only used once, to record the spoken outro (then kept on R2)
+          SHORT_EXPLAINER: ${{ vars.SHORT_EXPLAINER }}
           SHORT_STYLE: ${{ vars.SHORT_STYLE }}              # v2: the picture style (2026-12-03); empty = v1
         run: node tools/video/short.mjs --date "${{ steps.which.outputs.date }}" --out out/shorts
       - name: Publish (video and cover first, the json that announces them last)
@@ -98,6 +107,7 @@ jobs:
           # outro clips recorded on this run: kept for every later short
           for f in out/shorts/outro-*.mp3; do if [ -e "$f" ]; then aws s3 cp "$f" "s3://$R2_BUCKET/shorts/$(basename "$f")" --endpoint-url "$R2_ENDPOINT" --content-type audio/mpeg --cache-control "public, max-age=31536000, immutable"; fi; done
           aws s3 cp "out/shorts/$d.mp4" "s3://$R2_BUCKET/shorts/$d.mp4" --endpoint-url "$R2_ENDPOINT" --content-type video/mp4 --cache-control "public, max-age=300"
+          if [ -f "out/shorts/$d-app.mp4" ]; then aws s3 cp "out/shorts/$d-app.mp4" "s3://$R2_BUCKET/shorts/$d-app.mp4" --endpoint-url "$R2_ENDPOINT" --content-type video/mp4 --cache-control "public, max-age=3600"; fi
           aws s3 cp "out/shorts/$d.jpg" "s3://$R2_BUCKET/shorts/$d.jpg" --endpoint-url "$R2_ENDPOINT" --content-type image/jpeg --cache-control "public, max-age=300"
           aws s3 cp "out/shorts/$d.json" "s3://$R2_BUCKET/shorts/$d.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "public, max-age=120"
           curl -fsS -o /dev/null -w "video: %{http_code} %{content_type} %{size_download} bytes\n" "$R2_PUBLIC_URL/shorts/$d.mp4"
@@ -113,3 +123,8 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
         run: node tools/video/publish.mjs --date "${{ steps.which.outputs.date }}" --dir out/shorts
+      - name: Note what was posted (so a re-run never posts twice, even when the database is down)
+        if: steps.which.outputs.skip != '1'
+        run: |
+          d="${{ steps.which.outputs.date }}"
+          if [ -f "out/shorts/$d.posted.json" ]; then aws s3 cp "out/shorts/$d.posted.json" "s3://$R2_BUCKET/shorts/$d.posted.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "no-store"; fi

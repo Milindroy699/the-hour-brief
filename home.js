@@ -182,6 +182,29 @@
     }
     return igMeta;
   }
+  // ---- Explained: the day's biggest story as a 20-second illustrated video (owner, 2026-12-29: "show it in the app story
+  // video highlights"). The same video as the day's Reel, in a smaller copy (shorts/<date>-app.mp4). Ready about 07:20 IST; no
+  // ring until it is, or on a day that fell back to the older Reel.
+  var EX_BASE = (window.HB_AUDIO_BASE || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev') + '/', exMeta = null, exAsked = 0;
+  function loadEx() {
+    var d = edDate();
+    if (!d) return null;
+    if (exMeta && exMeta.date === d) return exMeta;
+    exMeta = null;
+    try { var c = JSON.parse(localStorage.getItem('hb-ex') || 'null'); if (c && c.date === d) exMeta = c; } catch (e) { /* none */ }
+    if (!exMeta && Date.now() - exAsked > 600000) {
+      exAsked = Date.now();
+      fetch(EX_BASE + 'shorts/' + d + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        if (!m || m.date !== d || m.style !== 'explainer' || !m.app || !m.story) return;
+        exMeta = { date: d, title: m.title, story: m.story, app: m.app, cover: m.cover, dur: m.duration };
+        try { localStorage.setItem('hb-ex', JSON.stringify(exMeta)); } catch (e) { /* this visit only */ }
+        if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw(true);
+      }).catch(function () { /* no video today */ });
+    }
+    return exMeta;
+  }
+  function exItem() { var m = exMeta; return m && { video: EX_BASE + m.app, src: EX_BASE + m.cover, id: 'explained', story: m.story, head: m.title, lane: 'Explained', dur: m.dur }; }
+
   function storyRings(L, lead) {
     var picks = [], ig = loadIG();
     function byId(id) { return document.querySelector('.item[data-story-id="' + id + '"]'); }
@@ -198,10 +221,24 @@
     }
     if (picks.length < 3) return null;
     var seen = ringSeen();
-    var bf = beforeItem();
+    var bf = beforeItem(), ex = loadEx() && exItem();
     var row = mk('div', 'hm-rings');
     row.setAttribute('role', 'list');
     row.setAttribute('aria-label', 'Today’s top stories');
+    if (ex) {
+      var eb = mk('button', 'hm-ring hm-ring-ex' + (seen.indexOf('explained') >= 0 ? ' seen' : ''));
+      eb.type = 'button';
+      eb.dataset.id = 'explained';
+      eb.setAttribute('role', 'listitem');
+      eb.setAttribute('aria-label', 'Explained, a short video: ' + ex.head);
+      var eo = mk('span', 'hm-ring-o'), ei = mk('img', 'hm-ring-img'); ei.src = ex.src; ei.alt = ''; ei.decoding = 'async';
+      eo.appendChild(ei);
+      eo.insertAdjacentHTML('beforeend', '<span class="hm-ring-pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>');
+      eb.appendChild(eo);
+      eb.appendChild(mk('span', 'hm-ring-n', 'Explained'));
+      eb.addEventListener('click', function () { if (HC.use) HC.use('ring_video'); storyViewer(viewList(picks, bf), 0); });
+      row.appendChild(eb);
+    }
     // "Before the news" as a story too (owner, 2026-12-27), first in the row: the word's picture, its reflection in full
     if (bf) {
       var bb = mk('button', 'hm-ring hm-ring-before' + (seen.indexOf('before') >= 0 ? ' seen' : ''));
@@ -214,7 +251,7 @@
       else bo.appendChild(mk('span', 'hm-ring-img hm-ring-word', (bf.word || 'B').charAt(0).toUpperCase()));
       bb.appendChild(bo);
       bb.appendChild(mk('span', 'hm-ring-n', bf.word || 'Before'));
-      bb.addEventListener('click', function () { if (HC.use) HC.use('home_before'); storyViewer(viewList(picks, bf), 0); });
+      bb.addEventListener('click', function () { if (HC.use) HC.use('home_before'); storyViewer(viewList(picks, bf), ex ? 1 : 0); });
       row.appendChild(bb);
     }
     // New in AI as a ring too (owner, 2026-12-27: "add a story for the AI models as well"): the newest model's picture,
@@ -251,7 +288,7 @@
       b.appendChild(mk('span', 'hm-ring-n', name));
       b.addEventListener('click', function () {
         if (HC.use) HC.use('home_stories');
-        if (p[2] >= 0) { storyViewer(viewList(picks, bf), n + (bf ? 1 : 0)); return; }
+        if (p[2] >= 0) { storyViewer(viewList(picks, bf), n + (bf ? 1 : 0) + (ex ? 1 : 0)); return; }
         ringMark(id); openStory(id);
       });
       row.appendChild(b);
@@ -385,7 +422,8 @@
   }
 
   function viewList(picks, bf) {
-    var list = bf ? [bf] : [], ig = igMeta;
+    var list = bf ? [bf] : [], ig = igMeta, ex = exMeta && exMeta.date === edDate() ? exItem() : null;
+    if (ex) list.unshift(ex);
     if (ig && picks.length && picks[0][2] >= 0) {
       picks.forEach(function (p) { list.push({ id: p[0].dataset.storyId, src: IG_BASE + ig.date + '/' + ig.slides[p[2] + 1], lane: laneName(p[1]), head: headline(p[0]) }); });
       if (ig.quiz && ig.slides[6] && quizHere()) list.push({ quiz: true, src: IG_BASE + ig.date + '/' + ig.slides[6], lane: 'Today’s quiz', head: 'Today’s quiz question' });
@@ -417,6 +455,24 @@
     stage.appendChild(img);
     var txt = mk('div', 'sv-text');
     stage.appendChild(txt);
+    // the Explained video: one <video>, made only when the list has one
+    var vid = null, sound = null, isVid = function () { return !!(list[i] && list[i].video) && !ended; };
+    var SND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
+    if (list.some(function (q) { return q.video; })) {
+      vid = mk('video', 'sv-img sv-vid');
+      vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', ''); vid.preload = 'none'; vid.disableRemotePlayback = true;
+      stage.insertBefore(vid, txt);
+      sound = mk('button', 'sv-x sv-snd'); sound.type = 'button';
+      top.insertBefore(sound, x);
+      sound.addEventListener('click', function () { vid.muted = !vid.muted; sayMute(); });
+      vid.addEventListener('ended', function () { if (isVid()) next(); });
+      vid.addEventListener('error', function () { if (isVid() && vid.getAttribute('src')) next(); });
+    }
+    function sayMute() { sound.innerHTML = SND + (vid.muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>'); sound.setAttribute('aria-label', vid.muted ? 'Sound on' : 'Sound off'); sound.classList.toggle('off', vid.muted); }
+    function play() {   // phones may refuse sound without a tap: then it plays silently, with the speaker lit to turn it on
+      var p = vid.play();
+      if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError' && !vid.muted && isVid() && !held) { vid.muted = true; sayMute(); play(); } });
+    }
     var prevZ = mk('button', 'sv-tap sv-prev'); prevZ.type = 'button'; prevZ.setAttribute('aria-label', 'Previous story');
     var nextZ = mk('button', 'sv-tap sv-next'); nextZ.type = 'button'; nextZ.setAttribute('aria-label', 'Next story');
     stage.appendChild(prevZ);
@@ -434,6 +490,15 @@
       var s = list[i];
       for (var k = 0; k < list.length; k++) fill(k, k < i ? 1 : 0);
       txt.textContent = '';
+      sv.classList.toggle('sv-is-video', !!s.video);
+      if (vid) {
+        if (s.video) {
+          if (window.HBListen && window.HBListen.state && window.HBListen.state() === 'playing' && window.HBListen.stop) window.HBListen.stop();   // two voices at once
+          vid.poster = s.src; if (!vid.getAttribute('src')) vid.src = s.video;
+          try { vid.currentTime = 0; } catch (e) { /* not loaded yet */ }
+          sayMute();
+        } else vid.pause();
+      }
       sv.classList.toggle('sv-is-text', !!(s.before || s.tip));
       sv.classList.toggle('sv-is-tip', !!s.tip);
       if (s.tip) {
@@ -457,7 +522,7 @@
         txt.appendChild(mk('p', 'sv-text-p', s.text));
       } else { img.src = s.src; img.alt = s.head; }
       who.textContent = s.lane;
-      cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (list.length > 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
+      cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (i < list.length - 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
       if (!s.quiz && !s.tip) ringMark(s.id);
       warm(i + 1);
       // a reflection gets time to be read: about 4 words a second, 10-30 seconds
@@ -468,22 +533,23 @@
     function run() {
       cancelAnimationFrame(raf); clearTimeout(timer);
       if (held) return;
+      if (isVid()) { play(); (function bar() { fill(i, vid.duration ? Math.min(1, vid.currentTime / vid.duration) : 0); raf = requestAnimationFrame(bar); })(); return; }
       t0 = Date.now();
       timer = setTimeout(next, left);
       (function step() { fill(i, 1 - Math.max(0, left - (Date.now() - t0)) / dur); raf = requestAnimationFrame(step); })();
     }
-    function pause() { if (held) return; held = true; clearTimeout(timer); cancelAnimationFrame(raf); left = Math.max(0, left - (Date.now() - t0)); }
+    function pause() { if (held) return; held = true; if (isVid()) { vid.pause(); cancelAnimationFrame(raf); return; } clearTimeout(timer); cancelAnimationFrame(raf); left = Math.max(0, left - (Date.now() - t0)); }
     function resume() { if (!held) return; held = false; run(); }
     // the end (owner, 2026-12-27: "when people are done with the stories give them a prompt to check all the stories")
     var ended = false, end = null;
     function finish() {
-      if (!list.some(function (x) { return !x.quiz && !x.before && !x.tip; })) { close(); return; }   // only the reflection: nothing to sum up
+      if (!list.some(function (x) { return !x.quiz && !x.before && !x.tip && !x.video; })) { close(); return; }   // only the reflection: nothing to sum up
       clearTimeout(timer); cancelAnimationFrame(raf);
       for (var k = 0; k < list.length; k++) fill(k, 1);
       ended = true;
       var items = Array.prototype.slice.call(document.querySelectorAll('section.lane .item[data-story-id]'));
       var seenIds = list.map(function (x) { return x.id; }), rest = items.filter(function (it) { return seenIds.indexOf(it.dataset.storyId) < 0; });
-      var n = items.length, top = list.filter(function (x) { return !x.quiz && !x.before; }).length;
+      var n = items.length, top = list.filter(function (x) { return !x.quiz && !x.before && !x.video; }).length;
       end = mk('div', 'sv-end');
       end.appendChild(mk('b', 'sv-end-t', 'You’ve seen today’s top ' + top + '.'));
       end.appendChild(mk('p', 'sv-end-p', n > top ? 'There are ' + n + ' stories in today’s brief. The other ' + rest.length + ' take about ' + minutes(rest) + (minutes(rest) === 1 ? ' minute.' : ' minutes.') : 'That’s the whole brief for today.'));
@@ -508,9 +574,10 @@
     }
     function unfinish() { ended = false; if (end && end.parentNode) end.parentNode.removeChild(end); end = null; cta.hidden = false; sv.classList.remove('sv-ended'); }
     function next() { if (ended) return; if (i < list.length - 1) { i++; show(); } else finish(); }
-    function prev() { if (ended) { unfinish(); show(); return; } if (i > 0) { i--; show(); } else { left = dur; run(); } }
+    function prev() { if (ended) { unfinish(); show(); return; } if (i > 0) { i--; show(); } else { left = dur; if (isVid()) try { vid.currentTime = 0; } catch (e) { /* ignore */ } run(); } }
     function close() {
       clearTimeout(timer); cancelAnimationFrame(raf);
+      if (vid) { vid.pause(); vid.removeAttribute('src'); try { vid.load(); } catch (e) { /* ignore */ } }
       document.removeEventListener('keydown', key);
       document.removeEventListener('visibilitychange', vis);
       document.documentElement.classList.remove('sv-on');
@@ -543,9 +610,9 @@
     cta.addEventListener('click', function () {
       var s = list[i];
       if (s.tip) { if (HC.use) HC.use('tip_' + s.tipId); close(); setTimeout(s.go, 220); return; }
-      if (s.before) { if (list.length > 1) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
+      if (s.before) { if (i < list.length - 1) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
       close();
-      if (s.quiz) playQuiz(); else openStory(s.id);
+      if (s.quiz) playQuiz(); else if (s.video) { if (HC.use) HC.use('video_story'); openStory(s.story); } else openStory(s.id);
     });
     show();
     // teach the swipe (owner, 2026-12-27: "a slight nudge that they can slide right or left … stop it after you see they have

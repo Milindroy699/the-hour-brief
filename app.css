@@ -2260,3 +2260,15 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 .sv-before-hd { display: inline-block; max-width: 100%; margin: 0 0 16px; padding: 12px 18px 10px; border-radius: 16px; background: rgba(250, 246, 236, 0.94); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .sv-before-hd .sv-text-k { color: #9a6a12; }
 .sv-before-hd .sv-text-w { margin: 4px 0 0; color: #17132e; }
+
+/* Explained: the day's illustrated video, a ring on Home and the first item in the story viewer (2026-12-29) */
+.hm-ring-ex .hm-ring-o { position: relative; }
+.hm-ring-ex .hm-ring-img { object-position: 50% 45%; }
+.hm-ring-pl { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; padding-left: 1px; border-radius: 50%; border: 2px solid var(--paper); background: #5e43f3; color: #fff; }
+.sv-vid { display: none; background: #0a0818; }
+.sv-is-video .sv-vid { display: block; }
+.sv-is-video img.sv-img { display: none; }
+.sv-snd { display: none; margin-left: auto; }
+.sv-is-video .sv-snd { display: grid; }
+.sv-snd.off { color: #ffd27a; }
+.sv-ended .sv-vid, .sv-ended .sv-snd { display: none; }

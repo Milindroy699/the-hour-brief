@@ -19,6 +19,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { createHash } from 'node:crypto';
 import { buildUnits, editionMeta } from '../audio/script.mjs';
 import { synthesize } from '../audio/sarvam.mjs';
+import { make as makeExplainer, scriptPath } from './explainer/explainer.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const SITE = 'https://www.thehourbrief.com';
@@ -432,6 +433,24 @@ async function makeV2({ p, date, base, work, out, mp3, manifest, f }) {
   return { mp4, style: 'v2', accent: C.violet, hook };
 }
 
+// The daily explainer's words (owner, 2026-12-29: one illustrated story replaces "3 things that mattered"): one story, so one
+// link to it, the question from its end card, and `x` for the owner's post on X (Telegram).
+export function explainerText({ s, date, edition, when, story }) {
+  const tags = ['#Shorts', '#India', '#News', ...(s.tags || []).map((t) => '#' + t), '#Explained'].filter((t, i, a) => a.findIndex((q) => q.toLowerCase() === t.toLowerCase()) === i).join(' ');
+  const link = `${SITE}/s/${date}/${s.story}`;
+  return {
+    youtube: {
+      title: clip(s.title, 78) + ' | Explained #Shorts',
+      description: [s.caption, '', story.rawSay, '', `Read the story and its sources: ${link}?src=youtube-shorts`, `Get the free app: ${SITE}/app?src=youtube-shorts`, '',
+        `The Hour Brief${edition ? `, Edition ${edition}` : ''} · ${when}. Source: ${s.source}.`, `Listen on Spotify: ${SPOTIFY}`, `Apple Podcasts: ${APPLE}`, `Every morning on WhatsApp: ${WHATSAPP}`, '',
+        'Illustrated explainer, narrated by an AI-generated voice. Not investment advice.', '', tags].join('\n'),
+    },
+    instagram: { caption: [s.caption, '', `${s.ask} Tell us below 👇`, '', '📱 The full story and today’s brief: free app, link in bio.', `Source: ${s.source}. Illustrated explainer, narrated by an AI-generated voice. Not investment advice.`, '', tags.replace('#Shorts ', '#Reels ')].join('\n') },
+    whatsapp: `🎬 ${s.title}\n\nThe full story 👉 ${link}?src=whatsapp-video\n📱 Free app: ${SITE}/app?src=whatsapp-video`,
+    x: `${s.x}\n\n${s.ask}`,
+  };
+}
+
 async function main() {
   const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
   let date = arg('--date', 'latest');
@@ -455,6 +474,17 @@ async function main() {
   if (!ares.ok) throw new Error(`audio ${p.file}: ${ares.status}`);
   fs.writeFileSync(mp3, Buffer.from(await ares.arrayBuffer()));
 
+  if (fs.existsSync(scriptPath(date)) && process.env.SHORT_EXPLAINER !== 'off') {
+    try {
+      const s = JSON.parse(fs.readFileSync(scriptPath(date), 'utf8')), ex = await makeExplainer({ script: s, html, date, manifest, mp3, work, out });
+      const meta = { v: 3, style: 'explainer', hook: s.title, title: s.title, story: s.story, date, edition, audio: p.file, duration: Math.round(ex.plan.total * 10) / 10, bytes: fs.statSync(ex.mp4).size,
+        video: `shorts/${date}.mp4`, cover: `shorts/${date}.jpg`, app: `shorts/${date}-app.mp4`, appBytes: fs.statSync(ex.app).size, generated: new Date().toISOString(), ...explainerText({ s, date, edition, when, story: ex.story }) };
+      fs.writeFileSync(path.join(out, `${date}.json`), JSON.stringify(meta, null, 2));
+      fs.rmSync(work, { recursive: true, force: true });
+      console.log(`explainer for ${date}: "${s.title}", ${meta.duration}s, ${(meta.bytes / 1e6).toFixed(1)} MB (app copy ${(meta.appBytes / 1e6).toFixed(1)} MB) -> ${ex.mp4}`);
+      return;
+    } catch (e) { console.warn('::warning::explainer failed, the three-headlines Reel instead:', e.message); }
+  }
   const f = fonts();
   if (process.env.SHORT_STYLE === 'v2') {   // repo variable SHORT_STYLE=v2 turns it on (short.yml)
     const v2 = await makeV2({ p, date, base, work, out, mp3, manifest, f }).catch((e) => { console.warn('short v2 failed, v1 instead:', e.message); return null; });

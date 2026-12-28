@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-28",
+  "story": "biz-1",
+  "title": "Who broke the tie at Tata Sons?",
+  "ask": "Should Tata Sons go public?",
+  "source": "The National",
+  "caption": "One vote. That's what separated Tata Sons from staying private.\n\nThe chairman cast it himself, over the objection of the man who heads the trusts that own two-thirds of the company.",
+  "x": "Tata Sons' board was split on going public. The chairman broke the tie himself, against the trust that owns two-thirds of the company.",
+  "tags": ["TataSons", "Tata", "IPO", "RBI"],
+  "scenes": [
+    { "say": "Tata Sons' board approves a public-listing plan,", "h": ["Who broke the tie", "at Tata Sons?"], "art": "people", "people": [{ "look": { "hairColor": "grey" } }, { "look": { "hairColor": "grey", "glasses": true } }, { "look": {} }], "doc": "Public listing plan", "stamp": "Approved" },
+    { "say": "Chandrasekaran casts the deciding vote", "h": ["The board was split.", "One vote tipped it."], "art": "scale", "left": "LIST", "right": "DON'T", "tip": "left", "who": "N Chandrasekaran", "role": "Chairman, casting vote" },
+    { "say": "over Noel Tata's dissent.", "h": ["Noel Tata said no,", "and put it on record"], "art": "person", "name": "Noel Tata", "role": "Chairman, Tata Trusts", "look": { "hairColor": "grey" }, "hand": true, "stamp": "Dissent", "tone": "bad" },
+    { "say": "A chairman casting the deciding vote against the trust that owns two-thirds of the company", "h": ["He voted against", "the biggest owner"], "art": "share", "pct": 66.7, "big": "Two-thirds", "label": "Owned by Tata Trusts", "sub": "About two-thirds of Tata Sons" },
+    { "say": "is Tata Sons admitting consensus was never coming,", "h": ["Agreement was", "never coming"], "art": "split", "left": { "name": "N Chandrasekaran", "role": "For listing", "look": { "hairColor": "grey", "glasses": true } }, "right": { "name": "Noel Tata", "role": "Against", "look": { "hairColor": "grey" } } },
+    { "say": "only an RBI deadline forced the choice.", "h": ["The RBI's clock", "decided it"], "art": "deadline", "stamp": "Deadline" }
+  ]
+}

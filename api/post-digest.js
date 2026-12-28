@@ -110,6 +110,20 @@ async function startTrends({ dry = false } = {}) {
   return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
 }
 
+// 09:00 IST: start short.yml by hand. It does nothing when the day's video exists; when the explainer's script never came, this
+// is what makes the older three-headlines Reel, so there is one Reel every day (GitHub's own schedules run hours late).
+async function startShort({ dry = false } = {}) {
+  if (dry) return { ok: true, dry: true };
+  const token = process.env.GH_COMMIT_TOKEN;
+  if (!token) return { ok: false, error: 'GH_COMMIT_TOKEN not configured' };
+  const r = await fetch('https://api.github.com/repos/Milindroy699/the-hour-brief/actions/workflows/short.yml/dispatches', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'the-hour-brief' },
+    body: JSON.stringify({ ref: 'main' }), signal: AbortSignal.timeout(15000),
+  });
+  return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
+}
+
 // Daily check (owner, 2026-12-27: "update me on telegram"): trends committed before the 02:15 UTC SEO writer, a Learn
 // article today, and on the strong trend when there is one. Telegram on 28 Dec either way (first day of the fix), then only
 // when something is wrong.
@@ -263,6 +277,7 @@ module.exports = async (req, res) => {
       }
       case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
+      case 'short': return send(await startShort({ dry }));
       case 'trends': return send(await startTrends({ dry }));
       case 'trends-check': return send(await trendsCheck({ dry }));
       case 'streak': return send({ ok: true, streak: await sendStreakReminder({ dry, force }) });
@@ -305,7 +320,8 @@ module.exports = async (req, res) => {
       // 09:00 IST: the 9 AM sprint push first (its five minutes start when it is sent), then the owner's review reminder
       case 'review': {
         let timer; try { timer = await sendSprintPush({ dry, force }); } catch (e) { timer = { ok: false, error: e.message }; }
-        return send({ ok: true, timer, review: await sendReviewReminder({ dry, force }) });
+        let short; try { short = await startShort({ dry }); } catch (e) { short = { ok: false, error: e.message }; }
+        return send({ ok: true, timer, short, review: await sendReviewReminder({ dry, force }) });
       }
       case 'timer': return send(await sendSprintPush({ dry, force, morning: q.morning === '1' }));
       case 'linkedin-morning': return send(await li.postMorning({ dry, force }));

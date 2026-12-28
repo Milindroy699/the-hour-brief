@@ -485,6 +485,8 @@ async function sendXMedia(kind, { date = istToday(), force = false, dry = false 
     const d = (m.youtube && m.youtube.description) || '';
     caption = xCaption(`${m.hook || '3 things that mattered today'} 👇\n\n${d.split('\n').filter((l) => /^\d\./.test(l)).join('\n')}\n\nThe full brief, the audio and a 1-minute quiz: ${XLINK}`);
     title = '🎬 Today’s Reel for X';
+    // the illustrated explainer (from 2026-12-29): one story, its own words
+    if (m.style === 'explainer') { caption = xCaption(`${m.x}\n\nFull story, free: ${XLINK}`); title = `🎬 Today’s explainer for X: ${m.title}`; }
   } else if (kind === 'evening') {
     const m = await get(`social/ig/${date}/evening.json`);
     if (!m) return { ok: true, skipped: 'no evening post yet' };

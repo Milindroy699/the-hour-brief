@@ -237,14 +237,26 @@ async function main() {
   let video = null;
   const getVideo = async () => (video ||= local ? fs.readFileSync(path.join(local, `${date}.mp4`)) : Buffer.from(await (await fetch(`${PUBLIC}/shorts/${date}.mp4`)).arrayBuffer()));
   let failed = 0;
+  // What went out is also kept next to the video on R2 (short.yml uploads it), so a post can still go out, and never twice,
+  // when the database is not answering (28 Dec 2026: the free plan's monthly limit).
+  const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
+  const posted = dry ? {} : await fetch(`${PUBLIC}/shorts/${date}.posted.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : r.status === 404 ? {} : null)).catch(() => null);
+  const already = async (key, name) => {
+    if (posted && posted[name]) return posted[name];
+    try { return await kv(['GET', key]); } catch (e) { if (posted && date === today) { console.warn(`${name}: the database is not answering (${e.message.slice(0, 80)}); R2 has no post for today, going on`); return null; } throw e; }
+  };
   for (const [name, fn] of [['youtube', async () => toYouTube(meta, await getVideo(), { dry })], ['instagram', () => toInstagram(meta, date, { dry })]]) {
     if (only && only !== name) continue;
     const key = `short:${name}:${date}`;
     try {
-      const done = !dry && !force && (await kv(['GET', key]));
+      const done = !dry && !force && (await already(key, name));
       if (done) { console.log(`${name}: already posted for ${date} (${done})`); continue; }
       const r = await fn();
-      if (r.id) await kv(['SET', key, r.url || r.id, 'EX', String(30 * 86400)]);
+      if (r.id) {
+        const p2 = { ...(posted || {}), [name]: r.url || r.id }; if (posted) Object.assign(posted, p2);
+        if (local) fs.writeFileSync(path.join(local, `${date}.posted.json`), JSON.stringify(p2));
+        await kv(['SET', key, r.url || r.id, 'EX', String(30 * 86400)]).catch((e) => console.warn(`${name}: posted, but not noted in the database: ${e.message.slice(0, 80)}`));
+      }
       console.log(`${name}:`, r.skipped ? `skipped, ${r.skipped}` : JSON.stringify(r));
     } catch (e) { failed++; console.error(`${name}: FAILED, ${e.message}`); }
   }
