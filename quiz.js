@@ -161,7 +161,7 @@
   // Landing page with a "can you beat N/T?" preview card; it redirects to this edition's quiz.
   function shareUrl(res) {
     var bits = res.a ? questions.map(function (q, i) { return res.a[i] === q.answer ? '1' : '0'; }).join('') : '';
-    return location.origin + '/q/' + DATE + '/' + res.s + '?sq=' + bits + (res.t !== 5 ? '&total=' + res.t : '') + '&utm_source=share&utm_medium=quiz';
+    return (/vercel\.app$/.test(location.hostname) ? 'https://www.thehourbrief.com' : location.origin) + '/q/' + DATE + '/' + res.s + '?sq=' + bits + (res.t !== 5 ? '&total=' + res.t : '') + '&utm_source=share&utm_medium=quiz';
   }
   function shareText(res, streak) {
     var lines = ['The Hour Brief quiz · ' + prettyDate(DATE), squares(res) + '  ' + res.s + '/' + res.t];
@@ -304,17 +304,28 @@
         g.font = '700 34px ' + SANS; g.fillStyle = '#ffffff';
         var label = bd.name, lw = g.measureText(label).width;
         if (badges.length === 1) { g.fillText(label, bx + 140, by + 92); bx += 140 + lw + 40; }
-        else { g.font = '600 24px ' + SANS; g.textAlign = 'center'; g.fillText(label.length > 16 ? label.slice(0, 15) + '…' : label, bx + 60, by + 170); g.textAlign = 'left'; bx += 290; }
+        else { g.font = '600 24px ' + SANS; g.textAlign = 'center'; g.fillText(label.length > 16 ? label.slice(0, 15) + '…' : label, bx + 60, by + 158); g.textAlign = 'left'; bx += 290; }
       });
     }
     // the challenge
-    g.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(g, PAD, H - 250, W - 2 * PAD, 150, 36); g.fill();
+    // with the app's QR code (owner, 2026-12-28: "apart from web url we should also mention app with a QR code")
+    var qr = QR_IMG && QR_IMG.complete && QR_IMG.naturalWidth ? QR_IMG : null, QS = 170;
+    g.fillStyle = 'rgba(255,255,255,0.1)'; roundRect(g, PAD, H - 262, W - 2 * PAD, 210, 36); g.fill();
     g.font = '700 50px ' + SANS; g.fillStyle = '#ffffff';
-    g.fillText('Think you can beat me?', PAD + 44, H - 168);
+    g.fillText('Think you can beat me?', PAD + 44, H - 180);
     g.font = '600 34px ' + SANS; g.fillStyle = '#c9c4e4';
-    g.fillText('Today’s 5 questions · the-hour-brief.vercel.app', PAD + 44, H - 118);
+    g.fillText('Today’s 5 questions', PAD + 44, H - 130);
+    g.fillText(qr ? 'Scan for the app · thehourbrief.com' : 'The app · thehourbrief.com', PAD + 44, H - 84);
+    if (qr) {
+      var qx = W - PAD - 20 - QS, qy = H - 262 + 20;
+      g.fillStyle = '#ffffff'; roundRect(g, qx, qy, QS, QS, 18); g.fill();
+      g.drawImage(qr, qx + 10, qy + 10, QS - 20, QS - 20);
+    }
     return c;
   }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.HBQuizCardTest = function (r, st) { return drawCard(r, st, null, null, []); };   // tests only
+  var QR_IMG = null;
+  try { QR_IMG = new Image(); QR_IMG.src = '/brand/app-qr.svg'; } catch (e) { QR_IMG = null; }
   function medalImg(tier) {
     return new Promise(function (resolve) {
       var img = new Image();
@@ -1684,7 +1695,7 @@
     share('I got ' + res.s + '/' + res.t + ' on today’s Hour Brief news quiz. Can you beat me? Join my league “' + lg.name + '”: open the link, or get the app and enter code ' + lg.code + ' under Challenge.', inviteLink(lg) + '&src=quiz-invite');
   }
 
-  function inviteLink(lg) { return location.origin + '/l/' + lg.code + '?n=' + encodeURIComponent(lg.name); }
+  function inviteLink(lg) { return (/vercel\.app$/.test(location.hostname) ? 'https://www.thehourbrief.com' : location.origin) + '/l/' + lg.code + '?n=' + encodeURIComponent(lg.name); }
   // The code is in the message itself: someone who installs the app from the invite arrives without the link, and types it.
   function invite(lg) {
     if (window.HBUse) window.HBUse('league_invite');

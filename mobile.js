@@ -580,7 +580,7 @@
   function storyUrl(it) {
     var d = editionDate();
     // Landing page with story-specific link-preview tags; it redirects people straight to the story.
-    return d ? location.origin + '/s/' + d + '/' + it.id + '?utm_source=share&utm_medium=story'
+    return d ? (/vercel\.app$/.test(location.hostname) ? 'https://www.thehourbrief.com' : location.origin) + '/s/' + d + '/' + it.id + '?utm_source=share&utm_medium=story'
              : location.origin + location.pathname + '#' + it.id;
   }
   function toast(msg, act) {                       // act: { label, fn } adds a button (saved stories' "Add to folder")
@@ -1697,7 +1697,7 @@
     var btn = document.getElementById('cap-share');       // the apps' own share button (app-only code) does the native share
     if (btn) { btn.click(); return; }
     var d = editionDate();
-    var payload = { title: document.title, text: document.title, url: d ? location.origin + '/e/' + d : location.href };
+    var payload = { title: document.title, text: document.title, url: d ? (/vercel\.app$/.test(location.hostname) ? 'https://www.thehourbrief.com' : location.origin) + '/e/' + d : location.href };
     var p;
     if (navigator.share) p = navigator.share(payload);
     else if (navigator.clipboard) p = navigator.clipboard.writeText(payload.url).then(function () { toast('Link copied'); });
