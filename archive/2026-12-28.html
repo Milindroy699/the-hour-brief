@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- First thing on the page: its background, so the moment between two pages in the app never shows the app's dark frame (a black flash on iPhone switching to and from Voices, owner 2026-11-21). -->
+<script>
+// The phone themes (app and phone website): Dawn by day, Midnight from 8 PM to 6 AM; Newsprint and Markets once a streak
+// badge unlocks them (chosen in You). Set before anything paints. mobile.js applySkin() keeps the same rules and re-checks.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (window.HB_NO_HOME || (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches))) return;
+    var s = localStorage.getItem('hb-skin-v1') || 'dawn', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
+    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets' && s !== 'dawn' && s !== 'midnight')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
+    document.documentElement.setAttribute('data-skin', s);
+    document.documentElement.setAttribute('data-theme', s === 'midnight' || s === 'markets' ? 'dark' : 'light');
+  } catch (e) { /* the phone's own light/dark setting applies */ }
+})();
+</script>
+<style>html{background:#faf9fd}@media (prefers-color-scheme:dark){html{background:#121316}}html[data-skin=dawn]{background:#faf7f4}html[data-skin=midnight]{background:#0e0c20}html[data-skin=newsprint]{background:#f3ede1}html[data-skin=markets]{background:#0b1c17}</style>
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual";</script>
+<script>
+// Arriving on a particular screen (Audio or Challenge from another page's tab bar, or Cards, the saved reading view):
+// keep the page hidden, all but the tab bar, until mobile.js has that screen up. Otherwise the list painted first, then
+// the cards, then Audio or Challenge on top: a visible jitter coming back from Voices (owner, 2026-11-18). mobile.js
+// lifts it (bootDone); the timer is only a safety net.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches)) return;
+    var q = location.search, cards = true;
+    try { cards = sessionStorage.getItem('hb-view-v1') !== 'list'; } catch (e) {}
+    // Home (2026-11-25): a plain open of today's edition lands on Home, whatever the reading view; ?brief=1 is the Brief tab.
+    var home = !location.hash && !/[?&]((quiz|brief)=1|join=|beat=)/.test(q);
+    var screen = /[?&](audio|quiz)=1(&|$)/.test(q) || home || (cards && !location.hash && !/[?&](join|beat)=/.test(q));
+    // Arriving from the loader (a tab, or a link opened in the app: capacitor-bridge appUrlOpen) also counts: keep the
+    // hourglass up until that page's screen has settled instead of showing it build up (owner, 2026-12-06)
+    var fromLoader = false;
+    try { var at0 = +sessionStorage.getItem('hb-loader-at'); fromLoader = app && at0 && Date.now() - at0 < 10000; } catch (e) {}
+    if (!screen && !fromLoader) return;
+    var h = document.documentElement;
+    h.classList.add('hb-boot');
+    try { var xd = new Date(Date.now() + 19800000).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') { h.classList.add('hb-xmas'); new Image().src = '/brand/xmas/tree-a.webp'; } } catch (e) {}   // the Christmas loader (app.css)
+    setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);   // never hide the page longer (speed audit, 2026-12-13: was 4 s)
+    // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
+    // showLeaving), turning in step with it.
+    h.style.setProperty('--hb-spin-delay', '0ms');
+    // After a tab trip the loader carries on from the same point of its turn (its clock starts at the tap), and mobile.js
+    // keeps it up for at least one turn from then (data-hb-loader-at).
+    try { var at = +sessionStorage.getItem('hb-loader-at'); sessionStorage.removeItem('hb-loader-at'); if (at && Date.now() - at < 10000) { h.classList.add('hb-from-loader'); h.setAttribute('data-hb-loader-at', String(at)); h.style.setProperty('--hb-spin-delay', -(Date.now() - at) + 'ms'); } } catch (e) {}
+    // Start fetching what that screen needs now, not after the page has loaded: the hidden moment is that much shorter.
+    var pre = function (src) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.appendChild(l); };
+    pre('/cards.js');
+    if (home) pre('/home.js');
+    if (/[?&]audio=1(&|$)/.test(q)) pre('/listen.js');
+  } catch (e) {}
+})();
+</script>
+<script>
+// The tab bar from the very first frame (owner, 2026-11-19): mobile.js builds the real one a beat after the page first
+// paints, so arriving here from another tab the bar vanished and came back under the loader. This draws the same markup
+// as soon as <body> exists; mobile.js swaps in the real one (same look) in a single step. Phones and the apps only.
+(function () {
+  try {
+    if (!(window.matchMedia && matchMedia('(max-width: 640px)').matches) || !window.MutationObserver) return;
+    var q = location.search, lit = /[?&]quiz=1(&|$)/.test(q) ? 'quiz' : (/[?&](brief=1|join=|beat=)/.test(q) || location.hash) ? 'today' : 'home';
+    var tabs = [['home','Home','/','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>'], ['today','Today','/?brief=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12.5v13H6.5a2.5 2.5 0 0 1-2.5-2.5V5.5z"/><path d="M16.5 9H20v7a2.5 2.5 0 0 1-2.5 2.5"/><path d="M7.5 9h6M7.5 12h6M7.5 15h3.5"/></svg>'], ['leaders','Voices','/leaders.html','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-3.5 3v-3h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M16.5 8.5h3a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-1v2.5L15 18h-3.5a2 2 0 0 1-1.9-1.4"/></svg>'], ['quiz','Challenge','/?quiz=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>']];
+    var mo = new MutationObserver(function () {
+      if (!document.body) return;
+      mo.disconnect();
+      var nav = document.createElement('nav');
+      nav.className = 'tab-bar';
+      nav.setAttribute('data-early', '');
+      nav.setAttribute('aria-hidden', 'true');
+      nav.innerHTML = '<div class="tab-row">' + tabs.map(function (t) {
+        return '<a class="tab" data-tab="' + t[0] + '" href="' + t[2] + '"' + (t[0] === lit ? ' aria-current="page"' : '') +
+          '><span class="tab-ic">' + t[3] + '</span><span class="tab-lb">' + t[1] + '</span></a>';
+      }).join('') + '</div>';
+      document.body.appendChild(nav);
+    });
+    mo.observe(document.documentElement, { childList: true });
+  } catch (e) { /* mobile.js draws it */ }
+})();
+</script>
+<!-- The root paints the app's background while the body is hidden; without it the app's dark native background showed
+     through and switching screens flashed black (owner, 2026-11-18). -->
+<style>html.hb-boot { background-color: var(--bg, #faf9fd); } html.hb-boot:not(.hb-reveal) body { visibility: hidden; } html.hb-boot .tab-bar { visibility: visible; }</style>
+<!-- iPhone Safari's own "Open in the App Store" banner for website visitors (other browsers get mobile.js's bar) -->
+<script>/* Safari's app banner: "Open" takes an app user to this exact page in the app (app-argument), not just the app's home */document.write('<meta name="apple-itunes-app" content="app-id=6817195056, app-argument=' + location.href.replace(/["<>]/g, encodeURIComponent) + '">');</script>
+<noscript><meta name="apple-itunes-app" content="app-id=6817195056"></noscript>
+<title>The Hour Brief</title>
+<meta name="description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:title" content="The Hour Brief">
+<meta property="og:description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://the-hour-brief.vercel.app/og-image.png?v=5">
+<meta name="twitter:image" content="https://the-hour-brief.vercel.app/og-image.png?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="The Hour Brief" href="../feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f2f3ee;
+    --paper: #ffffff;
+    --paper-2: #e7e9e1;
+    --ink: #17191c;
+    --ink-soft: #52585a;
+    --ink-faint: #838a8a;
+    --line: #d7dad2;
+    --brand: #5b3e96;
+    --brand-soft: #efe9f7;
+    --tag-ai: #206b5a;
+    --tag-ai-soft: #e0ede9;
+    --tag-biz: #a3721f;
+    --tag-biz-soft: #f3e9d5;
+    --tag-mkt: #2c5490;
+    --tag-mkt-soft: #e2e9f2;
+    --up: #2f7a52;
+    --down: #b23b3b;
+    --shadow: 0 1px 2px rgba(23,25,28,0.06), 0 10px 28px rgba(23,25,28,0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131417;
+      --paper: #1b1d21;
+      --paper-2: #24262b;
+      --ink: #edeeec;
+      --ink-soft: #a9adaf;
+      --ink-faint: #757a7c;
+      --line: #2c2f34;
+      --brand: #a487d9;
+      --brand-soft: #241f34;
+      --tag-ai: #4fb59e;
+      --tag-ai-soft: #16241f;
+      --tag-biz: #d9a94e;
+      --tag-biz-soft: #2b2417;
+      --tag-mkt: #7ea2d6;
+      --tag-mkt-soft: #1b2532;
+      --up: #4fb579;
+      --down: #d9645f;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #131417;
+    --paper: #1b1d21;
+    --paper-2: #24262b;
+    --ink: #edeeec;
+    --ink-soft: #a9adaf;
+    --ink-faint: #757a7c;
+    --line: #2c2f34;
+    --brand: #a487d9;
+    --brand-soft: #241f34;
+    --tag-ai: #4fb59e;
+    --tag-ai-soft: #16241f;
+    --tag-biz: #d9a94e;
+    --tag-biz-soft: #2b2417;
+    --tag-mkt: #7ea2d6;
+    --tag-mkt-soft: #1b2532;
+    --up: #4fb579;
+    --down: #d9645f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Masthead band ---- */
+  .masthead-band {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 30px 24px 26px;
+  }
+  .masthead-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    font-family: -apple-system, "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 2.1rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .wordmark span { color: var(--brand); }
+  .tagline {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--bg) 70%, transparent);
+    max-width: 42ch;
+  }
+  .edition {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--bg) 65%, transparent);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+    align-items: start;
+  }
+  .main-col { min-width: 0; }
+  .side-col { position: sticky; top: 72px; }
+  .page:not(:has(> .side-col)) { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; max-width: 720px; }
+    .side-col { position: static; }
+  }
+
+  /* ---- Pause band ---- */
+  .pause-band {
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .pause-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 22px 24px;
+  }
+  .pause-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  .pause-text {
+    margin: 0;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 62ch;
+    text-wrap: balance;
+  }
+  .pause-word {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .pause-attr {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-style: normal;
+    color: var(--ink-faint);
+  }
+  .pause-attr a { color: var(--ink-soft); }
+
+  /* ---- About strip ---- */
+  .about {
+    padding: 22px 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .about p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 66ch;
+  }
+  .about strong { color: var(--ink); }
+  .about .free-line {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---- Subscribe box ---- */
+  .subscribe-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 20px 0 0;
+    box-shadow: var(--shadow);
+  }
+  .subscribe-box .sub-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--tag-mkt);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .subscribe-box p {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .subscribe-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .subscribe-form input[type="email"] {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .subscribe-form input[type="email"]:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .subscribe-form button {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .subscribe-form button:hover { opacity: 0.9; }
+  .subscribe-note {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+  .subscribe-status {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    min-height: 1.1em;
+  }
+  .subscribe-status.ok { color: var(--up); }
+  .subscribe-status.err { color: var(--down); }
+
+  .nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 14px 0;
+  }
+  .nav a {
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--paper);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav a:hover, .nav a:focus-visible { color: var(--ink); border-color: var(--ink-soft); }
+  .nav a.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .nav a:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+  /* ---- Section ---- */
+  section.lane { margin-bottom: 48px; scroll-margin-top: 20px; }
+
+  .lane-head { margin-bottom: 20px; }
+  .lane-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .ai .lane-tag { background: var(--tag-ai-soft); color: var(--tag-ai); }
+  .biz .lane-tag { background: var(--tag-biz-soft); color: var(--tag-biz); }
+  .mkt .lane-tag { background: var(--tag-mkt-soft); color: var(--tag-mkt); }
+
+  .lane-head h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .ai .lane-head h2 { border-left: 4px solid var(--tag-ai); padding-left: 13px; }
+  .biz .lane-head h2 { border-left: 4px solid var(--tag-biz); padding-left: 13px; }
+  .mkt .lane-head h2 { border-left: 4px solid var(--tag-mkt); padding-left: 13px; }
+
+  /* ---- Items ---- */
+  .item {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item:first-of-type { border-top: none; padding-top: 0; }
+  .item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; justify-self: center; }
+  .ai .item .dot { background: var(--tag-ai); }
+  .biz .item .dot { background: var(--tag-biz); }
+  .mkt .item .dot { background: var(--tag-mkt); }
+
+  .item h3 { font-size: 1.03rem; font-weight: 650; margin: 0 0 4px; line-height: 1.35; }
+  .item p { margin: 0; font-size: 0.94rem; line-height: 1.6; color: var(--ink-soft); max-width: 66ch; }
+  .item .src { display: inline-block; margin-top: 8px; font-size: 0.76rem; color: var(--ink-faint); letter-spacing: 0.02em; }
+  .item .src a { color: inherit; text-decoration-color: var(--line); }
+
+  /* ---- Takeaway ---- */
+  .item .takeaway {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .lane-head .lane-takeaway {
+    margin: 14px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .item .takeaway-label,
+  .lane-takeaway .takeaway-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--brand);
+    margin-right: 6px;
+  }
+
+  /* ---- Comments ---- */
+  .comments-section {
+    margin: 48px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .comments-section h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.3rem;
+    margin: 0 0 6px;
+  }
+  .comments-section .comments-sub {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    margin: 0 0 18px;
+  }
+  .comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .comment-form input, .comment-form textarea {
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .comment-form textarea { min-height: 70px; }
+  .comment-form input:focus-visible, .comment-form textarea:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .comment-form button {
+    align-self: flex-start;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .comment-form button:hover { opacity: 0.9; }
+  .comment-form button:disabled { opacity: 0.6; cursor: default; }
+  .comment-status { font-size: 0.82rem; color: var(--ink-faint); min-height: 1.2em; }
+  .comments-list { display: flex; flex-direction: column; gap: 0; }
+  .comment-item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .comment-item:first-child { border-top: none; padding-top: 0; }
+  .comment-alias { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .comment-time { font-size: 0.74rem; color: var(--ink-faint); margin-left: 8px; }
+  .comment-text { margin: 4px 0 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; white-space: pre-wrap; }
+  .comments-empty { font-size: 0.88rem; color: var(--ink-faint); font-style: italic; }
+
+  /* ---- Vote row ---- */
+  .vote-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .vote-btn:hover { border-color: var(--ink-soft); color: var(--ink-soft); }
+  .vote-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .vote-btn.voted-like { border-color: var(--up); color: var(--up); background: color-mix(in srgb, var(--up) 12%, var(--paper)); }
+  .vote-btn.voted-dislike { border-color: var(--down); color: var(--down); background: color-mix(in srgb, var(--down) 12%, var(--paper)); }
+  .vote-btn:disabled { cursor: default; opacity: 0.85; }
+  .vote-count { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Locked / subscriber reader's note ---- */
+  .locked {
+    border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+    background: var(--brand-soft);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 4px;
+  }
+  .locked .locked-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 10px;
+  }
+  .locked ul { margin: 0; padding-left: 18px; }
+  .locked li { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 6px; }
+  .locked li:last-child { margin-bottom: 0; }
+  .locked a { color: var(--ink); font-weight: 600; }
+  .locked .paid-tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+    border-radius: 4px;
+    padding: 1px 6px;
+    vertical-align: middle;
+  }
+  .locked .note { margin-top: 10px; font-size: 0.82rem; color: var(--ink-faint); }
+
+  /* ---- Ticker ---- */
+  .ticker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .ticker .cell { background: var(--paper); padding: 12px 14px; }
+  .ticker .idx { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 4px; }
+  .ticker .val { font-size: 1.15rem; font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .ticker .chg { font-size: 0.8rem; margin-left: 6px; }
+  .world-mkts { margin: 0 0 12px; padding: 9px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule, rgba(0,0,0,.08)); font-size: 0.86rem; line-height: 1.5; color: var(--ink-soft, inherit); }
+  .world-mkts .wm-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); margin-right: 4px; }
+  .world-mkts b { color: var(--ink, inherit); font-weight: 700; }
+  .chg.up { color: var(--up); }
+  .chg.down { color: var(--down); }
+
+  .movers { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 26px; }
+  .movers .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 6px; display: block; }
+  .movers .row { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 0; font-size: 0.86rem; display: block; }
+
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .callout strong { color: var(--ink); }
+
+  .hbe-promo { margin-top: 40px; }
+  .hbe-promo a { color: var(--brand); }
+  .hbe-list { margin: 10px 0 0; padding-left: 18px; }
+  .hbe-list li { margin: 4px 0; }
+  .hbe-list li a { color: var(--ink); font-weight: 600; }
+  footer.colophon {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    line-height: 1.75;
+  }
+  footer.colophon a { color: var(--ink-soft); }
+  footer.colophon .disclaimer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+
+  @media (max-width: 480px) {
+    .wordmark { font-size: 1.6rem; }
+    .masthead-inner { align-items: flex-start; }
+    .edition { text-align: left; }
+  }
+</style>
+<link rel="stylesheet" href="/mobile.css" media="(max-width: 640px)">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/capacitor-bridge.js"></script>
+<script defer src="/mobile.js"></script>
+<link rel="stylesheet" href="/quiz.css">
+<script defer src="/quiz.js"></script>
+</head>
+<body>
+
+<div class="masthead-band">
+  <div class="masthead-inner">
+    <div>
+      <h1 class="wordmark">The Hour <span>Brief</span></h1>
+      <p class="tagline">AI, business and Indian markets in 7 minutes. Get your morning hour back.</p>
+    </div>
+    <div class="edition">Edition 132<br>Mon, 28 Dec 2026</div>
+  </div>
+</div>
+
+<div class="pause-band">
+  <div class="pause-inner">
+    <span class="pause-label">Before the news</span>
+    <p class="pause-text">There&rsquo;s a Japanese concept, <span class="pause-word">wabi-sabi</span> &mdash; finding beauty, or at least peace, in what&rsquo;s imperfect, incomplete and impermanent. It fits a day stitched together from unfinished business: Nestl&eacute; still untangling which of two rival claims about its own breach is true, Tata Sons heading toward a shareholder meeting it may not manage to hold on time, a president who&rsquo;s promised to sign a law he admits &ldquo;can cause lots of problems.&rdquo; Wabi-sabi doesn&rsquo;t ask any of this to resolve cleanly &mdash; only that the mess itself might be where things actually stand.</p>
+  </div>
+</div>
+
+<div class="page" data-edition-date="2026-12-28">
+<div class="archive-banner" style="max-width:1080px;margin:16px auto 0;padding:10px 24px;"><div style="background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-size:0.86rem;color:var(--ink-soft);">🗄️ You're viewing an archived edition from Dec 28, 2026. <a href="https://the-hour-brief.vercel.app/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600;">See today's latest edition &rarr;</a></div></div>
+
+  <div class="main-col">
+
+  <div class="about">
+    <p><strong>The Hour Brief</strong> is a 7-minute morning brief, ready by 7 AM: what moved in AI and technology, what's shaping product and business across India and the rest of the world, and what the Indian stock market did and why. Every item links back to its original source — read the take here, click through for the full story.</p>
+    <p class="free-line">Free to read, no account or sign-up needed. A few items point to stories from paid publications — those are marked and link out; everything else on this page is open.</p>
+  </div>
+
+  <nav class="nav" aria-label="Sections">
+    <a href="#ai">AI &amp; Tech</a>
+    <a href="#biz">Product &amp; Business</a>
+    <a href="#mkt">Stock Market</a>
+    <a href="#quiz">Quiz</a>
+    <a href="./" target="_blank" rel="noopener">Past Editions</a>
+    <a href="../podcasts.html" target="_blank" rel="noopener">Podcasts</a>
+    <a href="../leaders.html" target="_blank" rel="noopener">Voices</a>
+    <a href="/events/">Business Events</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <!-- AI & TECH -->
+  <section class="lane ai" id="ai">
+    <div class="lane-head">
+      <span class="lane-tag">AI &amp; Tech</span>
+      <h2>Nestl&eacute; confirms hackers accessed employee, consumer and partner data as two extortion gangs claim the same breach, Sompo Japan warns a survey vendor&rsquo;s breach may have exposed up to 27.57 million insurance records, and USPS confirms a cyberattack while declining to confirm any data was stolen, even as diet-tracking app Yazio discloses a breach hitting 26.5 million users, CISA orders federal agencies to patch actively-exploited flaws in Movable Type and Quantum&rsquo;s CatDV Server, and Anthropic is reportedly in talks to borrow $17 billion to buy Nvidia chips</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Four unrelated breaches disclosed in the same stretch &mdash; at a food giant, an insurer&rsquo;s vendor, a postal service and a diet app &mdash; show how routine mass data exposure has become, even as Anthropic&rsquo;s appetite for compute keeps growing regardless of the noise around it.</p>
+    </div>
+
+    <div class="item" data-story-id="ai-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Nestl&eacute; confirms hackers accessed employee, consumer and partner data as two extortion gangs claim the same breach</h3>
+        <p>Nestl&eacute; said on December 21 that an unauthorized third party had accessed some of its data, including employee information and certain records relating to consumers and business partners, after an extortion group calling itself &ldquo;The Cabal&rdquo; published what it said was Nestl&eacute;&rsquo;s Microsoft Entra ID directory. Have I Been Pwned found more than 1 million unique email addresses in the leaked data alongside names, job titles and phone numbers; a second group, &ldquo;Emperador,&rdquo; separately claimed to have stolen 51 GB of files and demanded an $80 million ransom, a claim Nestl&eacute; has not addressed.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Two extortion gangs claiming the same breach, with neither fully confirmed, shows Nestl&eacute;&rsquo;s investigation still running behind the leak itself.</p>
+        <span class="src"><a href="https://www.malwarebytes.com/blog/data-breaches/2026/12/nestle-confirms-hackers-access-employee-consumer-and-partner-data" target="_blank" rel="noopener">Malwarebytes &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Sompo Japan warns a survey vendor&rsquo;s breach may have exposed up to 27.57 million insurance records</h3>
+        <p>Sompo Japan disclosed on December 21 that attackers breached its survey vendor Scala Communications&rsquo; i-entry system on December 4, potentially exposing up to 27.57 million records &mdash; including policyholder names, contact details, dates of birth and policy numbers, plus roughly 960,000 free-text survey responses that may contain health information. Sompo says its own internal systems were not compromised, that bank, card and national-ID data were excluded, and that its investigation has so far found no evidence of public leak or misuse.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A record count this large sounds catastrophic until you note it&rsquo;s records, not people &mdash; some customers appear more than once &mdash; a distinction an insurer under scrutiny has every reason to spell out.</p>
+        <span class="src"><a href="https://securityweek.com/vendor-breach-puts-up-to-27-57-million-sompo-records-at-risk" target="_blank" rel="noopener">SecurityWeek &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-3">
+      <span class="dot"></span>
+      <div>
+        <h3>USPS confirms a cyberattack as extortion group &ldquo;The Cabal&rdquo; claims 5,700 stolen passwords, data theft unverified</h3>
+        <p>The US Postal Service confirmed on December 21-22 that it had detected suspicious activity on its systems and activated incident-response procedures, after &ldquo;The Cabal&rdquo; claimed on December 19 to hold stolen data from PostalOne, USPS&rsquo;s business bulk-mail platform, and posted a sample including roughly 5,700 plaintext-password credentials. USPS says it has found no indication of a widespread attack and that mail operations were not affected; it has not confirmed any data actually left its systems.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Confirming the intrusion while declining to confirm the theft is USPS drawing a careful line &mdash; being attacked isn&rsquo;t the same admission as having something taken.</p>
+        <span class="src"><a href="https://cyberscoop.com/usps-confirms-cyberattack-the-cabal-extortion-group-data-theft/" target="_blank" rel="noopener">CyberScoop &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Diet-tracking app Yazio&rsquo;s breach exposes profile and weight data of 26.5 million users</h3>
+        <p>Calorie-tracking app Yazio disclosed that an attacker used compromised login credentials to access an internal analytics system between November 15-16, discovered on November 18 and first notified to users on December 2; a Texas Attorney General filing published December 18 put the toll at 26.5 million people, about 23% of Yazio&rsquo;s global user base. Exposed data includes names, emails, birth dates, weight, height and dietary goals; the company says passwords and full card numbers were not compromised, and German regulators say attackers demanded a &euro;25,000 ransom that Yazio did not pay.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A ransom demand of just &euro;25,000 for 26.5 million people&rsquo;s weight and health data is a reminder that what a breach costs the attacker and what it costs the victims are two very different numbers.</p>
+        <span class="src"><a href="https://securityaffairs.com/206212/data-breach/yazio-data-breach-impacts-26-5-million-users.html" target="_blank" rel="noopener">Security Affairs &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-5">
+      <span class="dot"></span>
+      <div>
+        <h3>CISA orders federal agencies to patch actively-exploited flaws in Movable Type and Quantum&rsquo;s CatDV Server</h3>
+        <p>CISA added four vulnerabilities to its Known Exploited Vulnerabilities catalog on December 23: two flaws in Six Apart&rsquo;s Movable Type blogging software, fixed December 22, and a missing-authentication flaw plus a SQL-injection flaw in Quantum&rsquo;s CatDV Server, versions before 10.8.1. Quantum confirmed attackers exploited the authentication flaw in a real customer incident on CatDV Server 10.8.0 before it shipped the fixed 10.8.1 release on December 4.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A vendor patching a flaw nearly three weeks before CISA&rsquo;s deadline &mdash; with attackers still getting through to at least one customer in that window &mdash; shows how much of the exposure gap is patching speed, not available fixes.</p>
+        <span class="src"><a href="https://securityaffairs.com/206312/hacking/u-s-cisa-adds-quantum-catdv-server-and-six-apart-movable-type-flaws-to-its-known-exploited-vulnerabilities-catalog.html" target="_blank" rel="noopener">Security Affairs &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-6">
+      <span class="dot"></span>
+      <div>
+        <h3>Anthropic reportedly in talks to borrow $17 billion to buy Nvidia chips</h3>
+        <p>Bloomberg reported on December 16 that Anthropic is in early talks to raise about $17 billion in debt to buy Nvidia chips, with Goldman Sachs, Apollo and Blackstone helping arrange the deal &mdash; the first under the roughly $500 billion financing partnership Nvidia announced in August. Neither Anthropic nor Nvidia has confirmed the talks, and the size and structure could still change; Nvidia is also an investor in Anthropic, having committed up to $10 billion in November 2025.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Borrowing to buy chips from a company that&rsquo;s also your investor is the kind of circular financing critics flag &mdash; even when, as here, nobody&rsquo;s confirmed the deal yet.</p>
+        <span class="src"><a href="https://yourstory.com/ai-story/anthropic-may-borrow-17-billion-to-buy-nvidia-ai-chips" target="_blank" rel="noopener">YourStory &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- PRODUCT & BUSINESS -->
+  <section class="lane biz" id="biz">
+    <div class="lane-head">
+      <span class="lane-tag">Product &amp; Business</span>
+      <h2>Tata Sons&rsquo; board approves a public-listing plan with chairman N Chandrasekaran casting the deciding vote over Noel Tata&rsquo;s dissent, as the group separately clears over &#8377;29,000 crore in capital infusions led by &#8377;23,000 crore for Air India, even as Parliament moves to decriminalize GST compliance, Jefferies bets Eternal&rsquo;s unbuilt AI ventures offer &ldquo;asymmetric upside,&rdquo; AI-driven restructuring puts over 18,000 Indian tech jobs at risk this year, toy brand Skillmatics raises &#8377;600 crore as India&rsquo;s startups pull in up to $368 million for the week, SEBI&rsquo;s board eases SME IPO and FPI rules, and PhonePe revives its IPO at a target valuation of up to $15 billion</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> A board casting the deciding vote against its biggest shareholder, a layoff count nobody fully agrees on, and a fintech giant restarting an IPO it paused ten months ago all point the same way: India&rsquo;s biggest companies are moving faster than the consensus behind them.</p>
+    </div>
+
+    <div class="item" data-story-id="biz-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Tata Sons&rsquo; board approves a public-listing plan, Chandrasekaran casts the deciding vote over Noel Tata&rsquo;s dissent</h3>
+        <p>Tata Sons&rsquo; board approved submitting a public-listing plan to the RBI, with chairman N Chandrasekaran using his casting vote to break a deadlock after Tata Trusts chairman Noel Tata formally recorded his dissent, according to people familiar with the matter. Noel Tata reportedly favored a merger-based solution instead, arguing a listing would alter the 160-year-old group&rsquo;s character; a Tata Trusts lawsuit seeking to block the move was separately denied immediate relief by a court.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A chairman casting the deciding vote against the trust that owns two-thirds of the company is Tata Sons admitting consensus was never coming &mdash; only an RBI deadline forced the choice.</p>
+        <span class="src"><a href="https://www.thenationalnews.com/business/markets/2026/12/01/tata-group-shares-surge-as-parent-tata-sons-board-pushes-ahead-with-ipo-plans/" target="_blank" rel="noopener">The National &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Tata Sons clears over &#8377;29,000 crore in capital infusions, with Air India getting &#8377;23,000 crore</h3>
+        <p>Tata Sons&rsquo; board approved a capital push of over &#8377;29,000 crore across four group firms on November 30: Air India gets &#8377;23,000 crore split across FY27 and FY28 for fleet modernization and leasing, Agratas up to &#8377;4,000 crore, Tejas Networks &#8377;1,800 crore and Tata AIG &#8377;400 crore. The Air India amount depends on actual business needs and on Singapore Airlines&rsquo; participation as a 25% shareholder.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Funding an airline&rsquo;s losses two years out, rather than one, is Tata signaling it expects Air India&rsquo;s turnaround to take longer than planned.</p>
+        <span class="src"><a href="https://www.businesstoday.in/latest/corporate/story/tata-sons-clears-rs23000-crore-for-air-india-amid-widening-losses-report-570476-2026-12-01" target="_blank" rel="noopener">Business Today &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Sitharaman introduces GST amendment bills to scrap arrest provisions, raise prosecution threshold to &#8377;5 crore</h3>
+        <p>Finance Minister Nirmala Sitharaman introduced three GST amendment bills in the Lok Sabha on December 21 to legislate decisions from the GST Council&rsquo;s October 8 meeting, including removing arrest provisions under GST law and raising the threshold for prosecution from &#8377;1 crore to &#8377;5 crore.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Decriminalizing GST compliance two months after the Council agreed to it shows how much slower Parliament moves than the regulator that proposed the fix.</p>
+        <span class="src"><a href="https://www.deccanherald.com/india/finance-minister-nirmala-sitharaman-introduces-3-gst-amendment-bills-in-lok-sabha-4262152" target="_blank" rel="noopener">Deccan Herald &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Jefferies keeps a Buy on Eternal, says its unbuilt AI ventures could offer &ldquo;asymmetric upside&rdquo;</h3>
+        <p>Jefferies maintained its Buy rating on Eternal with a &#8377;430 target on December 3, saying the company&rsquo;s early AI-related ventures could provide asymmetric upside beyond its core food-delivery and quick-commerce business. Eternal shares were up 32% year-to-date as of the report.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A brokerage justifying its target partly on ventures that don&rsquo;t exist as a business yet is a bet on optionality, not on what Eternal has actually built.</p>
+        <span class="src"><a href="https://www.businesstoday.in/markets/stocks/story/eternal-shares-jefferies-says-ai-ventures-can-offer-asymmetric-upside-stock-up-32-in-2026-570886-2026-12-03" target="_blank" rel="noopener">Business Today &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-5">
+      <span class="dot"></span>
+      <div>
+        <h3>AI-driven restructuring puts over 18,000 Indian tech jobs at risk in 2026</h3>
+        <p>A Business Today analysis published December 3 found AI adoption and corporate restructuring have put more than 18,000 Indian tech jobs at risk so far in 2026, with separate TeamLease-based estimates suggesting a meaningful share of cases go undisclosed by the companies involved.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A count built only from public disclosures is almost certainly a floor, not a ceiling, on how many jobs AI-linked restructuring has actually touched this year.</p>
+        <span class="src"><a href="https://www.businesstoday.in/technology/news/story/tech-layoffs-in-india-in-2026-ai-push-and-restructuring-have-put-over-18000-jobs-at-risk-571087-2026-12-03" target="_blank" rel="noopener">Business Today &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-6">
+      <span class="dot"></span>
+      <div>
+        <h3>Toy brand Skillmatics raises &#8377;600 crore as India&rsquo;s startups pull in up to $368 million for the week</h3>
+        <p>Educational-toy brand Skillmatics raised about &#8377;600 crore in a round led by Premji Invest, with existing investors Asiana Fund and Sofina also participating, to expand into new product categories and strengthen its US, India and UK presence. Weekly trackers put India&rsquo;s overall startup funding for the week at between $253 million (Inc42) and $368 million (YourStory), with the gap reflecting differences in how each tracker counts rounds.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A round where a meaningful share reportedly funds early investors cashing out, not new growth capital, is the kind of distinction a single funding-total headline always flattens.</p>
+        <span class="src"><a href="https://yourstory.com/2026/12/toys-games-brand-skillmatics-raises-rs-600-cr-funding-premji-invest" target="_blank" rel="noopener">YourStory &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-7">
+      <span class="dot"></span>
+      <div>
+        <h3>SEBI&rsquo;s board eases SME IPO underwriting rules and scraps its extra disclosure framework for foreign investors</h3>
+        <p>SEBI&rsquo;s board approved a batch of reforms at its December 22 meeting, including removing SME IPOs&rsquo; mandatory 100% underwriting requirement and cutting the minimum subscription threshold to 90% of issue size, relaxing lock-in rules to align with main-board IPOs, scrapping the additional disclosure framework for foreign portfolio investors that it called an entry barrier, and raising the investor-consent threshold for certain AIF decisions to 75% of value from two-thirds.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Easing SME IPO rules and FPI disclosure on the same day is SEBI choosing to make India&rsquo;s capital markets easier to enter, not harder, even as scrutiny of listed companies keeps rising elsewhere.</p>
+        <span class="src"><a href="https://upstox.com/news/personal-finance/financial-regulations/sebi-board-meeting-market-regulator-sets-75-investor-consent-rule-for-ai-fs-mandates-registered-vault-managers-for-gold-and-silver-et-fs/article-205476/" target="_blank" rel="noopener">Upstox &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-7">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-8">
+      <span class="dot"></span>
+      <div>
+        <h3>PhonePe revives its IPO plans, targeting a valuation of up to $15 billion</h3>
+        <p>PhonePe is restarting the IPO process it paused in March 2026 over market volatility, planning to file an updated prospectus by the end of December at a targeted valuation of $12-15 billion, with reports differing on whether the listing itself lands in January, February or March 2027. The Walmart-backed fintech is reportedly waiting on December-end regulatory clarity on two issues that affect its business: the UPI merchant-discount-rate framework and NPCI&rsquo;s 30% market-share cap for third-party apps.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Restarting an IPO process while still waiting on two unresolved regulatory questions that directly affect its revenue is PhonePe betting the clarity arrives before the roadshow does.</p>
+        <span class="src"><a href="https://india.entrepreneur.com/business-news/phonepe-revives-ipo-plans-targets-march-2027-listing-at-usd-12-15-bn-valuation" target="_blank" rel="noopener">Entrepreneur India &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-8">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+  <!-- STOCK MARKET -->
+  <section class="lane mkt" id="mkt">
+    <div class="lane-head">
+      <span class="lane-tag">Stock Market</span>
+      <h2>India&rsquo;s markets reopen today after a holiday-shortened week with Thursday&rsquo;s close still the last word, as Trump still hasn&rsquo;t signed Congress&rsquo;s unanimous AI chip-export law four days from its January 1 deadline &mdash; a bill reportedly able to take effect even without his signature &mdash; even as Tata Sons has three days left to hold the shareholder meeting its own regulator deadline requires, and Bitcoin swings back above $50,000 on Christmas Day as ETF inflows return, still down roughly 43% for the year</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> Nothing has actually traded since Thursday, but today&rsquo;s reopen carries two unresolved deadlines into the new week &mdash; an unsigned export law, an unheld shareholder meeting &mdash; plus a one-day crypto bounce that doesn&rsquo;t erase a brutal year for Bitcoin.</p>
+    </div>
+
+    <p class="world-mkts"><span class="wm-label">World</span> <b>US</b> S&amp;P 500 +0.7% (Thu) &middot; <b>Asia</b> Nikkei &minus;0.6% (Fri) &middot; <b>Crypto</b> Bitcoin $50,300 (+4.7%) &mdash; <span class="wm-why">chip stocks slid in Tokyo on Trump&rsquo;s AI chip-export pledge; US stocks and Bitcoin both rose in thin holiday trading</span></p>
+
+    <div class="ticker">
+      <div class="cell">
+        <div class="idx">Nifty 50 &mdash; last close, Thu 24 Dec</div>
+        <div class="val mono">25,280.40<span class="chg down">&minus;245.60 pts &middot; &minus;0.96%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">S&amp;P 500 &mdash; last close, Thu 24 Dec</div>
+        <div class="val mono">7,430.93<span class="chg up">+0.71%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">Nikkei 225 &mdash; last close, Fri 25 Dec</div>
+        <div class="val mono">60,245.04<span class="chg down">&minus;0.61%</span></div>
+      </div>
+    </div>
+
+    <div class="movers">
+      <div class="col">
+        <span class="label">Flows, last session (Thu 24 Dec)</span>
+        <span class="row mono">FIIs <span style="color:var(--down)">net sellers, &minus;&#8377;1,855 cr</span></span>
+        <span class="row mono">DIIs <span style="color:var(--up)">net buyers, +&#8377;2,211 cr</span></span>
+      </div>
+      <div class="col">
+        <span class="label">Week ahead to watch</span>
+        <span class="row mono">Trading resumes <span style="color:var(--ink-soft)">today, Mon 28 Dec</span></span>
+        <span class="row mono">Tata Sons AGM deadline <span style="color:var(--ink-soft)">Wed 31 Dec</span></span>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Trump still hasn&rsquo;t signed Congress&rsquo;s unanimous AI chip-export bill, four days from its January 1 deadline</h3>
+        <p>President Trump told NBC on December 24 he will sign the Export Controls Modernization Act &mdash; which cleared the House 331-0 and the Senate unanimously, and tightens AI chip-export rules on China &mdash; but had not yet done so as of the most recent reporting. China&rsquo;s commerce ministry has repeatedly urged him not to and warned of &ldquo;countermeasures,&rdquo; while one legal analysis notes the bill could take effect automatically around January 2 even without his signature, since Congress&rsquo;s pro forma sessions rule out a pocket veto.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A president who can&rsquo;t actually stop a bill from becoming law is still the one everyone&rsquo;s waiting on &mdash; which says the signature matters more as a political statement than a legal one.</p>
+        <span class="src"><a href="https://siliconangle.com/2026/12/24/trump-says-he-will-sign-chip-focused-export-controls-modernization-act/" target="_blank" rel="noopener">SiliconANGLE &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Tata Sons has three days left to hold the shareholder meeting its own regulator deadline requires</h3>
+        <p>Tata Sons&rsquo; RoC-granted extension to hold its annual general meeting expires December 31, with the original August 18 meeting adjourned for lack of quorum tied to restrictions on Sir Ratan Tata Trust&rsquo;s participation. Reports say the board can keep N Chandrasekaran functioning as chairman regardless, naming him an additional director from January 1 if the meeting slips further; missing the deadline risks penalties of up to &#8377;1 lakh for the company and officers in default, plus &#8377;5,000 a day thereafter.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Three days from a deadline it asked the regulator for itself, Tata Sons still hasn&rsquo;t resolved the quorum fight that caused the original miss.</p>
+        <span class="src"><a href="https://www.businesstoday.in/latest/corporate/story/tata-sons-gets-3-month-agm-extension-from-roc-amid-leadership-uncertainty-report-552024-2026-08-29" target="_blank" rel="noopener">Business Today &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Bitcoin swings back above $50,000 on Christmas Day as ETF inflows return, still down about 43% for the year</h3>
+        <p>Bitcoin traded near $50,300 on December 25, up about 4.7% in 24 hours as US spot-ETF inflows returned &mdash; $281.7 million on December 24 alone &mdash; and short sellers retreated, clearing $50,000 after two failed attempts earlier in the week. It remains down roughly 43% from where it traded last Christmas.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A one-day, ETF-driven bounce doesn&rsquo;t erase a year that&rsquo;s wiped out nearly half of Bitcoin&rsquo;s value for anyone who bought and held &mdash; this looks like relief, not a reversal.</p>
+        <span class="src"><a href="https://financefeeds.com/bitcoin-price-50000-christmas-day/" target="_blank" rel="noopener">Financefeeds &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>On diversification, via Zerodha Varsity:</strong> Varsity&rsquo;s risk module splits a portfolio&rsquo;s risk into company-specific risk, which diversification can reduce, and market-wide risk, which no amount of diversification removes &mdash; and notes the diversification benefit largely flattens out once a portfolio holds around 20 stocks, so spreading further buys little extra safety.
+      <br><span class="src"><a href="https://zerodha.com/varsity/chapter/risk-part-1/" target="_blank" rel="noopener">Zerodha Varsity &rarr;</a></span>
+    </div>
+  </section>
+    <!-- DAILY QUIZ -->
+  <section class="lane quiz" id="quiz" aria-labelledby="quiz-title">
+    <div class="lane-head">
+      <span class="lane-tag">Daily quiz</span>
+      <h2 id="quiz-title">Five questions on today&rsquo;s edition</h2>
+    </div>
+    <div id="quiz-root"></div>
+    <script type="application/json" id="quiz-data">
+{
+  "v": 1,
+  "date": "2026-12-28",
+  "questions": [
+    {
+      "q": "How many records did Sompo Japan say a vendor breach may have exposed?",
+      "options": [
+        "9.57 million",
+        "17.45 million",
+        "27.57 million",
+        "51 million"
+      ],
+      "answer": 2,
+      "why": "Sompo Japan said the breach at its survey vendor may have exposed up to 27.57 million records.",
+      "story": "ai-2"
+    },
+    {
+      "q": "Besides Goldman Sachs, who is reportedly helping arrange Anthropic's $17 billion Nvidia-chip debt deal?",
+      "options": [
+        "JPMorgan and Citi",
+        "Apollo and Blackstone",
+        "SoftBank and Mizuho",
+        "Morgan Stanley alone"
+      ],
+      "answer": 1,
+      "why": "Goldman Sachs, Apollo and Blackstone are reportedly helping arrange Anthropic's $17 billion debt deal for Nvidia chips.",
+      "story": "ai-6"
+    },
+    {
+      "q": "How much did Tata Sons' board approve specifically for Air India's capital infusion?",
+      "options": [
+        "\u20b94,000 crore",
+        "\u20b911,500 crore",
+        "\u20b923,000 crore",
+        "\u20b929,000 crore"
+      ],
+      "answer": 2,
+      "why": "Tata Sons' board approved \u20b923,000 crore for Air India, part of a wider \u20b929,000 crore capital push across four firms.",
+      "story": "biz-2"
+    },
+    {
+      "q": "Why did Jefferies keep a Buy rating on Eternal despite its AI ventures not yet being a real business?",
+      "options": [
+        "It expects an imminent acquisition",
+        "It cited a new government subsidy",
+        "It ignored the AI ventures entirely",
+        "It said they offer \"asymmetric upside\""
+      ],
+      "answer": 3,
+      "why": "Jefferies said Eternal's early AI-related ventures could offer \"asymmetric upside\" beyond its core business.",
+      "story": "biz-4"
+    },
+    {
+      "q": "Why doesn't Bitcoin's Christmas Day bounce above $50,000 reverse 2026's losses?",
+      "options": [
+        "It's still down about 43% for the year",
+        "Trading volumes were too thin to count",
+        "ETFs reversed their inflows the same day",
+        "The bounce was only on one exchange"
+      ],
+      "answer": 0,
+      "why": "Bitcoin remained down roughly 43% from where it traded last Christmas despite the one-day bounce.",
+      "story": "mkt-3"
+    }
+  ]
+}
+      </script>
+    <noscript><p>The daily quiz needs JavaScript.</p></noscript>
+  </section>
+  <section class="comments-section" id="comments" data-edition-date="2026-12-28">
+    <h2>Discuss today's edition</h2>
+    <p class="comments-sub">Leave a name (or make one up) and join the conversation. Comments are public and lightly moderated.</p>
+
+    <form class="comment-form" id="comment-form">
+      <input type="text" id="comment-alias" placeholder="Name or alias" maxlength="40" required>
+      <textarea id="comment-text" placeholder="What stood out to you today?" maxlength="500" required></textarea>
+      <button type="submit">Post comment</button>
+      <div class="comment-status" id="comment-status"></div>
+    </form>
+
+    <div class="comments-list" id="comments-list">
+      <p class="comments-empty">Loading comments…</p>
+    </div>
+  </section>
+
+  <!-- Hour Brief Events block (2026-12-26): keep this in daily publishes; it lists upcoming events live from /events/events.json -->
+  <aside class="callout hbe-promo" aria-label="Business events for marketers">
+    <strong>Business events for marketers.</strong> Conferences, expos and summits across India and abroad, by industry, audience and city, with the organiser contacts to pitch for sponsorships. <a href="/events/">Browse upcoming events &rarr;</a>
+    <ul class="hbe-list" id="hbeList"></ul>
+  </aside>
+  <script>
+  (function () {
+    var ul = document.getElementById('hbeList'); if (!ul || !window.fetch) return;
+    fetch('/events/events.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.events) return;
+      var t = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+      var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var d = function (s) { return +s.slice(8, 10) + ' ' + m[+s.slice(5, 7) - 1]; };
+      j.events.filter(function (e) { return (e.end || e.start) >= t; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).slice(0, 4).forEach(function (e) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = e.url.replace(/^https?:\/\/[^/]+/, ''); a.textContent = e.name;
+        li.appendChild(a); li.appendChild(document.createTextNode(' \u00b7 ' + d(e.start) + (e.end && e.end !== e.start ? '\u2013' + d(e.end) : '') + ' \u00b7 ' + e.city));
+        ul.appendChild(li);
+      });
+    }).catch(function () {});
+  })();
+  </script>
+  <footer class="colophon">
+    The Hour Brief is compiled daily from public reporting, newsletters and market data, with every summary linked back to its original source. AI &amp; Tech and Product &amp; Business draw on general technology and business press; Stock Market data covers NSE/BSE and US indices via public market reports. <a href="../about.html" target="_blank" rel="noopener">How this is made →</a> · <a href="/events/">Business events for marketers</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <div class="disclaimer contact-us">
+      <strong style="color:var(--ink)">Contact us:</strong> corrections, feedback or app support &mdash; <a href="mailto:milindroy101292@gmail.com">milindroy101292@gmail.com</a> &middot; <a href="/contact.html">Contact page</a>
+    </div>
+    <div class="disclaimer">
+      New edition every morning. <a href="../feed.xml" target="_blank" rel="noopener">Subscribe via RSS</a> to get each edition in your reader of choice (Feedly, NetNewsWire, Reeder, Inoreader, etc.) — no email or account needed.
+    </div>
+    <div class="disclaimer">
+      Nothing here is investment advice. Market figures are for information and discussion only — verify with a live data source before acting, and consult a licensed advisor for anything you're putting money behind.
+    </div>
+    <div class="disclaimer">
+      Written and published automatically each morning. Milind reads the Stock Market section after it publishes and fixes errors; fixes are noted on the story and listed in the <a href="/corrections.html">corrections log</a>.
+    </div>
+    <div class="disclaimer launch-badges" style="margin-top:12px">
+      <a href="https://productsfarm.com/product/the-hour-brief" target="_blank"><img src="https://productsfarm.com/api/badge/the-hour-brief" alt="The Hour Brief on ProductsFarm" width="220" height="48" /></a>
+    </div>
+  </footer>
+
+  </div>
+
+</div>
+<script>
+(function () {
+  var page = document.querySelector('.page');
+  var editionDate = page ? page.getAttribute('data-edition-date') : '';
+
+  // ---- Archive banner accuracy check ----
+  // Only present on archive/<date>.html pages. If this date turns out to still
+  // be the latest edition (not yet superseded), the "archived" framing is
+  // misleading — swap it for a neutral permalink note instead.
+  var archiveBanner = document.querySelector('.archive-banner');
+  if (archiveBanner && editionDate) {
+    fetch('../editions.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.editions || !data.editions.length) return;
+        var latest = data.editions[data.editions.length - 1];
+        if (latest && latest.date === editionDate) {
+          archiveBanner.innerHTML = '📌 This is also today’s latest edition — permanently linked here. <a href="./" target="_blank" rel="noopener">Browse all editions</a>';
+        }
+      })
+      .catch(function () {});
+  }
+
+  // ---- Scrollspy tabs ----
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var spySections = ['ai', 'biz', 'mkt']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+  if (navLinks.length && spySections.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-88px 0px -70% 0px', threshold: 0 });
+    spySections.forEach(function (s) { spy.observe(s); });
+  }
+
+  function voteKey(storyId) { return editionDate + ':' + storyId; }
+  function votedFlagKey(storyId) { return 'hb-voted-' + voteKey(storyId); }
+
+  // ---- Votes ----
+  var voteRows = Array.prototype.slice.call(document.querySelectorAll('.vote-row[data-vote-key]'));
+  if (voteRows.length) {
+    var ids = voteRows.map(function (r) { return voteKey(r.getAttribute('data-vote-key')); });
+    fetch('/api/vote?ids=' + encodeURIComponent(ids.join(',')))
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (counts) {
+        voteRows.forEach(function (row) {
+          var storyId = row.getAttribute('data-vote-key');
+          var c = counts[voteKey(storyId)] || { like: 0, dislike: 0 };
+          setCounts(row, c.like, c.dislike);
+          applyVotedState(row, storyId);
+        });
+      })
+      .catch(function () {});
+
+    voteRows.forEach(function (row) {
+      var storyId = row.getAttribute('data-vote-key');
+      applyVotedState(row, storyId);
+      row.querySelectorAll('.vote-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (localStorage.getItem(votedFlagKey(storyId))) return;
+          var type = btn.getAttribute('data-vote');
+          btn.disabled = true;
+          fetch('/api/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: voteKey(storyId), type: type })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              setCounts(row, data.like, data.dislike);
+              localStorage.setItem(votedFlagKey(storyId), type);
+              applyVotedState(row, storyId);
+            })
+            .catch(function () { btn.disabled = false; });
+        });
+      });
+    });
+  }
+
+  function setCounts(row, like, dislike) {
+    var likeEl = row.querySelector('.vote-like .vote-count');
+    var dislikeEl = row.querySelector('.vote-dislike .vote-count');
+    if (likeEl) likeEl.textContent = like != null ? like : 0;
+    if (dislikeEl) dislikeEl.textContent = dislike != null ? dislike : 0;
+  }
+
+  function applyVotedState(row, storyId) {
+    var voted = localStorage.getItem(votedFlagKey(storyId));
+    row.querySelectorAll('.vote-btn').forEach(function (btn) {
+      var type = btn.getAttribute('data-vote');
+      btn.classList.toggle('voted-' + type, voted === type);
+      btn.disabled = !!voted;
+    });
+  }
+
+  // ---- Comments ----
+  var list = document.getElementById('comments-list');
+  var form = document.getElementById('comment-form');
+  var status = document.getElementById('comment-status');
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderComments(comments) {
+    if (!list) return;
+    if (!comments || !comments.length) {
+      list.innerHTML = '<p class="comments-empty">No comments yet — be the first.</p>';
+      return;
+    }
+    list.innerHTML = comments.map(function (c) {
+      var when = '';
+      try { when = new Date(c.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      return '<div class="comment-item"><span class="comment-alias">' + escapeHtml(c.alias) +
+        '</span><span class="comment-time">' + when + '</span>' +
+        '<p class="comment-text">' + escapeHtml(c.text) + '</p></div>';
+    }).join('');
+  }
+
+  if (list && editionDate) {
+    fetch('/api/comments?date=' + encodeURIComponent(editionDate))
+      .then(function (r) { return r.ok ? r.json() : { comments: [] }; })
+      .then(function (data) { renderComments(data.comments); })
+      .catch(function () { list.innerHTML = '<p class="comments-empty">Couldn\'t load comments right now.</p>'; });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var alias = document.getElementById('comment-alias').value.trim();
+      var text = document.getElementById('comment-text').value.trim();
+      if (!text) return;
+      var btn = form.querySelector('button');
+      btn.disabled = true;
+      status.textContent = 'Posting…';
+      fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: editionDate, alias: alias, text: text })
+      })
+        .then(function (r) {
+          if (r.status === 429) { status.textContent = "You're commenting a bit fast — try again in a bit."; throw new Error('rate limited'); }
+          if (!r.ok) { status.textContent = 'Something went wrong — try again.'; throw new Error('failed'); }
+          return r.json();
+        })
+        .then(function (data) {
+          status.textContent = '';
+          document.getElementById('comment-text').value = '';
+          var empty = list.querySelector('.comments-empty');
+          if (empty) list.innerHTML = '';
+          var when = '';
+          try { when = new Date(data.comment.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+          var el = document.createElement('div');
+          el.className = 'comment-item';
+          el.innerHTML = '<span class="comment-alias">' + escapeHtml(data.comment.alias) +
+            '</span><span class="comment-time">' + when + '</span>' +
+            '<p class="comment-text">' + escapeHtml(data.comment.text) + '</p>';
+          list.insertBefore(el, list.firstChild);
+        })
+        .catch(function () {})
+        .finally(function () { btn.disabled = false; });
+    });
+  }
+})();
+</script>
+</body>
+</html>
