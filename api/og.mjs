@@ -172,6 +172,44 @@ function giftCard(q) {
 // WhatsApp draws its own UI over roughly the top and bottom 220px, so everything that matters sits between.
 const SW = 1080;
 const SH = 1920;
+let qrCache = null;
+function qrSrc() {
+  if (!qrCache) qrCache = 'data:image/png;base64,' + fs.readFileSync(path.join(process.cwd(), 'brand', 'app-qr.png')).toString('base64');
+  return qrCache;
+}
+// With a picture (owner, 2026-12-28: "statuses … have illustrations (people or clay model) … with QR code"): the story's
+// own picture (story-art.yml: clay art or a credited photo) fills the top, the line sits under it, and the app QR code
+// sits at the bottom. pic must be on our R2 host (pushPic checks); without one it falls back to the text-only card.
+function statusPicCard(q, pic) {
+  const insight = clip(q.get('i'), 150) || 'Everything that mattered today, in one sitting.';
+  const size = insight.length <= 60 ? 70 : insight.length <= 100 ? 60 : 52;
+  const lane = LANES[q.get('lane')] ? q.get('lane') : null;
+  const credit = clip(q.get('cr'), 70);
+  const n = q.get('n');
+  return h({ width: '100%', height: '100%', flexDirection: 'column', background: C.bg, backgroundImage: 'radial-gradient(circle at 15% 8%, rgba(94,67,243,0.38), rgba(12,13,21,0) 55%)', padding: '230px 72px 240px 72px', fontFamily: 'Inter, InterExt', color: C.ink }, [
+    h({ alignItems: 'center', justifyContent: 'space-between' }, [
+      h({ alignItems: 'center', gap: 18 }, [logo(76), wordmark(42)]),
+      h({ fontSize: 30, color: C.soft }, pretty(q.get('d'))),
+    ]),
+    h({ marginTop: 40, width: 936, height: 640, borderRadius: 36, overflow: 'hidden', position: 'relative' }, [
+      { type: 'img', props: { src: pic, width: 936, height: 640, style: { objectFit: 'cover', width: 936, height: 640 } } },
+      credit ? h({ position: 'absolute', right: 16, bottom: 12, fontSize: 18, color: 'rgba(255,255,255,0.85)', background: 'rgba(0,0,0,0.45)', padding: '4px 10px', borderRadius: 8 }, credit) : h({}, undefined),
+    ]),
+    h({ flexDirection: 'column', flex: 1, justifyContent: 'center' }, [
+      h({ alignItems: 'center', gap: 14 }, [pill(clip(q.get('k'), 28).toUpperCase() || 'TODAY’S INSIGHT', C.lav, C.lavBg), lane ? chip(lane) : h({}, undefined)]),
+      h({ marginTop: 28, fontFamily: SERIF, fontSize: size, fontWeight: 500, lineHeight: 1.14, letterSpacing: -1 }, insight),
+      n ? h({ marginTop: 20, fontSize: 28, color: C.soft }, `Edition ${String(n).padStart(3, '0')}`) : h({}, undefined),
+    ]),
+    h({ alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.08)', borderRadius: 32, padding: '24px 28px' }, [
+      h({ flexDirection: 'column', gap: 8 }, [
+        h({ fontFamily: LABEL, fontSize: 38, fontWeight: 700 }, 'Read the full brief'),
+        h({ fontSize: 30, color: C.green, fontWeight: 700 }, 'thehourbrief.com'),
+        h({ fontSize: 26, color: C.soft }, 'Scan for the free app'),
+      ]),
+      h({ background: '#ffffff', borderRadius: 20, padding: 12 }, [{ type: 'img', props: { src: qrSrc(), width: 176, height: 176 } }]),
+    ]),
+  ]);
+}
 function statusCard(q) {
   const insight = clip(q.get('i'), 190) || 'Everything that mattered today, in one sitting.';
   const size = insight.length <= 70 ? 92 : insight.length <= 110 ? 80 : insight.length <= 150 ? 70 : 62;
@@ -187,10 +225,13 @@ function statusCard(q) {
       h({ marginTop: 44, borderLeft: `10px solid ${C.bar}`, paddingLeft: 40, fontFamily: SERIF, fontSize: size, fontWeight: 500, lineHeight: 1.16, letterSpacing: -1.5 }, insight),
       h({ marginTop: 48, fontSize: 34, color: C.soft, fontWeight: 400 }, n ? `Edition ${String(n).padStart(3, '0')} · ${pretty(q.get('d'))}` : pretty(q.get('d'))),
     ]),
-    h({ flexDirection: 'column', gap: 12 }, [
-      h({ fontFamily: LABEL, fontSize: 40, fontWeight: 700, color: C.ink }, 'Read the full brief'),
-      h({ fontSize: 34, color: C.green, fontWeight: 700 }, 'thehourbrief.com'),
-      h({ fontSize: 30, color: C.soft, fontWeight: 400 }, 'Get the free app: thehourbrief.com/app'),
+    h({ alignItems: 'center', justifyContent: 'space-between' }, [
+      h({ flexDirection: 'column', gap: 12 }, [
+        h({ fontFamily: LABEL, fontSize: 40, fontWeight: 700, color: C.ink }, 'Read the full brief'),
+        h({ fontSize: 34, color: C.green, fontWeight: 700 }, 'thehourbrief.com'),
+        h({ fontSize: 30, color: C.soft, fontWeight: 400 }, 'Scan for the free app'),
+      ]),
+      h({ background: '#ffffff', borderRadius: 20, padding: 12 }, [{ type: 'img', props: { src: qrSrc(), width: 176, height: 176 } }]),
     ]),
   ]);
 }
@@ -295,8 +336,8 @@ export default async function handler(req, res) {
   try {
     const q = new URL(req.url, 'http://localhost').searchParams;
     const type = q.get('type');
-    const pic = type === 'push' ? await pushPic(q) : null;
-    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'gift' ? giftCard(q) : type === 'timer' ? timerCard() : type === 'brand' ? brandCard() : type === 'status' ? statusCard(q) : editionCard(q);
+    const pic = (type === 'push' || type === 'status') ? await pushPic(q) : null;
+    const card = type === 'push' ? pushCard(q, pic) : type === 'story' ? storyCard(q) : type === 'quiz' ? quizCard(q) : type === 'league' ? leagueCard(q) : type === 'gift' ? giftCard(q) : type === 'timer' ? timerCard() : type === 'brand' ? brandCard() : type === 'status' ? (pic ? statusPicCard(q, pic) : statusCard(q)) : editionCard(q);
     const [w, ht] = type === 'status' ? [SW, SH] : (type === 'push' || type === 'timer') ? [PW, PH] : [W, H];
     const svg = await satori(card, { width: w, height: ht, fonts: loadFonts() });
     const png = new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().asPng();

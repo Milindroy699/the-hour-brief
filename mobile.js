@@ -627,7 +627,11 @@
     // Instagram share shows the brand, not a bare link (2026-12-04). Plain link if the card takes over 4s or fails.
     var d = editionDate();
     if (native && P.Share && P.Filesystem && d && it.id) {
-      var src = location.origin + '/api/og?' + new URLSearchParams({ type: 'story', lane: it.id.split('-')[0], d: d, h: headline, t: take }).toString();
+      // with the story's picture: a 9:16 status card with its illustration and the app QR code (owner, 2026-12-28)
+      var art = storyArtInfo(it);
+      var src = art && art.src.indexOf('r2.dev/') > 0
+        ? location.origin + '/api/og?' + new URLSearchParams({ type: 'status', k: 'Today\u2019s story', lane: it.id.split('-')[0], d: d, i: headline, pic: art.src, cr: (art.credit || '').replace(/^Photo: /, '') }).toString()
+        : location.origin + '/api/og?' + new URLSearchParams({ type: 'story', lane: it.id.split('-')[0], d: d, h: headline, t: take }).toString();
       var done = false;
       var late = setTimeout(function () { if (!done) { done = true; plain(); } }, 4000);
       toast('Preparing the picture\u2026');

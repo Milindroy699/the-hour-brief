@@ -187,8 +187,12 @@ async function toTelegram(s, l) {
   if (!process.env.TELEGRAM_BOT_TOKEN) return { ok: false, skipped: 'telegram bot not set up' };
   const chat = await telegramChat();
   if (!chat) return { ok: false, skipped: 'telegram not paired yet (message the bot, then pair)' };
-  // The status image to save to WhatsApp status, with its caption ready to paste.
-  await tg('sendPhoto', { chat_id: chat, photo: l.image, caption: `${withWhatsApp(deepLinks(s.status, s, 'whatsapp-status'), 'whatsapp-status')}\n\nPost kit: ${l.kit}`.slice(0, 1024) });
+  // The status image to save to WhatsApp status, with its caption ready to paste: with the story's picture and the app QR
+  // code when the day's art is ready (owner, 2026-12-28), else the text card.
+  let photo = l.image;
+  const ph = await storyPhoto(s.date, s.storyId, 0).catch(() => null);
+  if (ph) { const u = new URL(l.image); u.searchParams.set('pic', ph.url); if (ph.credit) u.searchParams.set('cr', ph.credit.replace(/^Photo: /, '')); photo = u.toString(); }
+  await tg('sendPhoto', { chat_id: chat, photo, caption: `${withWhatsApp(deepLinks(s.status, s, 'whatsapp-status'), 'whatsapp-status')}\n\nPost kit: ${l.kit}`.slice(0, 1024) });
   return { ok: true };
 }
 // The WhatsApp channel post and the status caption as plain messages, each one long-press → Copy (owner, 2026-11-29: "send
