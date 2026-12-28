@@ -19,7 +19,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { createHash } from 'node:crypto';
 import { buildUnits, editionMeta } from '../audio/script.mjs';
 import { synthesize } from '../audio/sarvam.mjs';
-import { make as makeExplainer, scriptPath } from './explainer/explainer.mjs';
+import { make as makeExplainer, prepare3d, scriptPath } from './explainer/explainer.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const SITE = 'https://www.thehourbrief.com';
@@ -474,14 +474,17 @@ async function main() {
   if (!ares.ok) throw new Error(`audio ${p.file}: ${ares.status}`);
   fs.writeFileSync(mp3, Buffer.from(await ares.arrayBuffer()));
 
+  // --prepare FILE: only write the plan the 3D frames are drawn from (short.yml draws them on several computers, then --frames DIR)
+  const prep = arg('--prepare', ''), look = process.env.EXPLAINER_LOOK || '';      // repo variable EXPLAINER_LOOK=2d turns the 3D look off
+  if (prep) { if (fs.existsSync(scriptPath(date)) && process.env.SHORT_EXPLAINER !== 'off' && look !== '2d' && (look === '3d' || date >= '2026-12-30')) await prepare3d({ script: JSON.parse(fs.readFileSync(scriptPath(date), 'utf8')), html, date, manifest, mp3, work }, path.resolve(prep)); else console.log('no 3D look today'); fs.rmSync(work, { recursive: true, force: true }); return; }
   if (fs.existsSync(scriptPath(date)) && process.env.SHORT_EXPLAINER !== 'off') {
     try {
-      const s = JSON.parse(fs.readFileSync(scriptPath(date), 'utf8')), ex = await makeExplainer({ script: s, html, date, manifest, mp3, work, out });
-      const meta = { v: 3, style: 'explainer', hook: s.title, title: s.title, story: s.story, date, edition, audio: p.file, duration: Math.round(ex.plan.total * 10) / 10, bytes: fs.statSync(ex.mp4).size,
+      const s = JSON.parse(fs.readFileSync(scriptPath(date), 'utf8')), ex = await makeExplainer({ script: s, html, date, manifest, mp3, work, out, frames: arg('--frames', '') });
+      const meta = { v: 3, style: 'explainer', look: ex.look, hook: s.title, title: s.title, story: s.story, date, edition, audio: p.file, duration: Math.round(ex.plan.total * 10) / 10, bytes: fs.statSync(ex.mp4).size,
         video: `shorts/${date}.mp4`, cover: `shorts/${date}.jpg`, app: `shorts/${date}-app.mp4`, appBytes: fs.statSync(ex.app).size, generated: new Date().toISOString(), ...explainerText({ s, date, edition, when, story: ex.story }) };
       fs.writeFileSync(path.join(out, `${date}.json`), JSON.stringify(meta, null, 2));
       fs.rmSync(work, { recursive: true, force: true });
-      console.log(`explainer for ${date}: "${s.title}", ${meta.duration}s, ${(meta.bytes / 1e6).toFixed(1)} MB (app copy ${(meta.appBytes / 1e6).toFixed(1)} MB) -> ${ex.mp4}`);
+      console.log(`explainer (${ex.look}) for ${date}: "${s.title}", ${meta.duration}s, ${(meta.bytes / 1e6).toFixed(1)} MB (app copy ${(meta.appBytes / 1e6).toFixed(1)} MB) -> ${ex.mp4}`);
       return;
     } catch (e) { console.warn('::warning::explainer failed, the three-headlines Reel instead:', e.message); }
   }

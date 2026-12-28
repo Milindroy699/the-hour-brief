@@ -41,7 +41,12 @@ better than a wrong one.
 Every scene has:
 - `say`: the next piece of the narration, 14 to 90 characters. All `say` parts joined with spaces must be **exactly** the
   narration. Cut where a person would breathe.
-- `h`: two headline lines, at most 24 characters each, in plain words. They add to the voice, not repeat it.
+- `key`: the 1 to 3 words of `say` that carry the scene, copied word for word, at most 18 characters. Every word appears on screen
+  the moment it is spoken; these come **very big**. Pick what someone would remember: a name, a verb, a turn ("never coming",
+  "sold out"). Keep a full name together. Not something the drawing already shows (its `stamp`, `value` or `big`), and not the
+  first word of the scene when you can avoid it.
+- `h`: two headline lines, at most 24 characters each, in plain words. They add to the voice, not repeat it. Only the plain look
+  shows them (see below), but they are always needed.
 - `art`: one of the drawings below, and its fields.
 
 Use at least 4 different drawings, and never the same one twice in a row. The first scene is also the cover: start with
@@ -73,6 +78,13 @@ Use at least 4 different drawings, and never the same one twice in a row. The fi
 
 `look` (all optional): `hair` short, long, bun, bald or turban; `hairColor` black, brown, grey, blonde, white or red; `skin`
 light, medium or dark; `outfit` suit, blouse or hoodie; `glasses` true; `beard` true.
+
+## How it looks
+From 2026-12-30 the video is a 3D film: people sit together in a boardroom at night, objects stand in a studio, and the spoken
+words are set around them (`tools/video/editorial`). `people`, `person`, `split`, `scale`, `deadline`, `doc`, `quote` and `place`
+play in the dark, the others in a light studio: mix both kinds, and open with `people` or `person` when the story has them.
+`--frames` still shows the plain look, which goes out if the 3D one fails, so check it too. The same person must have the same
+`name` in every scene: that keeps their clothes the same.
 
 ## Rules
 - Every figure and name must be in the story as published. The check enforces this. If a drawing needs a number the story does

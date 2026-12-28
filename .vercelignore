@@ -6,3 +6,5 @@ brand/promo/x-header-1500x500.png
 brand/promo/*.mp4
 # Growth-story screenshots (store consoles), kept in git only
 docs/story/
+# The 3D video look: drawn on GitHub, never served
+tools/video/editorial/
