@@ -54,9 +54,12 @@ const OUTRO_GAP = 0.35;                      // a breath between the last takeaw
 
 // ---- reading the edition ----
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', hellip: '…', rarr: '→' };
+// accented letters: &eacute; -> é, &Uuml; -> Ü (28 Dec 2026: a Reel title went out as "Nestl&eacute;")
+const MARKS = { acute: '\u0301', grave: '\u0300', circ: '\u0302', uml: '\u0308', tilde: '\u0303', cedil: '\u0327', caron: '\u030c' };
+const accent = (e) => { const m = /^([a-z])(acute|grave|circ|uml|tilde|cedil|caron)$/i.exec(e); return m ? (m[1] + MARKS[m[2].toLowerCase()]).normalize('NFC') : undefined; };
 export function text(html) {
   return String(html || '').replace(/<[^>]+>/g, '')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENT[e.toLowerCase()] ?? m))
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : ENT[e.toLowerCase()] ?? accent(e) ?? m))
     .replace(/\s+/g, ' ').trim();
 }
 const clip = (s, n) => { s = String(s || '').trim(); return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…'; };
