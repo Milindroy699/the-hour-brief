@@ -1,6 +1,6 @@
 // The page that draws the film, one frame at a time: the 3D scene, then the words on top.
 import { THREE, C, P, E } from './kit.js';
-import { SCENES, ROOM } from './scenes.js';
+import { SCENES, ROOM, cast } from './scenes.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -10,7 +10,7 @@ const W = 1080, H = 1920, INK = '#1b1536', FONT = { n: ['500', 'N', -0.03], i: [
 let R, plan, cv, x, env, cam, comp, rp, bk, logo, qr; const built = {};
 const img = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
 window.boot = async (p, q = 1) => {
-  plan = p; await Promise.all(['500 20px N', '700 20px I', '700 20px G'].map((f) => document.fonts.load(f, 'AaĀ₹é')));
+  plan = p; cast(p.scenes); await Promise.all(['500 20px N', '700 20px I', '700 20px G'].map((f) => document.fonts.load(f, 'AaĀ₹é')));
   [logo, qr] = await Promise.all([img('logo.png'), img('qr.png')]);
   R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(W * q, H * q); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
   env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 80);

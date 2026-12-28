@@ -21,8 +21,10 @@ const plinth = (dark, r = 3, y = -1.35) => group(cyl(r, r * 1.05, 0.5, clay(dark
 const CLOTH = [['#4a3b9e', '#eea93a'], ['#1f5270', '#ff7f68'], ['#6a4b8f', '#7fdcbf'], ['#7a3f55', '#ffd27a'], ['#2f6b5c', '#ffd27a'], ['#39406f', '#b4a2ff']];
 const LOOKS = {}, hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 const EXTRA = [{ hairColor: 'brown', skin: 'light' }, { hair: 'long', hairColor: 'black', skin: 'medium', outfit: 'blouse' }, { hairColor: 'black', skin: 'dark', glasses: true }, { hairColor: 'white', skin: 'medium' }, { hair: 'bun', hairColor: 'brown', skin: 'medium', outfit: 'suit' }, { hairColor: 'black', skin: 'medium', beard: true }, { hair: 'long', hairColor: 'blonde', skin: 'light', outfit: 'suit' }, { hair: 'bald', skin: 'light', glasses: true }];
+// read the whole script first: a look given in one scene holds in every scene, whichever computer draws it
+export function cast(scenes) { const see = (p) => { if (p && p.name) LOOKS[p.name] = { ...(LOOKS[p.name] || {}), ...(p.look || {}) }; }; for (const s of scenes) { (s.people || []).forEach(see); see(s.left); see(s.right); if (s.art === 'person') see(s); } }
 export function someone(p, i = 0) {
-  const known = p && p.name ? (LOOKS[p.name] ||= p.look || {}) : null, key = p && p.name ? hash(p.name) : i, [cloth, accent] = CLOTH[(p && p.name ? key : i + 2) % CLOTH.length];
+  const known = p && p.name ? LOOKS[p.name] || {} : null, key = p && p.name ? hash(p.name) : i, [cloth, accent] = CLOTH[(p && p.name ? key : i + 2) % CLOTH.length];
   return clayPerson({ skin: 'medium', hairColor: 'black', cloth, accent, ...(known || (p && p.look && Object.keys(p.look).length ? p.look : EXTRA[i % EXTRA.length])) });
 }
 const seat = (g, m, x, z, r = 0, s = 1) => { m.position.set(x, 0.1, z); m.rotation.y = r; m.scale.setScalar(s); g.add(m, chair(x, z - 0.75 * s)); return m; };
@@ -86,7 +88,7 @@ S.quote = (s) => {
   return { set: g, hero: [m, c], tags: [{ foot: true, a: s.who, b: s.role, from: 0.4 }], cam: (u, D) => { const c0 = move({ p: [2.2, 2.6, 12.4], t: [0, 1.5, 0] }, { p: [-0.3, 2.9, 11], t: [0, 1.4, 0] }, IO(P(u, 0, D))); return { ...c0, a: 0.0012 }; }, pose: (u) => { m.idle(u, 2); c.scale.setScalar(Math.max(0.01, B(P(u, 0.1, 0.5)))); q.scale.setScalar(Math.max(0.01, 0.42 * B(P(u, 0.35, 0.45)))); } };
 };
 S.place = (s) => {
-  const g = group(floor()), b = BUILDINGS[s.kind](), back = new THREE.Mesh(new THREE.PlaneGeometry(30, 13), new THREE.MeshBasicMaterial({ map: city(15, 6.5, 44) })), H = { office: 0.62, bank: 0.72, capitol: 0.68, factory: 0.72, shop: 0.8, exchange: 0.68 }[s.kind]; back.position.set(0, 4.4, -9); b.scale.setScalar(H); b.position.set(0, -1.75, -1); g.add(back, b);
+  const g = group(floor()), b = BUILDINGS[s.kind](), back = new THREE.Mesh(new THREE.PlaneGeometry(56, 13), new THREE.MeshBasicMaterial({ map: city(28, 6.5, 44) })), H = { office: 0.62, bank: 0.72, capitol: 0.68, factory: 0.72, shop: 0.8, exchange: 0.68 }[s.kind]; back.position.set(0, 4.4, -9); b.scale.setScalar(H); b.position.set(0, -1.75, -1); g.add(back, b);
   const w = Math.min(4, 1.2 + s.sign.length * 0.3), sn = card(w, 0.86, INK, (x, a, h) => { x.fillStyle = '#ffd27a'; say(x, s.sign, a / 2, h / 2, a * 0.9, 0.52, 'G'); }, { d: 0.24 }), sg = s.stamp && sign(s.stamp, s.tone, [1.1, -0.2, 2.6], 0.85); sn.position.set(0, -1.2, 1.9); g.add(sn); if (sg) g.add(sg);
   for (const x of [-4, 4]) g.add(cyl(0.05, 0.07, 3.2, clay(INK), [x, -0.3, 1]), ball(0.2, glow('#ffd9a0', 3), [x, 1.4, 1]));
   return { set: g, hero: [b, sn, sg], tags: s.label ? [{ foot: true, a: s.label, b: s.sub, from: 0.5 }] : [], cam: (u, D) => { const k = IO(P(u, 0, D * 1.05)), a = L(-0.5, 0.18, k), r = L(13.5, 11.6, k); return { p: [Math.sin(a) * r, L(0.2, 2.2, k), Math.cos(a) * r], t: [0, 0.75, 0], a: 0.0012 }; }, pose: (u) => { sn.position.y = L(-3.2, -1.2, B(P(u, 0.1, 0.5))); if (sg) sg.drop(u); } };
