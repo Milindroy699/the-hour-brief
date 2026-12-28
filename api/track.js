@@ -239,6 +239,26 @@ async function searchConsole(days, page) {
   return { start, end, daily, queries, pages, pairs, ...(page ? { filtered: page } : {}) };
 }
 
+// Indexing audit (2026-12-28): Search Console's URL Inspection for up to 20 of our own URLs per call (Google allows 2,000 a
+// day). Read-only, same sign-in as searchConsole(). Says whether Google has the page indexed, and if not, why.
+async function inspectUrls(urls) {
+  const o = JSON.parse(process.env.GSC_OAUTH || 'null');
+  if (!o || !o.refresh_token) throw new Error('GSC_OAUTH not set');
+  const t = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: o.client_id, client_secret: o.client_secret, refresh_token: o.refresh_token, grant_type: 'refresh_token' }) })).json();
+  if (!t.access_token) throw new Error('sign-in refused: ' + (t.error || 'no token'));
+  return Promise.all(urls.map(async (u) => {
+    try {
+      const r = await (await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { method: 'POST',
+        headers: { authorization: 'Bearer ' + t.access_token, 'content-type': 'application/json' },
+        body: JSON.stringify({ inspectionUrl: u, siteUrl: 'sc-domain:thehourbrief.com' }) })).json();
+      if (r.error) return { url: u, error: r.error.message };
+      const x = (r.inspectionResult && r.inspectionResult.indexStatusResult) || {};
+      return { url: u, verdict: x.verdict, coverage: x.coverageState, crawled: x.lastCrawlTime || null, canonical: x.googleCanonical || null, robots: x.robotsTxtState, fetch: x.pageFetchState };
+    } catch (e) { return { url: u, error: e.message }; }
+  }));
+}
+
 async function learnStats(days) {
   const dates = [];
   for (let i = 0; i < days; i++) dates.push(new Date(Date.now() + 5.5 * 3600 * 1000 - i * 864e5).toISOString().slice(0, 10));
@@ -414,6 +434,14 @@ module.exports = async (req, res) => {
   }
   // Google Search Console (2026-12-16): impressions, clicks and positions for sc-domain:thehourbrief.com, by day, search
   // and page. GSC_OAUTH = { client_id, client_secret, refresh_token } from the owner's one-time read-only sign-in.
+  if (req.method === 'GET' && req.query && req.query.action === 'inspect') {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex');
+    if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
+    const urls = String(req.query.urls || '').split(',').filter((u) => /^https:\/\/www\.thehourbrief\.com\/[^\s]*$/.test(u)).slice(0, 20);
+    try { res.status(200).json({ results: await inspectUrls(urls) }); } catch (e) { res.status(500).json({ error: 'inspect failed', detail: e.message }); }
+    return;
+  }
   if (req.method === 'GET' && req.query && req.query.action === 'search') {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Robots-Tag', 'noindex');
