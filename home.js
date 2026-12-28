@@ -432,8 +432,11 @@
       } else if (s.before) {
         img.removeAttribute('src');
         txt.style.backgroundImage = s.img ? 'linear-gradient(180deg, rgba(11,10,20,0.35), rgba(11,10,20,0.92) 55%), url(' + s.img + ')' : '';
-        txt.appendChild(mk('span', 'sv-text-k', 'Before the news'));
-        if (s.word) txt.appendChild(mk('b', 'sv-text-w', s.word));
+        // the heading on a light card (owner, 2026-12-28: the photo's top is busy, so the gold label and the word got lost)
+        var hd = mk('div', 'sv-before-hd');
+        hd.appendChild(mk('span', 'sv-text-k', 'Before the news'));
+        if (s.word) hd.appendChild(mk('b', 'sv-text-w', s.word));
+        txt.appendChild(hd);
         txt.appendChild(mk('p', 'sv-text-p', s.text));
       } else { img.src = s.src; img.alt = s.head; }
       who.textContent = s.lane;
