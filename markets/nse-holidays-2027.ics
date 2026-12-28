@@ -1,0 +1,96 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Hour Brief//NSE holidays 2027//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:NSE holidays 2027
+BEGIN:VEVENT
+UID:nse-2027-01-26@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:NSE closed: Republic Day
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-03-10@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:NSE closed: Id-Ul-Fitr (Ramadan Eid)
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-03-22@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:NSE closed: Holi
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-03-26@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270326
+DTEND;VALUE=DATE:20270327
+SUMMARY:NSE closed: Good Friday
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-04-14@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:NSE closed: Dr. Baba Saheb Ambedkar Jayanti
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-04-15@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:NSE closed: Shri Ram Navami
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-04-19@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270419
+DTEND;VALUE=DATE:20270420
+SUMMARY:NSE closed: Shri Mahavir Jayanti
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-05-17@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270518
+SUMMARY:NSE closed: Bakri Id
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-06-16@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20270616
+DTEND;VALUE=DATE:20270617
+SUMMARY:NSE closed: Muharram
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:nse-2027-10-29@thehourbrief.com
+DTSTAMP:20261228T000000Z
+DTSTART;VALUE=DATE:20271029
+DTEND;VALUE=DATE:20271030
+SUMMARY:NSE closed: Diwali Laxmi Pujan (Muhurat trading this day)
+DESCRIPTION:NSE trading holiday (circular 173/2026). https://www.thehourbrief.com/markets/nse-holidays-2027.html
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
