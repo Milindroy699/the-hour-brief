@@ -11,7 +11,7 @@ export async function page(dir) {
   fs.writeFileSync(path.join(dir, 'page.html'), `<!doctype html><meta charset=utf-8><style>${F('N', 500, 'newsreader')}${F('I', 700, 'inter')}${F('G', 700, 'space-grotesk')}body{margin:0}</style><script src="bundle.js"></script>`);
 }
 export async function draw({ plan, frames, dir, out, browsers = 3, scale = 1, log = console.log }) {   // frames: [[seconds, file name]]
-  await page(dir); fs.mkdirSync(out, { recursive: true }); const args = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']; let done = 0; const T0 = Date.now(), n = Math.min(browsers, frames.length);
+  await page(dir); fs.mkdirSync(out, { recursive: true }); const args = process.platform === 'darwin' && !process.env.SOFTWARE_GL ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']; let done = 0; const T0 = Date.now(), n = Math.min(browsers, frames.length);
   await Promise.all(Array.from({ length: n }, async (_, i) => {
     const mine = frames.slice(Math.floor(frames.length * i / n), Math.floor(frames.length * (i + 1) / n)), b = await chromium.launch({ args: [...args, '--allow-file-access-from-files'] });
     try { const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }), bad = []; p.on('pageerror', (e) => bad.push(e.message)); await p.goto(`file://${path.resolve(dir, 'page.html')}`); const gpu = await p.evaluate(([x, q]) => boot(x, q), [plan, scale]); if (!i) log(`drawing with ${gpu}`);

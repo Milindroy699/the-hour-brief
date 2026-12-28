@@ -17,6 +17,8 @@ export const glow = (color, k = 1) => new THREE.MeshBasicMaterial({ color: new T
 
 export function mesh(geo, mat, p = [0, 0, 0], r = [0, 0, 0], s = 1) { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); Array.isArray(s) ? m.scale.set(...s) : m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; return m; }
 export const box = (w, h, d, mat, p, r, rad = 0.06) => mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(rad, w / 2.01, h / 2.01, d / 2.01)), mat, p, r);
+// a thin square-edged bar: rounded ones this thin sparkle on GitHub's software renderer
+export const bar = (w, h, d, mat, p, r) => mesh(new THREE.BoxGeometry(w, h, d), mat, p, r);
 export const ball = (r, mat, p, s) => mesh(new THREE.SphereGeometry(r, 48, 36), mat, p, [0, 0, 0], s);
 export const cyl = (a, b, h, mat, p, r) => mesh(new THREE.CylinderGeometry(a, b, h, 48), mat, p, r);
 export const lathe = (pts, mat, p, r, seg = 72) => mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), mat, p, r);
@@ -68,7 +70,7 @@ export function city(w, h, seed) { return label(w, h, (x) => { const g = x.creat
 export function windowWall(z = -5.2) {
   const g = new THREE.Group(), F = clay('#2a2160'), t = [];
   g.add(box(30, 16, 0.3, clay('#1d1646'), [0, 5, z - 0.4]));
-  for (let i = -2; i <= 2; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 6.4), new THREE.MeshBasicMaterial({ map: city(2.7, 6.4, 31 + i * 17) })); m.position.set(i * 3.15, 3.7, z); m.material.color.setScalar(1.15); g.add(m); t.push(m); for (const k of [-1, 1]) g.add(box(0.2, 6.9, 0.35, F, [i * 3.15 + k * 1.46, 3.7, z + 0.05])); g.add(box(0.1, 6.4, 0.2, F, [i * 3.15, 3.7, z + 0.05]), box(2.9, 0.1, 0.2, F, [i * 3.15, 4.6, z + 0.05]), box(3.2, 0.24, 0.5, F, [i * 3.15, 0.45, z + 0.1]), box(3.2, 0.24, 0.4, F, [i * 3.15, 6.98, z + 0.05])); }
+  for (let i = -2; i <= 2; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 6.4), new THREE.MeshBasicMaterial({ map: city(2.7, 6.4, 31 + i * 17) })); m.position.set(i * 3.15, 3.7, z); m.material.color.setScalar(1.15); g.add(m); t.push(m); for (const k of [-1, 1]) g.add(box(0.2, 6.9, 0.35, F, [i * 3.15 + k * 1.46, 3.7, z + 0.05])); g.add(bar(0.1, 6.4, 0.2, F, [i * 3.15, 3.7, z + 0.05]), bar(2.9, 0.1, 0.2, F, [i * 3.15, 4.6, z + 0.05]), box(3.2, 0.24, 0.5, F, [i * 3.15, 0.45, z + 0.1]), box(3.2, 0.24, 0.4, F, [i * 3.15, 6.98, z + 0.05])); }
   return g;
 }
 export function lamp(x, y, z) { return group(cyl(0.015, 0.015, 6, clay('#17112a'), [x, y + 3.2, z]), lathe([[0.05, 0.42], [0.12, 0.4], [0.2, 0.2], [0.6, 0], [0.57, 0], [0.18, 0.17], [0.05, 0.3]], metal(), [x, y, z]), ball(0.14, glow('#ffd9a0', 5), [x, y + 0.06, z])); }

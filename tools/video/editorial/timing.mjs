@@ -13,8 +13,10 @@ export function matchTimes(text, heard) {                         // -> [start o
   const k = at.filter((t) => t !== null), rushed = k.some((t, q) => q >= 5 && t - k[q - 5] < 0.6);   // nobody says 5 words in 0.6 seconds
   return hit / n >= 0.6 && gap <= 5 && !rushed ? at : null;
 }
-export function planEditorial(script, scenes, voice, heard, end) {  // scenes: [{say (as published), start, end (the estimate), ...}]
-  const lists = scenes.map((s) => s.say.trim().split(/\s+/)), all = lists.flat(), at = heard && matchTimes(all, heard), est = [];
+// Whisper sometimes counts the silence before a word as part of it: such a word starts where the silence ends
+export const trimPauses = (heard, pauses = []) => heard.map(([w, a, b, ...x]) => { const p = pauses.filter((q) => q > a && q < b - 0.05).pop(); return [w, p ?? a, b, ...x]; });
+export function planEditorial(script, scenes, voice, heard, end, pauses = []) {  // scenes: [{say (as published), start, end (the estimate), ...}]
+  const lists = scenes.map((s) => s.say.trim().split(/\s+/)), all = lists.flat(), at = heard && matchTimes(all, trimPauses(heard, pauses)), est = [];
   scenes.forEach((s, k) => { const L = lists[k], w = L.map((t) => t.length + 1.5), sum = w.reduce((a, b) => a + b, 0); let acc = 0; L.forEach((_, i) => { est.push(s.start + acc / sum * (s.end - s.start)); acc += w[i]; }); });
   const T = est.slice();
   if (at) { const known = [...at.keys()].filter((i) => at[i] !== null); for (let i = 0; i < T.length; i++) { const p = known.filter((k) => k <= i).pop(), n = known.find((k) => k >= i); if (at[i] !== null) T[i] = at[i]; else { const a = p === undefined ? [-1, 0] : [p, at[p]], b = n === undefined ? [T.length, voice] : [n, at[n]], len = (q) => all.slice(a[0] < 0 ? 0 : a[0], q).reduce((x, y) => x + y.length + 1.5, 0); T[i] = a[1] + (b[1] - a[1]) * len(i) / Math.max(1, len(b[0])); } } for (let i = 1; i < T.length; i++) T[i] = Math.max(T[i], T[i - 1] + 0.04); }

@@ -161,10 +161,10 @@ async function prepare({ script, html, date, manifest, mp3, work }) {
 // writes the plan, editorial/render.mjs draws a share of the frames, make() joins them. Anything missing: the plain look.
 const idOf = (script, manifest) => createHash('sha1').update(JSON.stringify([script, manifest.modes.quick.file])).digest('hex').slice(0, 12);
 export async function prepare3d(o, file) {
-  const { st, vwav, voice, plan } = await prepare(o); let at = 0, heard = null;
+  const { st, vwav, voice, pauses, plan } = await prepare(o); let at = 0, heard = null;
   const scenes = plan.scenes.map((x, i) => { const say = st.rawSay.slice(at, at + norm(o.script.scenes[i].say).length); at += say.length + 1; return { ...o.script.scenes[i], say, start: x.start, end: x.end }; });
   try { heard = JSON.parse((await run(process.env.PYTHON || 'python3', [path.join(import.meta.dirname, '../editorial/words.py'), vwav], { maxBuffer: 1e7, timeout: 240000 })).stdout); } catch (e) { console.warn('::warning::no word times, estimating them:', String(e.message).split('\n')[0]); }
-  const p = { id: idOf(o.script, o.manifest), fps: FPS, ...planEditorial(o.script, scenes, voice, heard, END) }; p.frames = Math.round(p.total * FPS);
+  const p = { id: idOf(o.script, o.manifest), fps: FPS, ...planEditorial(o.script, scenes, voice, heard, END, pauses) }; p.frames = Math.round(p.total * FPS);
   fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(p)); console.log(`3D plan: ${p.scenes.length} scenes, ${p.frames} frames, word times ${p.heard ? 'heard' : 'estimated'}`); return p;
 }
 const HIT3 = { people: (x) => (x.stamp ? (x.doc ? 1.2 : 0.95) : 0), person: (x) => (x.stamp ? 0.95 : 0), split: () => 0.62, scale: () => 0.75, deadline: () => 0.7, doc: (x) => (x.stamp ? 0.95 : 0), place: (x) => (x.stamp ? 0.95 : 0), chip: (x) => (x.stamp ? 0.95 : 0), phone: (x) => (x.stamp ? 1.05 : 0), number: () => 0.4, versus: () => 0.47, item: () => 0.42 };

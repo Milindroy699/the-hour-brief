@@ -5,7 +5,15 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+// a broken pixel (not a number, or absurdly bright) would be spread into a white dot by the blur: take a good neighbour instead
+const CLEAN = { uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 u;
+bool bad(vec4 c) { return any(isnan(c)) || any(isinf(c)) || max(c.r, max(c.g, c.b)) > 60.0 || min(c.r, min(c.g, c.b)) < 0.0; }
+void main() { ivec2 p = ivec2(gl_FragCoord.xy), top = textureSize(tDiffuse, 0) - 1; vec4 c = texelFetch(tDiffuse, p, 0);
+  if (bad(c)) { vec4 good = vec4(0.0, 0.0, 0.0, 1.0); for (int r = 1; r <= 3; r++) { vec4 a = texelFetch(tDiffuse, clamp(p + ivec2(0, r), ivec2(0), top), 0), b = texelFetch(tDiffuse, clamp(p - ivec2(0, r), ivec2(0), top), 0); if (!bad(a)) { good = a; break; } if (!bad(b)) { good = b; break; } } c = good; }
+  gl_FragColor = c; }` };
 const W = 1080, H = 1920, INK = '#1b1536', FONT = { n: ['500', 'N', -0.03], i: ['700', 'I', -0.045], g: ['700', 'G', 0] };
 let R, plan, cv, x, env, cam, comp, rp, bk, logo, qr; const built = {};
 const img = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
@@ -14,7 +22,7 @@ window.boot = async (p, q = 1) => {
   [logo, qr] = await Promise.all([img('logo.png'), img('qr.png')]);
   R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(W * q, H * q); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
   env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 80);
-  comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W * q, H * q, { type: THREE.HalfFloatType, samples: 4 })); rp = new RenderPass(new THREE.Scene(), cam); bk = new BokehPass(new THREE.Scene(), cam, { focus: 10, aperture: 0.001, maxblur: 0.008 }); comp.addPass(rp); comp.addPass(bk); comp.addPass(new OutputPass());
+  comp = new EffectComposer(R, new THREE.WebGLRenderTarget(W * q, H * q, { type: THREE.HalfFloatType, samples: 4 })); rp = new RenderPass(new THREE.Scene(), cam); bk = new BokehPass(new THREE.Scene(), cam, { focus: 10, aperture: 0.001, maxblur: 0.008 }); comp.addPass(rp); comp.addPass(new ShaderPass(CLEAN)); comp.addPass(bk); comp.addPass(new OutputPass());
   cv = document.createElement('canvas'); cv.width = W; cv.height = H; x = cv.getContext('2d', { alpha: false }); document.body.append(cv);
   const g = R.getContext(), d = g.getExtension('WEBGL_debug_renderer_info'); return d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : '';
 };

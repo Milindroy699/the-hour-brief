@@ -6,7 +6,7 @@ import path from 'node:path';
 import { check, phrases, align, planOf, storyOf } from '../explainer/explainer.mjs';
 import { frame, SPEC } from '../explainer/scenes.mjs';
 import { layout } from '../editorial/layout.mjs';
-import { matchTimes, planEditorial } from '../editorial/timing.mjs';
+import { matchTimes, planEditorial, trimPauses } from '../editorial/timing.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '../../..'), D = '2026-12-28';
 const html = fs.readFileSync(path.join(REPO, 'archive', `${D}.html`), 'utf8');
@@ -85,4 +85,9 @@ test('every drawing and every icon and building has a 3D scene', () => {
 test('the guide lists every drawing', () => {
   const md = fs.readFileSync(path.join(REPO, 'social/explainer/README.md'), 'utf8');
   for (const k of Object.keys(SPEC)) assert.ok(md.includes(`| \`${k}\` |`), k);
+});
+
+test('a word heard together with the silence before it starts where the silence ends', () => {
+  assert.deepEqual(trimPauses([['said.', 1, 1.4], ['The', 1.4, 2.1], ['board', 2.1, 2.5]], [1.86, 2.48]), [['said.', 1, 1.4], ['The', 1.86, 2.1], ['board', 2.1, 2.5]]);
+  assert.deepEqual(trimPauses([['a', 0, 1]]), [['a', 0, 1]]);
 });
