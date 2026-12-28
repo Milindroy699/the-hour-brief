@@ -1,6 +1,6 @@
 {
  "date": "2026-12-28",
- "generated": "2026-12-28T01:34:54.566Z",
+ "generated": "2026-12-28T08:39:29.655Z",
  "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
  "sources": {
   "headlines": 140,
@@ -9,7 +9,7 @@
  },
  "picks": [
   {
-   "topic": "Foreign investors (FII)",
+   "topic": "US Fed",
    "type": "markets",
    "score": 55,
    "strong": true,
@@ -19,16 +19,16 @@
    "searches": null,
    "searchQuery": null,
    "why": "3 of today’s top business/tech headlines (usual: 0.3) · rising",
-   "action": "refresh",
-   "article": "sebi-scraps-fpi-additional-disclosure-framework-fii-selling-what-it-means",
+   "action": "write",
+   "article": null,
    "news": [
     {
-     "title": "FPIs pull out ₹1 trillion from Indian equities, inflows may return in 2027",
-     "source": "Business Standard"
+     "title": "Donald Trump calls Fed the ‘biggest’ U.S. enemy over China or Russia",
+     "source": "The Hindu"
     },
     {
-     "title": "Sensex, Nifty log steepest weekly losses in two months amid FII selling, rising US bond yields",
-     "source": "Moneycontrol.com"
+     "title": "Firm dollar, Fed rate hike bets keep gold under pressure",
+     "source": "Reuters"
     },
     {
      "title": "Dalal Street Week Ahead: FOMC minutes, auto sales, FII mood, F&O expiry among 10 key factors to watch",
@@ -39,6 +39,78 @@
   {
    "topic": "Sensex and Nifty",
    "type": "markets",
+   "score": 50,
+   "strong": false,
+   "rising": false,
+   "headlines": 5,
+   "usual": 4.3,
+   "searches": null,
+   "searchQuery": null,
+   "why": "5 of today’s top business/tech headlines (usual: 4.3)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Stock market outlook today, Dec 28: Sensex, Nifty prediction-DJIA, S&P, NASDAQ, GIFT Nifty, Kospi, Nikkei, Taiwan cues",
+     "source": "Livemint"
+    },
+    {
+     "title": "After a forgettable 2026 for Nifty, 10 ways investors could make money in 2027",
+     "source": "The Economic Times"
+    },
+    {
+     "title": "GIFT Nifty up over 100 pts, signals positive start for Sensex, Nifty; crude oil eases, Asian markets slip",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Nifty's 25,000 battle: Why the last week of 2026 could be crucial for stock market bulls",
+     "source": "The Economic Times"
+    },
+    {
+     "title": "Dalal Street Week Ahead: FOMC minutes, auto sales, FII mood, F&O expiry among 10 key factors to watch",
+     "source": "Moneycontrol.com"
+    }
+   ]
+  },
+  {
+   "topic": "AI models",
+   "type": "ai",
+   "score": 50,
+   "strong": false,
+   "rising": false,
+   "headlines": 5,
+   "usual": 5.3,
+   "searches": null,
+   "searchQuery": null,
+   "why": "5 of today’s top business/tech headlines (usual: 5.3)",
+   "action": "refresh",
+   "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
+   "news": [
+    {
+     "title": "Google rolls out Gemini safeguards to curb cryptography risks",
+     "source": "Reuters"
+    },
+    {
+     "title": "OpenAI reveals details about ‘wedding’ organised by its AI agents",
+     "source": "Al Jazeera"
+    },
+    {
+     "title": "Get lifetime access to 20+ AI models like ChatGPT and Gemini for just $54.97",
+     "source": "Mashable"
+    },
+    {
+     "title": "Google Replaces Gemini Gems With Skills for All Users",
+     "source": "Emergent"
+    },
+    {
+     "title": "Google Gemini Free or Pro, Plan Prices and Limits",
+     "source": "Meteora Web"
+    }
+   ]
+  },
+  {
+   "topic": "Chips and semiconductors",
+   "type": "ai",
    "score": 40,
    "strong": false,
    "rising": false,
@@ -47,56 +119,24 @@
    "searches": null,
    "searchQuery": null,
    "why": "4 of today’s top business/tech headlines (usual: 4.3)",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list",
-     "source": "The Economic Times"
-    },
-    {
-     "title": "Sensex, Nifty log steepest weekly losses in two months amid FII selling, rising US bond yields",
-     "source": "Moneycontrol.com"
-    },
-    {
-     "title": "Dalal Street Week Ahead: FOMC minutes, auto sales, FII mood, F&O expiry among 10 key factors to watch",
-     "source": "Moneycontrol.com"
-    },
-    {
-     "title": "Nifty's 25,000 battle: Why the last week of 2026 could be crucial for stock market bulls",
-     "source": "The Economic Times"
-    }
-   ]
-  },
-  {
-   "topic": "AI models",
-   "type": "ai",
-   "score": 40,
-   "strong": false,
-   "rising": false,
-   "headlines": 4,
-   "usual": 5.3,
-   "searches": null,
-   "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 5.3)",
    "action": "refresh",
-   "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
+   "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
    "news": [
     {
-     "title": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
-     "source": "BBC"
+     "title": "Donald Trump won’t sign China AI chip Bill but will let it become law",
+     "source": "The Hindu"
     },
     {
-     "title": "Google Replaces Gemini Gems With Skills for All Users",
-     "source": "Emergent"
+     "title": "Singapore prosecutors charge Megaspeed in case linked to Nvidia chips",
+     "source": "Reuters"
     },
     {
-     "title": "Get lifetime access to 20+ AI models like ChatGPT and Gemini for just $54.97",
-     "source": "Mashable"
+     "title": "Stocks falter on chip worries; yen hits five-month low",
+     "source": "Reuters"
     },
     {
-     "title": "Google’s Free Gemini AI Agent Can Access Gmail. Should You Trust It? | by Jeet Laha | Dec, 2026",
-     "source": "DataDrivenInvestor"
+     "title": "SK Hynix starts HBM4E chip production as Samsung rivalry intensifies",
+     "source": "Reuters"
     }
    ]
   },
@@ -115,12 +155,12 @@
    "article": null,
    "news": [
     {
-     "title": "SK Hynix starts HBM4E chip production as Samsung rivalry intensifies",
-     "source": "Reuters"
+     "title": "Samsung sinks 50%, Kospi plunges 40% from peak: What went wrong with Asia’s AI trade?",
+     "source": "Moneycontrol.com"
     },
     {
-     "title": "2026 Winners and losers: Samsung - GSMArena.com news",
-     "source": "GSMArena.com"
+     "title": "SK Hynix starts HBM4E chip production as Samsung rivalry intensifies",
+     "source": "Reuters"
     },
     {
      "title": "One UI 9.5 is Samsung's next big update: Here are 3 of its best features",
@@ -129,6 +169,37 @@
     {
      "title": "Samsung’s new mobile chief wants to focus on existing Galaxy owners first",
      "source": "9to5Google"
+    }
+   ]
+  },
+  {
+   "topic": "Layoffs",
+   "type": "explainer",
+   "score": 33,
+   "strong": false,
+   "rising": false,
+   "headlines": 0,
+   "usual": 0.7,
+   "searches": 2000,
+   "searchQuery": "hea vs str",
+   "why": "Google Trends India: 2,000+ searches (“hea vs str”)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Aussie star returns from injury lay off as Stokes and Marnus fight for top spot - BBL LIVE",
+     "source": "Fox Sports",
+     "url": "https://www.foxsports.com.au/en-AU/news/cricket/bbl-2026-brisbane-heat-v-adelaide-strikers-how-to-watch-start-time-live-blog-team-news-video-highlights/1m35kpr7hlw7t1b61d2enukctk"
+    },
+    {
+     "title": "BARTLETT RETURNS | Quick Back For Strikers Clash",
+     "source": "Brisbane Heat",
+     "url": "https://www.brisbaneheat.com.au/news/4628420/bartlett-returns-quick-back-for-strikers-clash"
+    },
+    {
+     "title": "HEA vs STR Match 15 Prediction, Match Preview And Playing XIs",
+     "source": "Cricketnmore",
+     "url": "https://www.cricketnmore.com/cricket-news/hea-vs-str-match-15-prediction-match-preview-and-playing-xis-211276"
     }
    ]
   },
@@ -147,95 +218,43 @@
    "article": null,
    "news": [
     {
-     "title": "Gold may rebound 40% to $5,000 in 2027 after sharp correction in 2026, say experts",
-     "source": "BusinessLine"
-    },
-    {
      "title": "Gold Rate Today December 27: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
      "source": "BusinessLine"
     },
     {
-     "title": "As gold prices fall, a safe bet is turning into a source of worry",
-     "source": "India Today"
-    }
-   ]
-  },
-  {
-   "topic": "Chips and semiconductors",
-   "type": "ai",
-   "score": 30,
-   "strong": false,
-   "rising": false,
-   "headlines": 3,
-   "usual": 4.3,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 4.3)",
-   "action": "refresh",
-   "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
-   "news": [
-    {
-     "title": "U.S. stock futures dip as Trump lets China AI chip bill become law",
-     "source": "Investing.com"
-    },
-    {
-     "title": "SK Hynix starts HBM4E chip production as Samsung rivalry intensifies",
+     "title": "Firm dollar, Fed rate hike bets keep gold under pressure",
      "source": "Reuters"
     },
     {
-     "title": "IITs, NITs emerge as chip talent hubs as semiconductor hiring gains pace",
-     "source": "Business Standard"
-    }
-   ]
-  },
-  {
-   "topic": "China",
-   "type": "ai",
-   "score": 30,
-   "strong": false,
-   "rising": false,
-   "headlines": 3,
-   "usual": 2.7,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 2.7)",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "China's industrial profit growth slows to 3-month low in November as demand stays weak",
-     "source": "Reuters"
-    },
-    {
-     "title": "China’s lab-grown diamond boom, fading demand squeeze global industry By Reuters",
-     "source": "Investing.com"
-    },
-    {
-     "title": "Pulse device turns China’s artillery shells into low-cost smart guided warheads",
-     "source": "South China Morning Post"
+     "title": "Gold may rebound 40% to $5,000 in 2027 after sharp correction in 2026, say experts",
+     "source": "BusinessLine"
     }
    ]
   },
   {
    "topic": "IPOs",
    "type": "markets",
-   "score": 20,
+   "score": 30,
    "strong": false,
    "rising": false,
-   "headlines": 2,
+   "headlines": 3,
    "usual": 2.3,
    "searches": null,
    "searchQuery": null,
-   "why": "2 of today’s top business/tech headlines (usual: 2.3)",
+   "why": "3 of today’s top business/tech headlines (usual: 2.3)",
    "action": "refresh",
    "article": "carlsberg-india-ipo-qib-subscription-explained-offer-for-sale",
    "news": [
     {
-     "title": "IPO Buzz: Four public issues worth Rs 1,036 crore to open next week; 8 companies set for market debut",
+     "title": "IPO market to see another big year in 2027, bankers expect QIP momentum to sustain",
      "source": "Moneycontrol.com"
     },
     {
-     "title": "Daily Voice: Earnings quality to drive markets in 2027; IPO activity set to remain strong, says Nexedge...",
+     "title": "Anjali Labtech shares list at 50% premium over IPO price on BSE, NSE",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "IPO Buzz: Four public issues worth Rs 1,036 crore to open next week; 8 companies set for market debut",
      "source": "Moneycontrol.com"
     }
    ]
@@ -243,53 +262,53 @@
  ],
  "trends": [
   {
-   "query": "ट्वेंटी-20 आंतरराष्ट्रीय",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "திருமணம்",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "अमर उजाला",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "weather near me",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "സിയാദ് കോക്കര്",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "गैस",
-   "searches": 500,
-   "business": false
-  },
-  {
-   "query": "मौसम",
-   "searches": 1000000,
-   "business": false
-  },
-  {
-   "query": "राशियाँ",
-   "searches": 1000,
-   "business": false
-  },
-  {
-   "query": "enzo maresca",
+   "query": "ક્રિકેટ",
    "searches": 5000,
    "business": false
   },
   {
-   "query": "सौर पैनल",
+   "query": "suzlon inox wind stock news",
+   "searches": 1000,
+   "business": true
+  },
+  {
+   "query": "शाहिद कपूर",
+   "searches": 500,
+   "business": false
+  },
+  {
+   "query": "क्यूबा",
    "searches": 200,
+   "business": false
+  },
+  {
+   "query": "scorpio horoscope today",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "sydney fc vs macarthur",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "mahamadou nagida",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "hea vs str",
+   "searches": 2000,
+   "business": false
+  },
+  {
+   "query": "दक्षिण अफ़्रीका महिला राष्ट्रीय क्रिकेट टीम",
+   "searches": 500,
+   "business": false
+  },
+  {
+   "query": "latest news",
+   "searches": 2000,
    "business": false
   }
  ]
