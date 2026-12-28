@@ -82,6 +82,7 @@ export function check(s, html, date) {
     if (typeof x.say !== 'string' || x.say.length < 14 || x.say.length > 90) err(`${w}.say: 14 to 90 characters (it is ${String(x.say || '').length}), so the scene lasts about 1.5 to 5 seconds`);
     if (!Array.isArray(x.h) || x.h.length !== 2) err(`${w}.h: two lines`); else x.h.forEach((l, k) => { text(l, 24, `${w}.h[${k}]`); if (!l) err(`${w}.h[${k}] is empty`); });
     obj(x, SPEC[x.art], w);
+    if (x.art === 'share' && !x.big && !nums.has(String(x.pct))) err(`${w}.big is needed: the story says it in words, so ${x.pct}% must not be shown`);
     if (x.art === 'quote' && x.text && !st.all.toLowerCase().includes(norm(x.text).toLowerCase().replace(/[.,]$/, ''))) err(`${w}.text: a quote must be word for word from the story`);
     if (i && sc[i - 1].art === x.art) err(`${w}: the same drawing twice in a row`);
   });

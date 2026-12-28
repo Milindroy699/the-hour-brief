@@ -142,8 +142,8 @@ export const ART = {
       + (s.who ? tag(dir < 0 ? 300 : 780, 1290, s.who, s.role, P(u, 0.3, 0.3)) : '');
   },
   share(u, s) {
-    const p = IO(P(u, 0.3, 1.2)), r = 235, L = 2 * PI * r, v = P(u, 1.3, 0.4), big = s.big && p > 0.98 ? s.big : `${count(String(s.pct), p)}%`;
-    return `<circle cx="540" cy="880" r="${r}" fill="none" stroke="#3a2d80" stroke-width="120"/><circle cx="540" cy="880" r="${r}" fill="none" stroke="url(#${s.tone === 'bad' ? 'rd' : s.tone === 'good' ? 'gr' : 'vi'})" stroke-width="120" stroke-dasharray="${(L * s.pct / 100 * p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 540 880)" filter="url(#sh)"/>${T(540, 915, 130, big, '#fff', 'n', 'middle', { max: 320 })}` + tag(540, 1262, s.label, s.sub, v, '#b4a2ff', 560);
+    const p = IO(P(u, 0.3, 1.2)), r = 235, L = 2 * PI * r, v = P(u, 1.3, 0.4), big = s.big || `${s.pct}%`;   // no counting up here: half-way it would read as a real share
+    return `<circle cx="540" cy="880" r="${r}" fill="none" stroke="#3a2d80" stroke-width="120"/><circle cx="540" cy="880" r="${r}" fill="none" stroke="url(#${s.tone === 'bad' ? 'rd' : s.tone === 'good' ? 'gr' : 'vi'})" stroke-width="120" stroke-dasharray="${(L * s.pct / 100 * p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 540 880)" filter="url(#sh)"/>${g('translate(0 0)', P(u, 0.3, 0.4), T(540, 915, 130, big, '#fff', 'n', 'middle', { max: 320 }))}` + tag(540, 1262, s.label, s.sub, v, '#b4a2ff', 560);
   },
   split(u, s) {
     const d = E(P(u, 0.6, 0.6)), x = 100 * d, z = u > 0.6 && u < 0.9 ? 9 * S(u * 90) : 0;

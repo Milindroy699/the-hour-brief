@@ -16,6 +16,7 @@ test('the example passes the check', () => assert.deepEqual(check(sample(), html
 test('invented or changed content is refused', () => {
   assert.match(wrong((s) => { s.scenes[0].h[0] = 'A 97% landslide'; }), /97 is not in the story/);
   assert.match(wrong((s) => { s.scenes[3].pct = 71; }), /71 is not in the story/);
+  assert.match(wrong((s) => { delete s.scenes[3].big; }), /big is needed/);
   assert.match(wrong((s) => { s.scenes[2].name = 'Elon Musk'; }), /not named in the story/);
   assert.match(wrong((s) => { s.scenes[1].say = 'Chandrasekaran casts the final vote'; }), /exactly the narration/);
   assert.match(wrong((s) => { s.source = 'Bloomberg'; }), /not one of the story's sources/);

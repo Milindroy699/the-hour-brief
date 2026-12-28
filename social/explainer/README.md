@@ -55,7 +55,7 @@ Use at least 4 different drawings, and never the same one twice in a row. The fi
 | `people` | 1 to 3 people at a table | `people`! list of {`name` 22, `role` 26, `look`}, `doc` 24, `stamp` 12, `tone` |
 | `person` | one person | `name`! 22, `role` 28, `look`, `hand` true = hand raised, `stamp` 12, `tone` |
 | `scale` | a balance tipping | `left`! 10, `right`! 10, `tip`! left, right or even, `who` 22, `role` 28 |
-| `share` | a ring, part of it filled | `pct`! number, `big` 12, `label`! 34, `sub` 40, `tone` |
+| `share` | a ring, part of it filled | `pct`! number, `big` 12 (words like "Two-thirds"; needed when the story gives no percentage), `label`! 34, `sub` 40, `tone` |
 | `split` | two people, a crack between | `left`! and `right`! {`name`! 22, `role` 26, `look`} |
 | `deadline` | an hourglass | `stamp`! 12, `note` 34, `tone` |
 | `number` | one big figure | `value`! 14, `label`! 56, `arrow` up, down or none, `tone` |
