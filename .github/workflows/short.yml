@@ -53,8 +53,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
         run: node tools/video/publish.mjs --check
-  # The 3D look (owner, 2026-12-29): plan -> 12 computers draw a share of the frames each (no graphics card here, about 5 seconds
-  # a frame) -> "short" joins them. Whatever goes wrong in plan or draw, "short" still runs and uses the plain drawings.
+  # The 3D look (owner, 2026-12-29): plan -> 12 computers draw a share of the frames each (no graphics card here, 2 to 4
+  # seconds a frame) -> "short" joins them. Whatever goes wrong in plan or draw, "short" still runs and uses the plain drawings.
   plan:
     if: (github.event_name == 'workflow_dispatch' && !inputs.check) || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
@@ -126,7 +126,7 @@ jobs:
       matrix:
         part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -139,7 +139,7 @@ jobs:
           name: plan
           path: out/plan
       - name: Install the 3D tools
-        run: cd tools/video/editorial && npm ci --silent && npx playwright install --with-deps chromium-headless-shell > /dev/null
+        run: bash tools/video/editorial/setup.sh
       - name: Draw this computer's share
         run: node tools/video/editorial/render.mjs out/plan/plan.json out/frames --part ${{ matrix.part }}/12 --browsers 2
       - uses: actions/upload-artifact@v4
@@ -152,7 +152,7 @@ jobs:
     needs: [plan, draw]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.skip != '1' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30   # v2 can wait up to 10 min for the story pictures
+    timeout-minutes: 40   # v2 can wait up to 10 min for the story pictures
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -183,6 +183,11 @@ jobs:
         with:
           path: out/3d
           merge-multiple: true
+      - name: Draw any frames a computer did not deliver
+        if: needs.plan.outputs.look == '3d' && needs.draw.result != 'success'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: bash tools/video/editorial/setup.sh && node tools/video/editorial/render.mjs out/3d/plan.json out/3d --missing --browsers 2
       - name: Make the short
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}     # only used once, to record the spoken outro (then kept on R2)
