@@ -398,7 +398,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       }
     });
     var V = sum(visits), N = sum(function (d) { var s = 0; for (var f in d.tally) if (f[0] === 'n') s += d.tally[f]; return s; });
-    var AIV = 0; D.forEach(function (d) { for (var f in d.tally) { var q = f.split('|'); if (q[0] === 'v' && /^(chatgpt|perplexity|gemini|claude|copilot)$/.test(q[2])) AIV += d.tally[f]; } });   // visits referred by AI assistants
+    var AIV = 0; D.forEach(function (d) { for (var f in d.tally) { var q = f.split('|'); if (q[0] === 'v' && /^(chatgpt|perplexity|gemini|claude|copilot)(\.(com|ai|google\.com|microsoft\.com))?$/.test(q[2])) AIV += d.tally[f]; } });   // visits referred by AI assistants
     var NEWD = sum(function (d) { return d.tally['h|new'] || 0; });   // visits on www.thehourbrief.com (counted from 2026-12-12)
     var T = sum(taps), I = sum(inst), Ii = sum(function (d) { return d.installs.ios; }), Ia = sum(function (d) { return d.installs.android; });
     var last = D[D.length - 1];
@@ -1149,7 +1149,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       var T = R[0], H = R[1].days || {};
       var act = { write: 'to write', refresh: 'update the article', covered: 'written already' };
       trBox.innerHTML = '';
-      trBox.appendChild(h('p', { class: 'muted', text: 'Updated ' + short(T.generated) + ' from ' + T.sources.headlines + ' Google News India business/tech headlines and ' + T.sources.trends + ' Google Trends India searches. ★ = strong (rising against its own last 7 days, big on Google Trends, or in 8+ top headlines). The writer takes the first ★ that has no recent article.' }));
+      trBox.appendChild(h('p', { class: 'muted', text: 'Updated ' + short(String(T.generated || T.date || '').slice(0, 10)) + ' from ' + T.sources.headlines + ' Google News India business/tech headlines and ' + T.sources.trends + ' Google Trends India searches. ★ = strong (rising against its own last 7 days, big on Google Trends, or in 8+ top headlines). The writer takes the first ★ that has no recent article.' }));
       trBox.appendChild(T.picks.length ? table(['Topic', 'Top headlines today', 'Usual', 'Google searches', 'Status', 'Example headline'], T.picks.map(function (p) {
         return [(p.strong ? '★ ' : '') + p.topic, p.headlines, p.usual == null ? '–' : p.usual, p.searches ? p.searches.toLocaleString('en-IN') + '+' : '–',
           p.article && p.action !== 'write' ? h('a', { href: '/learn/' + p.article + '.html', target: '_blank', text: act[p.action] }) : act[p.action], ((p.news[0] || {}).title || '').slice(0, 90)];

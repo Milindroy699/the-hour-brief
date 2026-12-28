@@ -15,7 +15,14 @@ jobs:
         with: { token: '${{ secrets.GH_COMMIT_TOKEN || github.token }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node tools/seo/trends.mjs
+      # GitHub's schedule can run hours late (28 Dec: 14:09 IST); by then the Vercel cron has run it and the writer has used
+      # it, so a late scheduled run must not replace the list the writer actually followed
+      - id: fresh
+        run: |
+          d=$(TZ=Asia/Kolkata date +%F)
+          if [ "${{ github.event_name }}" = schedule ] && grep -q "\"date\": *\"$d\"" learn/trends.json; then echo skip=1 >> $GITHUB_OUTPUT; echo "today's trends already written"; fi
+      - if: steps.fresh.outputs.skip != '1'
+        run: node tools/seo/trends.mjs
       - run: |
           git config user.name "hour-brief-bot"; git config user.email "bot@users.noreply.github.com"
           git add learn/trends.json learn/trends-history.json

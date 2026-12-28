@@ -120,6 +120,8 @@
     var q = {};
     try { q = Object.fromEntries(new URLSearchParams(location.search)); } catch (e) {}
     var here = cleanSrc(q.utm_source || q.src);
+    // AI assistants tag their links themselves (ChatGPT adds utm_source=chatgpt.com): count them under the assistant's name
+    if (/\./.test(here)) { var named = refSource(here); if (/^(chatgpt|perplexity|gemini|claude|copilot|google|bing)$/.test(named)) here = named; }
     if ((!here || here === 'share') && q.ref) here = refSource(q.ref) || here;      // "share" is generic; the referrer says more
     if (!here) { try { here = refSource(document.referrer ? new URL(document.referrer).hostname : ''); } catch (e) { here = ''; } }
     var sess = '', first = null;

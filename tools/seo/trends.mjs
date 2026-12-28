@@ -49,7 +49,7 @@ const WATCH = [
   ['Crypto', /\b(bitcoin|crypto|cryptocurrency|ethereum)\b/i, 'markets'],
   ['Foreign investors (FII)', /\b(fiis?|fpis?|foreign (portfolio )?investors)\b/i, 'markets'],
   ['Bond yields', /\bbond yields?\b|\bg-?sec\b/i, 'markets'],
-  ['Layoffs', /\blay ?offs?\b|\bjob cuts\b/i, 'explainer'],
+  ['Layoffs', /\blayoffs?\b|\blaid off\b|\bjob cuts\b/i, 'explainer'],
   ['UPI and payments', /\bupi\b|\bnpci\b/i, 'explainer'],
   ['AI models', /\b(openai|chatgpt|gemini|anthropic|claude|llama|deepseek|grok|ai model|agi)\b/i, 'ai'],
   ['Chips and semiconductors', /\b(nvidia|semiconductors?|chips?maker|chips?)\b/i, 'ai'],
