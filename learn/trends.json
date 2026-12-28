@@ -1,70 +1,38 @@
 {
- "date": "2026-12-27",
- "generated": "2026-12-27T07:37:32.277Z",
+ "date": "2026-12-28",
+ "generated": "2026-12-28T01:34:54.566Z",
  "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
  "sources": {
   "headlines": 140,
   "trends": 10,
-  "baselineDays": 2
+  "baselineDays": 3
  },
  "picks": [
   {
-   "topic": "Windows",
-   "type": "ai",
+   "topic": "Foreign investors (FII)",
+   "type": "markets",
    "score": 55,
    "strong": true,
    "rising": true,
    "headlines": 3,
-   "usual": 0,
+   "usual": 0.3,
    "searches": null,
    "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
-   "action": "write",
-   "article": null,
+   "why": "3 of today’s top business/tech headlines (usual: 0.3) · rising",
+   "action": "refresh",
+   "article": "sebi-scraps-fpi-additional-disclosure-framework-fii-selling-what-it-means",
    "news": [
     {
-     "title": "Windows Central readers: Did Microsoft do enough for Windows 11 PC gamers in 2026?",
-     "source": "Windows Central"
+     "title": "FPIs pull out ₹1 trillion from Indian equities, inflows may return in 2027",
+     "source": "Business Standard"
     },
     {
-     "title": "Windows 11 27H2 legacy BIOS block may already have an unofficial fix",
-     "source": "Neowin"
+     "title": "Sensex, Nifty log steepest weekly losses in two months amid FII selling, rising US bond yields",
+     "source": "Moneycontrol.com"
     },
     {
-     "title": "Open-source app runs Windows 11 Arm programs on Android phones without emulation or root",
-     "source": "Notebookcheck"
-    }
-   ]
-  },
-  {
-   "topic": "Gold price",
-   "type": "markets",
-   "score": 40,
-   "strong": false,
-   "rising": false,
-   "headlines": 4,
-   "usual": 3,
-   "searches": null,
-   "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 3.0)",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "Gold Price Forecast 2027: More Downside Risk Before the Next Rally",
-     "source": "FXEmpire"
-    },
-    {
-     "title": "Gold Rate Today December 26: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
-     "source": "BusinessLine"
-    },
-    {
-     "title": "They pledged their gold for loan at peak prices. Now they fear losing everything",
-     "source": "India Today"
-    },
-    {
-     "title": "Gold, silver prices today, 22 December: Check retail rates of 24K, 22K, 18K gold, 999 fine silver—Chennai, Mumbai, Delhi",
-     "source": "Livemint"
+     "title": "Dalal Street Week Ahead: FOMC minutes, auto sales, FII mood, F&O expiry among 10 key factors to watch",
+     "source": "Moneycontrol.com"
     }
    ]
   },
@@ -75,15 +43,15 @@
    "strong": false,
    "rising": false,
    "headlines": 4,
-   "usual": 4.5,
+   "usual": 4.3,
    "searches": null,
    "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 4.5)",
+   "why": "4 of today’s top business/tech headlines (usual: 4.3)",
    "action": "write",
    "article": null,
    "news": [
     {
-     "title": "Dalal Street Week Ahead: Can bulls regain control in final week of 2026?",
+     "title": "Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list",
      "source": "The Economic Times"
     },
     {
@@ -91,11 +59,11 @@
      "source": "Moneycontrol.com"
     },
     {
-     "title": "Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list",
-     "source": "The Economic Times"
+     "title": "Dalal Street Week Ahead: FOMC minutes, auto sales, FII mood, F&O expiry among 10 key factors to watch",
+     "source": "Moneycontrol.com"
     },
     {
-     "title": "F&O Talk: 25,600 is the immediate resistance for Nifty, says Sudeep Shah; gives 5 stocks for final week of",
+     "title": "Nifty's 25,000 battle: Why the last week of 2026 could be crucial for stock market bulls",
      "source": "The Economic Times"
     }
    ]
@@ -107,11 +75,11 @@
    "strong": false,
    "rising": false,
    "headlines": 4,
-   "usual": 6,
+   "usual": 5.3,
    "searches": null,
    "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 6.0)",
-   "action": "covered",
+   "why": "4 of today’s top business/tech headlines (usual: 5.3)",
+   "action": "refresh",
    "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
    "news": [
     {
@@ -119,22 +87,22 @@
      "source": "BBC"
     },
     {
-     "title": "Things 3.26 opens MCP public beta to ChatGPT, Claude, Grok",
-     "source": "AI Weekly"
-    },
-    {
      "title": "Google Replaces Gemini Gems With Skills for All Users",
      "source": "Emergent"
     },
     {
-     "title": "Do You Know What Claude Installs on Your Local Machine While You’re Not Looking?",
-     "source": "infoq.com"
+     "title": "Get lifetime access to 20+ AI models like ChatGPT and Gemini for just $54.97",
+     "source": "Mashable"
+    },
+    {
+     "title": "Google’s Free Gemini AI Agent Can Access Gmail. Should You Trust It? | by Jeet Laha | Dec, 2026",
+     "source": "DataDrivenInvestor"
     }
    ]
   },
   {
-   "topic": "China",
-   "type": "explainer",
+   "topic": "Samsung",
+   "type": "ai",
    "score": 40,
    "strong": false,
    "rising": false,
@@ -147,44 +115,16 @@
    "article": null,
    "news": [
     {
-     "title": "The Christmas cyberattacks: What happened in China and South Korea over 72 hours",
-     "source": "Moneycontrol.com"
+     "title": "SK Hynix starts HBM4E chip production as Samsung rivalry intensifies",
+     "source": "Reuters"
     },
     {
-     "title": "China to Speed Up Data Rules to Back AI Training, CCTV Reports",
-     "source": "Bloomberg.com"
+     "title": "2026 Winners and losers: Samsung - GSMArena.com news",
+     "source": "GSMArena.com"
     },
-    {
-     "title": "China’s lab-grown diamond boom, fading demand squeeze global industry By Reuters",
-     "source": "Investing.com"
-    },
-    {
-     "title": "China's central bank to keep 'moderately loose' policy",
-     "source": "Forex Factory"
-    }
-   ]
-  },
-  {
-   "topic": "Samsung",
-   "type": "ai",
-   "score": 30,
-   "strong": false,
-   "rising": false,
-   "headlines": 3,
-   "usual": 1.5,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 1.5)",
-   "action": "write",
-   "article": null,
-   "news": [
     {
      "title": "One UI 9.5 is Samsung's next big update: Here are 3 of its best features",
      "source": "SamMobile"
-    },
-    {
-     "title": "Samsung unveils new soundbars ahead of CES 2027: Check features, details",
-     "source": "Business Standard"
     },
     {
      "title": "Samsung’s new mobile chief wants to focus on existing Galaxy owners first",
@@ -193,78 +133,162 @@
    ]
   },
   {
-   "topic": "Chips and semiconductors",
-   "type": "ai",
-   "score": 20,
+   "topic": "Gold price",
+   "type": "markets",
+   "score": 30,
    "strong": false,
    "rising": false,
-   "headlines": 2,
-   "usual": 5.5,
+   "headlines": 3,
+   "usual": 3.3,
    "searches": null,
    "searchQuery": null,
-   "why": "2 of today’s top business/tech headlines (usual: 5.5)",
+   "why": "3 of today’s top business/tech headlines (usual: 3.3)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Gold may rebound 40% to $5,000 in 2027 after sharp correction in 2026, say experts",
+     "source": "BusinessLine"
+    },
+    {
+     "title": "Gold Rate Today December 27: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
+     "source": "BusinessLine"
+    },
+    {
+     "title": "As gold prices fall, a safe bet is turning into a source of worry",
+     "source": "India Today"
+    }
+   ]
+  },
+  {
+   "topic": "Chips and semiconductors",
+   "type": "ai",
+   "score": 30,
+   "strong": false,
+   "rising": false,
+   "headlines": 3,
+   "usual": 4.3,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines (usual: 4.3)",
    "action": "refresh",
    "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
    "news": [
     {
-     "title": "Trump Says He’ll Sign Chip Export Bill. China Warns of ‘Countermeasures’",
-     "source": "Gizmodo"
+     "title": "U.S. stock futures dip as Trump lets China AI chip bill become law",
+     "source": "Investing.com"
     },
     {
-     "title": "Almost a year after Nvidia lost $250 billion in one day to a 'Google deal,' Jensen Huang's company’s 'fea",
-     "source": "The Times of India"
+     "title": "SK Hynix starts HBM4E chip production as Samsung rivalry intensifies",
+     "source": "Reuters"
+    },
+    {
+     "title": "IITs, NITs emerge as chip talent hubs as semiconductor hiring gains pace",
+     "source": "Business Standard"
+    }
+   ]
+  },
+  {
+   "topic": "China",
+   "type": "ai",
+   "score": 30,
+   "strong": false,
+   "rising": false,
+   "headlines": 3,
+   "usual": 2.7,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines (usual: 2.7)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "China's industrial profit growth slows to 3-month low in November as demand stays weak",
+     "source": "Reuters"
+    },
+    {
+     "title": "China’s lab-grown diamond boom, fading demand squeeze global industry By Reuters",
+     "source": "Investing.com"
+    },
+    {
+     "title": "Pulse device turns China’s artillery shells into low-cost smart guided warheads",
+     "source": "South China Morning Post"
+    }
+   ]
+  },
+  {
+   "topic": "IPOs",
+   "type": "markets",
+   "score": 20,
+   "strong": false,
+   "rising": false,
+   "headlines": 2,
+   "usual": 2.3,
+   "searches": null,
+   "searchQuery": null,
+   "why": "2 of today’s top business/tech headlines (usual: 2.3)",
+   "action": "refresh",
+   "article": "carlsberg-india-ipo-qib-subscription-explained-offer-for-sale",
+   "news": [
+    {
+     "title": "IPO Buzz: Four public issues worth Rs 1,036 crore to open next week; 8 companies set for market debut",
+     "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Daily Voice: Earnings quality to drive markets in 2027; IPO activity set to remain strong, says Nexedge...",
+     "source": "Moneycontrol.com"
     }
    ]
   }
  ],
  "trends": [
   {
-   "query": "இருபது20",
-   "searches": 2000,
-   "business": false
-  },
-  {
-   "query": "ஷேக் ஹசீனா",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "ibps clerk mains exam",
-   "searches": 500,
-   "business": false
-  },
-  {
-   "query": "ওয়াসিম আকরাম",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "tirumala",
+   "query": "ट्वेंटी-20 आंतरराष्ट्रीय",
    "searches": 100,
    "business": false
   },
   {
-   "query": "मंत्री",
-   "searches": 500,
-   "business": false
-  },
-  {
-   "query": "melbourne city fc vs auckland fc",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "सकरमाउथ कैटफिश",
+   "query": "திருமணம்",
    "searches": 100,
    "business": false
   },
   {
-   "query": "uday saharan",
+   "query": "अमर उजाला",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "weather near me",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "സിയാദ് കോക്കര്",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "गैस",
+   "searches": 500,
+   "business": false
+  },
+  {
+   "query": "मौसम",
+   "searches": 1000000,
+   "business": false
+  },
+  {
+   "query": "राशियाँ",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "enzo maresca",
    "searches": 5000,
    "business": false
   },
   {
-   "query": "డేవిడ్ వార్నర్",
+   "query": "सौर पैनल",
    "searches": 200,
    "business": false
   }
