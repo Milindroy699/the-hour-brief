@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-28",
+  "edition": 132,
+  "lane": "ai",
+  "storyId": "ai-4",
+  "storyTitle": "Diet-tracking app Yazio’s breach exposes profile and weight data of 26.5 million users",
+  "insight": "Attackers asked for €25,000 to stay quiet about 26.5 million people's weight and health data. The ransom is not the real price.",
+  "linkedin": "A €25,000 ransom demand covered 26.5 million people's health data.\n\nAttackers used stolen login credentials to reach Yazio's analytics system. The exposed data includes weight, height and dietary goals.\n\nYazio did not pay, but what the attacker asks and what users lose are very different numbers.\n\nIf you hold sensitive data, the cheap attack is the one to plan for.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-28\n\n#CyberSecurity #Privacy #AI",
+  "status": "An attacker asked for just €25,000 over 26.5 million people's weight and health data. The ransom and the harm are very different numbers. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-28",
+  "push": {
+    "title": "€25,000 ransom, 26.5 million people hit",
+    "body": "Yazio's breach shows what an attack costs the hacker and what it costs victims are very different numbers."
+  },
+  "page": "Today's edition leads with a run of unfinished business: Tata Sons' board approved a public-listing plan with a casting vote over Noel Tata's dissent, and the group has three days left to hold its shareholder meeting.\n\nAI & Tech: four unrelated breaches at Nestlé, Sompo Japan's survey vendor, USPS and diet app Yazio, which exposed 26.5 million users' data, and Anthropic reportedly in talks to borrow $17 billion for Nvidia chips.\n\nBusiness: Tata Sons clears over ₹29,000 crore in capital infusions, India moves to decriminalise GST compliance, and PhonePe revives its IPO at up to $15 billion.\n\nMarkets: Nifty 50 closed Thursday at 25,280.40, down 0.96%, as trading resumes, and Trump has not yet signed the AI chip-export law four days from its January 1 deadline.\n\n#AI #Business #Markets",
+  "x": "A €25,000 ransom was set against 26.5 million people's health data.\n\nYazio users' weight, height and dietary goals were exposed through stolen credentials.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-28",
+  "xpack": {
+    "thread": [
+      "A €25,000 ransom. 26.5 million people's weight data. And a Tata board split on its own listing. Here's what mattered today 👇",
+      "Tata Sons' board approved a public-listing plan. Chairman N Chandrasekaran used his casting vote over Noel Tata's dissent. A board overruling the trust that owns two-thirds of the company says consensus was never coming.",
+      "Anthropic is reportedly in talks to borrow about $17 billion to buy Nvidia chips. Nvidia is also an investor in Anthropic. Neither has confirmed it, but this is the circular financing critics point to.",
+      "Trump hasn't signed Congress's unanimous AI chip-export law, four days from its January 1 deadline. It can reportedly become law without his signature, so the signature is more political than legal.",
+      "Yazio's breach hit 26.5 million users, about 23% of its base. Attackers reportedly asked for just €25,000. What a breach costs the attacker and what it costs victims are very different numbers.",
+      "PhonePe is restarting its IPO, targeting a $12-15 billion valuation. It still waits on two rules that hit its revenue: the UPI merchant-discount framework and NPCI's 30% market-share cap.",
+      "Big companies are moving faster than the consensus behind them. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-28"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Trump says he will sign the AI chip-export law. He hasn't yet.\n\nIt passed 331-0 in the House and unanimously in the Senate, and could take effect around January 2 even without his signature.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-28/mkt-1"
+      },
+      {
+        "time": "18:00",
+        "text": "18,000+ Indian tech jobs are at risk from AI and restructuring this year.\n\nThat count uses only public disclosures, so it is likely a floor, not a ceiling.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-28/biz-5"
+      }
+    ],
+    "poll": {
+      "question": "How many records did Sompo Japan say a vendor breach may have exposed?",
+      "options": [
+        "9.57 million",
+        "17.45 million",
+        "27.57 million",
+        "51 million"
+      ],
+      "answer": "The answer: 27.57 million. Sompo said its survey vendor's breach may have exposed up to that many records, not people. https://the-hour-brief.vercel.app/s/2026-12-28/ai-2"
+    },
+    "replies": {
+      "facts": [
+        "Nestlé's leaked directory had more than 1 million unique email addresses, per Have I Been Pwned.",
+        "Sompo Japan's vendor breach may have exposed up to 27.57 million records, about 960,000 of them free-text survey answers.",
+        "Yazio's breach affected 26.5 million people, about 23% of its global users.",
+        "Anthropic is reportedly in talks to borrow about $17 billion to buy Nvidia chips.",
+        "Tata Sons approved over ₹29,000 crore in capital infusions, with ₹23,000 crore going to Air India.",
+        "GST prosecution threshold is set to rise from ₹1 crore to ₹5 crore, with arrest provisions removed.",
+        "PhonePe is targeting a $12-15 billion valuation as it restarts the IPO it paused in March 2026.",
+        "Bitcoin is near $50,300 but still down about 43% from last Christmas."
+      ],
+      "searches": [
+        "Tata Sons listing",
+        "Nifty",
+        "Anthropic Nvidia debt",
+        "PhonePe IPO"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S1",
+        "goal": "save",
+        "text": "4 numbers from today's news that explain how cheap a breach has become:\n\n27.57 million: Sompo Japan records possibly exposed\n26.5 million: Yazio users hit\n€25,000: the ransom demanded for them\n5,700: plaintext passwords USPS's attackers posted",
+        "sendsTo": "a friend who works in IT or security and keeps a list of reasons to push for better patching and passwords."
+      },
+      {
+        "id": "R3",
+        "goal": "reply",
+        "text": "How are you handling AI restructuring at work?\n\nBusiness Today counts 18,000+ Indian tech jobs at risk this year, from public disclosures only. The real number is probably higher.\n\nIs your team talking about it openly?",
+        "sendsTo": "a colleague in tech who has quietly been wondering if their own team is next."
+      },
+      {
+        "id": "X2",
+        "goal": "reach",
+        "text": "Anthropic reportedly wants to borrow $17 billion to buy chips from a company that already invests in it. Here's what's underneath:\n\nGoldman, Apollo and Blackstone are arranging it.\nIt's the first deal under Nvidia's $500 billion financing plan.\nNothing is confirmed.",
+        "sendsTo": "a friend who follows AI stocks and argues about whether the AI boom is circular."
+      }
+    ]
+  },
+  "leaders": {
+    "id": "tech-ai-2026-11-30",
+    "category": "tech-ai",
+    "title": "Jensen Huang came back because one person can now outweigh a whole company",
+    "post": "Each Nvidia employee carries about $95 million of market value.\n\nBen Thompson argues AI is repricing companies around the individual: Nvidia has about 42,000 people, and Anthropic, by his figures, about 5,300.\n\nAfter Jensen Huang's ten-day removal and reinstatement, Nvidia gained nearly a trillion dollars in market cap.\n\nThompson, writing in Stratechery, bets more firms will look like Nvidia than AT&T.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-11-30\n\n#AI #Strategy #Leadership",
+    "hooks": [
+      "Best thing I read this week: a Stratechery argument that backs its claim with real headcount data.",
+      "Nvidia is worth about $95 million for every employee it has.",
+      "Your company is built to exploit an exceptional person, or to contain one. Which?",
+      "Could one person with AI outweigh a whole department at your company?"
+    ],
+    "email": {
+      "subject": "$95 million per employee at Nvidia",
+      "preview": "Ben Thompson on why one person with AI can now outweigh a whole company.",
+      "intro": "Nvidia's market cap works out to about $95 million per employee. Ben Thompson of Stratechery uses that number to argue that AI is shifting the unit of value from the department to the individual. His case study is Jensen Huang's ten-day removal and reinstatement, after which Nvidia gained nearly a trillion dollars in market cap. The takeaway for work: ask which parts of your job compound with AI, and whether your organization is built to exploit an exceptional person or to contain one.\n\nRead it 👉 https://www.thehourbrief.com/voices/tech-ai-2026-11-30.html?src=voices-email\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  },
+  "generatedAt": "2026-12-28T01:47:27Z"
+}
