@@ -10,10 +10,11 @@ async function count(kind, fields, who) {
   if (!URL || !TOKEN || !fields.length) return;
   const d = day(), h = `use:${d}`;
   const cmds = fields.map((f) => ['HINCRBY', h, String(f).slice(0, 120), '1']);
-  cmds.push(['EXPIRE', h, TTL]);
+  if (Math.random() < 0.05) cmds.push(['EXPIRE', h, TTL]);   // sampled: saves a command per call (KV free-plan cap)
   if (who) {
     const u = `uu:${kind}:${d}`;
-    cmds.push(['PFADD', u, crypto.createHash('sha256').update(`thb-use:${d}:${who}`).digest('hex').slice(0, 24)], ['EXPIRE', u, TTL]);
+    cmds.push(['PFADD', u, crypto.createHash('sha256').update(`thb-use:${d}:${who}`).digest('hex').slice(0, 24)]);
+    if (Math.random() < 0.05) cmds.push(['EXPIRE', u, TTL]);
   }
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 1500);

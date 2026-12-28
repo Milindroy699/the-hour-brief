@@ -56,6 +56,8 @@ const SLUG = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const slug = (v, d) => { const x = String(v || '').toLowerCase().slice(0, 40); return SLUG.test(x) ? x : d; };
 const STATS_KEY = process.env.STATS_KEY;
 
+// Upstash free plan: 500k commands a month (ran out 28 Dec 2026). Expiry renewals are sampled (5%, or 20% for 4-day keys):
+// a long-lived counter only needs its TTL set now and then, and each EXPIRE costs a command like any write.
 async function kv(command) {
   const path = command.map((c) => encodeURIComponent(c)).join('/');
   const res = await fetch(`${KV_URL}/${path}`, { headers: { Authorization: `Bearer ${KV_TOKEN}` } });
@@ -585,7 +587,7 @@ module.exports = async (req, res) => {
       cmds.push(['HINCRBY', f, `${u[0]}|${pf}`, '1']);
       if (u[1] === 1) cmds.push(['HINCRBY', f, `u|${u[0]}|${pf}`, '1']);
     }
-    if (cmds.length && KV_URL && KV_TOKEN) { cmds.push(['EXPIRE', f, String(400 * 86400)]); await pipeline(cmds); }
+    if (cmds.length && KV_URL && KV_TOKEN) { if (Math.random() < 0.05) cmds.push(['EXPIRE', f, String(400 * 86400)]); await pipeline(cmds); }
     res.status(200).json({ ok: true });
     return;
   }
@@ -599,7 +601,7 @@ module.exports = async (req, res) => {
     if (slug && ev) {
       const k = `learn:${istToday()}`, cmds = [['HINCRBY', k, `${ev}|${slug}`, '1'], ['HINCRBY', k, ev, '1']];
       if (ev === 'view') cmds.push(['HINCRBY', k, `ref|${ref}`, '1']);
-      cmds.push(['EXPIRE', k, String(400 * 86400)]);
+      if (Math.random() < 0.05) cmds.push(['EXPIRE', k, String(400 * 86400)]);
       await pipeline(cmds);
     }
     res.status(200).json({ ok: true });
@@ -664,18 +666,18 @@ module.exports = async (req, res) => {
     if (event === 'quiz_done' && deviceId) {
       const d = String(body.date || ''), n = parseInt(body.streak, 10);
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Math.abs(Date.parse(d + 'T00:00:00Z') - Date.now()) < 4 * 864e5 && n >= 0 && n < 5000) {
-        jobs.push(kv(['HSET', 'quiz:last', deviceId, `${d}|${n}`]), kv(['SADD', `quiz:done:${d}`, deviceId]), kv(['EXPIRE', `quiz:done:${d}`, String(4 * 86400)]));
+        jobs.push(kv(['HSET', 'quiz:last', deviceId, `${d}|${n}`]), kv(['SADD', `quiz:done:${d}`, deviceId]), ...(Math.random() < 0.2 ? [kv(['EXPIRE', `quiz:done:${d}`, String(4 * 86400)])] : []));
       }
     }
     // the reading streak (mobile.js markRead): this phone's last read edition and its run, for the 21:00 reading-streak push
     if (event === 'read_day' && deviceId) {
       const d = String(body.date || ''), n = parseInt(body.streak, 10);
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Math.abs(Date.parse(d + 'T00:00:00Z') - Date.now()) < 4 * 864e5 && n >= 0 && n < 5000) {
-        jobs.push(kv(['HSET', 'read:last', deviceId, `${d}|${n}`]), kv(['SADD', `read:done:${d}`, deviceId]), kv(['EXPIRE', `read:done:${d}`, String(4 * 86400)]));
+        jobs.push(kv(['HSET', 'read:last', deviceId, `${d}|${n}`]), kv(['SADD', `read:done:${d}`, deviceId]), ...(Math.random() < 0.2 ? [kv(['EXPIRE', `read:done:${d}`, String(4 * 86400)])] : []));
       }
     }
     if (event === 'games_done' && deviceId && /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || ''))) {
-      jobs.push(kv(['SADD', `games:done:${body.date}`, deviceId]), kv(['EXPIRE', `games:done:${body.date}`, String(4 * 86400)]));
+      jobs.push(kv(['SADD', `games:done:${body.date}`, deviceId]), ...(Math.random() < 0.2 ? [kv(['EXPIRE', `games:done:${body.date}`, String(4 * 86400)])] : []));
       // The Hour Word streak (2026-12-25), for the 21:00 "keep your word streak" push: the last solved date and the run
       const n = Math.max(0, Math.min(999, parseInt(body.streak, 10) || 0));
       if (body.won === true && n) jobs.push(kv(['HSET', 'games:last', deviceId, `${body.date}|${n}`]));
@@ -699,7 +701,7 @@ module.exports = async (req, res) => {
     else if (event === 'install_nudge_shown') field = `s|${place === 'getapp-card' ? 'getapp-card' : 'getapp-bar'}`;
     if (field) jobs.push(kv(['HINCRBY', g, field, '1']));
     if (field2) jobs.push(kv(['HINCRBY', g, field2, '1']));
-    if (field) jobs.push(kv(['EXPIRE', g, String(400 * 86400)]));
+    if (field && Math.random() < 0.05) jobs.push(kv(['EXPIRE', g, String(400 * 86400)]));
   }
 
   await Promise.all(jobs);
