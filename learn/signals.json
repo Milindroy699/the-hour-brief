@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-28",
+ "generated": "2026-12-29",
  "window": {
-  "start": "2026-12-01",
-  "end": "2026-12-28"
+  "start": "2026-12-02",
+  "end": "2026-12-29"
  },
  "totals": {
   "imp": 82,
@@ -10,7 +10,7 @@
   "pos": 42,
   "page1": 29,
   "expected": 3.899,
-  "days": 16
+  "days": 17
  },
  "daily": [
   {
@@ -92,6 +92,11 @@
    "date": "2026-12-26",
    "imp": 0,
    "clk": 0
+  },
+  {
+   "date": "2026-12-27",
+   "imp": 0,
+   "clk": 0
   }
  ],
  "lessons": [
@@ -101,11 +106,11 @@
   "doMore": [],
   "refreshEvery": 3,
   "explore": [
+   "markets",
    "weekly",
    "finance",
    "voices",
    "ai",
-   "markets",
    "product",
    "explainer"
   ],
@@ -187,6 +192,17 @@
  ],
  "learnByType": [
   {
+   "type": "markets",
+   "articles": 5,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
+  {
    "type": "weekly",
    "articles": 4,
    "shown": 0,
@@ -231,17 +247,6 @@
    "perArticle": 0
   },
   {
-   "type": "markets",
-   "articles": 4,
-   "shown": 0,
-   "imp": 0,
-   "clk": 0,
-   "pos": 0,
-   "page1": 0,
-   "expected": 0,
-   "perArticle": 0
-  },
-  {
    "type": "product",
    "articles": 4,
    "shown": 0,
@@ -267,7 +272,7 @@
  "learnByAudience": [
   {
    "audience": "-",
-   "articles": 28,
+   "articles": 29,
    "shown": 0,
    "imp": 0,
    "clk": 0,
