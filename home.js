@@ -237,7 +237,8 @@
       eo.insertAdjacentHTML('beforeend', '<span class="hm-ring-pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>');
       eb.appendChild(eo);
       eb.appendChild(mk('span', 'hm-ring-n', 'Explained'));
-      eb.addEventListener('click', function () { if (HC.use) HC.use('ring_video'); storyViewer(viewList(picks, bf), 0); });
+      eb.hbSet = function () { return { use: 'ring_video', slides: [ex] }; };
+      eb.addEventListener('click', function () { storyFlow('explained'); });
       row.appendChild(eb);
     }
     // "Before the news" as a story too (owner, 2026-12-27), first in the row: the word's picture, its reflection in full
@@ -252,7 +253,8 @@
       else bo.appendChild(mk('span', 'hm-ring-img hm-ring-word', (bf.word || 'B').charAt(0).toUpperCase()));
       bb.appendChild(bo);
       bb.appendChild(mk('span', 'hm-ring-n', bf.word || 'Before'));
-      bb.addEventListener('click', function () { if (HC.use) HC.use('home_before'); storyViewer(viewList(picks, bf), ex ? 1 : 0); });
+      bb.hbSet = function () { return { use: 'home_before', slides: [bf] }; };
+      bb.addEventListener('click', function () { storyFlow('before'); });
       row.appendChild(bb);
     }
     // New in AI as a ring too (owner, 2026-12-27: "add a story for the AI models as well"): the newest model's picture,
@@ -271,9 +273,10 @@
       ao.appendChild(ai);
       aiRing.appendChild(ao);
       aiRing.appendChild(mk('span', 'hm-ring-n', 'New in AI'));
-      aiRing.addEventListener('click', function () { if (HC.use) HC.use('home_stories'); ringMark('ai'); openAI(); });
+      aiRing.hbSet = function () { return { ai: true, use: 'home_stories', enter: function () { ringMark('ai'); }, slides: [{ ai: true, id: 'ai', src: ai.src, head: 'New in AI', lane: 'New in AI' }] }; };
+      aiRing.addEventListener('click', function () { storyFlow('ai'); });
     }
-    picks.forEach(function (p, n) {
+    picks.forEach(function (p) {
       var it = p[0], id = it.dataset.storyId;
       var info = window.HBStoryArtInfo && window.HBStoryArtInfo(it);
       var name = (info && info.who) || laneName(p[1]);
@@ -287,31 +290,33 @@
       if (im) o.appendChild(im);
       b.appendChild(o);
       b.appendChild(mk('span', 'hm-ring-n', name));
-      b.addEventListener('click', function () {
-        if (HC.use) HC.use('home_stories');
-        storyViewer(viewList(picks, bf), n + (bf ? 1 : 0) + (ex ? 1 : 0));
-      });
+      b.hbSet = function () { return { use: 'home_stories', slides: [storySlide(p)] }; };
+      b.addEventListener('click', function () { storyFlow(id); });
       row.appendChild(b);
     });
     if (aiRing) row.insertBefore(aiRing, row.firstChild);
     // today's quiz and The Hour Word as stories too (owner, 2026-12-27: "two more stories, one for the quiz and one for the game");
     // seen once played today
-    function playRing(id, label, aria, icon, done, fn) {
+    function playRing(id, label, aria, icon, done, fn, slide) {
       var r = mk('button', 'hm-ring hm-ring-play hm-ring-p' + id + (done ? ' seen' : ''));
       r.type = 'button'; r.dataset.id = id; r.setAttribute('role', 'listitem'); r.setAttribute('aria-label', aria);
       var o = mk('span', 'hm-ring-o'); o.innerHTML = '<span class="hm-ring-playic" aria-hidden="true">' + icon + '</span>';
       r.appendChild(o); r.appendChild(mk('span', 'hm-ring-n', label));
+      r.hbSet = function () { return { slides: [slide] }; };   // a tap plays at once; on the way through the stories it is a slide
       r.addEventListener('click', function () { if (HC.use) HC.use('ring_' + id); fn(); });
       row.appendChild(r);
     }
-    if (quizHere()) playRing('quiz', 'Quiz', 'Today\u2019s quiz', '<b>?</b>', !!q().played, playQuiz);
-    if (window.HBGames) playRing('word', 'Word', 'The Hour Word', '<i>H</i><i>O</i><i>U</i><i>R</i>', !gamesLeft().word, function () { openGames('word'); });
+    if (quizHere()) playRing('quiz', 'Quiz', 'Today\u2019s quiz', '<b>?</b>', !!q().played, playQuiz,
+      igMeta && igMeta.date === edDate() && igMeta.quiz && igMeta.slides[6] ? { quiz: true, src: IG_BASE + igMeta.date + '/' + igMeta.slides[6], lane: 'Today\u2019s quiz', head: 'Today\u2019s quiz question' }
+        : { tip: true, play: 'quiz', icon: '<b>?</b>', id: 'quiz', k: 'Daily quiz', title: 'How much of today stuck?', text: 'A few quick questions on today\u2019s stories. It takes about a minute.', cta: 'Play today\u2019s quiz', go: playQuiz, lane: 'Today\u2019s quiz' });
+    if (window.HBGames) playRing('word', 'Word', 'The Hour Word', '<i>H</i><i>O</i><i>U</i><i>R</i>', !gamesLeft().word, function () { openGames('word'); },
+      { tip: true, play: 'word', icon: '<i>H</i><i>O</i><i>U</i><i>R</i>', id: 'word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Can you get it?', cta: 'Play today\u2019s word', go: function () { openGames('word'); }, lane: 'The Hour Word' });
     var tr = tipsRing();
     if (tr) { if (tr.fresh) row.insertBefore(tr.el, row.firstChild); else row.appendChild(tr.el); }   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
     // unread first (owner, 2026-12-27: "if some story is not viewed and rest are, show the unread ones first"); the default
     // order holds inside each group. Only when the row is drawn, so a ring never jumps while the reader is looking at it.
     Array.prototype.filter.call(row.children, function (r) { return r.classList.contains('seen'); }).forEach(function (r) { row.appendChild(r); });
-    warmStories(viewList(picks, bf), ams);
+    warmStories([ex, bf].filter(Boolean).concat(picks.map(storySlide)), ams);
     return row;
   }
   // load the stories' pictures in the background once Home is drawn (owner, 2026-12-27: "the images appear loaded already"):
@@ -349,7 +354,6 @@
     var pw = pt.querySelector('.pause-word'), wa = window.HBWordArt && window.HBWordArt();
     return { before: true, id: 'before', word: pw ? pw.textContent.trim() : '', text: text, img: wa ? wa.src : '', lane: 'Before the news', head: 'Before the news' };
   }
-  // the viewer's list: Before the news, then the Instagram story slides (when they exist), then the quiz slide
   // ---- What's new: how to get more from the app (owner, 2026-12-27: "a story for what's new … sections, how to use the app
   // better, AI updates, save stories under folders, set reminders, events like the current event, themes … use it for
   // onboarding and to improve cross-sell and learning"). Text slides in the story viewer; each one's button opens the
@@ -412,55 +416,127 @@
     o.innerHTML = '<span class="hm-ring-tipsic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>';
     b.appendChild(o);
     b.appendChild(mk('span', 'hm-ring-n', 'What\u2019s new'));
-    b.addEventListener('click', function () {
-      if (HC.use) HC.use('tips_open');
-      try { localStorage.setItem(TIPS_SEEN, sig); } catch (e) { /* ignore */ }
-      b.classList.add('seen');
-      storyViewer(tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: x.shot || '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }), 0);
-    });
+    b.hbSet = function () {
+      return { use: 'tips_open', enter: function () { try { localStorage.setItem(TIPS_SEEN, sig); } catch (e) { /* ignore */ } b.classList.add('seen'); },
+        slides: tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: x.shot || '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }) };
+    };
+    b.addEventListener('click', function () { storyFlow('tips'); });
     return { el: b, fresh: !seen };
   }
 
-  function viewList(picks, bf) {
-    var list = bf ? [bf] : [], ig = igMeta, ex = exMeta && exMeta.date === edDate() ? exItem() : null;
-    if (ex) list.unshift(ex);
-    var made = ig && picks.length && picks[0][2] >= 0;
-    picks.forEach(function (p) { list.push({ id: p[0].dataset.storyId, item: p[0], own: !made, src: made ? IG_BASE + ig.date + '/' + ig.slides[p[2] + 1] : (window.HBStoryArtSrc && window.HBStoryArtSrc(p[0])) || '', lane: laneName(p[1]), head: headline(p[0]) }); });
-    if (made) {
-      if (ig.quiz && ig.slides[6] && quizHere()) list.push({ quiz: true, src: IG_BASE + ig.date + '/' + ig.slides[6], lane: 'Today’s quiz', head: 'Today’s quiz question' });
-    }
-    return list;
+  // a story's slide: the day's Instagram picture, or (until it exists) drawn from the edition
+  function storySlide(p) {
+    var made = igMeta && igMeta.date === edDate() && p[2] >= 0;
+    return { id: p[0].dataset.storyId, item: p[0], own: !made, src: made ? IG_BASE + igMeta.date + '/' + igMeta.slides[p[2] + 1] : (window.HBStoryArtSrc && window.HBStoryArtSrc(p[0])) || '', lane: laneName(p[1]), head: headline(p[0]) };
   }
-  function storyViewer(list, start) {
-    if (document.querySelector('.sv')) return;
-    var dur = STORY_MS, i = start, t0 = 0, left = STORY_MS, timer = 0, raf = 0, held = false, learnt = function () {};
+  // ---- the story viewer (owner, 2026-12-29: "let the users slide from one set of stories to another easily without closing …
+  // follow whatever Instagram does"). Every ring is a set of slides with its own bars. A tap on the right (or the timer) goes to
+  // the next slide and, after a set's last one, turns the cube to the next ring; a tap on the left goes back; a sideways swipe
+  // goes straight to the next or previous ring and follows the finger; hold pauses; swipe down closes. Opened on an unread
+  // ring it runs through the unread ones and then closes to Home; opened on a read one it runs to the end of the row.
+  // sets: [{ id, seen, slides, use, enter, ai }]; ai: the model cards (their own full-screen deck), one stop in the same row.
+  function storyFlow(id) {
+    var sets = [], at = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.hm-rings .hm-ring'), function (r) {
+      var s = r.hbSet && r.hbSet();
+      if (!s || !s.slides.length) return;
+      s.id = r.dataset.id; s.seen = r.classList.contains('seen');
+      if (s.id === id) at = sets.length;
+      sets.push(s);
+    });
+    if (sets.length) enterSet({ sets: sets, unread: !sets[at].seen, used: {} }, at);
+  }
+  function canEnter(flow, k, dir) { return !!flow.sets[k] && !(dir > 0 && flow.unread && flow.sets[k].seen); }
+  function arrive(flow, k) {
+    var s = flow.sets[k];
+    if (s.use && !flow.used[s.use]) { flow.used[s.use] = 1; if (HC.use) HC.use(s.use); }
+    if (s.enter) s.enter();
+  }
+  function enterSet(flow, k) {
+    if (!flow.sets[k].ai) { storyViewer(flow, k); return; }
+    arrive(flow, k);
+    openAI(null, null, null, false, {
+      next: function () { if (!canEnter(flow, k + 1, 1)) return false; storyViewer(flow, k + 1); return true; },
+      prev: function () { if (!canEnter(flow, k - 1, -1)) return false; storyViewer(flow, k - 1); return true; }
+    });
+  }
+  var SV_X = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  // one side of the cube: bars, name, picture or text, button
+  function svFace(set) {
+    var f = { el: mk('div', 'sv-face'), bars: mk('div', 'sv-bars'), top: mk('div', 'sv-top'), who: mk('span', 'sv-who'), stage: mk('div', 'sv-stage'), img: mk('img', 'sv-img'), txt: mk('div', 'sv-text'), cta: mk('button', 'sv-cta') };
+    f.img.alt = ''; f.cta.type = 'button';
+    f.top.appendChild(f.who);
+    f.stage.appendChild(f.img); f.stage.appendChild(f.txt);
+    [f.bars, f.top, f.stage, f.cta].forEach(function (e) { f.el.appendChild(e); });
+    svBars(f, set);
+    return f;
+  }
+  function svBars(f, set) { f.bars.textContent = ''; set.slides.forEach(function () { var s = mk('span', 'sv-bar'); s.appendChild(mk('i')); f.bars.appendChild(s); }); }
+  function svPaint(f, s, last) {
+    var el = f.el, img = f.img, txt = f.txt;
+    txt.textContent = ''; txt.style.backgroundImage = ''; txt.scrollTop = 0;
+    el.classList.toggle('sv-is-video', !!s.video);
+    el.classList.toggle('sv-is-text', !!(s.before || s.tip || s.own));
+    el.classList.toggle('sv-is-story', !!s.own);
+    el.classList.toggle('sv-is-tip', !!s.tip);
+    if (s.tip) {
+      img.removeAttribute('src');
+      if (s.icon) { var ic = mk('div', 'sv-play-ic hm-ring-p' + s.play); ic.innerHTML = '<span class="hm-ring-playic" aria-hidden="true">' + s.icon + '</span>'; txt.appendChild(ic); }
+      if (s.src) {
+        var shot = mk('img', 'sv-tip-shot'); shot.src = s.src; shot.alt = ''; shot.decoding = 'async';
+        shot.onerror = function () { shot.remove(); };
+        txt.appendChild(shot);
+      }
+      txt.appendChild(mk('span', 'sv-text-k', s.k));
+      txt.appendChild(mk('b', 'sv-text-w', s.title));
+      txt.appendChild(mk('p', 'sv-text-p', s.text));
+      if (s.where) txt.appendChild(mk('span', 'sv-tip-where', 'Where: ' + s.where));
+    } else if (s.before) {
+      img.removeAttribute('src');
+      txt.style.backgroundImage = s.img ? 'linear-gradient(180deg, rgba(11,10,20,0.35), rgba(11,10,20,0.92) 55%), url(' + s.img + ')' : '';
+      // the heading on a light card (owner, 2026-12-28: the photo's top is busy, so the gold label and the word got lost)
+      var hd = mk('div', 'sv-before-hd');
+      hd.appendChild(mk('span', 'sv-text-k', 'Before the news'));
+      if (s.word) hd.appendChild(mk('b', 'sv-text-w', s.word));
+      txt.appendChild(hd);
+      txt.appendChild(mk('p', 'sv-text-p', s.text));
+    } else if (s.own) {
+      img.removeAttribute('src');
+      var info = s.src && window.HBStoryArtInfo && window.HBStoryArtInfo(s.item), tk = s.item.querySelector('p.takeaway'), take = '';
+      if (tk) { tk = tk.cloneNode(true); var lb = tk.querySelector('.takeaway-label'); if (lb) lb.remove(); take = tk.textContent.replace(/\s+/g, ' ').trim(); }
+      if (s.src) {
+        var pic = mk('div', 'sv-story-pic'), pi = mk('img'); pi.src = s.src; pi.alt = ''; pi.decoding = 'async'; pi.onerror = function () { pic.remove(); };
+        pic.appendChild(pi);
+        if (info && info.kind !== 'art' && info.credit) pic.appendChild(mk('span', 'sv-story-credit', info.credit));   // the licence asks for it
+        txt.appendChild(pic);
+      }
+      var body = mk('div', 'sv-story-b');
+      body.appendChild(mk('b', 'sv-story-h', s.head));
+      if (take) { body.appendChild(mk('span', 'sv-text-k', 'Takeaway')); body.appendChild(mk('p', 'sv-text-p', take)); }
+      txt.appendChild(body);
+    } else { img.src = s.src; img.alt = s.head || ''; }
+    f.who.textContent = s.lane;
+    f.cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (last ? 'Read today’s brief' : 'Next: today’s stories') : s.ai ? 'See the AI cards' : 'Read the story';
+  }
+  function storyViewer(flow, k) {
+    if (document.querySelector('.sv:not(.sv-out)')) return;
+    var sets = flow.sets, list = sets[k].slides, i = 0, t0 = 0, left = STORY_MS, dur = STORY_MS, timer = 0, raf = 0, held = false, gone = false, learnt = function () {};
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var sv = mk('div', 'sv');
     sv.setAttribute('role', 'dialog');
     sv.setAttribute('aria-modal', 'true');
-    sv.setAttribute('aria-label', 'Today’s top stories');
-    var bars = mk('div', 'sv-bars');
-    list.forEach(function () { var s = mk('span', 'sv-bar'); s.appendChild(mk('i')); bars.appendChild(s); });
-    sv.appendChild(bars);
-    var top = mk('div', 'sv-top');
-    var who = mk('span', 'sv-who');
-    top.appendChild(who);
+    sv.setAttribute('aria-label', 'Today’s stories');
+    var F = svFace(sets[k]), stage = F.stage, img = F.img, txt = F.txt, cta = F.cta, bars = F.bars, top = F.top;
     var x = mk('button', 'sv-x');
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
-    x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    x.innerHTML = SV_X;
     top.appendChild(x);
-    sv.appendChild(top);
-    var stage = mk('div', 'sv-stage');
-    var img = mk('img', 'sv-img');
-    img.decoding = 'async';
-    img.onerror = function () { var s = list[i]; if (s && s.item && !s.own) { s.own = true; s.src = (window.HBStoryArtSrc && window.HBStoryArtSrc(s.item)) || ''; if (!ended) { clearTimeout(timer); cancelAnimationFrame(raf); show(); } } };   // the slide's picture didn't load
-    stage.appendChild(img);
-    var txt = mk('div', 'sv-text');
-    stage.appendChild(txt);
-    // the Explained video: one <video>, made only when the list has one
-    var vid = null, sound = null, isVid = function () { return !!(list[i] && list[i].video) && !ended; };
+    img.onerror = function () { var s = list[i]; if (s && s.item && !s.own) { s.own = true; s.src = (window.HBStoryArtSrc && window.HBStoryArtSrc(s.item)) || ''; if (!gone) show(); } };   // the slide's picture didn't load
+    // the Explained video: one <video>, made only when a set has one
+    var vid = null, sound = null, isVid = function () { return !!(list[i] && list[i].video); };
     var SND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>';
-    if (list.some(function (q) { return q.video; })) {
+    if (sets.some(function (z) { return z.slides.some(function (q) { return q.video; }); })) {
       vid = mk('video', 'sv-img sv-vid');
       vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', ''); vid.preload = 'none'; vid.disableRemotePlayback = true;
       stage.insertBefore(vid, txt);
@@ -473,26 +549,23 @@
     function sayMute() { sound.innerHTML = SND + (vid.muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>'); sound.setAttribute('aria-label', vid.muted ? 'Sound on' : 'Sound off'); sound.classList.toggle('off', vid.muted); }
     function play() {   // phones may refuse sound without a tap: then it plays silently, with the speaker lit to turn it on
       var p = vid.play();
-      if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError' && !vid.muted && isVid() && !held) { vid.muted = true; sayMute(); play(); } });
+      if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError' && !vid.muted && isVid() && !held && !gone) { vid.muted = true; sayMute(); play(); } });
     }
     var prevZ = mk('button', 'sv-tap sv-prev'); prevZ.type = 'button'; prevZ.setAttribute('aria-label', 'Previous story');
     var nextZ = mk('button', 'sv-tap sv-next'); nextZ.type = 'button'; nextZ.setAttribute('aria-label', 'Next story');
     stage.appendChild(prevZ);
     stage.appendChild(nextZ);
-    sv.appendChild(stage);
-    var cta = mk('button', 'sv-cta');
-    cta.type = 'button';
-    sv.appendChild(cta);
+    sv.appendChild(F.el);
     document.body.appendChild(sv);
     document.documentElement.classList.add('sv-on');
-    // the next slide's picture, ahead of time
-    function warm(k) { if (list[k] && list[k].src) { var w = new Image(); w.src = list[k].src; } }
-    function fill(k, f) { var b = bars.children[k]; if (b) b.firstChild.style.transform = 'scaleX(' + f + ')'; }
+    // the next slide's picture, ahead of time (also the first of the next ring)
+    function warm(s) { if (s && s.src) { var w = new Image(); w.src = s.src; } }
+    function fill(n, f) { var b = bars.children[n]; if (b) b.firstChild.style.transform = 'scaleX(' + f + ')'; }
     function show() {
       var s = list[i];
-      for (var k = 0; k < list.length; k++) fill(k, k < i ? 1 : 0);
-      txt.textContent = '';
-      sv.classList.toggle('sv-is-video', !!s.video);
+      stop();
+      for (var n = 0; n < list.length; n++) fill(n, n < i ? 1 : 0);
+      svPaint(F, s, !canEnter(flow, k + 1, 1));
       if (vid) {
         if (s.video) {
           if (window.HBListen && window.HBListen.state && window.HBListen.state() === 'playing' && window.HBListen.stop) window.HBListen.stop();   // two voices at once
@@ -501,146 +574,154 @@
           sayMute();
         } else vid.pause();
       }
-      sv.classList.toggle('sv-is-text', !!(s.before || s.tip || s.own));
-      sv.classList.toggle('sv-is-story', !!s.own);
-      sv.classList.toggle('sv-is-tip', !!s.tip);
-      if (s.tip) {
-        img.removeAttribute('src');
-        txt.style.backgroundImage = '';
-        var shot = mk('img', 'sv-tip-shot'); shot.src = s.src; shot.alt = ''; shot.decoding = 'async';
-        shot.onerror = function () { shot.remove(); };
-        txt.appendChild(shot);
-        txt.appendChild(mk('span', 'sv-text-k', s.k));
-        txt.appendChild(mk('b', 'sv-text-w', s.title));
-        txt.appendChild(mk('p', 'sv-text-p', s.text));
-        if (s.where) txt.appendChild(mk('span', 'sv-tip-where', 'Where: ' + s.where));
-      } else if (s.before) {
-        img.removeAttribute('src');
-        txt.style.backgroundImage = s.img ? 'linear-gradient(180deg, rgba(11,10,20,0.35), rgba(11,10,20,0.92) 55%), url(' + s.img + ')' : '';
-        // the heading on a light card (owner, 2026-12-28: the photo's top is busy, so the gold label and the word got lost)
-        var hd = mk('div', 'sv-before-hd');
-        hd.appendChild(mk('span', 'sv-text-k', 'Before the news'));
-        if (s.word) hd.appendChild(mk('b', 'sv-text-w', s.word));
-        txt.appendChild(hd);
-        txt.appendChild(mk('p', 'sv-text-p', s.text));
-      } else if (s.own) {
-        img.removeAttribute('src');
-        txt.style.backgroundImage = '';
-        var info = s.src && window.HBStoryArtInfo && window.HBStoryArtInfo(s.item), tk = s.item.querySelector('p.takeaway'), take = '';
-        if (tk) { tk = tk.cloneNode(true); var lb = tk.querySelector('.takeaway-label'); if (lb) lb.remove(); take = tk.textContent.replace(/\s+/g, ' ').trim(); }
-        if (s.src) {
-          var pic = mk('div', 'sv-story-pic'), pi = mk('img'); pi.src = s.src; pi.alt = ''; pi.decoding = 'async'; pi.onerror = function () { pic.remove(); };
-          pic.appendChild(pi);
-          if (info && info.kind !== 'art' && info.credit) pic.appendChild(mk('span', 'sv-story-credit', info.credit));   // the licence asks for it
-          txt.appendChild(pic);
-        }
-        var body = mk('div', 'sv-story-b');
-        body.appendChild(mk('b', 'sv-story-h', s.head));
-        if (take) { body.appendChild(mk('span', 'sv-text-k', 'Takeaway')); body.appendChild(mk('p', 'sv-text-p', take)); }
-        txt.appendChild(body);
-      } else { img.src = s.src; img.alt = s.head; }
-      who.textContent = s.lane;
-      cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (i < list.length - 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
       if (!s.quiz && !s.tip) ringMark(s.id);
-      warm(i + 1);
+      warm(list[i + 1] || (sets[k + 1] && sets[k + 1].slides[0]));
       // a reflection gets time to be read: about 4 words a second, 10-30 seconds
       left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : s.tip ? Math.max(6000, s.text.split(' ').length * 260) : s.own ? Math.min(20000, Math.max(STORY_MS, txt.textContent.split(' ').length * 250)) : STORY_MS;
       dur = left;
       run();
     }
+    function stop() { cancelAnimationFrame(raf); clearTimeout(timer); }
     function run() {
-      cancelAnimationFrame(raf); clearTimeout(timer);
-      if (held) return;
+      stop();
+      if (held || gone) return;
       if (isVid()) { play(); (function bar() { fill(i, vid.duration ? Math.min(1, vid.currentTime / vid.duration) : 0); raf = requestAnimationFrame(bar); })(); return; }
       t0 = Date.now();
       timer = setTimeout(next, left);
       (function step() { fill(i, 1 - Math.max(0, left - (Date.now() - t0)) / dur); raf = requestAnimationFrame(step); })();
     }
-    function pause() { if (held) return; held = true; if (isVid()) { vid.pause(); cancelAnimationFrame(raf); return; } clearTimeout(timer); cancelAnimationFrame(raf); left = Math.max(0, left - (Date.now() - t0)); }
+    function pause() { if (held) return; held = true; stop(); if (isVid()) vid.pause(); else left = Math.max(0, left - (Date.now() - t0)); }
     function resume() { if (!held) return; held = false; run(); }
-    // the end (owner, 2026-12-27: "when people are done with the stories give them a prompt to check all the stories")
-    var ended = false, end = null;
-    function finish() {
-      if (!list.some(function (x) { return !x.quiz && !x.before && !x.tip && !x.video; })) { close(); return; }   // only the reflection: nothing to sum up
-      clearTimeout(timer); cancelAnimationFrame(raf);
-      for (var k = 0; k < list.length; k++) fill(k, 1);
-      ended = true;
-      var items = Array.prototype.slice.call(document.querySelectorAll('section.lane .item[data-story-id]'));
-      var seenIds = list.map(function (x) { return x.id; }), rest = items.filter(function (it) { return seenIds.indexOf(it.dataset.storyId) < 0; });
-      var n = items.length, top = list.filter(function (x) { return !x.quiz && !x.before && !x.video; }).length;
-      end = mk('div', 'sv-end');
-      end.appendChild(mk('b', 'sv-end-t', 'You’ve seen today’s top ' + top + '.'));
-      end.appendChild(mk('p', 'sv-end-p', n > top ? 'There are ' + n + ' stories in today’s brief. The other ' + rest.length + ' take about ' + minutes(rest) + (minutes(rest) === 1 ? ' minute.' : ' minutes.') : 'That’s the whole brief for today.'));
-      var all = mk('button', 'sv-cta sv-end-go', n > top ? 'Read all ' + n + ' stories' : 'Open today’s brief');
-      all.type = 'button';
-      all.addEventListener('click', function () {
-        if (HC.use) HC.use('home_stories_all');
-        var first = document.querySelector('section.lane .item[data-story-id]');
-        close();
-        if (first) openStory(first.dataset.storyId); else tab('today');
-      });
-      end.appendChild(all);
-      var home = mk('button', 'sv-end-home', 'Back to Home');
-      home.type = 'button';
-      home.addEventListener('click', close);
-      end.appendChild(home);
-      stage.appendChild(end);
-      cta.hidden = true;
-      who.textContent = '';
-      sv.classList.add('sv-ended');
-      try { all.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    // ---- between rings: a cube, as on Instagram ----
+    var side = null, sideDir = 0, turning = false;   // side: the face coming in
+    function pose(p) {   // p: 0 = here, 1 = the next ring in front, -1 = the previous one
+      var h = sv.clientWidth / 2, at = function (deg) { return 'translateZ(' + -h + 'px) rotateY(' + deg + 'deg) translateZ(' + h + 'px)'; };
+      F.el.style.transform = at(-90 * p);
+      F.el.style.filter = 'brightness(' + (1 - 0.45 * Math.abs(p)) + ')';
+      if (side) { side.el.style.transform = at(90 * sideDir - 90 * p); side.el.style.filter = 'brightness(' + (0.55 + 0.45 * Math.abs(p)) + ')'; }
     }
-    function unfinish() { ended = false; if (end && end.parentNode) end.parentNode.removeChild(end); end = null; cta.hidden = false; sv.classList.remove('sv-ended'); }
-    function next() { if (ended) return; if (i < list.length - 1) { i++; show(); } else finish(); }
-    function prev() { if (ended) { unfinish(); show(); return; } if (i > 0) { i--; show(); } else { left = dur; if (isVid()) try { vid.currentTime = 0; } catch (e) { /* ignore */ } run(); } }
-    function close() {
-      clearTimeout(timer); cancelAnimationFrame(raf);
+    function bring(dir) {   // the neighbour's face, drawn before it turns in
+      if (side && sideDir === dir) return true;
+      drop();
+      if (!canEnter(flow, k + dir, dir)) return false;
+      var z = sets[k + dir];
+      side = svFace(z); sideDir = dir;
+      side.el.setAttribute('aria-hidden', 'true');
+      var sx = mk('span', 'sv-x'); sx.innerHTML = SV_X; side.top.appendChild(sx);
+      svPaint(side, z.slides[0], !canEnter(flow, k + dir + 1, 1));
+      if (z.slides[0].video) { side.el.classList.remove('sv-is-video'); }   // its cover, until it plays
+      sv.appendChild(side.el);
+      sv.classList.add('sv-cube');
+      return true;
+    }
+    function drop() { if (side && side.el.parentNode) side.el.parentNode.removeChild(side.el); side = null; sideDir = 0; sv.classList.remove('sv-cube'); F.el.style.transform = F.el.style.filter = ''; }
+    function turn(from, to, done) {
+      var t1 = performance.now(), ms = calm ? 0 : 90 + 260 * Math.abs(to - from);
+      turning = true;
+      (function step(now) {
+        if (gone) return;
+        var u = ms ? Math.min(1, Math.max(0, (now - t1) / ms)) : 1;
+        pose(from + (to - from) * (1 - Math.pow(1 - u, 3)));
+        if (u < 1) requestAnimationFrame(step); else { turning = false; done(); }
+      })(t1);
+    }
+    // to the ring beside this one; nothing further on: everything is finished, back to Home
+    function goSet(dir, from) {
+      if (turning) return;
+      stop();
+      if (vid) vid.pause();
+      if (!bring(dir)) {
+        if (dir > 0) { close(); return; }
+        if (from) turn(from, 0, function () { drop(); held = false; run(); }); else { i = 0; show(); }
+        return;
+      }
+      held = true;
+      turn(from || 0, dir, function () {
+        k += dir; held = false;
+        if (sets[k].ai) { gone = true; enterSet(flow, k); leave(true); return; }
+        list = sets[k].slides; i = 0;
+        svBars(F, sets[k]);
+        arrive(flow, k);
+        show();
+        var old = side; side = null; sideDir = 0;      // the new face is in place underneath: take the drawn one away
+        F.el.style.transform = F.el.style.filter = '';
+        requestAnimationFrame(function () { if (old.el.parentNode) old.el.parentNode.removeChild(old.el); if (!side) sv.classList.remove('sv-cube'); });
+      });
+    }
+    function next() { if (turning) return; if (i < list.length - 1) { i++; show(); } else goSet(1); }
+    function prev() { if (turning) return; if (i > 0) { i--; show(); } else goSet(-1); }
+    function leave(over) {   // over: something else has opened on top (the AI cards)
+      gone = true; stop();
       if (vid) { vid.pause(); vid.removeAttribute('src'); try { vid.load(); } catch (e) { /* ignore */ } }
       document.removeEventListener('keydown', key);
       document.removeEventListener('visibilitychange', vis);
-      document.documentElement.classList.remove('sv-on');
+      if (!over) document.documentElement.classList.remove('sv-on');
       sv.classList.add('sv-out');
       setTimeout(function () { if (sv.parentNode) sv.parentNode.removeChild(sv); }, 200);
     }
+    function close() { if (!gone) leave(false); }
     function key(e) { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); }
-    function vis() { if (document.hidden) pause(); else resume(); }
+    function vis() { if (document.hidden) pause(); else if (!downAt && !turning) resume(); }
     document.addEventListener('keydown', key);
     document.addEventListener('visibilitychange', vis);
     x.addEventListener('click', close);
-    // press and hold pauses (as on Instagram); a quick tap moves on; a swipe down closes
-    var downAt = 0, y0 = 0, x0 = 0, moved = false;
-    function down(e) { downAt = Date.now(); moved = false; var p = e.touches ? e.touches[0] : e; y0 = p.clientY; x0 = p.clientX; setTimeout(function () { if (downAt && !moved) pause(); }, 220); }
-    function move(e) { var p = e.touches ? e.touches[0] : e; if (Math.abs(p.clientY - y0) > 12 || Math.abs(p.clientX - x0) > 12) moved = true; }
-    function up(e) {
-      var p = e.changedTouches ? e.changedTouches[0] : e, dy = p.clientY - y0, dx = p.clientX - x0, long = Date.now() - downAt > 220;
-      downAt = 0;
-      if (dy > 90 && Math.abs(dy) > Math.abs(dx)) { close(); return; }
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { sv.dataset.skip = '1'; held = false; learnt(); if (dx < 0) next(); else prev(); return; }
-      if (held) { resume(); if (long) e.preventDefault(); }
-      if (long) sv.dataset.skip = '1';
+    // press and hold pauses; a quick tap moves on; sideways turns to the next ring with the finger; a swipe down closes
+    var downAt = 0, y0 = 0, x0 = 0, way = '', noTap = 0, hold = 0, p = 0;
+    function down(e) {
+      if (turning || e.touches.length > 1) return;
+      var q = e.touches[0]; downAt = Date.now(); way = ''; p = 0; y0 = q.clientY; x0 = q.clientX;
+      clearTimeout(hold); hold = setTimeout(function () { if (downAt && !way) pause(); }, 220);
     }
-    stage.addEventListener('touchstart', down, { passive: true });
-    stage.addEventListener('touchmove', move, { passive: true });
-    stage.addEventListener('touchend', up);
-    function tapGo(f) { return function () { if (sv.dataset.skip) { delete sv.dataset.skip; return; } f(); }; }
+    function move(e) {
+      if (!downAt) return;
+      var q = e.touches[0], dx = q.clientX - x0, dy = q.clientY - y0;
+      if (!way && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) { way = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (way === 'x') pause(); }
+      if (way !== 'x') return;
+      p = Math.max(-1, Math.min(1, -dx / sv.clientWidth));
+      if (!p) return;
+      if (!bring(p > 0 ? 1 : -1)) p *= 0.25;      // nothing there: it gives a little
+      if (!calm) pose(p);
+    }
+    function up(e) {
+      if (!downAt) return;
+      var q = e.changedTouches[0], dx = q.clientX - x0, dy = q.clientY - y0, ms = Date.now() - downAt, long = ms > 220;
+      downAt = 0; clearTimeout(hold);
+      if (way) noTap = Date.now() + 400;
+      if (way === 'y' && dy > 90 && txt.scrollTop <= 0) { close(); return; }
+      if (way === 'x') {
+        var go = Math.abs(dx) > sv.clientWidth * 0.28 || (Math.abs(dx) > 30 && Math.abs(dx) / ms > 0.35), dir = dx < 0 ? 1 : -1;
+        if (go && e.type !== 'touchcancel') { learnt(); goSet(dir, p); }
+        else turn(p, 0, function () { drop(); resume(); });
+        return;
+      }
+      if (long) noTap = Date.now() + 400;
+      resume();
+    }
+    F.el.addEventListener('touchstart', down, { passive: true });
+    F.el.addEventListener('touchmove', move, { passive: true });
+    F.el.addEventListener('touchend', up);
+    F.el.addEventListener('touchcancel', up);
+    function tapGo(f) { return function () { if (Date.now() < noTap) return; f(); }; }
     prevZ.addEventListener('click', tapGo(function () { learnt(); prev(); }));
     nextZ.addEventListener('click', tapGo(function () { learnt(); next(); }));
     cta.addEventListener('click', function () {
+      if (turning || Date.now() < noTap) return;
       var s = list[i];
-      if (s.tip) { if (HC.use) HC.use('tip_' + s.tipId); close(); setTimeout(s.go, 220); return; }
-      if (s.before) { if (i < list.length - 1) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
+      if (s.tip) { if (HC.use) HC.use(s.play ? 'ring_' + s.play : 'tip_' + s.tipId); close(); setTimeout(s.go, 220); return; }
+      if (s.before) { if (canEnter(flow, k + 1, 1)) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
       close();
       if (s.quiz) playQuiz(); else if (s.video) { if (HC.use) HC.use('video_story'); openStory(s.story); } else openStory(s.id);
     });
+    arrive(flow, k);
     show();
-    // teach the swipe (owner, 2026-12-27: "a slight nudge that they can slide right or left … stop it after you see they have
+    // teach the moves (owner, 2026-12-27: "a slight nudge that they can slide right or left … stop it after you see they have
     // learnt it"): a hint and a small sideways nudge each time the stories open, until the reader has moved between stories
     // by hand twice (a tap on the side or a swipe; the timer moving on doesn't count)
     var SV_LEARN = 'hb-sv-learnt-v1', moves = 0, hint = null;
     try { moves = Number(localStorage.getItem(SV_LEARN)) || 0; } catch (e) { moves = 2; }
-    if (moves < 2 && list.length > 1) {
+    if (moves < 2 && sets.length > 1) {
       hint = mk('div', 'sv-hint');
-      hint.innerHTML = '<span class="sv-hint-hand" aria-hidden="true"></span><span>Swipe or tap the sides for more</span>';
+      hint.innerHTML = '<span class="sv-hint-hand" aria-hidden="true"></span><span>Swipe for the next story</span>';
       sv.appendChild(hint);
       setTimeout(function () { stage.classList.add('sv-nudge'); }, 500);
       setTimeout(function () { stage.classList.remove('sv-nudge'); }, 1900);
@@ -1221,12 +1302,13 @@
     return card;
   }
   var closeDeck = function () {};
-  function openAI(focus, only, onClose, stacked) {
+  function openAI(focus, only, onClose, stacked, flow) {
     tap();
     if (HC.use) HC.use('ai_open');
     if (!aiData) { go('/ai/'); return; }
     if (document.querySelector('.md') && !stacked) return;
     var cards = only || aiCards();
+    if (flow) cards = cards.filter(function (c) { return !c.next; });   // the row itself goes on to the next ring
     if (!cards.length) { go('/ai/'); return; }
     var start = 0;
     if (focus) cards.forEach(function (c, k) { if (c.x === focus || (c.m && modelFor(focus) === c.m)) start = start || k; });
@@ -1268,11 +1350,23 @@
       a.type = 'button';
       a.setAttribute('aria-label', dir > 0 ? 'Next model' : 'Previous model');
       a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (dir > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7') + '"/></svg>';
-      a.addEventListener('click', function () { track.scrollTo({ left: (cur + dir) * track.clientWidth, behavior: 'smooth' }); });
+      a.addEventListener('click', function () { if (flow && dir > 0 && cur >= cards.length - 1) { beyond(1); return; } track.scrollTo({ left: (cur + dir) * track.clientWidth, behavior: 'smooth' }); });
       md.appendChild(a);
       return a;
     }
-    var nextA = cards.length > 1 ? arrow(1) : null, prevA = cards.length > 1 ? arrow(-1) : null;
+    // opened from the story row: a swipe past the last card goes on to the next ring (or Home when all is read), before the
+    // first one back to the previous ring
+    function beyond(dir) { if (dir < 0) { if (flow.prev()) closeDeck(); } else { flow.next(); closeDeck(); } if (document.querySelector('.sv:not(.sv-out)')) document.documentElement.classList.add('sv-on'); }
+    if (flow) {
+      var bx = 0, by = 0, bc = -1;
+      track.addEventListener('touchstart', function (e) { bx = e.touches[0].clientX; by = e.touches[0].clientY; bc = Math.abs(track.scrollLeft - cur * track.clientWidth) < 4 ? cur : -1; }, { passive: true });
+      track.addEventListener('touchend', function (e) {
+        var dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by;
+        if (bc < 0 || Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+        if (dx < 0 && bc === cards.length - 1) beyond(1); else if (dx > 0 && bc === 0) beyond(-1);
+      });
+    }
+    var nextA = cards.length > 1 || flow ? arrow(1) : null, prevA = cards.length > 1 ? arrow(-1) : null;
     document.body.appendChild(md);
     document.documentElement.classList.add('sv-on');
     var cur = -1, swiped = false;
@@ -1281,7 +1375,7 @@
       if (cur >= 0 && !swiped) { swiped = true; if (HC.use) HC.use('ai_swipe'); if (hint) hint.classList.add('gone'); try { localStorage.setItem('hb-md-swiped', '1'); } catch (e) { /* fine */ } }
       cur = i;
       cnt.textContent = (i + 1) + ' / ' + cards.length;
-      if (nextA) nextA.hidden = i >= cards.length - 1;
+      if (nextA) { nextA.hidden = !flow && i >= cards.length - 1; if (flow) nextA.setAttribute('aria-label', i >= cards.length - 1 ? 'Next story' : 'Next model'); }
       if (prevA) prevA.hidden = i <= 0;
       Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); });
     }
@@ -1305,6 +1399,7 @@
     function key(e) {
       if (md !== [].slice.call(document.querySelectorAll('.md:not(.md-out)')).pop()) return;   // only the top deck answers keys
       if (e.key === 'Escape') closeDeck();
+      else if (e.key === 'ArrowRight' && flow && cur >= cards.length - 1) beyond(1);
       else if (e.key === 'ArrowRight') track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
       else if (e.key === 'ArrowLeft') track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
     }

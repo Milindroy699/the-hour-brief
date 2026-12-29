@@ -222,6 +222,7 @@ async function checkBackup() {
   out.published = await publishedAt({ date }); out.slotToday = backupSlot(date, out.published);
   const p = await kv(['GET', `push:edition-sent:${date}`]).catch((e) => ({ error: e.message }));
   out.database = p.error ? 'down' : 'up';
+  if (!p.error) { out.morningSent = !!p.result; out.lastJoin = JSON.parse((await kv(['GET', 'push:topic-last'])).result || 'null'); }
   return out;
 }
 
@@ -254,7 +255,11 @@ async function sendEditionPush(d, { force, payload: custom, dry, skipTokens, slo
     // once a week: every registered phone into the backup topic (never blocks or fails the push itself)
     try {
       const wk = await kv(['SET', 'push:topic-sync', d.date, 'NX', 'EX', String(6.5 * 86400)]);
-      if (wk.result === 'OK') { result.backupJoined = await joinTopic([...new Set([...tokens, ...skip])]).catch(async (e) => { await kv(['DEL', 'push:topic-sync']); return { error: e.message }; }); }
+      if (wk.result === 'OK') {
+        const j = result.backupJoined = await joinTopic([...new Set([...tokens, ...skip])]).catch((e) => ({ ok: 0, error: e.code || e.message }));
+        if (!j.ok) await kv(['DEL', 'push:topic-sync']);   // nobody joined: try again tomorrow
+        await kv(['SET', 'push:topic-last', JSON.stringify({ date: d.date, ...j })]);   // shown by checkBackup
+      }
     } catch (e) { /* next morning */ }
     return { ok: true, date: d.date, ...result };
   } catch (e) {
