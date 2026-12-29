@@ -1,0 +1,106 @@
+{
+ "date": "2026-12-29",
+ "story": "ai-3",
+ "title": "Should a court pause frontier AI training?",
+ "ask": "Who should set the rules for AI?",
+ "source": "StockAnalysis",
+ "caption": "Four US states want a court to pause the training of the most advanced AI.\n\nThey are suing OpenAI, Anthropic, Google and Meta. Anthropic disputes the claims, yet agrees independent checks should be required by law.",
+ "x": "Four US states are asking a court to pause frontier AI training at OpenAI, Anthropic, Google and Meta.",
+ "tags": [
+  "AI",
+  "OpenAI",
+  "Anthropic",
+  "AISafety"
+ ],
+ "scenes": [
+  {
+   "say": "Four US states sue OpenAI, Anthropic, Google and Meta,",
+   "key": "sue",
+   "h": [
+    "Four states take",
+    "AI labs to court"
+   ],
+   "art": "versus",
+   "left": {
+    "title": "Four US states",
+    "sub": "Their attorneys general"
+   },
+   "right": {
+    "title": "Four AI firms",
+    "sub": "OpenAI, Anthropic, Google, Meta"
+   },
+   "label": "Lawsuit in federal court"
+  },
+  {
+   "say": "asking a court to pause frontier AI training.",
+   "key": "pause",
+   "h": [
+    "They want the most",
+    "advanced AI on hold"
+   ],
+   "art": "item",
+   "icon": "robot",
+   "label": "Frontier AI models",
+   "sub": "Until monitors find them reasonably safe",
+   "stamp": "Pause sought"
+  },
+  {
+   "say": "A company disputing a lawsuit’s claims",
+   "key": "disputing",
+   "h": [
+    "Anthropic rejects",
+    "the suit's claims"
+   ],
+   "art": "doc",
+   "title": "States' lawsuit",
+   "lines": [
+    "Calls development",
+    "\"ultrahazardous\""
+   ],
+   "stamp": "Disputed",
+   "tone": "bad"
+  },
+  {
+   "say": "while agreeing with its underlying demand",
+   "key": "agreeing",
+   "h": [
+    "But backs outside",
+    "checks by law"
+   ],
+   "art": "place",
+   "kind": "office",
+   "sign": "ANTHROPIC",
+   "label": "Independent evaluation",
+   "sub": "Should be required by law"
+  },
+  {
+   "say": "is a narrower disagreement than it sounds,",
+   "key": "narrower",
+   "h": [
+    "The two sides are",
+    "closer than they look"
+   ],
+   "art": "split",
+   "left": {
+    "name": "The states",
+    "role": "Want a court order"
+   },
+   "right": {
+    "name": "Anthropic",
+    "role": "Wants a law"
+   }
+  },
+  {
+   "say": "the fight is over who imposes the rule, not whether one’s needed.",
+   "key": "who imposes",
+   "h": [
+    "The question is",
+    "who writes the rule"
+   ],
+   "art": "scale",
+   "left": "COURT",
+   "right": "LAW",
+   "tip": "even"
+  }
+ ]
+}
