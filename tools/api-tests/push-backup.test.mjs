@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 Object.assign(process.env, { KV_REST_API_URL: 'http://kv.test', KV_REST_API_TOKEN: 't', FIREBASE_PROJECT_ID: 'p', FIREBASE_CLIENT_EMAIL: 'e', FIREBASE_PRIVATE_KEY: 'k', GH_COMMIT_TOKEN: '' });
+const wait = setTimeout; globalThis.setTimeout = (f) => wait(f, 0);   // no real pauses between retries
 let kvMode = 'up', store = {}, sent = [], joined = [], published = '2026-12-29T01:09:25Z', joinFails = false;
 const messaging = {
   send: async (m, dry) => { sent.push({ to: m.topic, m, dry }); return 'id'; },
@@ -19,7 +20,7 @@ globalThis.fetch = async (u) => {
   if (u.startsWith('https://api.github.com')) return published ? json([{ commit: { message: 'Publish edition 133 — 2026-12-29', committer: { date: published } } }]) : json(null, false);
   assert.ok(u.startsWith('http://kv.test/'), 'unexpected request ' + u);
   if (kvMode === 'net') throw new Error('network');
-  if (kvMode === 'down') return json({ error: 'ERR max requests limit exceeded. Limit: 500000, Usage: 500000.' }, false);
+  if (kvMode === 'down' || (kvMode === 'half' && Math.random() > 0.33)) return json({ error: 'ERR max requests limit exceeded. Limit: 500000, Usage: 500000.' }, false);
   const [c, k, ...x] = u.slice(15).split('/').map(decodeURIComponent);
   if (c === 'GET') return json({ result: store[k] ?? null });
   if (c === 'SET') { if (x.includes('NX') && store[k]) return json({ result: null }); store[k] = x[0]; return json({ result: 'OK' }); }
@@ -56,4 +57,15 @@ test('database up: the usual push to each phone, once, and the phones join the t
 });
 test('joining the topic fails: the push still counts as sent, and joining is tried again', async () => {
   reset('up'); joinFails = true; const r = await sendEditionPush(d, {}); assert.equal(r.ok, true); assert.equal(store['push:topic-sync'], undefined); assert.ok(store['push:edition-sent:2026-12-29']);
+});
+test('database half down (1 request in 3 answers): exactly one push a day, never to only some phones', async () => {
+  let direct = 0;
+  for (let day = 0; day < 40; day++) {
+    reset('half'); for (const slot of SLOTS) await sendEditionPush(d, { slot });
+    const phones = sent.filter((x) => Array.isArray(x.to)), topic = sent.filter((x) => x.to === 'hb-morning');
+    phones.forEach((x) => { assert.equal(x.to.length, 3); direct++; });
+    assert.ok(phones.length <= 1 && topic.length <= 1 && sent.length >= 1, JSON.stringify(sent.map((x) => x.to)));
+    if (sent.length === 2) assert.equal(phones[0].m.android.notification.tag, topic[0].m.android.notification.tag);   // the second replaces the first
+  }
+  assert.ok(direct > 30, String(direct));
 });

@@ -17,6 +17,19 @@ async function kv(command) {
   return r.json();
 }
 
+// Over its monthly limit the database refuses most requests but not all (29 Dec 2026: about 1 in 3 got through). Where half an
+// answer is worse than none (who to push to, was it sent), ask again a few times; throws when it really is down.
+async function kvSure(command, tries = 10) {
+  let why = '';
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise((ok) => setTimeout(ok, 40 * i));
+    const r = await kv(command).catch((e) => ({ error: e.message }));
+    if (r && !r.error && r.result !== undefined) return r;
+    why = String((r && r.error) || 'no answer').slice(0, 60);
+  }
+  throw new Error('database down: ' + why);
+}
+
 let app;
 function firebaseApp() {
   if (app) return app;
@@ -32,8 +45,8 @@ function firebaseApp() {
 
 async function allTokens() {
   const [ios, android] = await Promise.all([
-    kv(['SMEMBERS', 'push:tokens:ios']),
-    kv(['SMEMBERS', 'push:tokens:android']),
+    kvSure(['SMEMBERS', 'push:tokens:ios']).catch(() => ({})),
+    kvSure(['SMEMBERS', 'push:tokens:android']).catch(() => ({})),
   ]);
   return Array.from(new Set([...(ios.result || []), ...(android.result || [])]));
 }
@@ -67,7 +80,7 @@ function pushImage({ title, url, label }) {
   if (label) q.set('k', label);
   return `${SITE}/api/og?${q.toString()}`;
 }
-async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
+async function sendToTokens(tokens, { title, body, url, image, label, kind, tag }) {   // tag: a second push with the same tag replaces the first
   url = require('./_edition').toApp(url);   // a push must open the app: only the vercel.app address is claimed by the apps
   firebaseApp();
   const img = image === false ? null : image || pushImage({ title, url, label });
@@ -77,11 +90,11 @@ async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
     // apns-priority 10 + interruption-level time-sensitive: without these, iOS can silently defer
     // delivery into Scheduled Summary (bundled, non-immediate) instead of showing the push right away.
     apns: {
-      headers: { 'apns-priority': '10', 'apns-push-type': 'alert' },
+      headers: { 'apns-priority': '10', 'apns-push-type': 'alert', ...(tag ? { 'apns-collapse-id': tag } : {}) },
       payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive', ...(img ? { 'mutable-content': 1 } : {}) } },
       ...(img ? { fcm_options: { image: img } } : {}),
     },
-    android: { priority: 'high', notification: { sound: 'default', color: '#5b3e96', ...(img ? { image: img } : {}) } },
+    android: { priority: 'high', notification: { sound: 'default', color: '#5b3e96', ...(tag ? { tag } : {}), ...(img ? { image: img } : {}) } },
   };
   // kind: which daily push this is (morning / quiz / streak / comeback / owner), for growth.html's per-push funnel; the
   // app sends it back with the open
@@ -92,7 +105,7 @@ async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
   const invalid = [];
   // per platform, per IST day (growth.html › Push notifications): sent = handed to Firebase, ok = accepted for delivery,
   // fail = refused (expired token, unregistered app…), with the error kinds
-  const iosSet = new Set(((await kv(['SMEMBERS', 'push:tokens:ios']).catch(() => null)) || {}).result || []);
+  const iosSet = new Set(((await kvSure(['SMEMBERS', 'push:tokens:ios']).catch(() => null)) || {}).result || []);
   const statDay = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), stat = {};
   const bump = (f, n = 1) => { stat[f] = (stat[f] || 0) + n; if (kind && !/^err_/.test(f)) stat[`${kind}|${f}`] = (stat[`${kind}|${f}`] || 0) + n; };
 
@@ -208,6 +221,7 @@ async function sendMorningBackup(d, payload, { slot, force, dry } = {}) {
   try {
     const id = await getMessaging().send(morningMessage(payload, d.date), !!dry);
     console.warn('morning push: database down, sent to the topic', id);
+    if (!dry) await kvSure(['SET', `push:edition-sent:${d.date}`, '1', 'EX', '691200', 'NX']).catch(() => null);   // it may be only half down
     return { ok: true, backup: true, date: d.date, id };
   } catch (e) { return { ok: false, backup: true, error: 'topic send failed', detail: `${e.code || ''} ${e.message}`.trim() }; }
 }
@@ -220,9 +234,9 @@ async function checkBackup() {
   // joining is allowed when Google answers about the (made-up) phone, rather than refusing us
   try { out.join = (await joinTopic(['check-not-a-phone'])).errors; } catch (e) { out.ok = false; out.join = e.code || e.message; }
   out.published = await publishedAt({ date }); out.slotToday = backupSlot(date, out.published);
-  const p = await kv(['GET', `push:edition-sent:${date}`]).catch((e) => ({ error: e.message }));
-  out.database = p.error ? 'down' : 'up';
-  if (!p.error) { out.morningSent = !!p.result; out.lastJoin = JSON.parse((await kv(['GET', 'push:topic-last'])).result || 'null'); }
+  const first = await kv(['GET', `push:edition-sent:${date}`]).catch((e) => ({ error: e.message })), p = first.error ? await kvSure(['GET', `push:edition-sent:${date}`]).catch((e) => ({ error: e.message })) : first;
+  out.database = p.error ? 'down' : first.error ? 'half down' : 'up';
+  if (!p.error) { out.morningSent = !!p.result; out.lastJoin = JSON.parse(((await kvSure(['GET', 'push:topic-last']).catch(() => null)) || {}).result || 'null'); }
   return out;
 }
 
@@ -235,35 +249,33 @@ async function sendEditionPush(d, { force, payload: custom, dry, skipTokens, slo
     url: d.editionUrl,
   };
   if (dry) return { ok: true, dry: true, payload };
-  const up = await kv(['GET', `push:edition-sent:${d.date}`]).catch((e) => ({ error: e.message }));
-  if (!up || up.error || up.result === undefined) return sendMorningBackup(d, payload, { slot, force });
-  const skip = new Set(skipTokens || []);
-  const tokens = (await allTokens()).filter((t) => !skip.has(t));
-  if (!tokens.length) {
-    if (skip.size && !dry) await kv(['SET', `push:edition-sent:${d.date}`, '1', 'EX', '691200', 'NX']).catch(() => null);   // so the 18:00 catch-up doesn't send it
-    return { ok: true, skipped: skip.size ? 'every phone got the morning sprint' : 'no registered devices' };
-  }
-  if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
-
-  const key = `push:edition-sent:${d.date}`;
-  if (!force) {
-    const claimed = await kv(['SET', key, '1', 'EX', '691200', 'NX']);
-    if (claimed.result === null) return { ok: true, skipped: 'already pushed', date: d.date };
-  }
+  const skip = new Set(skipTokens || []), key = `push:edition-sent:${d.date}`;
+  let tokens;
   try {
-    const result = await sendToTokens(tokens, { ...payload, kind: 'morning' });
+    if (!force && (await kvSure(['GET', key])).result) return { ok: true, skipped: 'already pushed', date: d.date };
+    const [ios, android] = await Promise.all([kvSure(['SMEMBERS', 'push:tokens:ios']), kvSure(['SMEMBERS', 'push:tokens:android'])]);
+    tokens = [...new Set([...(ios.result || []), ...(android.result || [])])].filter((t) => !skip.has(t));
+    if (!tokens.length) {
+      if (skip.size) await kvSure(['SET', key, '1', 'EX', '691200', 'NX']);   // so the 18:00 catch-up doesn't send it
+      return { ok: true, skipped: skip.size ? 'every phone got the morning sprint' : 'no registered devices' };
+    }
+    if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
+    if (!force && (await kvSure(['SET', key, '1', 'EX', '691200', 'NX'])).result === null) return { ok: true, skipped: 'already pushed', date: d.date };
+  } catch (e) { return sendMorningBackup(d, payload, { slot, force }); }
+  try {
+    const result = await sendToTokens(tokens, { ...payload, kind: 'morning', tag: `morning-${d.date}` });
     // once a week: every registered phone into the backup topic (never blocks or fails the push itself)
     try {
-      const wk = await kv(['SET', 'push:topic-sync', d.date, 'NX', 'EX', String(6.5 * 86400)]);
+      const wk = await kvSure(['SET', 'push:topic-sync', d.date, 'NX', 'EX', String(6.5 * 86400)]);
       if (wk.result === 'OK') {
         const j = result.backupJoined = await joinTopic([...new Set([...tokens, ...skip])]).catch((e) => ({ ok: 0, error: e.code || e.message }));
-        if (!j.ok) await kv(['DEL', 'push:topic-sync']);   // nobody joined: try again tomorrow
-        await kv(['SET', 'push:topic-last', JSON.stringify({ date: d.date, ...j })]);   // shown by checkBackup
+        if (!j.ok) await kvSure(['DEL', 'push:topic-sync']);   // nobody joined: try again tomorrow
+        await kvSure(['SET', 'push:topic-last', JSON.stringify({ date: d.date, ...j })]);   // shown by checkBackup
       }
     } catch (e) { /* next morning */ }
     return { ok: true, date: d.date, ...result };
   } catch (e) {
-    if (!force) await kv(['DEL', key]);   // let the retry window send it instead
+    if (!force) await kvSure(['DEL', key]).catch(() => null);   // let the retry window send it instead
     return { ok: false, error: 'push send failed', detail: e.message };
   }
 }
