@@ -1,6 +1,16 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "items": [
+    {
+      "date": "2026-12-21",
+      "name": "Voyager (GPT-Ada)",
+      "maker": "OpenAI",
+      "kind": "tool",
+      "what": "An invite-only program giving selected companies and research organizations early access to AI capabilities not yet released publicly, starting with a model called GPT-Ada.",
+      "use": "Use it to test an unreleased OpenAI model on real work before it reaches the public, if invited.",
+      "access": "Invitation-only for selected partners; OpenAI says it has no plans to release Voyager models widely for now.",
+      "source": { "name": "Anadolu Agency", "url": "https://www.aa.com.tr/en/world/openai-launches-voyager-program-for-early-access-to-advanced-ai/4166259" }
+    },
     {
       "date": "2026-12-21",
       "name": "GPT-6.2 Cyber",

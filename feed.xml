@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-28T02:55:00Z</updated>
+  <updated>2026-12-29T02:55:00Z</updated>
+  <entry>
+    <title>Edition 133 — 29 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-29.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-29.html</id>
+    <updated>2026-12-29T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: Coinbase confirms a Christmas Day exploit drained roughly $85 million in corporate funds through a deposit-processing bug, days after disclosing a separate breach at identity vendor AU10TIX exposed customers' ID numbers, as four US state attorneys general ask a federal court to pause frontier AI model training and release at OpenAI, Anthropic, Google and Meta, Anthropic ships Claude Opus 5.6 and Sonnet 5.6 after briefly holding back Opus 5.6 to add biosecurity safeguards, OpenAI launches an invite-only Voyager program giving select partners early access to its unreleased GPT-Ada model, and Bank of India suspends digital services after cyberattacks hit six Indian lenders in a single week. Product &amp; Business: EQT-backed data and AI services firm Straive files for a ₹3,000 crore IPO that's entirely an offer for sale, as India's year-end listing window stays busy with Oswal Cables and Transline Technologies opening mainboard issues the same week, even as Inc42 counts India's startup funding falling 27% week-on-week to $184.7 million, a new report counts 385 Global Capability Centres added across India in 2026, Ola Electric's COO Shaun Calvert prepares to retire on December 31 as the company keeps trimming costs, and Lenny's Newsletter's Claire Vo reviews Claude Opus 5.6 and Sonnet 5.6 for real coding work. Stock Market: The US strikes Cuban military sites and warns of a "more severe" response to any retaliation, pulling down bitcoin and Asian markets already bracing for Trump's AI chip-export law to take effect around January 2 whether or not he signs it, even as the Sensex and Nifty close higher on bank and IT buying despite Bank of India and four other lenders disclosing cyberattacks within the same week.</summary>
+  </entry>
   <entry>
     <title>Edition 132 — 28 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-28.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-11-30.html</id>
     <updated>2026-11-30T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: Anthropic denies training Claude to “sabotage” work after a startup founder's public accusation, as its shares close back above their IPO price and Nvidia halts licensed Hopper chip shipments to China, even as a new US rule closes a Southeast Asia loophole in AI-chip export controls, CISA's deadline passes for an actively exploited Cisco BroadWorks flaw, and OpenAI ships its GPT-6.2 Astra and Sol models. Product &amp; Business: Tata Sons' board meets today to weigh a six-month IPO timeline and Shapoorji Pallonji's stake as Home Depot names its CFO Richard McPhail as CEO, while Indian startups post a second straight weekly funding rise, Adani Airports' CEO says India needs a third national carrier even as the group denies wanting to run one itself, Bajaj Finance draws marquee global investors into a $1.2 billion share sale, and Razorpay wins a final payments licence for GIFT City. Stock Market: Sensex and Nifty head into today's session with India's Q2 FY27 GDP print due by evening, as the RBI's rate-setting panel meets December 2-4 fresh off October's move to 'calibrated tightening' and Wall Street weighs a December 4 payrolls report ahead of the Fed's own December 8-9 meeting, even as Indian benchmarks carry a snapped four-week winning streak into the new month.</summary>
-  </entry>
-  <entry>
-    <title>Edition 103 — 29 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-29.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-29.html</id>
-    <updated>2026-11-29T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Fireworks AI discloses a second breach in a month after a hacked cloud provider reached its development machines, as Perplexity says its revenue run rate has crossed $1 billion on a fraction of Anthropic's cash burn and OpenAI sets a December 11 retirement date for ChatGPT's original voice modes, even as CISA's deadline passes for an exploited, end-of-life Apache Axis flaw tied to a live ransomware campaign against Synology systems, and Anthropic's AI-agent code review tool completes its run from research preview to full availability for enterprise teams. Product &amp; Business: MakeMyTrip buys a majority stake in ride-pooling startup Quick Ride to push into daily commutes, as Tata Motors completes its €3.43 billion takeover of Iveco with an 89.42% stake and Adani Ports agrees to buy European storage major Evos for €2.56 billion, even as Ola Electric's Q2 loss narrows to ₹362 crore on a 39% revenue decline, and Stratechery's Ben Thompson argues Intel and AMD's diverging quarters reflect far deeper strategic differences between the two chipmakers. Stock Market: Sensex and Nifty head into a data-heavy week after snapping their four-week winning streak on Friday's crude-driven selloff, as India's Q2 FY27 GDP print lands Monday and the RBI's rate-setting panel meets December 2-4 fresh off October's move to a 5.50% repo rate and a 'calibrated tightening' stance, even as Wall Street carries last week's sharpest rally in 19 months into the new month.</summary>
   </entry>
 </feed>
