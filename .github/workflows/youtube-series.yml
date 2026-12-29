@@ -1,0 +1,42 @@
+name: YouTube series
+
+# Uploads one episode of a video series (made by hand, not daily) to YouTube. By hand only. The words are in
+# social/series/<slug>.json; the video files wait in a draft release called series-<slug>. Never uploads the same title twice.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Episode, like inflation
+        required: true
+      dry:
+        description: Only check the files and words
+        type: boolean
+        default: false
+permissions:
+  contents: write          # to read a draft release
+concurrency:
+  group: youtube-series
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SLUG: ${{ inputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SLUG" =~ ^[a-z0-9-]+$ ]] || exit 1
+          gh release download "series-$SLUG" --dir out && ls -la out
+      - name: Upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node tools/video/series.mjs "social/series/$SLUG.json" out ${{ inputs.dry && '--dry' || '' }}

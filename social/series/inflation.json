@@ -1,0 +1,31 @@
+{
+  "series": "Finance Explained",
+  "privacy": "public",
+  "playlist": {
+    "title": "Finance Explained",
+    "description": "Money ideas in plain words, one short film at a time. By The Hour Brief."
+  },
+  "tags": [
+    "inflation",
+    "what is inflation",
+    "inflation explained",
+    "finance explained",
+    "personal finance",
+    "interest rates",
+    "central bank",
+    "economics for beginners",
+    "savings",
+    "The Hour Brief"
+  ],
+  "wide": {
+    "file": "inflation-wide.mp4",
+    "thumbnail": "inflation-cover.jpg",
+    "title": "What is inflation? Why your money buys less | Finance Explained",
+    "description": "Say a basket of groceries cost ₹100 last year and costs ₹106 this year. Nothing in it changed. Your money did.\n\nThis short film explains what inflation is, the three reasons prices rise, how a central bank slows them down, and what it means for your savings.\n\n0:00 What inflation is\n0:30 Why prices rise\n0:57 Who fights inflation\n1:16 What it means for your savings\n\nRead next, RBI policy Dec 2026: repo rate hike and what it does to your EMI: https://www.thehourbrief.com/learn/rbi-policy-december-2026-repo-rate-hike-emi-impact.html?src=youtube\n\nFinance Explained is a series from The Hour Brief: money ideas in plain words.\n\nGet the free app (iPhone and Android): https://the-hour-brief.vercel.app/app?src=youtube\n\nExample figures, not current rates. For learning, not investment advice.\nPictures and voice made with AI. No real people are shown.\n\n#Inflation #FinanceExplained #PersonalFinance"
+  },
+  "short": {
+    "file": "inflation-short.mp4",
+    "title": "Why does your money buy less? Inflation in 90 seconds | Finance Explained #Shorts",
+    "description": "Say a basket of groceries cost ₹100 last year and costs ₹106 this year. Nothing in it changed. Your money did.\n\nWatch the full-width version: {wide}\nGet the free app (iPhone and Android): https://the-hour-brief.vercel.app/app?src=youtube-shorts\n\nExample figures, not current rates. For learning, not investment advice.\nPictures and voice made with AI. No real people are shown.\n\n#Shorts #Inflation #FinanceExplained #PersonalFinance"
+  }
+}
