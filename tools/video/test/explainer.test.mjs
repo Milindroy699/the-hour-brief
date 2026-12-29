@@ -91,3 +91,9 @@ test('a word heard together with the silence before it starts where the silence 
   assert.deepEqual(trimPauses([['said.', 1, 1.4], ['The', 1.4, 2.1], ['board', 2.1, 2.5]], [1.86, 2.48]), [['said.', 1, 1.4], ['The', 1.86, 2.1], ['board', 2.1, 2.5]]);
   assert.deepEqual(trimPauses([['a', 0, 1]]), [['a', 0, 1]]);
 });
+
+test('commas inside a line stay, so a list reads as a list; the line and the big words end without one', () => {
+  const t = (say, key) => L(say, key).words.sort((a, b) => a.i - b.i).map((w) => w.t).join(' ');
+  assert.equal(t('Four US states sue OpenAI, Anthropic, Google and Meta,', 'sue'), 'Four US states sue OpenAI, Anthropic, Google and Meta');
+  assert.equal(t('the fight is over the rule, not the need.', 'rule'), 'the fight is over the rule not the need');
+});

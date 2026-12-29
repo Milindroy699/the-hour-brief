@@ -18,7 +18,7 @@ function flow(items, max) {                                       // items: {t, 
 }
 const place = (L, y, align) => { const out = []; for (const l of L) { const big = Math.max(...l.map((q) => q.size)), tot = l[l.length - 1].x + l[l.length - 1].w, x0 = align === 'left' ? SIDE : (W - tot) / 2; y += big * 0.8; for (const q of l) out.push({ ...q, x: x0 + q.x, y }); y += big * 0.26; } return { out, end: y }; };
 export function layout(say, key) {
-  const ws = say.trim().split(/\s+/), [a, b] = keySpan(ws, key) || guessKey(ws), max = W - 2 * SIDE, item = (i, size, f, role) => ({ t: ws[i].replace(/^[-–—]+$/, '–').replace(/(?<=.)[.,;:]+$/, ''), i, size, f, role });
+  const ws = say.trim().split(/\s+/), [a, b] = keySpan(ws, key) || guessKey(ws), max = W - 2 * SIDE, item = (i, size, f, role) => ({ t: ws[i].replace(/^[-–—]+$/, '–').replace(i >= a && i < b || i === ws.length - 1 ? /(?<=.)[.,;:]+$/ : /(?<=.)[.;]+$/, ''), i, size, f, role });
   const keyText = ws.slice(a, b).map((t) => t.replace(/(?<=.)[.,;:]+$/, '')), fit = (top, f) => { let z = top; while (z > 60 && keyText.reduce((n, t) => n + wd(t, z, f), 0) + (keyText.length - 1) * z * 0.26 > max) z -= 3; return z; };
   const pre = ws.slice(0, a), post = ws.slice(b), res = [];
   const small = (from, to, size, limit) => { let z = size, L; for (;;) { L = flow(ws.slice(from, to).map((_, q) => item(from + q, z, 'i', 'say')), max); if (L.length <= limit || z < 46) return L; z -= 3; } };
