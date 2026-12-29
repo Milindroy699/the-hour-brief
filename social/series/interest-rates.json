@@ -1,0 +1,33 @@
+{
+  "series": "Finance Explained",
+  "privacy": "public",
+  "playlist": {
+    "title": "Finance Explained",
+    "description": "Money ideas in plain words, one short film at a time. By The Hour Brief."
+  },
+  "tags": [
+    "interest rates",
+    "what is interest",
+    "interest rate explained",
+    "home loan interest",
+    "EMI",
+    "finance explained",
+    "personal finance",
+    "central bank",
+    "economics for beginners",
+    "The Hour Brief"
+  ],
+  "wide": {
+    "file": "interest-rates-wide.mp4",
+    "thumbnail": "interest-rates-cover.jpg",
+    "publishAt": "2026-12-31T13:00:00Z",
+    "title": "What is interest? What borrowing really costs you | Finance Explained",
+    "description": "Borrow ₹100 for a year at 10% and you pay back ₹110. That extra ₹10 is interest: the price of borrowing money.\n\nThis short film explains what interest is, why a bank pays you when you save, who decides the rate, and how one extra percentage point changes a 20-year home loan.\n\n0:00 What interest is\n0:12 Why the bank pays you\n0:25 Who decides the rate\n0:51 What one step does to a home loan\n\nFinance Explained is a series from The Hour Brief: money ideas in plain words.\n\nWatch the first one, What is inflation?: https://youtu.be/gVv11yy0qsA\n\nRead next, RBI policy Dec 2026: repo rate hike and what it does to your EMI: https://www.thehourbrief.com/learn/rbi-policy-december-2026-repo-rate-hike-emi-impact.html?src=youtube\n\nGet the free app (iPhone and Android): https://the-hour-brief.vercel.app/app?src=youtube\n\nLoan figures are rounded examples, not current rates. For learning, not investment advice.\nPictures and voice made with AI. No real people are shown.\n\n#InterestRates #FinanceExplained #PersonalFinance"
+  },
+  "short": {
+    "file": "interest-rates-short.mp4",
+    "publishAt": "2027-01-01T05:00:00Z",
+    "title": "What does a loan really cost? Interest in 90 seconds | Finance Explained #Shorts",
+    "description": "Borrow ₹100 for a year at 10% and you pay back ₹110. That extra ₹10 is interest: the price of borrowing money.\n\nWatch the full-width version: {wide}\nGet the free app (iPhone and Android): https://the-hour-brief.vercel.app/app?src=youtube-shorts\n\nLoan figures are rounded examples, not current rates. For learning, not investment advice.\nPictures and voice made with AI. No real people are shown.\n\n#Shorts #InterestRates #FinanceExplained #PersonalFinance"
+  }
+}

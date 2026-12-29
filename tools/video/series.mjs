@@ -1,7 +1,7 @@
 // Uploads one episode of a video series ("Finance Explained") to YouTube: the wide video, then the vertical Short that links to it.
 //   node series.mjs social/series/<slug>.json <folder with the files> [--dry]
 // Run by .github/workflows/youtube-series.yml, where the YouTube sign-in lives. A video whose title is already on the channel is
-// not uploaded again. Adding to the playlist needs a sign-in with the "youtube" scope (youtube-auth.mjs asks for it from
+// not uploaded again. A "publishAt" time on wide or short keeps that video private until YouTube puts it out at that time. Adding to the playlist needs a sign-in with the "youtube" scope (youtube-auth.mjs asks for it from
 // 2026-12-30); with the older one the video still goes up and the log says to add it by hand.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +28,7 @@ async function onChannel() {                                       // title -> i
 async function upload(v, description) {
   const data = fs.readFileSync(path.join(dir, v.file));
   const body = { snippet: { title: v.title, description, tags: ep.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
-    status: { privacyStatus: ep.privacy || 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true, embeddable: true } };
+    status: { ...(v.publishAt ? { privacyStatus: 'private', publishAt: v.publishAt } : { privacyStatus: ep.privacy || 'public' }), selfDeclaredMadeForKids: false, containsSyntheticMedia: true, embeddable: true } };
   const s = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', body: JSON.stringify(body),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': String(data.length) } });
   const where = s.headers.get('location'); if (!s.ok || !where) throw new Error(`upload start: ${s.status} ${(await s.text()).slice(0, 240)}`);
@@ -40,6 +40,7 @@ async function upload(v, description) {
 for (const k of ['wide', 'short']) {
   const v = ep[k], f = path.join(dir, v.file);
   if (!fs.existsSync(f) || fs.statSync(f).size < 1e6) throw new Error(`${v.file} is missing`);
+  if (v.publishAt && !(Date.parse(v.publishAt) > Date.now() + 15 * 60e3)) throw new Error(`${k}: publishAt must be a time still to come`);
   if (v.title.length > 100 || v.description.length > 4800 || /[<>]/.test(v.title + v.description)) throw new Error(`${k}: YouTube will not take this title or description`);
 }
 if (dry) { console.log('dry run: files and words are fine'); process.exit(0); }
