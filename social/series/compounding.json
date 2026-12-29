@@ -1,0 +1,34 @@
+{
+  "series": "Finance Explained",
+  "privacy": "public",
+  "playlist": {
+    "title": "Finance Explained",
+    "description": "Money ideas in plain words, one short film at a time. By The Hour Brief."
+  },
+  "tags": [
+    "compounding",
+    "compound interest",
+    "what is compounding",
+    "power of compounding",
+    "compound interest explained",
+    "finance explained",
+    "personal finance",
+    "saving early",
+    "credit card debt",
+    "economics for beginners",
+    "The Hour Brief"
+  ],
+  "wide": {
+    "file": "compounding-wide.mp4",
+    "thumbnail": "compounding-cover.jpg",
+    "publishAt": "2027-01-07T13:00:00Z",
+    "title": "What is compounding? How ₹1,000 becomes ₹17,000 | Finance Explained",
+    "description": "Put away ₹1,000 at 10% a year and leave it alone. After 10 years it is about ₹2,600. After 30, over ₹17,000. That is compounding: your interest starts earning interest.\n\nThis short film explains how compounding works, why time matters so much, and how the same force works against you on an unpaid card bill.\n\n0:00 What compounding is\n0:26 Why time matters\n0:53 When it works against you\n\nFinance Explained is a series from The Hour Brief: money ideas in plain words.\n\nWatch the one before, What is interest?: https://youtu.be/L2_8kSjJGF8\n\nGet the free app (iPhone and Android): https://the-hour-brief.vercel.app/app?src=youtube\n\nExample figures: 10% a year compounded yearly, and 3% a month compounded monthly. Not current rates, and returns are not guaranteed. For learning, not investment advice.\nPictures and voice made with AI. No real people are shown.\n\n#Compounding #FinanceExplained #PersonalFinance"
+  },
+  "short": {
+    "file": "compounding-short.mp4",
+    "publishAt": "2027-01-08T05:00:00Z",
+    "title": "How does ₹1,000 become ₹17,000? Compounding explained | Finance Explained #Shorts",
+    "description": "Put away ₹1,000 at 10% a year and leave it alone. After 30 years it is over ₹17,000. That is compounding: your interest starts earning interest.\n\nWatch the full-width version: {wide}\nGet the free app (iPhone and Android): https://the-hour-brief.vercel.app/app?src=youtube-shorts\n\nExample figures: 10% a year compounded yearly, and 3% a month compounded monthly. Not current rates, and returns are not guaranteed. For learning, not investment advice.\nPictures and voice made with AI. No real people are shown.\n\n#Shorts #Compounding #FinanceExplained #PersonalFinance"
+  }
+}
