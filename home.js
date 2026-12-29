@@ -113,7 +113,51 @@
     s.appendChild(h);
     return s;
   }
-  function rail(cls) { var r = mk('div', 'hm-rail' + (cls ? ' ' + cls : '')); return r; }
+  function rail(cls) { var r = mk('div', 'hm-rail' + (cls ? ' ' + cls : '')); easySwipe(r); return r; }
+  // Rows of cards: a short swipe is enough to reach the next card (owner, 2026-12-29: "unable to slide from one to another
+  // easily"). The browser alone goes back to the same card unless the finger covers about a third of it.
+  var railTouch = 0;                                 // a finger is on a row, or it was a moment ago: no redraw under it
+  function railAt(r) { var k = r.children, best = 0, d = 1e9; for (var i = 0; i < k.length; i++) { var v = Math.abs(k[i].offsetLeft - k[0].offsetLeft - r.scrollLeft); if (v < d) { d = v; best = i; } } return best; }
+  function easySwipe(r) {
+    var x0 = null, y0 = 0, dx = 0, dy = 0, from = 0, timer = 0;
+    var left = function (i) { return r.children[i].offsetLeft - r.children[0].offsetLeft; };
+    r.addEventListener('touchstart', function (e) {
+      clearTimeout(timer);
+      railTouch = Date.now() + 60000;
+      if (e.touches.length !== 1 || !r.children.length) { x0 = null; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; from = railAt(r);
+    }, { passive: true });
+    r.addEventListener('touchmove', function (e) { if (x0 !== null) { dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0; } }, { passive: true });
+    var end = function () {
+      railTouch = Date.now() + 700;
+      if (x0 === null) return;
+      x0 = null;
+      if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy) * 1.2 || r.scrollWidth <= r.clientWidth + 1) return;
+      var to = from + (dx < 0 ? 1 : -1);
+      if (!r.children[to] || r.children[from].offsetWidth < 200) return;   // small chips scroll freely
+      var go1 = function () { if ((railAt(r) - from) * (dx < 0 ? 1 : -1) < 1) r.scrollTo({ left: left(to), behavior: 'smooth' }); };
+      requestAnimationFrame(go1);
+      timer = setTimeout(go1, 260);                    // the browser's own settling can cancel the first one
+    };
+    r.addEventListener('touchend', end, { passive: true });
+    r.addEventListener('touchcancel', end, { passive: true });
+  }
+  // Home redraws itself when something new arrives (a result saved, the gift card, fresh Voices): each row stays on its card.
+  function cardKey(c) { var t = c.querySelector('.hm-card-t'); return c.className + '|' + (c.getAttribute('data-story-id') || (t || c).textContent.slice(0, 60)); }
+  function railSpots() {
+    var o = {};
+    [].forEach.call(scroller.querySelectorAll('.hm-rail'), function (r) { if (r.scrollLeft > 4 && r.children.length) { var i = railAt(r); o[railName(r)] = { key: cardKey(r.children[i]), kind: r.children[i].className, i: i, left: r.scrollLeft }; } });
+    return o;
+  }
+  function railName(r) { var s = r.closest('.hm-sec'), l = s && s.querySelector('.hm-label'); return r.className + '|' + (l ? l.textContent : ''); }
+  function railBack(o) {
+    [].forEach.call(scroller.querySelectorAll('.hm-rail'), function (r) {
+      var was = o[railName(r)], k = [].slice.call(r.children);
+      if (!was || !k.length) return;
+      var c = k.filter(function (x) { return cardKey(x) === was.key; })[0] || k.filter(function (x) { return x.className === was.kind; })[0];
+      r.scrollLeft = c ? c.offsetLeft - k[0].offsetLeft : was.left;
+    });
+  }
   function tag(text, cls) { return mk('span', 'hm-tag' + (cls ? ' ' + cls : ''), text); }
   function art(it, cls) {
     var src = window.HBStoryArtSrc ? window.HBStoryArtSrc(it) : '';
@@ -1628,9 +1672,15 @@
   var LITE = (function () {
     try { var m = /[?&]home2=(0|1)/.exec(location.search); if (m) localStorage.setItem('hb-home-v2', m[1]); return localStorage.getItem('hb-home-v2') === '1'; } catch (e) { return false; }
   })();
+  var drawLater = 0;
   function draw(keepScroll) {
     if (!el) return;
-    var top = keepScroll && scroller ? scroller.scrollTop : 0;
+    if (keepScroll && Date.now() < railTouch) {       // mid-swipe: draw once the finger is off and the row has settled
+      clearTimeout(drawLater);
+      drawLater = setTimeout(function () { if (shown) draw(true); }, 400);
+      return;
+    }
+    var top = keepScroll && scroller ? scroller.scrollTop : 0, spots = keepScroll && scroller ? railSpots() : null;
     var hour = new Date().getHours(), info = q(), L = lanes(), all = [];
     L.forEach(function (l) { all = all.concat(storiesOf(l)); });
     scroller.textContent = '';
@@ -1831,6 +1881,7 @@
     }
     scroller.appendChild(mk('p', 'hm-end', 'That’s today. The next edition lands tomorrow morning.'));
     if (top) scroller.scrollTop = top;
+    if (spots) railBack(spots);
   }
 
   function build() {
