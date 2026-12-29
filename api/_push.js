@@ -149,14 +149,93 @@ async function sendToTokens(tokens, { title, body, url, image, label, kind }) {
 // buildDigest() result the caller already has (post-digest.js and push-edition.js both do).
 // `payload` (from _kit.morningPushPayload): the day's sharpest-insight hook, opening its story (owner, 2026-11-21: installs
 // were allowing notifications but not coming back to "Edition N is ready").
+// ---- the backup for the morning push (owner, 2026-12-29: "do free backup for notifications so that they dont start failing") ----
+// The list of phones lives only in the KV database; when that hit its monthly limit on 28 Dec 2026 nobody got a push. So every
+// phone also joins a Firebase topic (Google keeps that list, free): on opening the app (api/track.js) and, for phones that
+// don't open it, from the token list once a week while the database works. If the database doesn't answer, the morning push
+// goes to the topic. Personal pushes (streaks, quiz by reader) need the database and are not covered.
+const TOPIC = 'hb-morning';
+async function joinTopic(tokens) {
+  const out = { ok: 0, failed: 0, errors: {} };
+  if (!process.env.FIREBASE_PROJECT_ID || !tokens.length) return out;
+  firebaseApp();
+  for (let i = 0; i < tokens.length; i += 1000) {
+    const r = await getMessaging().subscribeToTopic(tokens.slice(i, i + 1000), TOPIC);
+    out.ok += r.successCount; out.failed += r.failureCount;
+    (r.errors || []).forEach((e) => { const c = String((e.error && e.error.code) || 'unknown').replace(/^messaging\//, ''); out.errors[c] = (out.errors[c] || 0) + 1; });
+  }
+  return out;
+}
+// With the database down nothing remembers "already sent today", and five cron slots can send the morning push. So the slot
+// is worked out, not remembered: the first one at least 5 minutes after the edition was published (its commit on GitHub).
+// Every slot reaches the same answer, so exactly one sends. Publish time unknown: the 07:30 slot only.
+const MORNING_SLOTS = ['0 2 * * *', '30 2 * * *', '0 4 * * *', '30 4 * * *', '30 5 * * *', '30 12 * * *'];   // UTC, in order (post-digest.js)
+function backupSlot(date, publishedAt) {
+  const at = Date.parse(publishedAt || '');
+  if (!at) return MORNING_SLOTS[0];
+  return MORNING_SLOTS.find((s) => { const [m, h] = s.split(' ').map(Number); return Date.parse(`${date}T00:00:00Z`) + (h * 60 + m) * 60000 >= at + 5 * 60000; }) || null;
+}
+async function publishedAt(d) {
+  const token = process.env.GH_COMMIT_TOKEN;
+  const get = (auth) => fetch(`https://api.github.com/repos/Milindroy699/the-hour-brief/commits?path=index.html&per_page=60&since=${new Date(Date.parse(d.date + 'T00:00:00Z') - 6 * 3600e3).toISOString()}`,
+    { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'the-hour-brief', ...(auth ? { Authorization: `Bearer ${token}` } : {}) }, signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const list = (token && await get(true)) || await get(false) || [];
+  const c = list.filter((x) => /^Publish edition/.test(x.commit.message) && x.commit.message.includes(d.date)).pop();   // the first one that day
+  return c ? c.commit.committer.date : null;
+}
+function morningMessage({ title, body, url, image, label }, date) {
+  url = require('./_edition').toApp(url);
+  const img = image === false ? null : image || pushImage({ title, url, label });
+  return {
+    topic: TOPIC,
+    notification: { title: brandTitle(title), body, ...(img ? { image: img } : {}) },
+    data: { url, kind: 'morning' },
+    apns: {
+      headers: { 'apns-priority': '10', 'apns-push-type': 'alert', 'apns-collapse-id': `morning-${date}` },
+      payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive', ...(img ? { 'mutable-content': 1 } : {}) } },
+      ...(img ? { fcm_options: { image: img } } : {}),
+    },
+    android: { priority: 'high', notification: { sound: 'default', color: '#5b3e96', tag: `morning-${date}`, ...(img ? { image: img } : {}) } },
+  };
+}
+async function sendMorningBackup(d, payload, { slot, force, dry } = {}) {
+  if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
+  if (!force) {
+    const mine = backupSlot(d.date, await publishedAt(d));
+    if (!slot || slot !== mine) return { ok: true, backup: true, skipped: `database down: the morning push belongs to slot "${mine}"` };
+  }
+  firebaseApp();
+  try {
+    const id = await getMessaging().send(morningMessage(payload, d.date), !!dry);
+    console.warn('morning push: database down, sent to the topic', id);
+    return { ok: true, backup: true, date: d.date, id };
+  } catch (e) { return { ok: false, backup: true, error: 'topic send failed', detail: `${e.code || ''} ${e.message}`.trim() }; }
+}
+// Read-only: would the backup work right now? Firebase checks the message without delivering it.
+async function checkBackup() {
+  if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, error: 'firebase not configured' };
+  firebaseApp();
+  const date = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10), out = { ok: true, topic: TOPIC };
+  try { await getMessaging().send(morningMessage({ title: 'check', body: 'check', url: 'https://the-hour-brief.vercel.app/' }, date), true); out.send = 'ok'; } catch (e) { out.ok = false; out.send = e.code || e.message; }
+  // joining is allowed when Google answers about the (made-up) phone, rather than refusing us
+  try { out.join = (await joinTopic(['check-not-a-phone'])).errors; } catch (e) { out.ok = false; out.join = e.code || e.message; }
+  out.published = await publishedAt({ date }); out.slotToday = backupSlot(date, out.published);
+  const p = await kv(['GET', `push:edition-sent:${date}`]).catch((e) => ({ error: e.message }));
+  out.database = p.error ? 'down' : 'up';
+  return out;
+}
+
 // skipTokens: phones that got the morning sprint instead (_kit.sendSprintPush morning, app 1.2.1+)
-async function sendEditionPush(d, { force, payload: custom, dry, skipTokens } = {}) {
+// slot: the cron slot this runs in (post-digest.js), for the backup
+async function sendEditionPush(d, { force, payload: custom, dry, skipTokens, slot } = {}) {
   const payload = custom || {
     title: `Edition ${d.edition} is ready`,
     body: 'AI & Tech, Product & Business, and the Markets — today’s brief is in.',
     url: d.editionUrl,
   };
   if (dry) return { ok: true, dry: true, payload };
+  const up = await kv(['GET', `push:edition-sent:${d.date}`]).catch((e) => ({ error: e.message }));
+  if (!up || up.error || up.result === undefined) return sendMorningBackup(d, payload, { slot, force });
   const skip = new Set(skipTokens || []);
   const tokens = (await allTokens()).filter((t) => !skip.has(t));
   if (!tokens.length) {
@@ -172,6 +251,11 @@ async function sendEditionPush(d, { force, payload: custom, dry, skipTokens } = 
   }
   try {
     const result = await sendToTokens(tokens, { ...payload, kind: 'morning' });
+    // once a week: every registered phone into the backup topic (never blocks or fails the push itself)
+    try {
+      const wk = await kv(['SET', 'push:topic-sync', d.date, 'NX', 'EX', String(6.5 * 86400)]);
+      if (wk.result === 'OK') { result.backupJoined = await joinTopic([...new Set([...tokens, ...skip])]).catch(async (e) => { await kv(['DEL', 'push:topic-sync']); return { error: e.message }; }); }
+    } catch (e) { /* next morning */ }
     return { ok: true, date: d.date, ...result };
   } catch (e) {
     if (!force) await kv(['DEL', key]);   // let the retry window send it instead
@@ -286,4 +370,4 @@ async function sendSprint(targets, p) {
   return out;
 }
 
-module.exports = { sendSprint, pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
+module.exports = { joinTopic, backupSlot, checkBackup, sendSprint, pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };

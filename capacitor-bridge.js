@@ -738,10 +738,16 @@
   // plugin is actually compiled into a native build.
   if (P.PushNotifications) {
     P.PushNotifications.addListener('registration', function (token) {
+      // also join the backup list for the morning push (Firebase topic, api/_push.js): once per token, again after a week
+      var TK = 'hb-push-topic-v1', mark = String(token.value).slice(-24), had = null;
+      try { had = JSON.parse(localStorage.getItem(TK) || 'null'); } catch (e) { /* join again */ }
+      var join = !(had && had.t === mark && Date.now() - had.at < 7 * 864e5);
       fetch('/api/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: token.value, platform: platform, deviceId: deviceId })
+        body: JSON.stringify({ token: token.value, platform: platform, deviceId: deviceId, topic: join ? 1 : 0 })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (join && j && j.topic === true) try { localStorage.setItem(TK, JSON.stringify({ t: mark, at: Date.now() })); } catch (e) { /* next launch */ }
       }).catch(function () {});
     });
     // Diagnostics (2026-11-18): report the permission state and any registration error once per launch, so a phone

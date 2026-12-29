@@ -415,7 +415,9 @@ module.exports = async (req, res) => {
   }
   if (req.method === 'GET' && req.query && req.query.action === 'push') {
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
-    const n = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 60), now = Date.now() + 5.5 * 3600 * 1000, dates = [];
+    const n = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 60);
+    if (req.query.backup === '1') { res.status(200).json(await require('./_push').checkBackup()); return; }   // read-only: is the no-database push route working?
+    const now = Date.now() + 5.5 * 3600 * 1000, dates = [];
     for (let i = 0; i < n; i++) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
     const rows = await pipeline([...dates.map((d) => ['HGETALL', `pushstats:${d}`]), ...dates.map((d) => ['GET', `event:push_open:${d}`]), ['SCARD', 'push:tokens:ios'], ['SCARD', 'push:tokens:android']]);
     const obj = (a) => pairs(a);                     // pipeline() already returns each command's result
@@ -732,6 +734,10 @@ module.exports = async (req, res) => {
     if (field && Math.random() < 0.05) jobs.push(kv(['EXPIRE', g, String(400 * 86400)]));
   }
 
-  await Promise.all(jobs);
-  res.status(200).json({ ok: true });
+  // The backup list for the morning push, kept by Firebase and not our database (_push.js joinTopic). The app asks for it when
+  // this phone's token is new to it or a week old; independent of the database, so it also works while that is down.
+  let topic;
+  const join = token && validPlatform && body.topic === 1 ? require('./_push').joinTopic([token]).then((r) => { topic = r.ok === 1; }, (e) => { topic = false; console.error('topic join failed', e.code || e.message); }) : null;
+  try { await Promise.all(jobs); } finally { if (join) await join; }
+  res.status(200).json({ ok: true, ...(join ? { topic } : {}) });
 };

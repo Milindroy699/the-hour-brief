@@ -167,7 +167,7 @@ function authorized(req) {
 }
 
 // Sends today's morning (edition) push if it hasn't gone out yet and today's edition is live. Returns { sent } when it did.
-async function catchUpMorning({ dry = false } = {}) {
+async function catchUpMorning({ dry = false, slot } = {}) {
   try {
     const sentKey = `push:edition-sent:${istToday()}`;
     const r = await fetch(`${process.env.KV_REST_API_URL}/get/${encodeURIComponent(sentKey)}`, { headers: { Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}` } }).then((x) => x.json()).catch(() => null);
@@ -175,8 +175,8 @@ async function catchUpMorning({ dry = false } = {}) {
     const d = await buildDigest();
     if (!d || d.date !== istToday()) return { sent: false, skipped: 'edition not out yet' };
     if (dry) return { sent: false, dry: true, wouldSend: true };
-    const out = await sendEditionPush(d, { payload: await morningPushPayload(d).catch(() => null) });
-    return { sent: !!(out && (out.ok || out.successCount)), out };
+    const out = await sendEditionPush(d, { slot, payload: await morningPushPayload(d).catch(() => null) });
+    return { sent: !!(out && (out.ok || out.successCount) && !(out.backup && out.skipped)), out };
   } catch (e) { return { sent: false, error: e.message }; }
 }
 
@@ -250,6 +250,7 @@ module.exports = async (req, res) => {
   const dry = q.dry === '1';
   const force = q.force === '1';
   const job = q.job || JOB_BY_SCHEDULE[req.headers['x-vercel-cron-schedule']] || 'digest';
+  const slot = q.job ? '' : String(req.headers['x-vercel-cron-schedule'] || '');
   // A cron slot that also carries part of the X plan sends it first (independently: a failure there never blocks the job).
   let xslot;
   const xs = X_SLOT_BY_SCHEDULE[req.headers['x-vercel-cron-schedule']];
@@ -294,7 +295,7 @@ module.exports = async (req, res) => {
           if (d && d.date === istToday()) {
             try { sprint = await sendSprintPush({ morning: true, dry, force }); } catch (e) { sprint = { ok: false, error: e.message }; }
             const skipTokens = sprint && sprint.ok && !sprint.dry ? sprint.tokens || [] : [];
-            push = await sendEditionPush(d, { force, dry, payload: await morningPushPayload(d), skipTokens });
+            push = await sendEditionPush(d, { force, dry, slot, payload: await morningPushPayload(d), skipTokens });
           } else push = { ok: true, skipped: 'edition not out yet' };
         }
         catch (e) { push = { ok: false, error: e.message }; }
@@ -313,7 +314,7 @@ module.exports = async (req, res) => {
         // Never miss the morning push, but never stack two (owner, 2026-12-20: "phase the push notifications but dont miss
         // it"): if today's morning push hasn't gone out (late edition, failed deploy, routine limit), this 18:00 slot sends
         // it instead, and the quiz/streak push moves to the 19:00 slot (insight is once a day, so the later slot sends it).
-        const morning = await catchUpMorning({ dry });
+        const morning = await catchUpMorning({ dry, slot });
         if (morning && morning.sent) return send({ ok: true, morningCatchUp: morning, push: { ok: true, skipped: 'morning push caught up here; quiz push at the next slot' } });
         return send({ ok: true, push: await sendInsightPush({ dry, force }) });
       }
@@ -347,7 +348,7 @@ module.exports = async (req, res) => {
 
   // Independent of Telegram below: its own dedupe key, its own failure handling. One failing
   // (e.g. Telegram not configured, which is the current state) never blocks the other.
-  const push = await sendEditionPush(d, { force, payload: await morningPushPayload(d).catch(() => null) });
+  const push = await sendEditionPush(d, { force, slot, payload: await morningPushPayload(d).catch(() => null) });
 
   // Sundays only — dedupe-keyed by date, so if both daily cron windows land on the same Sunday
   // (the usual retry pattern), only the first actually sends.
