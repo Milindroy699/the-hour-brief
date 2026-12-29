@@ -1299,6 +1299,7 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
 .hm-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; padding: 2px 20px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .hm-rail::-webkit-scrollbar { display: none; }
 .hm-rail > * { flex: none; scroll-snap-align: start; }
+.hb-home:not(.hm-lite) .hm-easy { touch-action: pan-y; }   /* sideways swipes are handled in home.js easySwipe */
 
 .hm-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
   background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 22px rgba(18, 19, 22, 0.07); }
