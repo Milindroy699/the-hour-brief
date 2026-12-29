@@ -25,14 +25,22 @@ const PEPPER = () => process.env.ACCOUNT_PEPPER || process.env.CRON_SECRET || KV
 const SESSION_TTL = 400 * 86400;
 const FIREBASE_PROJECT = 'the-hour-brief';
 
+// The database not answering (over its monthly limit, a network fault) is never "no such session": that signed every reader
+// out on 29 Dec 2026. It throws, and handle() answers 503, which the app treats as "try later" and stays signed in.
+async function answer(r) {
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || j.error || j.result === undefined) { const e = new Error('kv: ' + String((j && j.error) || r.status).slice(0, 80)); e.kvDown = true; throw e; }
+  return j.result;
+}
+const reach = (e) => { e.kvDown = true; throw e; };
 async function kv(command) {
   const path = command.map((c) => encodeURIComponent(c)).join('/');
-  const r = await fetch(`${KV_URL}/${path}`, { headers: { Authorization: `Bearer ${KV_TOKEN}` } });
-  return (await r.json()).result;
+  const r = await fetch(`${KV_URL}/${path}`, { headers: { Authorization: `Bearer ${KV_TOKEN}` } }).catch(reach);
+  return answer(r);
 }
 async function kvPost(command) {           // long values (the data blob) go in the body, not the URL
-  const r = await fetch(KV_URL, { method: 'POST', headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(command) });
-  return (await r.json()).result;
+  const r = await fetch(KV_URL, { method: 'POST', headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(command) }).catch(reach);
+  return answer(r);
 }
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const hmac = (s) => crypto.createHmac('sha256', PEPPER()).update(s).digest('hex').slice(0, 40);
@@ -151,7 +159,7 @@ async function summary(uid) {
   const [last2, g, ap, created, mid] = a || [];
   return { uid, phone: last2 ? '•• ' + last2 : null, google: !!g, apple: !!ap, created: Number(created) || 0, mid: mid || null };
 }
-async function readData(uid) { try { return JSON.parse((await kv(['HGET', `acct:${uid}`, 'data'])) || 'null'); } catch (e) { return null; } }
+async function readData(uid) { const s = await kv(['HGET', `acct:${uid}`, 'data']); try { return JSON.parse(s || 'null'); } catch (e) { return null; } }   // a failed read throws: saving over it would lose the account's data
 async function writeData(uid, data) {
   const s = JSON.stringify(data);
   if (s.length > MAX_DATA) return false;
@@ -197,6 +205,13 @@ async function verifyFirebase(idToken) {
 }
 
 async function handle(req, res, body, limited) {
+  try { return await run(req, res, body, limited); } catch (e) {
+    if (!e.kvDown) throw e;
+    console.error('account:', e.message);
+    return res.status(503).json({ error: 'Accounts are resting for a little while. Your streak and saved stories are safe on this phone. Please try again later.' });
+  }
+}
+async function run(req, res, body, limited) {
   const bad = (msg, code = 400) => res.status(code).json({ error: msg });
   const action = String(body.action || '');
   const data = obj(body.data);

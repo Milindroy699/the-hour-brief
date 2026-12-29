@@ -162,8 +162,9 @@
   document.addEventListener('hb:card', function (e) { ringMark(e.detail && e.detail.id); });
   // The stories are the day's Instagram carousel (owner, 2026-12-27: "the ones which we are putting up on instagram"), made at
   // 09:45 IST by tools/social/insta.mjs on R2 at social/ig/<date>/ (1 cover, 2-6 the five stories, 7 the quiz, 8 the app).
-  // A ring opens those slides full screen, story by story; before they exist (7:00-9:45) the rings are the edition's top
-  // stories and open the card deck.
+  // A ring opens those slides full screen, story by story. Before they exist (7:00-9:45), or on a day they fail, the viewer
+  // draws the same highlight itself from the edition: picture, headline, takeaway (owner, 2026-12-29: a ring must show the
+  // highlight, never jump to the cards).
   var IG_BASE = (window.HB_AUDIO_BASE || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev') + '/social/ig/';
   var igMeta = null, igAsked = false;
   function edDate() { var e = document.querySelector('[data-edition-date]'); return (e && e.getAttribute('data-edition-date')) || ''; }
@@ -216,8 +217,8 @@
     }
     if (picks.length < 3) {
       picks = [];
-      if (lead) picks.push([lead, L[0], -1]);
-      L.forEach(function (l) { storiesOf(l).slice(0, 2).forEach(function (it) { if (it !== lead) picks.push([it, l, -1]); }); });
+      // the same five the slides will use (insta.mjs topFive): each section's lead, then each section's second
+      for (var rd = 0; picks.length < 5 && rd < 6; rd++) L.forEach(function (l) { var it = storiesOf(l)[rd]; if (it && picks.length < 5) picks.push([it, l, -1]); });
     }
     if (picks.length < 3) return null;
     var seen = ringSeen();
@@ -288,8 +289,7 @@
       b.appendChild(mk('span', 'hm-ring-n', name));
       b.addEventListener('click', function () {
         if (HC.use) HC.use('home_stories');
-        if (p[2] >= 0) { storyViewer(viewList(picks, bf), n + (bf ? 1 : 0) + (ex ? 1 : 0)); return; }
-        ringMark(id); openStory(id);
+        storyViewer(viewList(picks, bf), n + (bf ? 1 : 0) + (ex ? 1 : 0));
       });
       row.appendChild(b);
     });
@@ -424,8 +424,9 @@
   function viewList(picks, bf) {
     var list = bf ? [bf] : [], ig = igMeta, ex = exMeta && exMeta.date === edDate() ? exItem() : null;
     if (ex) list.unshift(ex);
-    if (ig && picks.length && picks[0][2] >= 0) {
-      picks.forEach(function (p) { list.push({ id: p[0].dataset.storyId, src: IG_BASE + ig.date + '/' + ig.slides[p[2] + 1], lane: laneName(p[1]), head: headline(p[0]) }); });
+    var made = ig && picks.length && picks[0][2] >= 0;
+    picks.forEach(function (p) { list.push({ id: p[0].dataset.storyId, item: p[0], own: !made, src: made ? IG_BASE + ig.date + '/' + ig.slides[p[2] + 1] : (window.HBStoryArtSrc && window.HBStoryArtSrc(p[0])) || '', lane: laneName(p[1]), head: headline(p[0]) }); });
+    if (made) {
       if (ig.quiz && ig.slides[6] && quizHere()) list.push({ quiz: true, src: IG_BASE + ig.date + '/' + ig.slides[6], lane: 'Today’s quiz', head: 'Today’s quiz question' });
     }
     return list;
@@ -452,6 +453,7 @@
     var stage = mk('div', 'sv-stage');
     var img = mk('img', 'sv-img');
     img.decoding = 'async';
+    img.onerror = function () { var s = list[i]; if (s && s.item && !s.own) { s.own = true; s.src = (window.HBStoryArtSrc && window.HBStoryArtSrc(s.item)) || ''; if (!ended) { clearTimeout(timer); cancelAnimationFrame(raf); show(); } } };   // the slide's picture didn't load
     stage.appendChild(img);
     var txt = mk('div', 'sv-text');
     stage.appendChild(txt);
@@ -484,7 +486,7 @@
     document.body.appendChild(sv);
     document.documentElement.classList.add('sv-on');
     // the next slide's picture, ahead of time
-    function warm(k) { if (list[k]) { var w = new Image(); w.src = list[k].src; } }
+    function warm(k) { if (list[k] && list[k].src) { var w = new Image(); w.src = list[k].src; } }
     function fill(k, f) { var b = bars.children[k]; if (b) b.firstChild.style.transform = 'scaleX(' + f + ')'; }
     function show() {
       var s = list[i];
@@ -499,7 +501,8 @@
           sayMute();
         } else vid.pause();
       }
-      sv.classList.toggle('sv-is-text', !!(s.before || s.tip));
+      sv.classList.toggle('sv-is-text', !!(s.before || s.tip || s.own));
+      sv.classList.toggle('sv-is-story', !!s.own);
       sv.classList.toggle('sv-is-tip', !!s.tip);
       if (s.tip) {
         img.removeAttribute('src');
@@ -520,13 +523,28 @@
         if (s.word) hd.appendChild(mk('b', 'sv-text-w', s.word));
         txt.appendChild(hd);
         txt.appendChild(mk('p', 'sv-text-p', s.text));
+      } else if (s.own) {
+        img.removeAttribute('src');
+        txt.style.backgroundImage = '';
+        var info = s.src && window.HBStoryArtInfo && window.HBStoryArtInfo(s.item), tk = s.item.querySelector('p.takeaway'), take = '';
+        if (tk) { tk = tk.cloneNode(true); var lb = tk.querySelector('.takeaway-label'); if (lb) lb.remove(); take = tk.textContent.replace(/\s+/g, ' ').trim(); }
+        if (s.src) {
+          var pic = mk('div', 'sv-story-pic'), pi = mk('img'); pi.src = s.src; pi.alt = ''; pi.decoding = 'async'; pi.onerror = function () { pic.remove(); };
+          pic.appendChild(pi);
+          if (info && info.kind !== 'art' && info.credit) pic.appendChild(mk('span', 'sv-story-credit', info.credit));   // the licence asks for it
+          txt.appendChild(pic);
+        }
+        var body = mk('div', 'sv-story-b');
+        body.appendChild(mk('b', 'sv-story-h', s.head));
+        if (take) { body.appendChild(mk('span', 'sv-text-k', 'Takeaway')); body.appendChild(mk('p', 'sv-text-p', take)); }
+        txt.appendChild(body);
       } else { img.src = s.src; img.alt = s.head; }
       who.textContent = s.lane;
       cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (i < list.length - 1 ? 'Next: today’s top stories' : 'Read today’s brief') : 'Read the story';
       if (!s.quiz && !s.tip) ringMark(s.id);
       warm(i + 1);
       // a reflection gets time to be read: about 4 words a second, 10-30 seconds
-      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : s.tip ? Math.max(6000, s.text.split(' ').length * 260) : STORY_MS;
+      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : s.tip ? Math.max(6000, s.text.split(' ').length * 260) : s.own ? Math.min(20000, Math.max(STORY_MS, txt.textContent.split(' ').length * 250)) : STORY_MS;
       dur = left;
       run();
     }

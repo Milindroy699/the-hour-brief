@@ -85,6 +85,16 @@ check('story pictures are the edition\'s own story art', t.arts);
 t = await J(`(() => { const r = [...document.querySelectorAll('.hm-scroll .hm-ring')]; const h = document.querySelector('.hm-hello'); const row = document.querySelector('.hm-rings'); return { n: r.length, right: !!row && h.compareDocumentPosition(row) === 4 && row.previousElementSibling === h, imgs: r.every((x) => x.querySelector('img, .hm-ring-word, .hm-ring-tipsic, .hm-ring-playic')) }; })()`);
 check('today\'s top stories as rings right under the greeting (owner, 2026-12-27)', t.n >= 3 && t.right && t.imgs, JSON.stringify(t));
 await c.sleep(600);
+// a story ring shows the story's highlight in the viewer, also while the day's slides don't exist (owner, 2026-12-29)
+t = await J(`(() => { const r = [...document.querySelectorAll('.hm-ring')].filter((x) => /^(ai|biz|mkt)-/.test(x.dataset.id || '')); return { n: r.length, lanes: new Set(r.map((x) => x.dataset.id.split('-')[0])).size, last: r[r.length - 1].dataset.id }; })()`);
+check('no slides yet: five story rings, from every section', t.n === 5 && t.lanes === 3, JSON.stringify(t));
+for (const id of ['mkt', 'biz']) {
+  await c.ev(`document.querySelector('.hm-ring[data-id^="${id}-"]').click()`); await c.sleep(500);
+  const v = await J(`(() => { const v = document.querySelector('.sv'), id = document.querySelector('.hm-ring[data-id^="${id}-"]').dataset.id, it = document.querySelector('.item[data-story-id="' + id + '"]'); return { sv: !!v, deck: !!(window.HBCards && HBCards.isOpen()), head: v && v.querySelector('.sv-story-h').textContent === it.querySelector('h3').textContent.trim(), take: v && v.querySelector('.sv-text-p').textContent.length > 20, cta: v && v.querySelector('.sv-cta').textContent }; })()`);
+  check('a ' + id + ' ring opens its highlight (headline and takeaway), not the cards', v.sv && !v.deck && v.head && v.take && v.cta === 'Read the story', JSON.stringify(v));
+  if (id === 'mkt') await c.shot(`${OUT}/01c-ring-highlight.png`);
+  await c.ev(`document.querySelector('.sv .sv-x[aria-label="Close"]').click()`); await c.sleep(350);
+}
 t = await J(`[...document.querySelectorAll('.hm-vcard:not(.hm-aicard) .hm-card-t')].map((x) => x.textContent)`);
 check('Most read in Voices is ranked by real views (the most viewed comes first)', t[0] === oldest.title, t[0] + ' vs ' + oldest.title);
 t = await J(`({ ach: !!document.querySelector('.hm-ach'), qz: [...document.querySelectorAll('.hm-qz')].map((x) => x.textContent).join('|'), nudge: [...document.querySelectorAll('.hm-nudge')].map((b) => b.textContent).join('|') })`);

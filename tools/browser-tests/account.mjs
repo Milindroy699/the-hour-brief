@@ -36,8 +36,10 @@ function cmd(a) {
   if (C === 'SMEMBERS') return alive(x[0]) ? [...store.get(x[0])] : [];
   return null;
 }
+let kvDown = false;   // true = over its monthly limit, as on 29 Dec 2026
 const kvServer = http.createServer((req, res) => {
   let b = ''; req.on('data', (d) => { b += d; }); req.on('end', () => {
+    if (kvDown) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'ERR max requests limit exceeded. Limit: 500000, Usage: 500000.' })); return; }
     const send = (o) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
     if (req.method === 'POST' && req.url === '/pipeline') return send(JSON.parse(b).map((a) => ({ result: cmd(a) })));
     if (req.method === 'POST') return send({ result: cmd(JSON.parse(b)) });
@@ -99,25 +101,6 @@ let t = await J(`({ video: (document.querySelector('.onb-hero video') || {}).get
 check('welcome: the hourglass clip, the promise, the tabs out of the way', t.video === '/brand/motion/hourglass.mp4' && /morning hour back/.test(t.title) && t.tabsHidden === 'hidden', JSON.stringify(t));
 await c.shot(`${OUT}/01-welcome.png`);
 await tap('.onb-next'); await c.sleep(450);
-// the "why" slide (2026-11-29): a week lighting up and the four promises
-t = await J(`({ why: !!document.querySelector('.onb-why:not([hidden])'), days: 7, rows: document.querySelectorAll('.onb-why .onb-scene').length, cap: document.querySelector('.onb-cap b').textContent })`);
-check('then why: a week of days and four promises', t.why && t.days === 7 && t.rows === 4, JSON.stringify(t));
-await c.sleep(2400); await c.shot(`${OUT}/01b-why.png`);
-await tap('.onb-next'); await c.sleep(450);
-t = await J(`({ name: !!document.querySelector('.onb-name:not([hidden]) input'), btn: document.querySelector('.onb-next').textContent })`);
-check('then "What should we call you?", skippable ("Skip" until a name is typed)', t.name && t.btn === 'Skip', JSON.stringify(t));
-await c.ev(`(() => { const i = document.querySelector('.onb-name input'); i.value = 'Milind'; i.dispatchEvent(new Event('input')); })()`);
-check('typing a name turns the button into Next', (await J(`document.querySelector('.onb-next').textContent`)) === 'Next');
-await c.shot(`${OUT}/01b-name.png`);
-await tap('.onb-next'); await c.sleep(450);
-check('the name is kept', (await J(`localStorage.getItem('hb-name-v1')`)) === 'Milind');
-t = await J(`[...document.querySelectorAll('.onb-slide:not([hidden]) .onb-row b')].map((b) => b.textContent)`);
-const lanes = await J(`document.querySelector('.onb-slide:not([hidden]) .onb-row-t span').textContent`);
-check('what\'s inside: the brief (with today\'s sections), Listen, the quiz, Voices', t.join('|') === 'Today’s brief|Listen|The daily quiz|Voices' && /AI & Tech/.test(lanes), t.join('|') + ' / ' + lanes);
-await c.shot(`${OUT}/02-inside.png`);
-await tap('.onb-next'); await c.sleep(450);
-check('how it works: three tips', (await J(`document.querySelectorAll('.onb-slide:not([hidden]) .onb-tip').length`)) === 3);
-await c.shot(`${OUT}/03-how.png`);
 check('the welcome ends on "Start reading", no sign-in step (2026-12-04)', (await J(`document.querySelector('.onb-next').textContent`)) === 'Start reading' && !(await J(`!!document.querySelector('.hb-onb .acc-panel')`)));
 await tap('.onb-next'); await c.sleep(600);
 check('"Start reading" closes the welcome', await waitFor(`!document.querySelector('.hb-onb')`, 3000));
@@ -127,7 +110,7 @@ check('sign-in, opened later: phone number; no Google/Apple without native sign-
 await c.shot(`${OUT}/04-signin.png`);
 
 // ---------- 2. create an account ----------
-await c.ev(`localStorage.setItem('hb-saved-v1', JSON.stringify([{ k: 'd1:s1', h: 'Saved on phone one' }])); 1`);
+await c.ev(`localStorage.setItem('hb-saved-v1', JSON.stringify([{ k: 'd1:s1', h: 'Saved on phone one' }])); localStorage.setItem('hb-name-v1', 'Milind'); 1`);
 await tap('.acc-panel .acc-primary'); await c.sleep(300);
 t = await J(`({ shown: document.querySelector('.acc-cc-shown').textContent, options: document.querySelectorAll('.acc-cc option').length })`);
 check('a country picker beside the number, India (+91) first and the default', t.shown === '🇮🇳 +91' && t.options >= 20, JSON.stringify(t));
@@ -146,6 +129,19 @@ await c.sleep(1500);
 check('Home greets them by name', /, Milind\./.test(await J(`(document.querySelector('.hm-greet') || {}).textContent || ''`)), await J(`(document.querySelector('.hm-greet') || {}).textContent`));
 t = await J(`({ acct: JSON.parse(localStorage.getItem('hb-acct-v1') || 'null'), onb: localStorage.getItem('hb-onb-v1') })`);
 check('signed in on this phone, the welcome done', !!(t.acct && t.acct.token && t.acct.account.phone === '•• 10') && /^done:/.test(t.onb), JSON.stringify(t));
+// the database over its limit: nobody is signed out, nothing is overwritten, and it carries on afterwards
+{
+  const before = JSON.stringify([...store.entries()].filter(([k]) => k.startsWith('acct:')).map(([k, v]) => [k, v instanceof Set ? [...v] : v]));
+  kvDown = true;
+  await c.ev(`HBAccount.sync().then(() => { window.__synced = 1; }); 1`); await waitFor('window.__synced === 1');
+  check('database down: still signed in on the phone', await J(`!!JSON.parse(localStorage.getItem('hb-acct-v1') || 'null')`));
+  const r = await c.ev(`fetch('/api/account', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'account', action: 'sync', token: JSON.parse(localStorage.getItem('hb-acct-v1')).token, data: {} }) }).then((r) => r.status)`);
+  check('database down: the server says try later (503), not signed out (401)', r === 503, String(r));
+  kvDown = false;
+  check('database down: the account is untouched', before === JSON.stringify([...store.entries()].filter(([k]) => k.startsWith('acct:')).map(([k, v]) => [k, v instanceof Set ? [...v] : v])));
+  await c.ev(`window.__synced = 0; HBAccount.sync().then((x) => { window.__synced = x ? 2 : 3; }); 1`); await waitFor('window.__synced');
+  check('database back: the account syncs again', (await J('window.__synced')) === 2);
+}
 const keys = [...store.keys()];
 check('the server keeps no phone number, only a keyed hash and the last two digits', !JSON.stringify([...store.entries()]).includes('9876543210') && keys.some((k) => k.startsWith('acct:ph:')), keys.join(','));
 const uid = [...store.entries()].find(([k]) => k.startsWith('acct:ph:'))[1];
