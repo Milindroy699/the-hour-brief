@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-29",
+  "edition": 133,
+  "lane": "ai",
+  "storyId": "ai-3",
+  "storyTitle": "Four US states sue OpenAI, Anthropic, Google and Meta, asking a court to pause frontier AI training",
+  "insight": "Anthropic disputes the suit to pause frontier AI, yet backs its core demand: independent testing required by law. The fight is who writes the rule.",
+  "linkedin": "Four US states want a court to pause frontier AI. Anthropic says no, and yes.\n\nKentucky, New Mexico, New Hampshire and Rhode Island asked a federal court to halt testing and releases until independent monitors confirm the models are reasonably safe.\n\nAnthropic disputes the claims but agrees independent evaluation of the most advanced models should be required by law.\n\nSo the real fight is who imposes the rule, not whether one is needed.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-29\n\n#AI #AIPolicy #Tech",
+  "status": "Four US states asked a court to pause frontier AI. Anthropic disputes it but backs testing by law. The fight is who writes the rule. https://the-hour-brief.vercel.app/e/2026-12-29",
+  "push": {
+    "title": "A lawsuit AI labs half agree with",
+    "body": "Anthropic disputes the suit to pause AI models but wants independent testing required by law."
+  },
+  "page": "Today's edition opens with a security squeeze: Coinbase confirmed a Christmas Day exploit that drained roughly $85 million in corporate funds, and four US states asked a federal court to pause frontier AI training and release at OpenAI, Anthropic, Google and Meta.\n\nAI & Tech: Anthropic shipped Claude Opus 5.6 and Sonnet 5.6 after adding biosecurity safeguards, and Bank of India and five other lenders reported cyberattacks in one week.\n\nBusiness: Straive filed for a Rs 3,000 crore IPO that is entirely an offer for sale by EQT-linked sellers while Inc42 counts Indian startup funding down 27% to $184.7 million.\n\nMarkets: a US strike on Cuba pulled bitcoin to $48,500 and Asian chip stocks lower, yet the Nifty closed up 0.44% at 25,390.65.\n\n#AI #Business #IndianMarkets",
+  "x": "Four states asked a court to pause frontier AI. Anthropic half agrees.\n\nIt disputes the suit but says independent testing of top models should be required by law.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-29",
+  "generatedAt": "2026-12-29T01:47:26Z",
+  "xpack": {
+    "thread": [
+      "Bitcoin fell 2.8% to $48,500 after a US strike on Cuba. Asian chip stocks slid too. A very busy Tuesday. Here's what mattered 👇",
+      "Coinbase says a bug in its deposit system let an attacker drain about $85 million of corporate cash on Christmas Day. Customer funds were untouched. Analysts put the number, Coinbase hasn't.",
+      "Four US states asked a federal court to pause frontier AI training at OpenAI, Anthropic, Google and Meta. Anthropic disputes the suit but agrees independent testing should be law. The fight is who writes the rule.",
+      "Bank of India and five other lenders reported cyberattacks in one week. Yet the Nifty closed up 0.44% at 25,390.65. Markets give little weight to incidents that are disclosed and contained.",
+      "Indian startup funding fell 27% in a week to $184.7 million, per Inc42. Rounds fell too, from 25 to 16. So it wasn't just one missing big deal.",
+      "Asian chip stocks fell as a US chip-export law nears. It may take effect around January 2 even if Trump never signs it. Markets are already trading it as settled.",
+      "Security and rules are lagging the speed of tech. Big shocks hit the world in minutes. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-29"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Coinbase lost about $85 million to a bug on Christmas Day.\n\nIt says customer funds are safe. The number itself comes from blockchain analysts, not from Coinbase.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-29/ai-1"
+      },
+      {
+        "time": "18:00",
+        "text": "A bill can become law without a signature.\n\nUS chip-export curbs on China may take effect around January 2 even if Trump never signs. Asian chip stocks already fell.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-29/mkt-2"
+      }
+    ],
+    "poll": {
+      "question": "By what share did India's startup funding fall week-on-week for December 21-25, per Inc42?",
+      "options": [
+        "11%",
+        "19%",
+        "27%",
+        "38%"
+      ],
+      "answer": "The answer: 27%. Inc42 counted $184.7 million raised, down from $253.1 million the week before. https://the-hour-brief.vercel.app/s/2026-12-29/biz-3"
+    },
+    "replies": {
+      "facts": [
+        "Coinbase's Christmas Day exploit drained roughly $85 million in corporate funds, per outside analysts' estimates.",
+        "AU10TIX's breach exposed ID numbers; a Texas filing cites 17,382 people affected.",
+        "Four US states sued OpenAI, Anthropic, Google and Meta to pause frontier AI training.",
+        "Claude Sonnet 5.6 is now the default model on Claude's free plan, priced at $2/$10 per million tokens.",
+        "Bank of Maharashtra flagged a suspected ₹92.5 crore fraud between December 14 and 17.",
+        "Straive's ₹3,000 crore IPO is entirely an offer for sale: the company itself raises nothing.",
+        "India added 385 Global Capability Centres in 2026, up 74%, creating roughly 215,000 jobs.",
+        "Nifty 50 closed at 25,390.65 on Monday, while FIIs sold ₹13,805 crore in the week to December 24."
+      ],
+      "searches": [
+        "Nifty",
+        "Coinbase hack",
+        "Anthropic lawsuit",
+        "chip export law"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S3",
+        "goal": "save",
+        "text": "3 questions to ask before you apply for an IPO:\n\n1. Who is selling? Straive's ₹3,000 crore IPO is all offer for sale, so the company raises nothing.\n2. Why now? Three issuers opened the same December week.\n3. Who gets the money, and what is it for?",
+        "sendsTo": "a friend who applies for every IPO because the grey market looks good."
+      },
+      {
+        "id": "R4",
+        "goal": "reply",
+        "text": "\"A breach is a bad sign for a bank stock.\" Bank of India and four other lenders disclosed cyberattacks in one week. The Nifty still closed up 0.44%, led by banks.\n\nWho's right, the market or the worry?",
+        "sendsTo": "a colleague who invests and has opinions on bank stocks."
+      },
+      {
+        "id": "X1",
+        "goal": "reach",
+        "text": "Breaking down Coinbase's Christmas Day exploit in 4 lines:\n\nA bug in deposit processing.\nAbout $85 million of corporate cash gone, per analysts.\nCoinbase says customer funds are untouched.\nIt was found Christmas morning and patched.",
+        "sendsTo": "a friend who holds crypto and wonders if exchanges are safe.",
+        "reply": "Source and more: https://the-hour-brief.vercel.app/s/2026-12-29/ai-1"
+      }
+    ]
+  },
+  "leaders": {
+    "id": "tech-ai-2026-12-28",
+    "category": "tech-ai",
+    "title": "Why Ben Thompson stopped worrying about an AI bubble, and what still scares him",
+    "post": "Ben Thompson stopped calling AI a bubble. Here's what still scares him.\n\nHis argument: agents are changing the shape of demand for compute, because software working on your behalf is different demand from a chatbot you type into.\n\nThe risks he keeps: TSMC supply, Nvidia helping customers raise money, and voters blocking data centers.\n\nIt's Stratechery's year-in-review, and the useful signal is demand for agents, not chatbot usage.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-12-28\n\n#AI #Stratechery #Tech",
+    "hooks": [
+      "A Stratechery year-in-review I'd send a friend: it names the risks, not just the hype.",
+      "Data centers were on the ballot and lost in a major way.",
+      "\"Agents over bubbles\": why Ben Thompson changed his mind in 2026.",
+      "If AI isn't a bubble, what could still stop it?"
+    ],
+    "email": {
+      "subject": "Data centers were on the ballot, and lost",
+      "preview": "Why Ben Thompson stopped calling AI a bubble, and the risks he still sees.",
+      "intro": "Data centers were on the ballot this year, and lost in a major way. That is one of the risks Ben Thompson of Stratechery still sees, even after deciding AI is no longer a bubble. His reason: agents change the shape of demand for compute, because software acting for a person is different demand from a chatbot. His watch list: TSMC supply, Nvidia helping customers raise money, and politics. The takeaway for work: track demand for agents, not chatbot usage.\n\nRead it 👉 https://www.thehourbrief.com/voices/tech-ai-2026-12-28.html?src=voices-email\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  }
+}
