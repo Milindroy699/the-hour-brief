@@ -43,6 +43,13 @@ for (const k of ['wide', 'short']) {
   if (v.publishAt && !(Date.parse(v.publishAt) > Date.now() + 15 * 60e3)) throw new Error(`${k}: publishAt must be a time still to come`);
   if (v.title.length > 100 || v.description.length > 4800 || /[<>]/.test(v.title + v.description)) throw new Error(`${k}: YouTube will not take this title or description`);
 }
+const ask = process.argv.find((a) => a.startsWith('--status='));   // only read back how videos stand on YouTube: --status=id,id
+if (ask) {
+  await signIn();
+  for (const v of (await api(`videos?part=snippet,status,processingDetails&id=${ask.slice(9)}`)).items || [])
+    console.log(`STATUS ${v.id} ${v.status.privacyStatus}, goes out ${v.status.publishAt || 'not scheduled'}, ${v.status.uploadStatus}, AI label ${v.status.containsSyntheticMedia}, "${v.snippet.title}"`);
+  process.exit(0);
+}
 if (dry) { console.log('dry run: files and words are fine'); process.exit(0); }
 await signIn(); const have = await onChannel(), ids = {};
 for (const k of ['wide', 'short']) {

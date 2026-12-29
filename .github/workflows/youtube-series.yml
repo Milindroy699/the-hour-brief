@@ -12,6 +12,9 @@ on:
         description: Only check the files and words
         type: boolean
         default: false
+      status:
+        description: Only read back these videos (ids with commas), upload nothing
+        default: ''
 permissions:
   contents: write          # to read a draft release
 concurrency:
@@ -23,6 +26,7 @@ jobs:
     timeout-minutes: 20
     env:
       SLUG: ${{ inputs.slug }}
+      STATUS: ${{ inputs.status }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,4 +43,4 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: node tools/video/series.mjs "social/series/$SLUG.json" out ${{ inputs.dry && '--dry' || '' }}
+        run: node tools/video/series.mjs "social/series/$SLUG.json" out ${{ inputs.dry && '--dry' || '' }} ${STATUS:+"--status=$STATUS"}
