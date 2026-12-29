@@ -31,7 +31,7 @@
 //                      GH_COMMIT_TOKEN with Actions: read and write on the repo.
 const crypto = require('crypto');
 const { buildDigest } = require('./_digest');
-const { sendEditionPush, sendReengagementPush, checkPushHealth } = require('./_push');
+const { sendEditionPush, sendReengagementPush, checkPushHealth, backupSlot, publishedAt, writesBlocked } = require('./_push');
 const { sendGamesLaunch, sendGiftLaunch, deliverKit, deliverXSlot, sendXMedia, snapshotChannels, morningPushPayload, sendStreakReminder, sendReminderNudge, sendUpdateNudge, sendWidgetNudge, sendInsightPush, sendReviewReminder, sendSprintPush, pairOwnerPhone, pairTelegram, notifyOwner, istToday: kitDate } = require('./_kit');
 const li = require('./_linkedin');
 
@@ -59,6 +59,25 @@ const JOB_BY_SCHEDULE = {
 };
 // The X growth plan's Telegram parts ride on these same slots (see deliverXSlot in _kit.js); each sends at most once a day.
 const X_SLOT_BY_SCHEDULE = { '30 4 * * *': 'thread', '30 5 * * *': 'replies', '30 9 * * *': 'afternoon', '30 12 * * *': 'evening', '30 13 * * *': 'score' };
+
+// Several slots do the same job so that one of them catches a late edition; a saved "already sent" stops the others. When the
+// database refuses writes (over its monthly limit) that note can't be saved and every slot would send again, so each job then
+// belongs to one slot: the first after what it needs was published. Returns what this run may do; everything, normally.
+const ALL = { blocked: false, push: true, kit: true, channel: true, again: true };
+async function turns(slot, dry) {
+  if (!slot || dry || !(await writesBlocked())) return ALL;
+  const date = istToday(), [ed, kit] = await Promise.all([publishedAt({ date }), publishedAt({ date }, { kit: true })]);
+  const morning = ['0 2 * * *', '30 2 * * *', '0 4 * * *', '30 4 * * *', '30 5 * * *'];
+  const late = backupSlot(date, ed) === '30 12 * * *';                       // the morning push itself goes at 18:00: the quiz push moves to 19:00
+  return {
+    blocked: true,
+    push: slot === backupSlot(date, ed),                                      // the morning push (or sprint)
+    kit: slot === backupSlot(date, kit || ed, morning),                       // the owner's kit, LinkedIn
+    channel: slot === backupSlot(date, ed, ['30 2 * * *', '30 4 * * *', '30 5 * * *']),   // the Telegram channel post
+    again: !['15 6 * * *', '30 10 * * *', late ? '30 12 * * *' : '30 13 * * *'].includes(slot),   // the pairs: only the first of two
+  };
+}
+const NOT_MINE = { ok: true, skipped: 'database refuses writes: this job belongs to another slot' };
 
 const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
@@ -257,6 +276,7 @@ module.exports = async (req, res) => {
   if (xs && !q.job) { try { xslot = await deliverXSlot({ slot: xs }); } catch (e) { xslot = { ok: false, error: e.message }; } }
   // 19:00: keep the day's channel numbers (Telegram subscribers, Instagram) for the Channels tab
   if (xs === 'score' && !q.job) { try { xslot = { ...(xslot || {}), channels: await snapshotChannels() }; } catch (e) { xslot = { ...(xslot || {}), channels: { ok: false, error: e.message } }; } }
+  const my = await turns(slot, dry);
   const send = (body, status = 200) => res.status(status).json({ job, ...(xslot ? { x: xslot } : {}), ...body });
   try {
     switch (job) {
@@ -266,6 +286,7 @@ module.exports = async (req, res) => {
       case 'ig': return send(await startInstagram(['morning', 'evening', 'check'].includes(q.kind) ? q.kind : 'check', { dry }));
       case 'ig-morning': {
         const ig = await startInstagram('morning', { dry });
+        if (!my.again) return send({ ...ig, others: NOT_MINE });
         let liCarousel; try { liCarousel = await li.postCarousel({ dry, force }); } catch (e) { liCarousel = { ok: false, error: e.message }; }
         let updateNudge; try { updateNudge = await sendUpdateNudge({ dry, force }); } catch (e) { updateNudge = { ok: false, error: e.message }; }
         let widgetNudge; try { widgetNudge = await sendWidgetNudge({ dry, force, skip: (updateNudge && updateNudge.nudged) || [] }); } catch (e) { widgetNudge = { ok: false, error: e.message }; }
@@ -285,7 +306,7 @@ module.exports = async (req, res) => {
       case 'digest': break;
       case 'kit': {
         if (q.only) return send({ ok: true, kit: await deliverKit({ dry, force, only: String(q.only) }) });
-        const member = await morningMember({ dry, force });
+        const member = my.kit ? await morningMember({ dry, force }) : NOT_MINE;
         // 9:30: the morning push goes out here once today's edition is live (the 10:00 digest slot retries it)
         let push;
         // App 1.2.1+ gets the 5-minute sprint as its morning push instead (owner, 2026-12-26); everyone else the headline
@@ -293,14 +314,14 @@ module.exports = async (req, res) => {
         try {
           const d = await buildDigest();
           if (d && d.date === istToday()) {
-            try { sprint = await sendSprintPush({ morning: true, dry, force }); } catch (e) { sprint = { ok: false, error: e.message }; }
+            if (my.push) try { sprint = await sendSprintPush({ morning: true, dry, force }); } catch (e) { sprint = { ok: false, error: e.message }; }
             const skipTokens = sprint && sprint.ok && !sprint.dry ? sprint.tokens || [] : [];
             push = await sendEditionPush(d, { force, dry, slot, payload: await morningPushPayload(d), skipTokens });
           } else push = { ok: true, skipped: 'edition not out yet' };
         }
         catch (e) { push = { ok: false, error: e.message }; }
         if (sprint && sprint.tokens) sprint = { ...sprint, tokens: sprint.tokens.length };
-        return send({ ok: true, push, sprint, member, kit: await deliverKit({ dry, force, memberPosted: posted(member) }), linkedin: await li.postMorning({ dry, force }) });
+        return send({ ok: true, push, sprint, member, kit: my.kit ? await deliverKit({ dry, force, memberPosted: posted(member) }) : NOT_MINE, linkedin: my.kit ? await li.postMorning({ dry, force }) : NOT_MINE });
       }
       case 'linkedin-member': return send(await morningMember({ dry, force }));
       case 'push-check': return send(await checkPushHealth());
@@ -316,17 +337,18 @@ module.exports = async (req, res) => {
         // it instead, and the quiz/streak push moves to the 19:00 slot (insight is once a day, so the later slot sends it).
         const morning = await catchUpMorning({ dry, slot });
         if (morning && morning.sent) return send({ ok: true, morningCatchUp: morning, push: { ok: true, skipped: 'morning push caught up here; quiz push at the next slot' } });
-        return send({ ok: true, push: await sendInsightPush({ dry, force }) });
+        return send({ ok: true, push: my.again ? await sendInsightPush({ dry, force }) : NOT_MINE });
       }
       // 09:00 IST: the 9 AM sprint push first (its five minutes start when it is sent), then the owner's review reminder
       case 'review': {
-        let timer; try { timer = await sendSprintPush({ dry, force }); } catch (e) { timer = { ok: false, error: e.message }; }
+        // nobody can be noted as "got the 07:30 sprint" while writes are refused: skip this one rather than send twice
+        let timer; try { timer = my.blocked ? NOT_MINE : await sendSprintPush({ dry, force }); } catch (e) { timer = { ok: false, error: e.message }; }
         let short; try { short = await startShort({ dry }); } catch (e) { short = { ok: false, error: e.message }; }
         return send({ ok: true, timer, short, review: await sendReviewReminder({ dry, force }) });
       }
       case 'timer': return send(await sendSprintPush({ dry, force, morning: q.morning === '1' }));
       case 'linkedin-morning': return send(await li.postMorning({ dry, force }));
-      case 'linkedin-leaders': return send(await li.postLeaders({ dry, force }));
+      case 'linkedin-leaders': return send(my.again ? await li.postLeaders({ dry, force }) : NOT_MINE);
       case 'linkedin-auth': return send(await li.authLink());
       case 'linkedin-status': return send({ ok: true, ...(await li.status()) });
       case 'pair-phone': return send(await pairOwnerPhone({ dry }));
@@ -353,12 +375,13 @@ module.exports = async (req, res) => {
   // Sundays only — dedupe-keyed by date, so if both daily cron windows land on the same Sunday
   // (the usual retry pattern), only the first actually sends.
   const isSunday = new Date(d.date + 'T00:00:00Z').getUTCDay() === 0;
-  const reengagement = isSunday ? await sendReengagementPush({ force }) : { ok: true, skipped: 'not Sunday' };
+  const reengagement = isSunday && my.push ? await sendReengagementPush({ force }) : { ok: true, skipped: isSunday ? NOT_MINE.skipped : 'not Sunday' };
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
   let telegram;
-  if (!token || !chat) {
+  if (!my.channel) telegram = NOT_MINE;
+  else if (!token || !chat) {
     telegram = { ok: false, skipped: 'telegram not configured' };
   } else {
     const key = `digest:tg:${d.date}`;
@@ -399,10 +422,10 @@ module.exports = async (req, res) => {
   // Retries for the morning jobs whose own slot ('0 4 * * *') may have run before today's post kit existed, or not at
   // all (Vercel Cron delivery is best effort). Both are dedupe-keyed, so these are no-ops once sent.
   let kit, linkedin, member, review;
-  try { review = await sendReviewReminder({}); } catch (e) { review = { ok: false, error: e.message }; }
-  try { member = await morningMember({}); } catch (e) { member = { ok: false, error: e.message }; }
-  try { kit = await deliverKit({ memberPosted: posted(member) }); } catch (e) { kit = { ok: false, error: e.message }; }
-  try { linkedin = await li.postMorning({}); } catch (e) { linkedin = { ok: false, error: e.message }; }
+  if (!my.blocked) try { review = await sendReviewReminder({}); } catch (e) { review = { ok: false, error: e.message }; }
+  if (my.kit) try { member = await morningMember({}); } catch (e) { member = { ok: false, error: e.message }; }
+  if (my.kit) try { kit = await deliverKit({ memberPosted: posted(member) }); } catch (e) { kit = { ok: false, error: e.message }; }
+  if (my.kit) try { linkedin = await li.postMorning({}); } catch (e) { linkedin = { ok: false, error: e.message }; }
 
   res.status(200).json({ ok: true, date: d.date, edition: d.edition, telegram, push, reengagement, review, member, kit, linkedin, ...(xslot ? { x: xslot } : {}) });
 };

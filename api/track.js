@@ -58,6 +58,7 @@ const STATS_KEY = process.env.STATS_KEY;
 
 // Upstash free plan: 500k commands a month (ran out 28 Dec 2026). Expiry renewals are sampled (5%, or 20% for 4-day keys):
 // a long-lived counter only needs its TTL set now and then, and each EXPIRE costs a command like any write.
+const { pipeRead, kvRead, overLimit, readOnly } = require('./_kvread');
 async function kv(command) {
   const path = command.map((c) => encodeURIComponent(c)).join('/');
   const res = await fetch(`${KV_URL}/${path}`, { headers: { Authorization: `Bearer ${KV_TOKEN}` } });
@@ -69,6 +70,7 @@ function istToday() {
 }
 
 async function pipeline(commands) {
+  if (readOnly(commands)) return pipeRead(commands);   // over the monthly limit a read is asked again, never shown as 0
   const r = await fetch(`${KV_URL}/pipeline`, { method: 'POST', headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(commands) });
   return (await r.json()).map((x) => x.result);
 }
@@ -115,6 +117,13 @@ async function report(days, end) {
     generated: new Date().toISOString(), days: rows,
     totals: { devices: Object.keys(first).length, everSeen: n(tail[0]), pushIos: n(tail[1]), pushAndroid: n(tail[2]), platforms: Object.values(plat).length },
   };
+}
+
+// Over the monthly limit nothing new is counted. Say so on the dashboards (paused: true) instead of showing a day of zeros.
+async function withPaused(stats) {
+  const [out, seen] = await Promise.all([stats, pipeline([['SCARD', `active:${istToday()}`], ['EXISTS', `g:${istToday()}`]])]);
+  if (!seen.some(Number) && await overLimit()) out.paused = true;
+  return out;
 }
 
 // ---- The daily run (growth.html's "Daily run" board): did each automated job happen each day, and is each connection healthy ----
@@ -265,7 +274,7 @@ async function learnStats(days) {
   const rows = await pipeline(dates.map((d) => ['HGETALL', `learn:${d}`]));
   const daily = [], articles = {}, refs = {}, totals = { view: 0, read: 0, cta: 0, store: 0, brief: 0 };
   dates.forEach((d, i) => {
-    const h = pairs((rows[i] && rows[i].result) || []);
+    const h = pairs(rows[i] || []);                   // pipeline() already returns each command's result
     daily.push({ date: d, view: h.view || 0, read: h.read || 0, cta: h.cta || 0, store: h.store || 0, brief: h.brief || 0 });
     for (const [k, n] of Object.entries(h)) {
       const [a, b] = k.split('|');
@@ -369,8 +378,8 @@ module.exports = async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
-    try { res.status(200).json(await report(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120), String(req.query.end || ''))); }
-    catch (e) { res.status(500).json({ error: 'report failed' }); }
+    try { res.status(200).json(await withPaused(report(Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 120), String(req.query.end || '')))); }
+    catch (e) { res.status(500).json({ error: 'report failed', detail: e.message }); }
     return;
   }
   if ((req.method === 'GET' || req.method === 'HEAD') && req.query && req.query.ep) { await podcastDownload(req, res); return; }
@@ -382,8 +391,8 @@ module.exports = async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
-    try { res.status(200).json(await appStats(Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 180), String(req.query.end || ''))); }
-    catch (e) { res.status(500).json({ error: 'app stats failed' }); }
+    try { res.status(200).json(await withPaused(appStats(Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 180), String(req.query.end || '')))); }
+    catch (e) { res.status(500).json({ error: 'app stats failed', detail: e.message }); }
     return;
   }
   // Learn (SEO) numbers for growth.html › SEO (owner, 2026-11-29: "analytics tracking for the SEO module")
@@ -395,7 +404,7 @@ module.exports = async (req, res) => {
     try {
       const keys = [];
       let cur = '0';
-      do { const r = await kv(['SCAN', cur, 'MATCH', 'acct:*', 'COUNT', '1000']); cur = String((r.result || [])[0] || '0'); keys.push(...(((r.result || [])[1]) || [])); } while (cur !== '0' && keys.length < 100000);
+      do { const r = await kvRead(['SCAN', cur, 'MATCH', 'acct:*', 'COUNT', '1000']); cur = String((r.result || [])[0] || '0'); keys.push(...(((r.result || [])[1]) || [])); } while (cur !== '0' && keys.length < 100000);
       const uids = keys.filter((k) => k.split(':').length === 2);
       const fbKeys = keys.filter((k) => k.startsWith('acct:fb:'));
       const rows = await pipeline([...uids.map((k) => ['HGET', k, 'created']), ...fbKeys.map((k) => ['GET', k])]);
@@ -419,7 +428,9 @@ module.exports = async (req, res) => {
     if (req.query.backup === '1') { res.status(200).json(await require('./_push').checkBackup()); return; }   // read-only: is the no-database push route working?
     const now = Date.now() + 5.5 * 3600 * 1000, dates = [];
     for (let i = 0; i < n; i++) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
-    const rows = await pipeline([...dates.map((d) => ['HGETALL', `pushstats:${d}`]), ...dates.map((d) => ['GET', `event:push_open:${d}`]), ['SCARD', 'push:tokens:ios'], ['SCARD', 'push:tokens:android']]);
+    let rows;
+    try { rows = await pipeline([...dates.map((d) => ['HGETALL', `pushstats:${d}`]), ...dates.map((d) => ['GET', `event:push_open:${d}`]), ['SCARD', 'push:tokens:ios'], ['SCARD', 'push:tokens:android']]); }
+    catch (e) { res.status(500).json({ error: 'push stats failed', detail: e.message }); return; }
     const obj = (a) => pairs(a);                     // pipeline() already returns each command's result
     res.status(200).json({ generated: new Date().toISOString(), devices: { ios: Number(rows[2 * n]) || 0, android: Number(rows[2 * n + 1]) || 0 },
       days: dates.map((d, i) => ({ date: d, ...obj(rows[i]), opensAll: Number(rows[n + i]) || 0 })) });
@@ -462,15 +473,12 @@ module.exports = async (req, res) => {
     const dates = [];
     for (let i = n - 1; i >= 0; i--) dates.push(new Date(Date.now() + 5.5 * 3600e3 - i * 86400e3).toISOString().slice(0, 10));
     const cmds = [];
-    dates.forEach((d) => cmds.push(['HGETALL', `use:${d}`], ['PFCOUNT', `uu:mcp:${d}`], ['PFCOUNT', `uu:tg:${d}`]));
-    const r = await fetch(`${KV_URL}/pipeline`, { method: 'POST', headers: { Authorization: `Bearer ${KV_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) }).then((x) => x.json());
-    const days = dates.map((d, i) => {
-      const raw = (r[i * 3] || {}).result || [];
-      const c = {};
-      if (Array.isArray(raw)) for (let j = 0; j < raw.length; j += 2) c[raw[j]] = Number(raw[j + 1]);
-      else Object.assign(c, raw);
-      return { date: d, counts: c, mcpUsers: Number((r[i * 3 + 1] || {}).result || 0), tgUsers: Number((r[i * 3 + 2] || {}).result || 0) };
-    });
+    dates.forEach((d) => cmds.push(['HGETALL', `use:${d}`]));
+    // PFCOUNT counts as a write (it is refused every time once the monthly limit is reached), so it is asked apart: null = not known
+    let rows, uniq;
+    try { [rows, uniq] = await Promise.all([pipeline(cmds), pipeRead(dates.flatMap((d) => [['PFCOUNT', `uu:mcp:${d}`], ['PFCOUNT', `uu:tg:${d}`]]), 4).catch(() => null)]); }
+    catch (e) { res.status(500).json({ error: 'usage failed', detail: e.message }); return; }
+    const days = dates.map((d, i) => ({ date: d, counts: pairs(rows[i]), mcpUsers: uniq ? Number(uniq[2 * i]) || 0 : null, tgUsers: uniq ? Number(uniq[2 * i + 1]) || 0 : null }));
     res.status(200).json({ days });
     return;
   }
@@ -490,7 +498,7 @@ module.exports = async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex');
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
-    const r = await kv(['LRANGE', 'fb:sprint', '0', '199']).catch(() => null);
+    const r = await kvRead(['LRANGE', 'fb:sprint', '0', '199']).catch(() => null);
     res.status(200).json({ items: ((r && r.result) || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean) });
     return;
   }
@@ -546,7 +554,8 @@ module.exports = async (req, res) => {
     if (!STATS_KEY || String(req.query.key || '') !== STATS_KEY) { res.status(401).json({ error: 'wrong or missing key' }); return; }
     if (!KV_URL || !KV_TOKEN) { res.status(500).json({ error: 'storage not configured' }); return; }
     if (req.method === 'GET') {
-      const out = await pipeline([['HGETALL', 'bl']]);
+      let out;
+      try { out = await pipeline([['HGETALL', 'bl']]); } catch (e) { res.status(500).json({ error: 'backlinks failed', detail: e.message }); return; }
       const r = out[0] || [], rows = {};
       for (let j = 0; j + 1 < r.length; j += 2) { const [list, id] = String(r[j]).split(':'); try { (rows[list] = rows[list] || {})[id] = JSON.parse(r[j + 1]); } catch (e) {} }
       res.status(200).json({ rows });
@@ -578,7 +587,8 @@ module.exports = async (req, res) => {
       const n = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 120);
       const now = Date.now() + 5.5 * 3600 * 1000, dates = [];
       for (let i = n - 1; i >= 0; i--) dates.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
-      const out = await pipeline(dates.map((d) => ['HGETALL', `plan:${d}`]));
+      let out;
+      try { out = await pipeline(dates.map((d) => ['HGETALL', `plan:${d}`])); } catch (e) { res.status(500).json({ error: 'plan failed', detail: e.message }); return; }
       res.status(200).json({ days: dates.map((d, i) => ({ date: d, plan: (() => { const o = {}; const r = out[i] || []; for (let j = 0; j + 1 < r.length; j += 2) o[r[j]] = r[j + 1]; return o; })() })) });
       return;
     }

@@ -22,6 +22,7 @@ globalThis.fetch = async (u) => {
   if (kvMode === 'net') throw new Error('network');
   if (kvMode === 'down' || (kvMode === 'half' && Math.random() > 0.33)) return json({ error: 'ERR max requests limit exceeded. Limit: 500000, Usage: 500000.' }, false);
   const [c, k, ...x] = u.slice(15).split('/').map(decodeURIComponent);
+  if (kvMode === 'nowrites' && !['GET', 'SMEMBERS'].includes(c)) return json({ error: 'ERR max requests limit exceeded.' }, false);
   if (c === 'GET') return json({ result: store[k] ?? null });
   if (c === 'SET') { if (x.includes('NX') && store[k]) return json({ result: null }); store[k] = x[0]; return json({ result: 'OK' }); }
   if (c === 'DEL') { delete store[k]; return json({ result: 1 }); }
@@ -58,14 +59,22 @@ test('database up: the usual push to each phone, once, and the phones join the t
 test('joining the topic fails: the push still counts as sent, and joining is tried again', async () => {
   reset('up'); joinFails = true; const r = await sendEditionPush(d, {}); assert.equal(r.ok, true); assert.equal(store['push:topic-sync'], undefined); assert.ok(store['push:edition-sent:2026-12-29']);
 });
-test('database half down (1 request in 3 answers): exactly one push a day, never to only some phones', async () => {
+test('database half down (1 request in 3 answers): one notification a day on the phone, never to only some phones', async () => {
   let direct = 0;
   for (let day = 0; day < 40; day++) {
     reset('half'); for (const slot of SLOTS) await sendEditionPush(d, { slot });
     const phones = sent.filter((x) => Array.isArray(x.to)), topic = sent.filter((x) => x.to === 'hb-morning');
     phones.forEach((x) => { assert.equal(x.to.length, 3); direct++; });
-    assert.ok(phones.length <= 1 && topic.length <= 1 && sent.length >= 1, JSON.stringify(sent.map((x) => x.to)));
-    if (sent.length === 2) assert.equal(phones[0].m.android.notification.tag, topic[0].m.android.notification.tag);   // the second replaces the first
+    assert.ok(sent.length >= 1 && sent.length <= 2 && topic.length <= 1, JSON.stringify(sent.map((x) => x.to)));
+    assert.equal(new Set(sent.map((x) => x.m.android.notification.tag)).size, 1);   // a second one (the note couldn't be saved the first time) replaces the first on the phone
   }
   assert.ok(direct > 30, String(direct));
+});
+test('reads work but nothing can be saved (29 Dec 2026): every phone gets exactly one push, and joins the backup list', async () => {
+  for (const at of ['2026-12-29T01:09:25Z', '2026-12-29T02:10:00Z', '2026-12-29T05:40:00Z', null]) {
+    reset('nowrites'); published = at;
+    for (const slot of SLOTS) await sendEditionPush(d, { slot, payload: { title: 'T', body: 'B', url: d.editionUrl } });
+    assert.equal(sent.length, 1); assert.deepEqual(sent[0].to, ['i1', 'a1', 'a2']); assert.equal(joined.length, 3);
+  }
+  reset('nowrites'); await sendEditionPush(d, {}); assert.equal(sent.length, 0);   // by hand, without force: nothing
 });

@@ -13,6 +13,7 @@
 // No phone numbers, emails or full names: a first name of letters only.
 const crypto = require('crypto');
 const { kv, sendToTokens } = require('./_push');
+const { kvRead } = require('./_kvread');
 const { CANON } = require('./_edition');
 
 const TTL = String(180 * 86400);
@@ -213,10 +214,10 @@ async function board(code, dev) {
 // Every gift link and how far it went, newest first (growth.html › Gifts, via /api/track?action=gifts with the stats key).
 // Names and counts only: no device ids leave the server.
 async function list() {
-  const map = flat(await kv(['HGETALL', 'gift:dev']));
+  const map = flat(await kvRead(['HGETALL', 'gift:dev']));
   const codes = [...new Set(Object.values(map))].filter((c) => CODE_RE.test(c));
   const rows = await Promise.all(codes.map(async (c) => {
-    const [meta, o, j, ap] = await Promise.all([kv(['HGETALL', `gift:${c}`]), kv(['SCARD', `gift:${c}:o`]), kv(['SCARD', `gift:${c}:j`]), kv(['SCARD', `gift:${c}:a`])]);
+    const [meta, o, j, ap] = await Promise.all([kvRead(['HGETALL', `gift:${c}`]), kvRead(['SCARD', `gift:${c}:o`]), kvRead(['SCARD', `gift:${c}:j`]), kvRead(['SCARD', `gift:${c}:a`])]);
     const m = flat(meta);
     return m.t ? { code: c, name: m.name || '', made: parseInt(m.t, 10) || 0, opens: parseInt(val(o), 10) || 0, apps: parseInt(val(ap), 10) || 0, joined: parseInt(val(j), 10) || 0 } : null;
   }));

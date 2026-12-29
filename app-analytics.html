@@ -670,6 +670,17 @@
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
     app.appendChild(h('div', { class: 'gate' }, [h('b', { text: 'Owner only' }), h('p', { class: 'sub', text: msg || 'Enter the stats key (the same one the growth report uses).' }), inp, go]));
   }
+  // The database's free monthly limit is reached: nothing new is counted until it resets (api/track.js withPaused)
+  function pausedNote(d) {
+    var el = document.getElementById('paused');
+    if (!d || !d.paused) { if (el) el.remove(); return; }
+    if (el) return;
+    var n = new Date(Date.now() + 5.5 * 3600 * 1000), next = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1));
+    el = document.createElement('p'); el.id = 'paused'; el.setAttribute('role', 'status');
+    el.style.cssText = 'margin:0 0 16px;padding:12px 14px;border-radius:12px;border:1px solid #d9a441;background:rgba(217,164,65,.14);line-height:1.45';
+    el.textContent = 'Counting is paused. The database reached its free monthly limit, so today shows as empty and the day it ran out is incomplete. Earlier days are correct. It should start again around ' + next.getUTCDate() + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][next.getUTCMonth()] + '.';
+    var at = document.getElementById('app'); at.parentNode.insertBefore(el, at);
+  }
   function load() {
     if (!key) { askKey(); return; }
     document.getElementById('filters').hidden = false;
@@ -677,8 +688,8 @@
     loadUsers();
     loadFb();
     fetch('/api/track?action=app&days=' + Math.max(S.days * 2, 14) + (S.end ? '&end=' + S.end : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
-      .then(function (r) { if (r.status === 401) throw new Error('key'); if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(function (d) { data = d; app.classList.remove('loading'); render(); stamp(); })
+      .then(function (r) { if (r.status === 401) throw new Error('key'); if (!r.ok) return r.json().catch(function () { return {}; }).then(function (x) { throw new Error(x.detail || 'http ' + r.status); }); return r.json(); })
+      .then(function (d) { data = d; pausedNote(d); app.classList.remove('loading'); render(); stamp(); })
       .catch(function (e) {
         refreshBtn.disabled = false; refreshBtn.textContent = '↻ Refresh';
         app.classList.remove('loading');

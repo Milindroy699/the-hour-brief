@@ -1199,7 +1199,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       useBox.appendChild(h('div', { class: 'kpis' }, [['Connector sessions (30 days)', inits], ['Connector requests', tot(tools) + tot(prompts)], ['Bot messages + taps', tot(cmds) + tgText + tot(quiz) + tot(btn)], ['Bot quizzes finished', quiz.finished || 0]]
         .map(function (k) { return h('div', { class: 'kpi' }, [h('b', { text: String(k[1]) }), h('span', { text: k[0] })]); })));
       var days = D.map(function (d) { var m = 0, t = 0; for (var f in d.counts) { if (f.indexOf('mcp|tool|') === 0 || f.indexOf('mcp|prompt|') === 0) m += d.counts[f]; if (f.indexOf('tg|') === 0) t += d.counts[f]; } return { date: d.date, m: m, t: t, mu: d.mcpUsers, tu: d.tgUsers }; });
-      if (tot(tools) + tot(prompts) + tot(cmds) + tgText + tot(quiz) + tot(btn)) useBox.appendChild(bars(days, function (d) { return d.m + d.t; }, 'Connector + bot use per day', function (d) { return 'connector ' + d.m + ' (' + d.mu + ' people), bot ' + d.t + ' (' + d.tu + ' people)'; }));
+      if (tot(tools) + tot(prompts) + tot(cmds) + tgText + tot(quiz) + tot(btn)) useBox.appendChild(bars(days, function (d) { return d.m + d.t; }, 'Connector + bot use per day', function (d) { return 'connector ' + d.m + (d.mu == null ? '' : ' (' + d.mu + ' people)') + ', bot ' + d.t + (d.tu == null ? '' : ' (' + d.tu + ' people)'); }));
       var table = function (title, o, label) { var ks = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); useBox.appendChild(h('h3', { text: title }));
         useBox.appendChild(ks.length ? h('table', {}, [h('tbody', {}, ks.map(function (k) { return h('tr', {}, [h('td', { text: label ? label(k) : k }), h('td', { text: String(o[k]) })]); }))]) : h('p', { class: 'muted', text: 'Nothing yet.' })); };
       table('Which AI apps connect', clients);
@@ -1207,7 +1207,7 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
       table('What the connector is asked for', both);
       var bot = {}; for (var c in cmds) bot[c] = cmds[c]; if (tgText) bot['typed a topic (search)'] = tgText; for (var b in btn) bot['tapped ' + b] = btn[b]; var from = sum('tg|from|'); for (var fr in from) bot['started from link: ' + fr] = from[fr]; if (quiz.answer || quiz.finished) bot['quiz answers'] = (quiz.answer || 0) + (quiz.finished || 0);
       table('What people use in the bot', bot);
-      useBox.appendChild(h('p', { class: 'muted', text: 'Daily unique people (no IPs or chat ids kept): connector peak ' + Math.max.apply(null, days.map(function (d) { return d.mu; }).concat(0)) + ', bot peak ' + Math.max.apply(null, days.map(function (d) { return d.tu; }).concat(0)) + '. Counting started 17 Dec 2026. The daily health check of the connector is not counted.' }));
+      useBox.appendChild(h('p', { class: 'muted', text: (days.every(function (d) { return d.mu == null; }) ? 'Daily unique people: not available until the database limit resets' : 'Daily unique people (no IPs or chat ids kept): connector peak ' + Math.max.apply(null, days.map(function (d) { return d.mu; }).concat(0)) + ', bot peak ' + Math.max.apply(null, days.map(function (d) { return d.tu; }).concat(0))) + '. Counting started 17 Dec 2026. The daily health check of the connector is not counted.' }));
     }).catch(function () { useBox.innerHTML = '<p class="err">Could not load connector and bot usage.</p>'; });
     // Whole site (2026-12-14): visits to any page from search engines and AI assistants, from the report's v|<pf>|<src> tally
     var siteBox = h('div', {}, [h('p', { class: 'muted', text: 'Loading the whole-site numbers…' })]);
@@ -1331,6 +1331,17 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     if (document.visibilityState === 'hidden') hiddenAt = Date.now();
     else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) refreshAll();
   });
+  // The database's free monthly limit is reached: nothing new is counted until it resets (api/track.js withPaused)
+  function pausedNote(d) {
+    var el = document.getElementById('paused');
+    if (!d || !d.paused) { if (el) el.remove(); return; }
+    if (el) return;
+    var n = new Date(Date.now() + 5.5 * 3600 * 1000), next = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1));
+    el = document.createElement('p'); el.id = 'paused'; el.setAttribute('role', 'status');
+    el.style.cssText = 'margin:0 0 16px;padding:12px 14px;border-radius:12px;border:1px solid #d9a441;background:rgba(217,164,65,.14);line-height:1.45';
+    el.textContent = 'Counting is paused. The database reached its free monthly limit, so today shows as empty and the day it ran out is incomplete. Earlier days are correct. It should start again around ' + next.getUTCDate() + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][next.getUTCMonth()] + '.';
+    var at = document.getElementById('tabs'); at.parentNode.insertBefore(el, at);
+  }
   function load() {
     if (!key) { askKey(); return; }
     if (!chData) loadChannels();
@@ -1347,8 +1358,8 @@ https://www.thehourbrief.com/app?src=x-pinned</pre>
     if (!blCfg) loadBl();
     main.innerHTML = '<p class="muted">Loading…</p>';
     fetch('/api/track?action=report&days=' + days + (dayEnd ? '&end=' + dayEnd : '') + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
-      .then(function (res) { if (res.status === 401) throw new Error('key'); if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
-      .then(function (d) { render(d); stamp(); })
+      .then(function (res) { if (res.status === 401) throw new Error('key'); if (!res.ok) return res.json().catch(function () { return {}; }).then(function (x) { throw new Error(x.detail || 'http ' + res.status); }); return res.json(); })
+      .then(function (d) { pausedNote(d); render(d); stamp(); })
       .catch(function (e) { refreshBtn.disabled = false; refreshBtn.textContent = '↻ Refresh'; if (e.message === 'key') { try { localStorage.removeItem(KEY_STORE); } catch (x) {} askKey('That key did not work.'); } else main.innerHTML = '<p class="err">Could not load the report (' + e.message + '). Try again in a minute.</p>'; });
   }
   var dayPick = document.getElementById('day-pick');

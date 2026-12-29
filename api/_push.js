@@ -183,18 +183,25 @@ async function joinTopic(tokens) {
 // is worked out, not remembered: the first one at least 5 minutes after the edition was published (its commit on GitHub).
 // Every slot reaches the same answer, so exactly one sends. Publish time unknown: the 07:30 slot only.
 const MORNING_SLOTS = ['0 2 * * *', '30 2 * * *', '0 4 * * *', '30 4 * * *', '30 5 * * *', '30 12 * * *'];   // UTC, in order (post-digest.js)
-function backupSlot(date, publishedAt) {
+function backupSlot(date, publishedAt, slots = MORNING_SLOTS) {
   const at = Date.parse(publishedAt || '');
-  if (!at) return MORNING_SLOTS[0];
-  return MORNING_SLOTS.find((s) => { const [m, h] = s.split(' ').map(Number); return Date.parse(`${date}T00:00:00Z`) + (h * 60 + m) * 60000 >= at + 5 * 60000; }) || null;
+  if (!at) return slots[0];
+  return slots.find((s) => { const [m, h] = s.split(' ').map(Number); return Date.parse(`${date}T00:00:00Z`) + (h * 60 + m) * 60000 >= at + 5 * 60000; }) || null;
 }
-async function publishedAt(d) {
+// When a day's file first reached GitHub: the edition ("Publish edition …") or, with kit, the post kit (social/<date>.json)
+async function publishedAt(d, { kit = false } = {}) {
   const token = process.env.GH_COMMIT_TOKEN;
-  const get = (auth) => fetch(`https://api.github.com/repos/Milindroy699/the-hour-brief/commits?path=index.html&per_page=60&since=${new Date(Date.parse(d.date + 'T00:00:00Z') - 6 * 3600e3).toISOString()}`,
+  const get = (auth) => fetch(`https://api.github.com/repos/Milindroy699/the-hour-brief/commits?path=${kit ? `social/${d.date}.json` : 'index.html'}&per_page=60&since=${new Date(Date.parse(d.date + 'T00:00:00Z') - 6 * 3600e3).toISOString()}`,
     { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'the-hour-brief', ...(auth ? { Authorization: `Bearer ${token}` } : {}) }, signal: AbortSignal.timeout(10000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const list = (token && await get(true)) || await get(false) || [];
-  const c = list.filter((x) => /^Publish edition/.test(x.commit.message) && x.commit.message.includes(d.date)).pop();   // the first one that day
+  const c = (kit ? list : list.filter((x) => /^Publish edition/.test(x.commit.message) && x.commit.message.includes(d.date))).pop();   // the first one that day
   return c ? c.commit.committer.date : null;
+}
+// Over its limit the database refuses every write (nothing at all was saved on 29 Dec 2026) while many reads still work, so no
+// job can note "already sent". post-digest.js asks this first and then lets only one slot do each job.
+async function writesBlocked() {
+  if (!KV_URL || !KV_TOKEN) return false;
+  return kvSure(['SET', 'push:write-check', '1', 'EX', '60'], 8).then(() => false, () => true);
 }
 function morningMessage({ title, body, url, image, label }, date) {
   url = require('./_edition').toApp(url);
@@ -250,32 +257,43 @@ async function sendEditionPush(d, { force, payload: custom, dry, skipTokens, slo
   };
   if (dry) return { ok: true, dry: true, payload };
   const skip = new Set(skipTokens || []), key = `push:edition-sent:${d.date}`;
-  let tokens;
+  let tokens, unsaved = false;
   try {
     if (!force && (await kvSure(['GET', key])).result) return { ok: true, skipped: 'already pushed', date: d.date };
     const [ios, android] = await Promise.all([kvSure(['SMEMBERS', 'push:tokens:ios']), kvSure(['SMEMBERS', 'push:tokens:android'])]);
     tokens = [...new Set([...(ios.result || []), ...(android.result || [])])].filter((t) => !skip.has(t));
     if (!tokens.length) {
-      if (skip.size) await kvSure(['SET', key, '1', 'EX', '691200', 'NX']);   // so the 18:00 catch-up doesn't send it
+      if (skip.size) await kvSure(['SET', key, '1', 'EX', '691200', 'NX']).catch(() => null);   // so the 18:00 catch-up doesn't send it
       return { ok: true, skipped: skip.size ? 'every phone got the morning sprint' : 'no registered devices' };
     }
     if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
-    if (!force && (await kvSure(['SET', key, '1', 'EX', '691200', 'NX'])).result === null) return { ok: true, skipped: 'already pushed', date: d.date };
+    if (!force) {
+      const c = await kvSure(['SET', key, '1', 'EX', '691200', 'NX']).catch(() => null);
+      if (c && c.result === null) return { ok: true, skipped: 'already pushed', date: d.date };
+      if (!c) {   // the list of phones can be read but "sent today" can't be saved: send to every phone, in the one slot that is ours
+        const mine = backupSlot(d.date, await publishedAt(d));
+        if (!slot || slot !== mine) return { ok: true, backup: true, skipped: `nothing can be saved: the morning push belongs to slot "${mine}"` };
+        unsaved = true;
+      }
+    }
   } catch (e) { return sendMorningBackup(d, payload, { slot, force }); }
   try {
     const result = await sendToTokens(tokens, { ...payload, kind: 'morning', tag: `morning-${d.date}` });
     // once a week: every registered phone into the backup topic (never blocks or fails the push itself)
     try {
-      const wk = await kvSure(['SET', 'push:topic-sync', d.date, 'NX', 'EX', String(6.5 * 86400)]);
-      if (wk.result === 'OK') {
+      const wk = unsaved ? null : await kvSure(['SET', 'push:topic-sync', d.date, 'NX', 'EX', String(6.5 * 86400)]);
+      if (unsaved) {   // the database may stop answering altogether tomorrow: get everyone onto the backup list now
+        result.backupJoined = await joinTopic([...new Set([...tokens, ...skip])]).catch((e) => ({ ok: 0, error: e.code || e.message }));
+        console.warn('morning push: sent, nothing saved; backup list', JSON.stringify(result.backupJoined));
+      } else if (wk.result === 'OK') {
         const j = result.backupJoined = await joinTopic([...new Set([...tokens, ...skip])]).catch((e) => ({ ok: 0, error: e.code || e.message }));
         if (!j.ok) await kvSure(['DEL', 'push:topic-sync']);   // nobody joined: try again tomorrow
         await kvSure(['SET', 'push:topic-last', JSON.stringify({ date: d.date, ...j })]);   // shown by checkBackup
       }
     } catch (e) { /* next morning */ }
-    return { ok: true, date: d.date, ...result };
+    return { ok: true, date: d.date, ...(unsaved ? { unsaved } : {}), ...result };
   } catch (e) {
-    if (!force) await kvSure(['DEL', key]).catch(() => null);   // let the retry window send it instead
+    if (!force && !unsaved) await kvSure(['DEL', key]).catch(() => null);   // let the retry window send it instead
     return { ok: false, error: 'push send failed', detail: e.message };
   }
 }
@@ -387,4 +405,4 @@ async function sendSprint(targets, p) {
   return out;
 }
 
-module.exports = { joinTopic, backupSlot, checkBackup, sendSprint, pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
+module.exports = { joinTopic, backupSlot, publishedAt, writesBlocked, checkBackup, sendSprint, pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
