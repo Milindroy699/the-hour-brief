@@ -1,102 +1,98 @@
 {
- "date": "2026-12-29",
- "generated": "2026-12-29T01:34:52.606Z",
+ "date": "2026-12-30",
+ "generated": "2026-12-30T01:34:56.924Z",
  "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
  "sources": {
   "headlines": 140,
   "trends": 10,
-  "baselineDays": 4
+  "baselineDays": 5
  },
  "picks": [
   {
-   "topic": "US Fed",
-   "type": "markets",
+   "topic": "Cuba",
+   "type": "explainer",
    "score": 55,
    "strong": true,
    "rising": true,
    "headlines": 3,
-   "usual": 1,
+   "usual": 0,
    "searches": null,
    "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 1.0) · rising",
+   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
    "action": "write",
    "article": null,
    "news": [
     {
-     "title": "Donald Trump calls Fed the ‘biggest’ U.S. enemy over China or Russia",
-     "source": "The Hindu"
+     "title": "Is cobalt the reason Trump attacked Cuba? Here's what we know about the island's mineral wealth",
+     "source": "The Economic Times"
     },
     {
-     "title": "Gold Falls as Real Yields Weigh Ahead of Fed Minutes",
-     "source": "FXEmpire"
+     "title": "US dollar stands strong as strikes on Cuba lift safe-haven demand, yen lingers",
+     "source": "Forex Factory"
     },
     {
-     "title": "Gold heads for a dismal end to 2026 amid hawkish Fed outlook, strong US Dollar",
-     "source": "FXStreet"
+     "title": "Stocks little changed in US, Europe a day after Cuba strike",
+     "source": "Reuters"
     }
    ]
   },
   {
-   "topic": "Windows",
+   "topic": "Sony",
    "type": "ai",
    "score": 55,
    "strong": true,
    "rising": true,
    "headlines": 3,
-   "usual": 0.8,
+   "usual": 0,
    "searches": null,
    "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 0.8) · rising",
+   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
    "action": "write",
    "article": null,
    "news": [
     {
-     "title": "A year after Windows head Pavan Davuluri faced ‘hate’ for calling Windows an ‘Agentic OS’, he admits AI A",
-     "source": "The Times of India"
+     "title": "Samsung Galaxy S27 Ultra trade records point to Sony for its 5x zoom camera - GSMArena.com news",
+     "source": "GSMArena.com"
     },
     {
-     "title": "Microsoft says AI agents built Windows 11 Photos Gallery",
-     "source": "Emergent"
+     "title": "Sony reveals 6 games leaving PlayStation Plus in January 2027",
+     "source": "Notebookcheck"
     },
     {
-     "title": "I tested a free Rust rebuild of Windows 11's shell, and it ran up to 10x faster than Microsoft's, from Task Manager to File Explorer and the taskbar",
-     "source": "Windows Latest"
+     "title": "Samsung’s leaked Galaxy Studio headphones look a lot like Sony’s bestseller",
+     "source": "9to5Google"
     }
    ]
   },
   {
    "topic": "Gold price",
    "type": "markets",
-   "score": 50,
+   "score": 40,
    "strong": false,
    "rising": false,
-   "headlines": 5,
-   "usual": 3.3,
+   "headlines": 4,
+   "usual": 3.6,
    "searches": null,
    "searchQuery": null,
-   "why": "5 of today’s top business/tech headlines (usual: 3.3)",
-   "action": "write",
-   "article": null,
+   "why": "4 of today’s top business/tech headlines (usual: 3.6)",
+   "action": "covered",
+   "article": "fed-minutes-explained-what-they-mean-for-gold-rupee-sensex-december-2026",
    "news": [
     {
-     "title": "Gold Rate Today December 28: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
-     "source": "BusinessLine"
-    },
-    {
-     "title": "Gold Falls as Real Yields Weigh Ahead of Fed Minutes",
+     "title": "Gold (XAUUSD) & Silver Price Forecast: Hike Odds Ease to 83%, Silver Eyes $43.02",
      "source": "FXEmpire"
     },
     {
-     "title": "Gold heads for a dismal end to 2026 amid hawkish Fed outlook, strong US Dollar",
-     "source": "FXStreet"
+     "title": "Investors will return to gold and silver after late Fed pivot, PGMs will stabilize but won’t rally in 2027 – CPM Group’s Christian",
+     "source": "Kitco"
     },
     {
-     "title": "U.S. launches military strike on Cuba. Bitcoin and gold drop",
-     "source": "CoinDesk"
+     "title": "Gold Rate Today December 29: Check latest Gold prices in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune & Other Cities",
+     "source": "BusinessLine"
     },
     {
-     "title": "Gold’s volatile year wreaks havoc on India’s $100bn bullion loan market",
-     "source": "Financial Times"
+     "title": "Guns, Gold, Land: Why Are The People Building AI Reportedly Stocking Up?",
+     "source": "NDTV"
     }
    ]
   },
@@ -107,34 +103,97 @@
    "strong": false,
    "rising": false,
    "headlines": 4,
-   "usual": 5.3,
+   "usual": 5,
    "searches": null,
    "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 5.3)",
+   "why": "4 of today’s top business/tech headlines (usual: 5.0)",
    "action": "refresh",
    "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
    "news": [
     {
-     "title": "Google ‘bans’ Gemini Carbon and Neon AI models from helping crack encryption that Anthropic's Al found we",
-     "source": "The Times of India"
+     "title": "Google Says Gemini AI Models' Code Stolen. Hacker Used Employee Credential",
+     "source": "NDTV"
     },
     {
-     "title": "How Anthropic CEO Dario Amodei Uses Claude to Make Company Decisions",
-     "source": "Business Insider"
+     "title": "Anthropic Admits 'Spyware' in Claude Desktop Was on Your Smartphone Too",
+     "source": "Decrypt"
     },
     {
-     "title": "\"It stinks that we don't have our own model,\" a top Microsoft exec once thought, and now Copilot Cowork has five Claude models and none of Microsoft's",
-     "source": "Windows Latest"
+     "title": "Google could soon let you chat with Gemini even when your phone is offline",
+     "source": "Android Authority"
     },
     {
-     "title": "Get lifetime access to 20+ AI models like ChatGPT and Gemini for just $54.97",
-     "source": "Mashable"
+     "title": "Test prompts on GPT, Claude, and Gemini side by side for $27.97 for life",
+     "source": "PCWorld"
     }
    ]
   },
   {
    "topic": "China",
+   "type": "ai",
+   "score": 40,
+   "strong": false,
+   "rising": false,
+   "headlines": 4,
+   "usual": 2.2,
+   "searches": null,
+   "searchQuery": null,
+   "why": "4 of today’s top business/tech headlines (usual: 2.2)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "China submits draft AI bill to top legislature for first review, Xinhua reports",
+     "source": "Reuters"
+    },
+    {
+     "title": "Starting December 29, China restricts export of 'legged robots' and related technologies on Chinese Army'",
+     "source": "The Times of India"
+    },
+    {
+     "title": "China’s Economy: Barely Growing in 2026, Same or Worse in 2027",
+     "source": "Rhodium Group"
+    },
+    {
+     "title": "China’s ExPace completes key engine test for low-cost 10-ton hybrid rocket with maiden flight in 2027",
+     "source": "Global Times"
+    }
+   ]
+  },
+  {
+   "topic": "dear lottery sambad",
    "type": "explainer",
+   "score": 37,
+   "strong": false,
+   "rising": false,
+   "headlines": 0,
+   "usual": 0,
+   "searches": 5000,
+   "searchQuery": "dear lottery sambad",
+   "why": "Google Trends India: 5,000+ searches (“dear lottery sambad”)",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Nagaland Dear Lottery Result Today, December 29, 2026: Who Won Rs 1 Crore? Check Out 6 PM And 8 PM Winning Numbers",
+     "source": "Asianet Newsable",
+     "url": "https://newsable.asianetnews.com/india/nagaland-dear-lottery-result-today-december-29-2026-who-won-rs-1-crore-check-out-6-pm-and-8-pm-winning-numbers-articleshow-zw71cgy"
+    },
+    {
+     "title": "Nagaland Lottery Result Today, 27 December 2026 LIVE: Sambad Dear 1PM Sunday Weekly Lucky Draw for Rs 1 Crore",
+     "source": "Goodreturns",
+     "url": "https://www.goodreturns.in/personal-finance/nagaland-lottery-result-today-27-december-2026-live-sambad-dear-1pm-sunday-weekly-lucky-draw-rs1cror-1556645.html"
+    },
+    {
+     "title": "Nagaland State Lottery Sambad Dear Shine Tuesday result for December 29, 2026",
+     "source": "Eastern Mirror",
+     "url": "https://www.easternmirrornagaland.com/nagaland-state-lottery-sambad-dear-shine-tuesday-result-for-december-29-2026"
+    }
+   ]
+  },
+  {
+   "topic": "Samsung",
+   "type": "ai",
    "score": 30,
    "strong": false,
    "rising": false,
@@ -147,77 +206,60 @@
    "article": null,
    "news": [
     {
-     "title": "China submits draft AI bill to top legislature for first review, Xinhua reports",
-     "source": "Reuters"
+     "title": "Samsung brings hearing aid, hearing test and noise protection to Galaxy Buds in the US",
+     "source": "Arageek"
     },
     {
-     "title": "Donald Trump calls Fed the ‘biggest’ U.S. enemy over China or Russia",
-     "source": "The Hindu"
+     "title": "Samsung’s Huge 200MP ISOCELL HPU Sensor Brings 4x In-Sensor Zoom and 16-Bit RAW",
+     "source": "PetaPixel"
     },
     {
-     "title": "China’s economy is entering 2027 burdened by consumers who won’t spend",
-     "source": "Al Jazeera"
+     "title": "Samsung’s leaked Galaxy Studio headphones look a lot like Sony’s bestseller",
+     "source": "9to5Google"
     }
    ]
   },
   {
-   "topic": "IPOs",
-   "type": "markets",
-   "score": 20,
+   "topic": "shah rukh khan king movie box office",
+   "type": "explainer",
+   "score": 30,
    "strong": false,
    "rising": false,
-   "headlines": 2,
-   "usual": 2.5,
-   "searches": null,
-   "searchQuery": null,
-   "why": "2 of today’s top business/tech headlines (usual: 2.5)",
+   "headlines": 0,
+   "usual": 0,
+   "searches": 1000,
+   "searchQuery": "shah rukh khan king movie box office",
+   "why": "Google Trends India: 1,000+ searches (“shah rukh khan king movie box office”)",
    "action": "write",
    "article": null,
    "news": [
     {
-     "title": "IPO market to see another big year in 2027, bankers expect QIP momentum to sustain",
-     "source": "Moneycontrol.com"
+     "title": "‘King’ Review: Bollywood’s Emperor Shah Rukh Khan Has No Clothes in A.I. Action Slog",
+     "source": "Variety",
+     "url": "https://variety.com/2026/film/news/king-review-1236984165/"
     },
     {
-     "title": "Svatantra Microfin shares fall 10% to crack below IPO price, hit 52-week low; is this a buy opportunity or exit?",
-     "source": "Livemint"
-    }
-   ]
-  },
-  {
-   "topic": "Chips and semiconductors",
-   "type": "ai",
-   "score": 20,
-   "strong": false,
-   "rising": false,
-   "headlines": 2,
-   "usual": 4.3,
-   "searches": null,
-   "searchQuery": null,
-   "why": "2 of today’s top business/tech headlines (usual: 4.3)",
-   "action": "refresh",
-   "article": "export-controls-modernization-act-explained-ai-chip-export-bill-india",
-   "news": [
-    {
-     "title": "Indian shares edge higher in choppy year-end trade; AI-chip curbs weigh on Asia",
-     "source": "Reuters"
+     "title": "Siddharth Anand reacts to claims of paid negativity as ‘King’ crosses Rs 350 crore worldwide",
+     "source": "Telegraph India",
+     "url": "https://www.telegraphindia.com/entertainment/siddharth-anand-reacts-to-claims-of-paid-negativity-as-king-crosses-rs-350-crore-worldwide/cid/2196590"
     },
     {
-     "title": "Asian Stocks Fall as U.S. Chip-Export Curbs Loom",
-     "source": "WSJ"
+     "title": "Is Shah Rukh Khan's Latest Really A KING-Sized Disappointment?",
+     "source": "Rediff.com",
+     "url": "https://www.rediff.com/movies/column/king-movie-review-shah-rukh-khan-and-suhana-khans-action-drama-is-entertaining-but-flawed/20261229.htm"
     }
    ]
   }
  ],
  "trends": [
   {
-   "query": "ब्रिज",
-   "searches": 100,
+   "query": "రుతుపవనం",
+   "searches": 200,
    "business": false
   },
   {
-   "query": "weather agra",
-   "searches": 100,
+   "query": "வானிலை",
+   "searches": 50000,
    "business": false
   },
   {
@@ -226,39 +268,39 @@
    "business": false
   },
   {
-   "query": "weather report",
+   "query": "ವಿಜಯ್ ಹಜಾರೆ ಟ್ರೋಫಿ",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "शुक्र ग्रह",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "టీవీ9 - తెలుగు",
    "searches": 200,
    "business": false
   },
   {
-   "query": "রাহুল মজুমদার",
+   "query": "dear lottery sambad",
+   "searches": 5000,
+   "business": true
+  },
+  {
+   "query": "తెలంగాణ రాష్ట్ర పోలీస్",
    "searches": 100,
    "business": false
   },
   {
-   "query": "আজকের আবহাওয়া",
-   "searches": 20000,
-   "business": false
-  },
-  {
-   "query": "ind vs aus",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "today weather",
+   "query": "anthony davis golden state warriors",
    "searches": 2000,
    "business": false
   },
   {
-   "query": "today's weather",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "હાર્દિક પંડ્યા",
-   "searches": 100,
-   "business": false
+   "query": "shah rukh khan king movie box office",
+   "searches": 1000,
+   "business": true
   }
  ]
 }
