@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-30",
+ "story": "biz-2",
+ "title": "Has Ather left Ola Electric behind?",
+ "ask": "Which e-scooter would you pick?",
+ "source": "Inc42",
+ "caption": "32,758 against 8,771. That was Ather versus Ola Electric in November e-scooter registrations.\n\nAther has also posted its first quarterly profit, while Ola's scooter sales keep sliding.",
+ "x": "Ather registered 32,758 electric two-wheelers in November. Ola Electric registered 8,771.",
+ "tags": ["Ather", "OlaElectric", "EV", "Scooter"],
+ "scenes": [
+  { "say": "Ather Energy overtakes a fading Ola Electric", "key": "overtakes", "h": ["Ather has moved", "ahead of Ola"], "art": "versus",
+    "left": { "title": "Ather Energy", "sub": "Pulling ahead" }, "right": { "title": "Ola Electric", "sub": "Fading" }, "label": "Electric scooters" },
+  { "say": "in November e-scooter registrations,", "key": "November", "h": ["November was", "not close"], "art": "bars",
+    "items": [ { "label": "Ather", "show": "32,758", "value": 32758, "hot": true }, { "label": "Ola Electric", "show": "8,771", "value": 8771 } ] },
+  { "say": "posts first profit.", "key": "posts", "h": ["Ather is also", "in the black"], "art": "place", "kind": "factory", "sign": "ATHER", "label": "First quarterly net profit", "stamp": "Profit", "tone": "good" },
+  { "say": "A nearly 4-to-1 gap in monthly registrations", "key": "gap", "h": ["For each Ola,", "almost four Athers"], "art": "number", "value": "4-to-1", "label": "November registrations, Ather to Ola", "tone": "gold" },
+  { "say": "is no longer a close race,", "key": "close race", "h": ["The scales have", "tipped to Ather"], "art": "scale", "left": "ATHER", "right": "OLA", "tip": "left" },
+  { "say": "it’s evidence one company solved its product and operations problems", "key": "solved", "h": ["Ather shares rose;", "Rizta is one reason"], "art": "item", "icon": "bulb", "label": "Rizta scooter", "sub": "And an expanding retail network" },
+  { "say": "while the other didn’t.", "key": "didn’t", "h": ["Ola leans harder", "on battery storage"], "art": "move", "dir": "down", "label": "Ola scooter sales", "sub": "Still sliding" }
+ ]
+}
