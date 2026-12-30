@@ -920,7 +920,7 @@ async function sendUpdateNudge({ date = istToday(), force = false, dry = false }
     if (!due[p].length) continue;
     const r = await sendToTokens(due[p].map(([dev]) => tokens[dev]), {
       kind: 'update',
-      title: 'Your morning, in 5 minutes ⏱',
+      title: 'Your morning, in 10 minutes ⏱',
       body: `Version ${latest[p]} turns the morning notification into a countdown: the brief, the quiz and The Hour Word before it ends. Tap to update.`,
       url: p === 'ios' ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief',
     });
@@ -1165,8 +1165,8 @@ const vge = (a, b) => { const x = String(a || '').split('.').map(Number), y = b.
 // The reader's own sprint (timer.js, owner 2026-12-26: "set a time for the sprint" and the length): timer:on also carries
 // '|HH:MM|minutes'. A phone with its own time other than this run's (07:30 morning, 09:00 older apps) is left out: the app
 // starts its sprint with a local notification at that time instead. Its length sets the push's own countdown.
-const SPRINT_MINS = [3, 4, 5, 6, 7, 8, 10];
-const sprintPrefs = (v) => { const p = String(v || '').split('|'); return { at: /^\d\d:\d\d$/.test(p[2] || '') ? p[2] : '', m: SPRINT_MINS.includes(+p[3]) ? +p[3] : 5 }; };
+const SPRINT_MINS = [3, 4, 5, 6, 7, 8, 10], SPRINT_DEF = 10;   // 10 minutes unless the phone chose its own (owner, 2026-12-30); same as timer.js DEF
+const sprintPrefs = (v) => { const p = String(v || '').split('|'); return { at: /^\d\d:\d\d$/.test(p[2] || '') ? p[2] : '', m: SPRINT_MINS.includes(+p[3]) ? +p[3] : SPRINT_DEF }; };
 async function sendSprintPush({ date = istToday(), force = false, dry = false, owner = false, morning = false } = {}) {
   const key = morning ? `push:timer-am:${date}` : `push:timer:${date}`;
   if (owner) force = true;   // a test to the owner's own phones: never blocks or uses up the day's real send
@@ -1198,12 +1198,12 @@ async function sendSprintPush({ date = istToday(), force = false, dry = false, o
       title: morning ? 'Your morning sprint starts now ⏱' : `Your ${m}-minute sprint starts now ⏱`,
       body: morning ? `Today’s brief is in. Swipe it, take the quiz and play The Hour Word by ${hm}.` : `The brief, the quiz and The Hour Word, done by ${hm}. Tap to start.`,
       url: `${CANON}/?timer=1&end=${end}&src=push-timer`,
-      image: `${CANON}/api/og?type=timer&v=1`,
+      image: `${CANON}/api/og?type=timer&v=2&m=${m}`,
       name: `The ${m}-minute sprint`,
       end,
     };
   };
-  const payload = made(5);
+  const payload = made(SPRINT_DEF);
   const split = { live: targets.filter((t) => t.lat).length, countdown: targets.filter((t) => t.pf === 'android' && t.native).length };
   if (dry) return { ok: true, dry: true, date, owner, phones: targets.length, ...split, versions: owner ? targets.map((t) => t.pf + (t.native ? ' 1.2.1+' : ' older')) : undefined, payload };
   if (!targets.length) return { ok: true, skipped: morning ? 'no phones on ' + SPRINT_NATIVE + '+' : 'nobody joined', date, tokens: [] };

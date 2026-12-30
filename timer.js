@@ -35,7 +35,8 @@
   // one by itself (hb-sprint-auto, on unless '0'). The server knows the time and length (timer_state): the 07:30 / 09:00 push
   // keeps starting the sprint at its own time; another time comes from a local notification on the phone (id 8302).
   var LEN_KEY = 'hb-sprint-len', AT_KEY = 'hb-sprint-at', AUTO_KEY = 'hb-sprint-auto', MINS = [3, 4, 5, 6, 7, 8, 10], LOCAL_ID = 8302;
-  function mins() { var m = 0; try { m = parseInt(localStorage.getItem(LEN_KEY), 10); } catch (e) { /* default */ } return MINS.indexOf(m) >= 0 ? m : 5; }
+  var DEF = 10;   // minutes unless the reader picks another (owner, 2026-12-30: "load by default with a 10 min timer"; it was 5); same in api/_kit.js SPRINT_DEF
+  function mins() { var m = 0; try { m = parseInt(localStorage.getItem(LEN_KEY), 10); } catch (e) { /* default */ } return MINS.indexOf(m) >= 0 ? m : DEF; }
   function len() { return mins() * 60000; }
   function name() { return 'The ' + mins() + '-minute sprint'; }
   function defAt() { return auto() ? '07:30' : '09:00'; }
@@ -304,7 +305,7 @@
     if (on) { document.dispatchEvent(new CustomEvent('hb:engaged')); sendToken(); }
     document.dispatchEvent(new CustomEvent('hb:sprint'));
   }
-  function tellServer() { if (dev()) post({ event: 'timer_state', deviceId: dev(), on: joined(), at: custom() ? at() : '', m: mins() === 5 ? '' : mins() }); }
+  function tellServer() { if (dev()) post({ event: 'timer_state', deviceId: dev(), on: joined(), at: custom() ? at() : '', m: mins() === DEF ? '' : mins() }); }
   // Another time than the push's own: a daily local notification on the phone at that time; tapping it starts the sprint
   function syncLocal() {
     var L = LNP(); if (!L) return;
@@ -365,7 +366,7 @@
       var r1 = mk('div', 'sp-prow'), l1 = mk('span'); l1.appendChild(mk('strong', '', 'Length')); l1.appendChild(mk('em', '', 'How long the clock runs'));
       var st = mk('span', 'sp-step-n'), minus = mk('button', '', '\u2212'), val = mk('b', '', mins() + ' min'), plus = mk('button', '', '+');
       minus.type = plus.type = 'button'; minus.setAttribute('aria-label', 'Shorter'); plus.setAttribute('aria-label', 'Longer');
-      function bump(d) { var i = MINS.indexOf(mins()) + d; if (i < 0 || i >= MINS.length) return; tap(); save(LEN_KEY, MINS[i] === 5 ? null : String(MINS[i])); val.textContent = mins() + ' min'; minus.disabled = mins() === MINS[0]; plus.disabled = mins() === MINS[MINS.length - 1]; changed(); }
+      function bump(d) { var i = MINS.indexOf(mins()) + d; if (i < 0 || i >= MINS.length) return; tap(); save(LEN_KEY, MINS[i] === DEF ? null : String(MINS[i])); val.textContent = mins() + ' min'; minus.disabled = mins() === MINS[0]; plus.disabled = mins() === MINS[MINS.length - 1]; changed(); }
       minus.addEventListener('click', function () { bump(-1); }); plus.addEventListener('click', function () { bump(1); });
       minus.disabled = mins() === MINS[0]; plus.disabled = mins() === MINS[MINS.length - 1];
       st.appendChild(minus); st.appendChild(val); st.appendChild(plus);
@@ -384,8 +385,8 @@
       r3.setAttribute('role', 'switch'); r3.setAttribute('aria-checked', autoNext() ? 'true' : 'false');
       r3.addEventListener('click', function () { tap(); var on = !autoNext(); save(AUTO_KEY, on ? null : '0'); r3.classList.toggle('on', on); r3.setAttribute('aria-checked', on ? 'true' : 'false'); });
       box.appendChild(r3);
-      if (custom() || mins() !== 5) {
-        var rs = mk('button', 'sp-reset', 'Back to ' + hm12(defAt()) + ', 5 minutes'); rs.type = 'button';
+      if (custom() || mins() !== DEF) {
+        var rs = mk('button', 'sp-reset', 'Back to ' + hm12(defAt()) + ', ' + DEF + ' minutes'); rs.type = 'button';
         rs.addEventListener('click', function () { tap(); save(AT_KEY, null); save(LEN_KEY, null); changed(); draw(); });
         box.appendChild(rs);
       }
@@ -397,7 +398,7 @@
     var b = mk('button', 'sp-opt' + (joined() ? ' on' : '')); b.type = 'button';
     var t = mk('span');
     t.appendChild(mk('strong', '', 'Every day at ' + when()));
-    t.appendChild(mk('em', '', native() ? (custom() ? 'A notification at that time starts your ' : 'A push starts your ') + words().toLowerCase() + ', with the clock counting down on your lock screen.' : 'Get the app and a morning push starts your five minutes.'));
+    t.appendChild(mk('em', '', native() ? (custom() ? 'A notification at that time starts your ' : 'A push starts your ') + words().toLowerCase() + ', with the clock counting down on your lock screen.' : 'Get the app and a morning push starts your ' + words().toLowerCase() + '.'));
     b.appendChild(t); b.appendChild(mk('i', 'sp-sw'));
     b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', joined() ? 'true' : 'false');
     b.addEventListener('click', function () {
@@ -583,9 +584,9 @@
     css();
     var b = mk('div', 'hm-card hm-sprint');
     b.appendChild(mk('span', 'hm-tag hm-tag-gold', 'New · The 9 AM sprint'));
-    b.appendChild(mk('span', 'hm-card-t', 'Five minutes at 9 AM'));
+    b.appendChild(mk('span', 'hm-card-t', words() + ' at 9 AM'));
     b.appendChild(mk('span', 'hm-sp-s', 'A push starts the clock: swipe the brief, take the quiz, play the word. Beat your best time.'));
-    var m = mk('span', 'sp-mini'); m.innerHTML = ring(50, 9, true) + '<b>5:00</b>';
+    var m = mk('span', 'sp-mini'); m.innerHTML = ring(50, 9, true) + '<b>' + mins() + ':00</b>';
     m.querySelector('.fg').setAttribute('stroke-dasharray', (2 * Math.PI * 50 * 0.25).toFixed(1) + ' ' + (2 * Math.PI * 50 * 0.75).toFixed(1));
     m.querySelector('.fg').setAttribute('stroke', 'url(#spG)');
     b.appendChild(m);
