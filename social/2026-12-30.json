@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-30",
+  "edition": 134,
+  "lane": "biz",
+  "storyId": "biz-2",
+  "storyTitle": "Ather Energy overtakes a fading Ola Electric in November e-scooter registrations, posts first profit",
+  "insight": "Ather registered 32,758 e-scooters in November to Ola's 8,771. A near 4-to-1 gap means one firm fixed its product and the other didn't.",
+  "linkedin": "Ather sold nearly 4 e-scooters for every 1 Ola sold in November.\n\nVahan data shows 32,758 registrations for Ather against 8,771 for Ola Electric, a 14.7% share to 3.9%.\n\nAther's shares are up roughly 210% in a year after its first quarterly profit, while Ola leans on its battery arm as scooter sales slide.\n\nThis is no longer a close race. It is what it looks like when one company fixes product and operations and the other doesn't.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2026-12-30\n\n#EV #Startups #India",
+  "status": "Ather sold 32,758 e-scooters in November. Ola sold 8,771. That is no longer a close race. Today's brief: https://the-hour-brief.vercel.app/e/2026-12-30",
+  "push": {
+    "title": "Ather outsold Ola nearly 4 to 1",
+    "body": "32,758 scooters to 8,771 in November. One company fixed its product and operations. The other didn't."
+  },
+  "page": "Today's Hour Brief, edition 134, opens with a gap that says a lot about India's EV race: Ather Energy registered 32,758 electric scooters in November against Ola Electric's 8,771, and posted its first quarterly profit.\n\nAI & Tech: Trump says he won't sign Congress's unanimous AI chip-export bill but will let it become law anyway, and Anthropic pulled a hidden device-scanning module from Claude's desktop app after a spyware backlash.\n\nBusiness: Tata Sons is heading toward missing its December 31 AGM deadline, India has minted 10 to 13 new unicorns in 2026, and global tech layoffs have crossed 164,725.\n\nMarkets: The Sensex and Nifty closed lower on monthly expiry day and are on course for their first annual loss since 2015, with the rupee at 93.57.\n\n#IndianMarkets #AI #Business",
+  "x": "Ather sold nearly 4 e-scooters for every 1 Ola sold.\n\nNovember registrations: 32,758 to 8,771, per Vahan data.\n\nhttps://the-hour-brief.vercel.app/e/2026-12-30",
+  "xpack": {
+    "thread": [
+      "Ather sold nearly 4 e-scooters for every 1 Ola sold in November. A chip law also became real without a signature. Here's what mattered 👇",
+      "Ather registered 32,758 electric scooters in November. Ola Electric registered 8,771. Ather also posted its first quarterly profit. That gap is no longer a close race.",
+      "Trump says he won't sign the AI chip-export bill. Congress passed it 331-0 in the House. It becomes law anyway, so refusing to sign is a statement, not a stop.",
+      "Anthropic ran hidden device-scanning code in Claude's desktop app from December 15 to 27. It reached under 10% of accounts. After a backlash it pulled it and said the code was broader than the test needed.",
+      "Samsung will pay $14.5 billion for cooling firm Modexus, its biggest deal ever. AI data centers run so hot that cooling is now a bottleneck of its own.",
+      "The Sensex is down about 3.6% this year and the Nifty about 3.3%. That would be the first annual loss since 2015. The rupee is at 93.57 to the dollar.",
+      "The common thread today: the paperwork and the reality don't match. Laws, tests and markets all moved without the usual steps. Full brief, free: https://the-hour-brief.vercel.app/e/2026-12-30"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Anthropic ran undisclosed device-scanning code in Claude's desktop app for 12 days.\n\nThe intent may have been narrow. Anthropic admits the code was broader than the test needed.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-30/ai-2"
+      },
+      {
+        "time": "18:00",
+        "text": "Indian markets are on course for their first yearly loss since 2015.\n\nThe Sensex is down about 3.6% and the Nifty about 3.3% with four sessions left.\n\nhttps://the-hour-brief.vercel.app/s/2026-12-30/mkt-2"
+      }
+    ],
+    "poll": {
+      "question": "In an Evercore ISI survey, what share of CIOs named Anthropic a top-3 AI partner?",
+      "options": [
+        "54%",
+        "34%",
+        "46%",
+        "63%"
+      ],
+      "answer": "The answer: 54%. Microsoft was named by 46% and OpenAI by 34%, though the sample size wasn't published. https://the-hour-brief.vercel.app/s/2026-12-30/biz-5"
+    },
+    "replies": {
+      "facts": [
+        "Ather registered 32,758 electric two-wheelers in November; Ola Electric registered 8,771, per Vahan data.",
+        "Congress passed the Export Controls Modernization Act 331-0 in the House; Trump won't sign it, but it becomes law.",
+        "Anthropic's Umber Finch code ran in Claude's desktop app from December 15 to 27 and reached under 10% of accounts.",
+        "Samsung is paying $14.5 billion in cash for Modexus, at $267.35 a share, its largest acquisition ever.",
+        "Layoffs.fyi counts 164,725 tech layoffs at 402 companies in 2026, with AI involved in about 66% of them.",
+        "54% of CIOs in an Evercore ISI survey put Anthropic in their top three AI partners, ahead of Microsoft's 46%.",
+        "The Nifty closed at 25,274.85 on December 29, down 0.46%; the rupee slipped to 93.57 per dollar.",
+        "Nvidia is down roughly 25% from its October all-time high, per Zacks."
+      ],
+      "searches": [
+        "Nifty",
+        "Ather Ola",
+        "Anthropic spyware",
+        "chip export law"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S5",
+        "goal": "save",
+        "text": "3 rules Ather just taught us about winning in EV scooters:\n\n1. Fix the product. Inc42 credits its Rizta scooter.\n2. Build the retail network.\n3. Show a profit. First quarterly net profit, shares up about 210% in a year.\n\nOla, meanwhile, is leaning on its battery arm as scooter sales slide.",
+        "sendsTo": "a friend who owns EV stocks and only checks the share price."
+      },
+      {
+        "id": "R5",
+        "goal": "reply",
+        "text": "Choose one: AI firms test fraud-catching code quietly, or announce it first. You can't have both.\n\nAnthropic ran undisclosed device-scanning code from Dec 15 to 27, then pulled it after a \"spyware\" backlash. Which would you pick?",
+        "sendsTo": "a developer friend who reads the terms of every app they install."
+      },
+      {
+        "id": "X6",
+        "goal": "reach",
+        "text": "It took Congress two days to pass the AI chip-export bill: Senate unanimous, House 331-0.\n\nIt took Trump a few days to go from \"I'll sign it\" to \"I won't.\"\n\nIt becomes law either way.",
+        "sendsTo": "a friend in tech policy who follows US-China chip rules."
+      }
+    ]
+  },
+  "generatedAt": "2026-12-30T01:47:40.000Z",
+  "leaders": {
+    "id": "tech-ai-2026-12-07",
+    "category": "tech-ai",
+    "title": "Black Friday's agentic number is wrong, and so is the encryption panic",
+    "post": "Black Friday's agentic commerce number counts the least interesting part.\n\nBen Thompson of Stratechery argues the real shift is cart construction: an agent that helps you define the problem, then fills the carts.\n\nHis own night with Claude ended in two carts worth $433.73 across Amazon and PiShop, and none of it shows in Stripe's total because he clicked buy himself.\n\nThe same piece shows why the AI-broke-encryption panic is measured wrongly too.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=tech-ai-2026-12-07\n\n#AI #Ecommerce #Stratechery",
+    "hooks": [
+      "This Hour Brief piece shows where both loud AI headlines this week go wrong, and cites who says so.",
+      "$433.73 of shopping carts that no agentic commerce number will ever count.",
+      "Stripe counts the checkout. Ben Thompson says that's the least valuable part.",
+      "If an AI helps you choose everything but you click buy, is that agentic commerce?"
+    ],
+    "email": {
+      "subject": "The AI number everyone quotes is wrong",
+      "preview": "Black Friday's agentic figure and the encryption panic both measure the wrong thing.",
+      "intro": "One night with Claude, two shopping carts worth $433.73, and none of it counted as agentic commerce. That is Ben Thompson's point in Stratechery: Black Friday's agentic numbers track the final click, while the valuable work is cart construction, an agent helping you define the problem. The same piece weighs Matt Wolfe's read on the NSA's post-quantum warning, where the viral claim that AI broke encryption fails on the evidence, though the upgrade push is real. The use-at-work point: ask your payments and web providers about their post-quantum plan.\n\nRead it 👉 https://www.thehourbrief.com/voices/tech-ai-2026-12-07.html?src=voices-email\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  }
+}
