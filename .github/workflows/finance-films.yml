@@ -1,0 +1,46 @@
+name: Finance films
+
+# Puts the Finance Explained films on storage (R2 finance/) for the evening post (instagram.yml) and the app's Finance story.
+# The files wait in the draft release finance-films; the list with dates and words is social/finance/films.json. Posts nothing.
+on:
+  push:
+    branches: [main]
+    paths: ['social/finance/films.json']
+  workflow_dispatch:
+permissions:
+  contents: write          # to read a draft release
+concurrency:
+  group: finance-films
+  cancel-in-progress: false
+jobs:
+  store:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/social/finance.mjs --check
+      - name: Copy the films, then the pages the app reads
+        run: |
+          mkdir -p out && node tools/social/finance.mjs --pages out/pages
+          put() { aws s3 cp "$1" "s3://$R2_BUCKET/finance/$2" --endpoint-url "$R2_ENDPOINT" --content-type "$3" --cache-control "$4" --only-show-errors; }
+          for s in $(node tools/social/finance.mjs --slugs); do
+            gh release download finance-films --dir out --clobber --pattern "$s.mp4" --pattern "$s-app.mp4" --pattern "$s.jpg"
+            put "out/$s.mp4" "$s.mp4" video/mp4 "public, max-age=3600"
+            put "out/$s-app.mp4" "$s-app.mp4" video/mp4 "public, max-age=86400"
+            put "out/$s.jpg" "$s.jpg" image/jpeg "public, max-age=86400"
+            curl -fsS -o /dev/null -w "$s: %{http_code} %{content_type} %{size_download} bytes\n" "$R2_PUBLIC_URL/finance/$s.mp4"
+          done
+          for f in out/pages/*.json; do if [ -e "$f" ]; then put "$f" "$(basename "$f")" application/json "public, max-age=300"; echo "$(basename "$f") written"; fi; done

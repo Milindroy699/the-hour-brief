@@ -113,7 +113,7 @@
     s.appendChild(h);
     return s;
   }
-  function rail(cls) { var r = mk('div', 'hm-rail' + (cls ? ' ' + cls : '')); if (cls !== 'hm-nudges') easySwipe(r); return r; }
+  function rail(cls) { var r = mk('div', 'hm-rail' + (cls ? ' ' + cls : '')); if (cls !== 'hm-nudges' && (cls !== 'hm-mix' || LITE)) easySwipe(r); return r; }
   // Rows of cards: the row follows the finger and every swipe is one card on, however short, and however soon after the last
   // one (owner, 2026-12-29: "unable to slide from one to another easily", "not able to swipe from second card to the third").
   // Moved here rather than by the browser, whose snapping went back to the same card and fought a second quick swipe.
@@ -166,6 +166,105 @@
     r.addEventListener('touchend', end, { passive: true });
     r.addEventListener('touchcancel', end, { passive: true });
     r.addEventListener('click', function (e) { if (Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); } }, true);   // a swipe never opens a card
+  }
+  // Today's mix as a carousel (owner, 2026-12-30: shorter cards, slides by itself, very smooth): one card at a time with the
+  // next one's edge showing, on to the next every 5 seconds, round and round. Moved with transforms (the graphics chip), not
+  // scrolling. A finger stops it at once and it waits 10 seconds after; it also rests while it is off screen, under a story or
+  // a card, or in the background, and never moves by itself for people who ask their phone for less motion.
+  var MIX_MS = 5000, MIX_REST = 10000, mixKey = '';
+  function carousel(r) {
+    var k = [].slice.call(r.children), n = k.length, loop = n > 2, pos = 0, goal = 0, raf = 0, timer = 0, rest = 0, swiped = 0;
+    var dots = mk('div', 'hm-dots'); dots.setAttribute('aria-hidden', 'true');
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    r.classList.add('hm-caro');
+    r.setAttribute('role', 'group'); r.setAttribute('aria-roledescription', 'carousel'); r.setAttribute('aria-label', 'Today’s mix');
+    k.forEach(function () { dots.appendChild(mk('i')); });
+    function wrap(i) { return ((i % n) + n) % n; }
+    function paint() {
+      k.forEach(function (c, i) {
+        var d = i - pos;
+        if (loop) d = (((d + n / 2) % n) + n) % n - n / 2;
+        c.style.transform = 'translate3d(calc(' + (d * 100).toFixed(3) + '% + ' + (d * 10).toFixed(2) + 'px),0,0)';
+        c.style.visibility = Math.abs(d) < 1.6 ? '' : 'hidden';
+      });
+    }
+    function mark(moved) { var at = wrap(goal); if (moved) mixKey = cardKey(k[at]); [].forEach.call(dots.children, function (d, i) { d.className = i === at ? 'on' : ''; }); }
+    function glide(to, ms, soft) {
+      var a = pos, t0 = 0;
+      cancelAnimationFrame(raf);
+      goal = to; mark(true);
+      if (calm) ms = 1;
+      railTouch = Math.max(railTouch, Date.now() + ms + 80);      // no redraw half way
+      raf = requestAnimationFrame(function step(t) {
+        t0 = t0 || t;
+        var u = Math.min(1, (t - t0) / ms);
+        pos = a + (to - a) * (soft ? (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2) : 1 - Math.pow(1 - u, 3));
+        if (u >= 1) pos = goal = loop ? wrap(to) : to;
+        paint();
+        if (u < 1) raf = requestAnimationFrame(step);
+      });
+    }
+    function inView() {                                              // really in front of the reader, not under a story or sheet
+      if (document.hidden) return false;
+      var b = r.getBoundingClientRect(), y = b.top + b.height / 2;
+      if (!b.width || y < 0 || y > window.innerHeight) return false;
+      var e = document.elementFromPoint(b.left + b.width / 2, y);
+      return !!e && r.contains(e);
+    }
+    function tick() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!r.isConnected) return;                                  // Home was redrawn: the new row has its own clock
+        if (Date.now() >= rest && x0 === null && !r.contains(document.activeElement) && inView()) glide(loop ? goal + 1 : (goal + 1) % n, 700, true);
+        tick();
+      }, Math.max(MIX_MS, rest - Date.now()));
+    }
+    var x0 = null, y0 = 0, dx = 0, from = 0, base = 0, on = false, w = 1;
+    r.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || n < 2) { if (x0 !== null) end(); return; }
+      railTouch = Date.now() + 60000; rest = Date.now() + 60000;
+      cancelAnimationFrame(raf);
+      from = goal; base = pos; w = k[0].offsetWidth + 10;
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false;
+    }, { passive: true });
+    r.addEventListener('touchmove', function (e) {
+      if (x0 === null) return;
+      var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (!on) {
+        if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+        if (Math.abs(mx) < Math.abs(my)) { end(); return; }         // up or down: the page scrolls
+        on = true;
+      }
+      dx = mx;
+      if (e.cancelable) e.preventDefault();
+      pos = base - dx / w;
+      if (!loop) pos = Math.max(-0.2, Math.min(n - 0.8, pos));
+      paint();
+    }, { passive: false });
+    function end() {
+      if (x0 === null) return;
+      x0 = null;
+      railTouch = Date.now() + 700; rest = Date.now() + MIX_REST;
+      var to = from + (on && Math.abs(dx) >= 20 ? (dx < 0 ? 1 : -1) : 0);
+      if (on) swiped = Date.now();
+      on = false;
+      glide(loop ? to : Math.max(0, Math.min(n - 1, to)), 340);
+      tick();
+    }
+    r.addEventListener('touchend', end, { passive: true });
+    r.addEventListener('touchcancel', end, { passive: true });
+    r.addEventListener('click', function (e) { if (Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); } }, true);   // a swipe never opens a card
+    r.addEventListener('focusin', function (e) {                     // keyboard and screen readers: the card in focus comes to the front
+      r.scrollLeft = 0;
+      var i = k.findIndex(function (c) { return c.contains(e.target); });
+      if (x0 === null && i >= 0 && i !== wrap(goal)) glide(i, 340);
+    });
+    k.forEach(function (c, i) { if (mixKey && cardKey(c) === mixKey) goal = pos = i; });   // a redraw stays on its card
+    r.hbGo = function (i, now) { rest = Date.now() + MIX_REST; if (now) { cancelAnimationFrame(raf); pos = goal = i; paint(); mark(true); } else glide(i, 340); };
+    r.hbAt = function () { return { i: wrap(goal), pos: pos, n: n }; };
+    paint(); mark();
+    if (n > 1 && !calm) tick();
+    return dots;
   }
   // Home redraws itself when something new arrives (a result saved, the gift card, fresh Voices): each row stays on its card.
   function cardKey(c) { var t = c.querySelector('.hm-card-t'); return c.className + '|' + (c.getAttribute('data-story-id') || (t || c).textContent.slice(0, 60)); }
@@ -275,6 +374,28 @@
   }
   function exItem() { var m = exMeta; return m && { video: EX_BASE + m.app, src: EX_BASE + m.cover, id: 'explained', story: m.story, head: m.title, lane: 'Explained', dur: m.dur }; }
 
+  // ---- Finance: a narrated film about money, its own ring beside Explained (owner, 2026-12-30: "add a separate finance
+  // explainer series story … keep the normal explainer untouched"). social/finance/films.json, one a day; no film, no ring.
+  var finMeta = null, finAsked = 0;
+  function loadFin() {
+    var d = edDate();
+    if (!d) return null;
+    if (finMeta && finMeta.date === d) return finMeta;
+    finMeta = null;
+    try { var c = JSON.parse(localStorage.getItem('hb-fin') || 'null'); if (c && c.date === d) finMeta = c; } catch (e) { /* none */ }
+    if (!finMeta && Date.now() - finAsked > 600000) {
+      finAsked = Date.now();
+      fetch(EX_BASE + 'finance/' + d + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        if (!m || m.date !== d || !m.app || !m.cover) return;
+        finMeta = { date: d, title: m.title, app: m.app, cover: m.cover };
+        try { localStorage.setItem('hb-fin', JSON.stringify(finMeta)); } catch (e) { /* this visit only */ }
+        if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw(true);
+      }).catch(function () { /* no film today */ });
+    }
+    return finMeta;
+  }
+  function finItem() { var m = finMeta; return m && { video: EX_BASE + m.app, src: EX_BASE + m.cover, id: 'finance', film: true, head: m.title, lane: 'Finance Explained' }; }
+
   function storyRings(L, lead) {
     var picks = [], ig = loadIG();
     function byId(id) { return document.querySelector('.item[data-story-id="' + id + '"]'); }
@@ -291,25 +412,27 @@
     }
     if (picks.length < 3) return null;
     var seen = ringSeen();
-    var bf = beforeItem(), ex = loadEx() && exItem();
+    var bf = beforeItem(), ex = loadEx() && exItem(), fin = loadFin() && finItem();
     var row = mk('div', 'hm-rings');
     row.setAttribute('role', 'list');
     row.setAttribute('aria-label', 'Today’s top stories');
-    if (ex) {
-      var eb = mk('button', 'hm-ring hm-ring-ex' + (seen.indexOf('explained') >= 0 ? ' seen' : ''));
+    function videoRing(v, id, name, use) {
+      var eb = mk('button', 'hm-ring hm-ring-ex' + (seen.indexOf(id) >= 0 ? ' seen' : ''));
       eb.type = 'button';
-      eb.dataset.id = 'explained';
+      eb.dataset.id = id;
       eb.setAttribute('role', 'listitem');
-      eb.setAttribute('aria-label', 'Explained, a short video: ' + ex.head);
-      var eo = mk('span', 'hm-ring-o'), ei = mk('img', 'hm-ring-img'); ei.src = ex.src; ei.alt = ''; ei.decoding = 'async';
+      eb.setAttribute('aria-label', name + ', a short video: ' + v.head);
+      var eo = mk('span', 'hm-ring-o'), ei = mk('img', 'hm-ring-img'); ei.src = v.src; ei.alt = ''; ei.decoding = 'async';
       eo.appendChild(ei);
       eo.insertAdjacentHTML('beforeend', '<span class="hm-ring-pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>');
       eb.appendChild(eo);
-      eb.appendChild(mk('span', 'hm-ring-n', 'Explained'));
-      eb.hbSet = function () { return { use: 'ring_video', slides: [ex] }; };
-      eb.addEventListener('click', function () { storyFlow('explained'); });
+      eb.appendChild(mk('span', 'hm-ring-n', name));
+      eb.hbSet = function () { return { use: use, slides: [v] }; };
+      eb.addEventListener('click', function () { storyFlow(id); });
       row.appendChild(eb);
     }
+    if (ex) videoRing(ex, 'explained', 'Explained', 'ring_video');
+    if (fin) videoRing(fin, 'finance', 'Finance', 'ring_finance');
     // "Before the news" as a story too (owner, 2026-12-27), first in the row: the word's picture, its reflection in full
     if (bf) {
       var bb = mk('button', 'hm-ring hm-ring-before' + (seen.indexOf('before') >= 0 ? ' seen' : ''));
@@ -585,7 +708,7 @@
       txt.appendChild(body);
     } else { img.src = s.src; img.alt = s.head || ''; }
     f.who.textContent = s.lane;
-    f.cta.textContent = s.tip ? s.cta : s.quiz ? 'Play today’s quiz' : s.before ? (last ? 'Read today’s brief' : 'Next: today’s stories') : s.ai ? 'See the AI cards' : 'Read the story';
+    f.cta.textContent = s.tip ? s.cta : s.film ? (last ? 'Read today’s brief' : 'Next story') : s.quiz ? 'Play today’s quiz' : s.before ? (last ? 'Read today’s brief' : 'Next: today’s stories') : s.ai ? 'See the AI cards' : 'Read the story';
   }
   function storyViewer(flow, k) {
     if (document.querySelector('.sv:not(.sv-out)')) return;
@@ -638,7 +761,7 @@
       if (vid) {
         if (s.video) {
           if (window.HBListen && window.HBListen.state && window.HBListen.state() === 'playing' && window.HBListen.stop) window.HBListen.stop();   // two voices at once
-          vid.poster = s.src; if (!vid.getAttribute('src')) vid.src = s.video;
+          vid.poster = s.src; if (vid.getAttribute('src') !== s.video) vid.src = s.video;   // Explained, then Finance: each its own film
           try { vid.currentTime = 0; } catch (e) { /* not loaded yet */ }
           sayMute();
         } else vid.pause();
@@ -777,7 +900,7 @@
       if (turning || Date.now() < noTap) return;
       var s = list[i];
       if (s.tip) { if (HC.use) HC.use(s.play ? 'ring_' + s.play : 'tip_' + s.tipId); close(); setTimeout(s.go, 220); return; }
-      if (s.before) { if (canEnter(flow, k + 1, 1)) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
+      if (s.before || s.film) { if (canEnter(flow, k + 1, 1)) { next(); return; } close(); var f0 = document.querySelector('section.lane .item[data-story-id]'); if (f0) openStory(f0.dataset.storyId); else tab('today'); return; }
       close();
       if (s.quiz) playQuiz(); else if (s.video) { if (HC.use) HC.use('video_story'); openStory(s.story); } else openStory(s.id);
     });
@@ -1812,6 +1935,7 @@
       mix.insertBefore(gc, mix.firstChild);
     }
     mixS.appendChild(mix);
+    if (!LITE && mix.children.length) { var dots = carousel(mix); if (mix.children.length > 1) mixS.appendChild(dots); }
     scroller.appendChild(mixS);
     // the reader's own region (US, UK, EU): its market and local stories, right after the global mix
     var regS = regionSection();

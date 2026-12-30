@@ -20,6 +20,7 @@ import { createRequire } from 'node:module';
 import { generate, STYLES } from './art.mjs';
 import { entityFor, freePhoto } from './photo.mjs';
 import { kv, kvNote, igCall, igAuth } from '../video/publish.mjs';
+import { filmFor, makeFilmEvening } from './finance.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const req = createRequire(path.join(ROOT, 'tools/video/package.json'));
@@ -489,6 +490,8 @@ async function makeEvening(date, outDir) {
   const html = fs.readFileSync(date === 'latest' ? path.join(ROOT, 'index.html') : (fs.existsSync(path.join(ROOT, `archive/${date}.html`)) ? path.join(ROOT, `archive/${date}.html`) : path.join(ROOT, 'index.html')), 'utf8');
   const ed = readEdition(html);
   if (date !== 'latest' && ed.date !== date) throw new Error(`no edition for ${date} (index.html is ${ed.date})`);
+  const film = filmFor(ed.date);                                       // a finance film takes the quiz's place (owner, 2026-12-30)
+  if (film) { try { return await makeFilmEvening(film, path.join(outDir, ed.date), PUBLIC); } catch (e) { console.warn(`::warning::finance film for ${ed.date} not used, making the quiz: ${e.message}`); } }
   if (!arg('--no-ai')) { const am = await newAIModel(ed.date); if (am) return makeAIEvening(am, ed.date, outDir); }
   const morning = await fetch(`${PUBLIC}/social/ig/${ed.date}/meta.json`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   let plan = null;

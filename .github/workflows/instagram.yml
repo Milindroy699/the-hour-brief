@@ -6,6 +6,7 @@ name: Instagram carousel
 # it the slides are still made, for the post kit. Every evening the style test reads each post's numbers (--stats).
 # Each day on Instagram (owner, 2026-11-25): this carousel at 09:45, the 3-highlights Reel at ~11:30 (short.yml), and at 18:30
 # a "Can you answer?" quiz Reel over the owner's Veo loop (the evening job below; an illustrated image without the loop file).
+# Since 2026-12-31 a finance film (social/finance/films.json) takes that 18:30 place on every date that has one, also on a model day.
 # On a day the AI tracker logs a new model (released that day or the day before), the 18:30 post is an AI model card instead.
 # Timing: GitHub ran these schedules up to 10 hours late (2026-11-25), so the Vercel cron (api/post-digest.js, jobs
 # ig-morning / ig-evening) starts this workflow on time with auto=true. The schedules below stay as a backup; a late one

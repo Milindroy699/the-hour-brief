@@ -492,6 +492,7 @@ async function sendXMedia(kind, { date = istToday(), force = false, dry = false 
     if (!m) return { ok: true, skipped: 'no evening post yet' };
     media = [m.video ? { type: 'video', media: `${R2()}/social/ig/${date}/${m.video}` } : { type: 'photo', media: `${R2()}/social/ig/${date}/${m.image}` }];
     caption = xCaption(m.caption); title = '❓ Tonight’s quiz for X (post the answer as a reply later)';
+    if (m.type === 'finance') { caption = xCaption(`${m.x}\n\nMore, free: ${XLINK}`); title = `🎬 Tonight’s finance film for X: ${m.title}`; }
   } else return { ok: false, error: 'unknown kind' };
   const key = `kit:xmedia:${kind}:${date}`;
   if (dry) return { ok: true, dry: true, kind, media: media.map((x) => x.media), caption };

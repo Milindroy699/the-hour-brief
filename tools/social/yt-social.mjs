@@ -91,6 +91,7 @@ async function evening(date) {
   const meta = JSON.parse((await get(`${PUBLIC}/social/ig/${date}/evening.json`)).toString());
   if (!meta.video) return { skipped: 'no video for this evening (an image post): nothing for YouTube' };
   const video = await get(`${PUBLIC}/social/ig/${date}/${meta.video}`);
+  if (meta.youtube) return toYouTube({ youtube: meta.youtube }, video, { dry });   // a finance film: its own title and words (finance.mjs)
   const q = meta.question || '';
   const yt = {
     title: ((t) => (t.length > 90 ? t.slice(0, 89).replace(/\s+\S*$/, '') + '…' : t))(`Can you answer? ${q}`) + ' #shorts',
