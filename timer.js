@@ -35,7 +35,7 @@
   // one by itself (hb-sprint-auto, on unless '0'). The server knows the time and length (timer_state): the 07:30 / 09:00 push
   // keeps starting the sprint at its own time; another time comes from a local notification on the phone (id 8302).
   var LEN_KEY = 'hb-sprint-len', AT_KEY = 'hb-sprint-at', AUTO_KEY = 'hb-sprint-auto', MINS = [3, 4, 5, 6, 7, 8, 10], LOCAL_ID = 8302;
-  var DEF = 10;   // minutes unless the reader picks another (owner, 2026-12-30: "load by default with a 10 min timer"; it was 5); same in api/_kit.js SPRINT_DEF
+  var DEF = 7;   // minutes unless the reader picks another (owner, 2026-12-30; it was 5); same in api/_kit.js SPRINT_DEF
   function mins() { var m = 0; try { m = parseInt(localStorage.getItem(LEN_KEY), 10); } catch (e) { /* default */ } return MINS.indexOf(m) >= 0 ? m : DEF; }
   function len() { return mins() * 60000; }
   function name() { return 'The ' + mins() + '-minute sprint'; }

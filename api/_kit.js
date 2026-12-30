@@ -920,7 +920,7 @@ async function sendUpdateNudge({ date = istToday(), force = false, dry = false }
     if (!due[p].length) continue;
     const r = await sendToTokens(due[p].map(([dev]) => tokens[dev]), {
       kind: 'update',
-      title: 'Your morning, in 10 minutes ⏱',
+      title: 'Your morning, in 7 minutes ⏱',
       body: `Version ${latest[p]} turns the morning notification into a countdown: the brief, the quiz and The Hour Word before it ends. Tap to update.`,
       url: p === 'ios' ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief',
     });
@@ -1165,7 +1165,7 @@ const vge = (a, b) => { const x = String(a || '').split('.').map(Number), y = b.
 // The reader's own sprint (timer.js, owner 2026-12-26: "set a time for the sprint" and the length): timer:on also carries
 // '|HH:MM|minutes'. A phone with its own time other than this run's (07:30 morning, 09:00 older apps) is left out: the app
 // starts its sprint with a local notification at that time instead. Its length sets the push's own countdown.
-const SPRINT_MINS = [3, 4, 5, 6, 7, 8, 10], SPRINT_DEF = 10;   // 10 minutes unless the phone chose its own (owner, 2026-12-30); same as timer.js DEF
+const SPRINT_MINS = [3, 4, 5, 6, 7, 8, 10], SPRINT_DEF = 7;   // 7 minutes unless the phone chose its own (owner, 2026-12-30); same as timer.js DEF
 const sprintPrefs = (v) => { const p = String(v || '').split('|'); return { at: /^\d\d:\d\d$/.test(p[2] || '') ? p[2] : '', m: SPRINT_MINS.includes(+p[3]) ? +p[3] : SPRINT_DEF }; };
 async function sendSprintPush({ date = istToday(), force = false, dry = false, owner = false, morning = false } = {}) {
   const key = morning ? `push:timer-am:${date}` : `push:timer:${date}`;

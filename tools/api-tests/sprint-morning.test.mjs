@@ -24,9 +24,9 @@ test('half the reads refused: every 1.2.1 phone gets the countdown, older apps a
 test('no reads at all: it says so instead of "no phones", so the headline push goes to everyone', async () => {
   refuse = 1; await assert.rejects(K.sendSprintPush({ morning: true }), /database down/);
 });
-test('ten minutes unless the phone chose its own length', async () => {
+test('seven minutes unless the phone chose its own length', async () => {
   refuse = 0; DB['timer:on'].a = '1|2026-12-29||5';
   const r = await K.sendSprintPush({ morning: true, dry: true });
-  assert.ok(Math.abs(r.payload.end - Date.now() - 10 * 60000) < 5000); assert.match(r.payload.image, /m=10$/); assert.equal(r.payload.name, 'The 10-minute sprint');
-  sent.length = 0; await K.sendSprintPush({ morning: true }); assert.deepEqual(sent.map((t) => t.token + t.m).sort(), ['A5', 'B10']);
+  assert.ok(Math.abs(r.payload.end - Date.now() - 7 * 60000) < 5000); assert.match(r.payload.image, /m=7$/); assert.equal(r.payload.name, 'The 7-minute sprint');
+  sent.length = 0; await K.sendSprintPush({ morning: true }); assert.deepEqual(sent.map((t) => t.token + t.m).sort(), ['A5', 'B7']);
 });
