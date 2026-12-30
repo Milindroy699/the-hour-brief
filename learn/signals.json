@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-29",
+ "generated": "2026-12-30",
  "window": {
-  "start": "2026-12-02",
-  "end": "2026-12-29"
+  "start": "2026-12-03",
+  "end": "2026-12-30"
  },
  "totals": {
   "imp": 82,
@@ -10,7 +10,7 @@
   "pos": 42,
   "page1": 29,
   "expected": 3.899,
-  "days": 17
+  "days": 18
  },
  "daily": [
   {
@@ -95,6 +95,11 @@
   },
   {
    "date": "2026-12-27",
+   "imp": 0,
+   "clk": 0
+  },
+  {
+   "date": "2026-12-28",
    "imp": 0,
    "clk": 0
   }
@@ -193,7 +198,7 @@
  "learnByType": [
   {
    "type": "markets",
-   "articles": 5,
+   "articles": 6,
    "shown": 0,
    "imp": 0,
    "clk": 0,
@@ -272,7 +277,7 @@
  "learnByAudience": [
   {
    "audience": "-",
-   "articles": 29,
+   "articles": 30,
    "shown": 0,
    "imp": 0,
    "clk": 0,
