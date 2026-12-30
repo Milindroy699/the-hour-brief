@@ -12,7 +12,7 @@
 //   TELEGRAM_BOT_TOKEN (+ the owner's chat id in Redis kit:telegram-chat or TELEGRAM_OWNER_CHAT_ID),
 //   FIREBASE_* (push, shared with _push.js).
 const { CANON, SITE_URL, toPublic } = require('./_edition');
-const { kv, allTokens, sendToTokens, sendSprint } = require('./_push');
+const { kv, kvSure, allTokens, sendToTokens, sendSprint } = require('./_push');
 
 const DEDUPE_TTL = String(8 * 86400);   // 8 days: growth.html's Daily run board reads these as the week's record
 
@@ -920,8 +920,8 @@ async function sendUpdateNudge({ date = istToday(), force = false, dry = false }
     if (!due[p].length) continue;
     const r = await sendToTokens(due[p].map(([dev]) => tokens[dev]), {
       kind: 'update',
-      title: 'The new widget is here',
-      body: `Version ${latest[p]} brings the new home screen widget: the top story, Listen and the quiz, without opening the app. Tap to update.`,
+      title: 'Your morning, in 5 minutes ⏱',
+      body: `Version ${latest[p]} turns the morning notification into a countdown: the brief, the quiz and The Hour Word before it ends. Tap to update.`,
       url: p === 'ios' ? 'https://apps.apple.com/app/id6817195056' : 'https://play.google.com/store/apps/details?id=app.thehourbrief',
     });
     res[p] = { sent: r.successCount, failed: r.failureCount };
@@ -1171,10 +1171,12 @@ async function sendSprintPush({ date = istToday(), force = false, dry = false, o
   const key = morning ? `push:timer-am:${date}` : `push:timer:${date}`;
   if (owner) force = true;   // a test to the owner's own phones: never blocks or uses up the day's real send
   if (!owner && !force && !dry && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent today', date };
-  const hash = async (k) => { const a = ((await kv(['HGETALL', k]).catch(() => null)) || {}).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
+  // Asked until it answers (30 Dec 2026): a refused read looked like "no phone has 1.2.1", and those phones got the headline
+  // instead of the countdown. If the phones can't be read at all this throws, and the headline push goes to everyone.
+  const hash = async (k) => { const a = (await kvSure(['HGETALL', k], 20)).result || []; const o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
   const [on, tokens, pf, ver, lat] = await Promise.all([hash('timer:on'), hash('push:device-token'), hash('device:platform'), hash('device:version'), hash('timer:lat')]);
   const targets = [];
-  const owners = owner ? (((await kv(['SMEMBERS', 'push:owner']).catch(() => null)) || {}).result || []) : null;
+  const owners = owner ? ((await kvSure(['SMEMBERS', 'push:owner'], 20)).result || []) : null;
   let pick;
   if (owners) pick = Object.fromEntries(owners.map((d) => [d, '1|owner']));
   else if (morning) pick = Object.fromEntries(Object.keys(tokens).filter((d) => vge(ver[d], SPRINT_NATIVE) && !/^0\|/.test(on[d] || '') && [ '', '07:30' ].includes(sprintPrefs(on[d]).at)).map((d) => [d, /^1\|/.test(on[d] || '') ? on[d] : '1|auto']));

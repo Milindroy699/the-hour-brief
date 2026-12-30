@@ -288,6 +288,8 @@ module.exports = async (req, res) => {
         const ig = await startInstagram('morning', { dry });
         if (!my.again) return send({ ...ig, others: NOT_MINE });
         let liCarousel; try { liCarousel = await li.postCarousel({ dry, force }); } catch (e) { liCarousel = { ok: false, error: e.message }; }
+        // how often a phone was reminded can't be saved while writes are refused: these would go to the same phones every day
+        if (my.blocked) return send({ ...ig, liCarousel, nudges: { ok: true, skipped: 'database refuses writes: reminders wait' } });
         let updateNudge; try { updateNudge = await sendUpdateNudge({ dry, force }); } catch (e) { updateNudge = { ok: false, error: e.message }; }
         let widgetNudge; try { widgetNudge = await sendWidgetNudge({ dry, force, skip: (updateNudge && updateNudge.nudged) || [] }); } catch (e) { widgetNudge = { ok: false, error: e.message }; }
         const pushed = [...((updateNudge && updateNudge.nudged) || []), ...((widgetNudge && widgetNudge.nudged) || [])];

@@ -33,7 +33,8 @@ const day = async (ed, kt) => {
 };
 test('writes refused, usual morning: everything exactly once', async () => {
   const r = await day('01:09', '01:47');
-  for (const k of ['morning', 'sprintAm', 'channel', 'kit', 'liMember', 'liPage', 'leaders', 'carousel', 'insight', 'update', 'review']) assert.equal(r[k], 1, k + ' ' + JSON.stringify(r));
+  for (const k of ['morning', 'sprintAm', 'channel', 'kit', 'liMember', 'liPage', 'leaders', 'carousel', 'insight', 'review']) assert.equal(r[k], 1, k + ' ' + JSON.stringify(r));
+  assert.equal(r.update, undefined);   // how often each phone was reminded can't be saved: reminders wait
   assert.equal(r.sprint9, undefined);
 });
 test('writes refused, late edition or late kit: still once each', async () => {

@@ -405,4 +405,4 @@ async function sendSprint(targets, p) {
   return out;
 }
 
-module.exports = { joinTopic, backupSlot, publishedAt, writesBlocked, checkBackup, sendSprint, pushImage, brandTitle, kv, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
+module.exports = { joinTopic, backupSlot, publishedAt, writesBlocked, checkBackup, sendSprint, pushImage, brandTitle, kv, kvSure, allTokens, lapsedTokens, sendToTokens, sendEditionPush, sendReengagementPush, checkPushHealth };
