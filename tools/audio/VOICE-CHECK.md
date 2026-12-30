@@ -2,7 +2,7 @@
 
 Every morning, after the edition is published, someone reads how the free voice will say the day's new words and corrects the wrong ones.
 
-1. Get the sound tool ready: `python3 -m venv /tmp/kv && /tmp/kv/bin/pip install -q kokoro-onnx==0.7.0`
+1. Get the sound tool ready: `python3 -m venv /tmp/kv && /tmp/kv/bin/pip install -q kokoro-onnx==0.7.0` and `(cd tools/audio && npm ci --silent)`
 2. `KOKORO_PYTHON=/tmp/kv/bin/python node tools/audio/names-check.mjs DATE` lists each word the voice has never said, with its sounds (IPA), and the numbers.
 3. Go through **every** line. Is that how people in India say it? Look hardest at names of people, companies, places and AI models, Indian words, foreign names, and
    capitals (letters, or a word?). Ordinary English words are nearly always right. The voice is Indian-British: do not "correct" a British sound (`ɑː` in "past").
