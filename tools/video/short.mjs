@@ -19,6 +19,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { createHash } from 'node:crypto';
 import { buildUnits, editionMeta } from '../audio/script.mjs';
 import { synthesize } from '../audio/sarvam.mjs';
+import { isKokoro } from '../audio/kokoro.mjs';
 import { make as makeExplainer, prepare3d, scriptPath } from './explainer/explainer.mjs';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
@@ -214,6 +215,7 @@ async function outroAudio({ work, outDir, base, voice, pace }) {
     const name = `outro-${outroKey(o, voice, pace)}.mp3`, file = path.join(work, name);
     const r = await fetch(`${base}/shorts/${name}`).catch(() => null);
     if (r && r.ok) fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+    else if (isKokoro(voice)) { console.warn('no spoken outro in the free voice: ending on the silent card'); return null; }
     else if (process.env.SARVAM_API_KEY) {
       const parts = await synthesize(process.env.SARVAM_API_KEY, { text: o.say, speaker: voice, pace });
       const wavs = parts.map((b, i) => { const f = path.join(work, `${name}.${i}.wav`); fs.writeFileSync(f, b); return f; });

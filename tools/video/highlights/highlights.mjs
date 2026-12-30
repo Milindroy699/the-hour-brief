@@ -10,7 +10,7 @@
 //   node highlights.mjs --make DATE --frames DIR --out DIR   <date>.mp4 .jpg .json and <date>/<story>.mp4 .jpg
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFile } from 'node:child_process'; import { promisify } from 'node:util';
-import { check as checkStory, storyOf, plan3d, idOf, frames3d, joinFrames, addSound, appCopy } from '../explainer/explainer.mjs';
+import { check as checkStory, plain, storyOf, plan3d, idOf, frames3d, joinFrames, addSound, appCopy } from '../explainer/explainer.mjs';
 import { END } from '../explainer/scenes.mjs';
 import { buildUnits, editionMeta } from '../../audio/script.mjs';
 
@@ -58,8 +58,10 @@ export function joinPlans(s, parts) {
 async function parts(s, html, manifest, mp3, work, hear = true) {     // one after the other: the word listener takes the whole machine
   const out = []; for (const p of s.stories) { const w = path.join(work, p.story); fs.mkdirSync(w, { recursive: true }); out.push(await plan3d({ script: full(s, p), html, date: s.date, manifest, mp3, work: w, hear, lean: true })); } return out;
 }
+// the headline as printed ("F&O"), not as spoken ("F and O")
+export const headline = (html, id) => { const k = html.indexOf(`data-story-id="${id}"`), m = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(html.slice(k, k + 6000)); return m ? plain(m[1]) : storyOf(html, id).title; };
 export function words({ s, html, edition, when }) {
-  const L = s.stories.map((p) => ({ id: p.story, head: storyOf(html, p.story).title })), n = L.length, tags = [...new Set(['Shorts', 'News', 'India', ...s.tags])].map((t) => '#' + t).join(' ');
+  const L = s.stories.map((p) => ({ id: p.story, head: headline(html, p.story) })), n = L.length, tags = [...new Set(['Shorts', 'News', 'India', ...s.tags])].map((t) => '#' + t).join(' ');
   const about = 'Illustrations, narrated by an AI-generated voice. Not investment advice.', src = [...new Set(s.stories.map((p) => p.source))].join(', ');
   return {
     youtube: { title: `${s.title} | ${n} stories today #Shorts`, description: [s.caption, '', ...L.map((x, i) => `${i + 1}. ${x.head}\n${SITE}/s/${s.date}/${x.id}?src=youtube-shorts`), '', `Get the free app: ${SITE}/app?src=youtube-shorts`, '', `The Hour Brief${edition ? `, Edition ${edition}` : ''} · ${when}. Sources: ${src}.`, about, '', tags].join('\n') },

@@ -1,4 +1,4 @@
-// Daily audio: edition page -> spoken script -> Sarvam TTS per unit -> one MP3 per mode + a manifest of cues.
+// Daily audio: edition page -> spoken script -> text to speech per unit (the free Kokoro voice, or Sarvam; see kokoro.mjs) -> one MP3 per mode + a manifest of cues.
 //   node generate.mjs [--date latest|YYYY-MM-DD] [--modes quick[,full]] [--voice neha] [--pace 1.4]
 //                     [--out out] [--dry] [--force] [--skip-existing]
 // Output: <out>/audio/<date>/<mode>.<hash>.mp3 and <out>/audio/<date>/manifest.json (the manifest is uploaded last,
@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildUnits, editionMeta, splitForApi } from './script.mjs';
 import { synthesize } from './sarvam.mjs';
+import { isKokoro, kokoroAll } from './kokoro.mjs';
 import { silenceWav, toneWav } from './wav.mjs';
 
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : def; };
@@ -18,7 +19,8 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const DATE_ARG = arg('--date', 'latest');
 const MODES = arg('--modes', 'quick').split(',').map((m) => m.trim()).filter(Boolean);
 const VOICE = arg('--voice', process.env.AUDIO_VOICE || 'neha');
-const PACE = Number(arg('--pace', process.env.AUDIO_PACE || '1.4'));
+const FREE = isKokoro(VOICE);
+const PACE = Number(arg('--pace', process.env.AUDIO_PACE || (FREE ? '1.08' : '1.4')));
 const OUT = path.resolve(arg('--out', 'out'));
 const DRY = flag('--dry');
 const MAX_CHARS = { quick: Number(process.env.AUDIO_MAX_CHARS_QUICK || 14000), full: Number(process.env.AUDIO_MAX_CHARS_FULL || 32000) };      // hard stop on runaway spend (a normal day is ~6,000 and ~17,700)
@@ -56,7 +58,7 @@ if (flag('--skip-existing') && !flag('--force') && process.env.R2_PUBLIC_URL) {
     console.log('A recording exists for this edition, but the page no longer matches it (content changed since) — recording again.');
   }
 }
-if (!DRY && !KEY) { console.error('SARVAM_API_KEY is not set'); process.exit(1); }
+if (!DRY && !FREE && !KEY) { console.error('SARVAM_API_KEY is not set'); process.exit(1); }
 
 // Runs `fn` over items with a small worker pool, keeping results in order.
 async function pool(items, fn) {
@@ -91,7 +93,7 @@ process.on('uncaughtException', died);
 const outDir = path.join(OUT, 'audio', meta.date);
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
-const manifest = { v: 1, date: meta.date, edition: meta.number, voice: VOICE, model: 'bulbul:v3', pace: PACE, generated: new Date().toISOString(), modes: {} };
+const manifest = { v: 1, date: meta.date, edition: meta.number, voice: VOICE, model: FREE ? 'kokoro-82m' : 'bulbul:v3', pace: PACE, generated: new Date().toISOString(), modes: {} };
 let totalChars = 0;
 
 for (const mode of MODES) {
@@ -99,12 +101,13 @@ for (const mode of MODES) {
   const chars = units.reduce((n, u) => n + u.text.length, 0);
   if (chars > MAX_CHARS[mode]) { console.error(`Refusing to run: ${mode} script is ${chars} characters (limit ${MAX_CHARS[mode]}).`); process.exit(1); }
   totalChars += chars;
-  console.log(`${mode}: ${units.length} units, ${chars} characters (about ₹${(chars * RUPEES_PER_1K / 1000).toFixed(0)})`);
+  console.log(`${mode}: ${units.length} units, ${chars} characters (${FREE ? 'free' : `about ₹${(chars * RUPEES_PER_1K / 1000).toFixed(0)}`})`);
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), `hb-audio-${mode}-`));
+  const free = FREE && !DRY ? await kokoroAll(units.map((u) => u.text), { voice: VOICE, speed: PACE }) : null;
   const norm = await pool(units, async (u, i) => {
     const raw = path.join(work, `raw-${i}.wav`), file = path.join(work, `u${i}.wav`);
-    const wavs = await speak(u.text);
+    const wavs = free ? [free[i]] : await speak(u.text);
     if (wavs.length === 1) fs.writeFileSync(raw, wavs[0]);
     else {                                             // long unit answered in parts: join them
       const list = wavs.map((w, k) => { const f = path.join(work, `raw-${i}-${k}.wav`); fs.writeFileSync(f, w); return `file '${f}'`; }).join('\n');
@@ -143,4 +146,4 @@ for (const mode of MODES) {
 }
 
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest));
-console.log(`Done. ${totalChars} characters, about ₹${(totalChars * RUPEES_PER_1K / 1000).toFixed(0)}. Files in ${outDir}`);
+console.log(`Done. ${totalChars} characters, ${FREE ? 'free' : `about ₹${(totalChars * RUPEES_PER_1K / 1000).toFixed(0)}`}. Files in ${outDir}`);

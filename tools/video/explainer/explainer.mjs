@@ -27,6 +27,7 @@ export const scriptPath = (date) => path.join(REPO, 'social', 'explainer', `${da
 const norm = (s) => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 const ENT = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ({ amp: '&', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', nbsp: ' ', quot: '"', lt: '<', gt: '>', eacute: 'é', rarr: '→', euro: '€', pound: '£' })[e.toLowerCase()] ?? m));
 
+export const plain = (h) => ENT(h).replace(/\s+/g, ' ').trim();
 // the story as published: what is spoken, and everything written about it (every figure in the video must be in there)
 export function storyOf(html, id) {
   const u = buildUnits(html, 'quick').find((x) => x.id === `story:${id}`), f = buildUnits(html, 'full').find((x) => x.id === `story:${id}`);

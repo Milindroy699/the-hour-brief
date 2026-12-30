@@ -2317,7 +2317,7 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 .sv-before-hd .sv-text-w { margin: 4px 0 0; color: #17132e; }
 
 /* Explained: the day's illustrated video, a ring on Home and the first item in the story viewer (2026-12-29) */
-.hm-ring-ex .hm-ring-o { position: relative; }
+.hm-ring-o { position: relative; }
 .hm-ring-ex .hm-ring-img { object-position: 50% 45%; }
 .hm-ring-pl { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; padding-left: 1px; border-radius: 50%; border: 2px solid var(--paper); background: #5e43f3; color: #fff; }
 .sv-vid { display: none; background: #0a0818; }

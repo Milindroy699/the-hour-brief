@@ -1,6 +1,6 @@
 // node --test tools/video/test/highlights.test.mjs   (no network, no ffmpeg)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
-import { check, topFive, joinPlans, words } from '../highlights/highlights.mjs';
+import { check, headline, topFive, joinPlans, words } from '../highlights/highlights.mjs';
 import { storyOf } from '../explainer/explainer.mjs'; import { planEditorial } from '../editorial/timing.mjs';
 const REPO = path.resolve(import.meta.dirname, '../../..'), D = '2026-12-30', html = fs.readFileSync(path.join(REPO, `archive/${D}.html`), 'utf8');
 const sample = () => JSON.parse(fs.readFileSync(path.join(REPO, `social/highlights/${D}.json`), 'utf8')), wrong = (f) => { const s = sample(); f(s); return check(s, html, D).join('\n'); };
@@ -27,6 +27,6 @@ test('one timeline: no gaps, every word inside its scene, pieces cover all but t
 test('the posts name every story and say the voice is AI', () => {
   const w = words({ s: sample(), html, edition: 134, when: '30 December 2026' });
   assert.ok(w.youtube.title.length <= 100); assert.ok(w.instagram.caption.length <= 2200);
-  for (const p of sample().stories) { const h = storyOf(html, p.story).title; assert.ok(w.youtube.description.includes(h)); assert.ok(w.instagram.caption.includes(h)); }
-  for (const t of [w.youtube.description, w.instagram.caption]) assert.match(t, /AI-generated voice\. Not investment advice/); assert.doesNotMatch(JSON.stringify(w), /undefined|NaN/);
+  for (const p of sample().stories) { const h = headline(html, p.story); assert.ok(w.youtube.description.includes(h)); assert.ok(w.instagram.caption.includes(h)); }
+  for (const t of [w.youtube.description, w.instagram.caption]) assert.match(t, /AI-generated voice\. Not investment advice/); assert.match(w.instagram.caption, /F&O expiry/); assert.doesNotMatch(JSON.stringify(w), /undefined|NaN/);
 });

@@ -143,6 +143,20 @@ async function startShort({ dry = false } = {}) {
   return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
 }
 
+// The day's highlights film (owner, 2026-12-30: "a consolidated video of the highlights posted as a short on youtube and reel on
+// instagram"): 11:45 IST, again at 15:00. highlights.yml makes it if it isn't there yet and posts a date only once.
+async function startHighlights({ dry = false } = {}) {
+  if (dry) return { ok: true, dry: true };
+  const token = process.env.GH_COMMIT_TOKEN;
+  if (!token) return { ok: false, error: 'GH_COMMIT_TOKEN not configured' };
+  const r = await fetch('https://api.github.com/repos/Milindroy699/the-hour-brief/actions/workflows/highlights.yml/dispatches', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'the-hour-brief' },
+    body: JSON.stringify({ ref: 'main', inputs: { post: 'true' } }), signal: AbortSignal.timeout(15000),
+  });
+  return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
+}
+
 // Daily check (owner, 2026-12-27: "update me on telegram"): trends committed before the 02:15 UTC SEO writer, a Learn
 // article today, and on the strong trend when there is one. Telegram on 28 Dec either way (first day of the fix), then only
 // when something is wrong.
@@ -276,6 +290,7 @@ module.exports = async (req, res) => {
   if (xs && !q.job) { try { xslot = await deliverXSlot({ slot: xs }); } catch (e) { xslot = { ok: false, error: e.message }; } }
   // 19:00: keep the day's channel numbers (Telegram subscribers, Instagram) for the Channels tab
   if (xs === 'score' && !q.job) { try { xslot = { ...(xslot || {}), channels: await snapshotChannels() }; } catch (e) { xslot = { ...(xslot || {}), channels: { ok: false, error: e.message } }; } }
+  if (slot === '15 6 * * *' || slot === '30 9 * * *') { try { xslot = { ...(xslot || {}), highlights: await startHighlights() }; } catch (e) { xslot = { ...(xslot || {}), highlights: { ok: false, error: e.message } }; } }
   const my = await turns(slot, dry);
   const send = (body, status = 200) => res.status(status).json({ job, ...(xslot ? { x: xslot } : {}), ...body });
   try {
@@ -302,6 +317,7 @@ module.exports = async (req, res) => {
       case 'linkedin-carousel': return send(await li.postCarousel({ dry, force, ...(q.date ? { date: String(q.date) } : {}) }));
       case 'ig-evening': return send(await startInstagram('evening', { dry }));
       case 'short': return send(await startShort({ dry }));
+      case 'highlights': return send(await startHighlights({ dry }));
       case 'trends': return send(await startTrends({ dry }));
       case 'trends-check': return send(await trendsCheck({ dry }));
       case 'streak': return send({ ok: true, streak: await sendStreakReminder({ dry, force }) });

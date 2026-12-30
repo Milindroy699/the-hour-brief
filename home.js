@@ -396,6 +396,30 @@
   }
   function finItem() { var m = finMeta; return m && { video: EX_BASE + m.app, src: EX_BASE + m.cover, id: 'finance', film: true, head: m.title, lane: 'Finance Explained' }; }
 
+  // ---- each highlight story as a short film (owner, 2026-12-30: "make all the highlight stories as videos … app can have them
+  // as separate pieces"): cut from the day's highlights film (tools/video/highlights, R2 highlights/<date>.json). A story without
+  // one keeps its picture, and so does a phone that asks to save data.
+  var RING_PLAY = '<span class="hm-ring-pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>';
+  var hiMeta = null, hiAsked = 0;
+  function loadHi() {
+    var d = edDate(), net = navigator.connection;
+    if (!d || (net && net.saveData)) return null;
+    if (hiMeta && hiMeta.date === d) return hiMeta;
+    hiMeta = null;
+    try { var c = JSON.parse(localStorage.getItem('hb-hi') || 'null'); if (c && c.date === d) hiMeta = c; } catch (e) { /* none */ }
+    if (!hiMeta && Date.now() - hiAsked > 600000) {
+      hiAsked = Date.now();
+      fetch(EX_BASE + 'highlights/' + d + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+        if (!m || m.date !== d || !m.stories) return;
+        hiMeta = { date: d, by: {} };
+        m.stories.forEach(function (z) { if (z.id && z.app && z.cover) hiMeta.by[z.id] = { app: z.app, cover: z.cover }; });
+        try { localStorage.setItem('hb-hi', JSON.stringify(hiMeta)); } catch (e) { /* this visit only */ }
+        if (window.HBHome && window.HBHome.redraw) window.HBHome.redraw(true);
+      }).catch(function () { /* pictures today */ });
+    }
+    return hiMeta;
+  }
+
   function storyRings(L, lead) {
     var picks = [], ig = loadIG();
     function byId(id) { return document.querySelector('.item[data-story-id="' + id + '"]'); }
@@ -412,7 +436,7 @@
     }
     if (picks.length < 3) return null;
     var seen = ringSeen();
-    var bf = beforeItem(), ex = loadEx() && exItem(), fin = loadFin() && finItem();
+    var hi = loadHi(), bf = beforeItem(), ex = loadEx() && exItem(), fin = loadFin() && finItem();
     var row = mk('div', 'hm-rings');
     row.setAttribute('role', 'list');
     row.setAttribute('aria-label', 'Today’s top stories');
@@ -424,7 +448,7 @@
       eb.setAttribute('aria-label', name + ', a short video: ' + v.head);
       var eo = mk('span', 'hm-ring-o'), ei = mk('img', 'hm-ring-img'); ei.src = v.src; ei.alt = ''; ei.decoding = 'async';
       eo.appendChild(ei);
-      eo.insertAdjacentHTML('beforeend', '<span class="hm-ring-pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>');
+      eo.insertAdjacentHTML('beforeend', RING_PLAY);
       eb.appendChild(eo);
       eb.appendChild(mk('span', 'hm-ring-n', name));
       eb.hbSet = function () { return { use: use, slides: [v] }; };
@@ -480,6 +504,7 @@
       var o = mk('span', 'hm-ring-o');
       var im = art(it, 'hm-ring-img');
       if (im) o.appendChild(im);
+      if (hi && hi.by[id]) o.insertAdjacentHTML('beforeend', RING_PLAY);
       b.appendChild(o);
       b.appendChild(mk('span', 'hm-ring-n', name));
       b.hbSet = function () { return { use: 'home_stories', slides: [storySlide(p)] }; };
@@ -616,8 +641,13 @@
     return { el: b, fresh: !seen };
   }
 
-  // a story's slide: the day's Instagram picture, or (until it exists) drawn from the edition
+  // a story's slide: its film when there is one, else the picture
   function storySlide(p) {
+    var pic = pictureSlide(p), f = hiMeta && hiMeta.date === edDate() && hiMeta.by[pic.id];
+    return f ? { id: pic.id, story: pic.id, video: EX_BASE + f.app, src: EX_BASE + f.cover, lane: pic.lane, head: pic.head, still: pic } : pic;
+  }
+  // the day's Instagram picture, or (until it exists) drawn from the edition
+  function pictureSlide(p) {
     var made = igMeta && igMeta.date === edDate() && p[2] >= 0;
     return { id: p[0].dataset.storyId, item: p[0], own: !made, src: made ? IG_BASE + igMeta.date + '/' + igMeta.slides[p[2] + 1] : (window.HBStoryArtSrc && window.HBStoryArtSrc(p[0])) || '', lane: laneName(p[1]), head: headline(p[0]) };
   }
@@ -736,7 +766,7 @@
       top.insertBefore(sound, x);
       sound.addEventListener('click', function () { vid.muted = !vid.muted; sayMute(); });
       vid.addEventListener('ended', function () { if (isVid()) next(); });
-      vid.addEventListener('error', function () { if (isVid() && vid.getAttribute('src')) next(); });
+      vid.addEventListener('error', function () { if (!isVid() || !vid.getAttribute('src')) return; if (list[i].still) { list[i] = list[i].still; vid.removeAttribute('src'); if (!gone) show(); } else next(); });   // a story's film that won't play: its picture
     }
     function sayMute() { sound.innerHTML = SND + (vid.muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>'); sound.setAttribute('aria-label', vid.muted ? 'Sound on' : 'Sound off'); sound.classList.toggle('off', vid.muted); }
     function play() {   // phones may refuse sound without a tap: then it plays silently, with the speaker lit to turn it on
