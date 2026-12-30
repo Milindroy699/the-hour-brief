@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { kv, toYouTube } from '../video/publish.mjs';
+import { kv, kvNote, toYouTube } from '../video/publish.mjs';
 
 const PUBLIC = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
 const FF = process.env.FFMPEG || 'ffmpeg';
@@ -23,11 +23,21 @@ const clean = (t) => String(t).replace(/link in bio/gi, 'the app (link below)').
 
 async function once(kind, date, fn) {
   const key = `yt:${kind}:${date}`;
-  if (!force && !dry) { const done = await kv(['GET', key]); if (done) { console.log(`youtube ${kind}: already posted for ${date} (${done})`); return; } }
+  // also noted next to the post on R2 (instagram.yml uploads out/yt), so nothing goes up twice while the database can't save
+  const note = `${date}/yt-${kind}.json`;
+  if (!force && !dry) {
+    const r = await fetch(`${PUBLIC}/social/ig/${note}?t=${Date.now()}`, { cache: 'no-store' });
+    if (r.ok) { console.log(`youtube ${kind}: already posted for ${date} (${(await r.json()).url})`); return; }
+    if (r.status !== 404) throw new Error(`can't tell whether ${date} is posted (R2 ${r.status})`);
+    const done = await kv(['GET', key]); if (done) { console.log(`youtube ${kind}: already posted for ${date} (${done})`); return; }
+  }
   const out = await fn();
   if (!out || out.skipped || out.dry) { console.log(`youtube ${kind}:`, JSON.stringify(out).slice(0, 600)); return; }
-  await kv(['SET', key, JSON.stringify({ ...out, at: new Date().toISOString() }), 'EX', String(120 * 86400)]);
-  await kv(['SADD', `yt:${kind}s`, date]);
+  const rec = JSON.stringify({ ...out, at: new Date().toISOString() });
+  fs.mkdirSync(`out/yt/${date}`, { recursive: true });
+  fs.writeFileSync(`out/yt/${note}`, rec);
+  await kvNote(['SET', key, rec, 'EX', String(120 * 86400)]);
+  await kvNote(['SADD', `yt:${kind}s`, date]);
   console.log(`youtube ${kind} posted: ${out.url}`);
 }
 

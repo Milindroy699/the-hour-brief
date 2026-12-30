@@ -138,6 +138,11 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
         run: node tools/social/yt-social.mjs --carousel "${{ steps.which.outputs.date }}"
+      - name: Note the YouTube post on R2 (so it never goes up twice, even when the database can't save)
+        if: always() && steps.which.outputs.skip != '1'
+        run: |
+          d="${{ steps.which.outputs.date }}"; f="out/yt/$d/yt-carousel.json"
+          if [ -f "$f" ]; then aws s3 cp "$f" "s3://$R2_BUCKET/social/ig/$d/yt-carousel.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "no-store"; fi
       - uses: actions/upload-artifact@v4
         if: always() && steps.which.outputs.skip != '1'
         with:
@@ -209,3 +214,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
         run: node tools/social/yt-social.mjs --evening "${{ steps.which.outputs.date }}"
+      - name: Note the YouTube post on R2 (so it never goes up twice, even when the database can't save)
+        if: always() && steps.which.outputs.skip != '1'
+        run: |
+          d="${{ steps.which.outputs.date }}"; f="out/yt/$d/yt-evening.json"
+          if [ -f "$f" ]; then aws s3 cp "$f" "s3://$R2_BUCKET/social/ig/$d/yt-evening.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "no-store"; fi

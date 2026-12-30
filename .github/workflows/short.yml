@@ -64,6 +64,7 @@ jobs:
     outputs:
       date: ${{ steps.which.outputs.date }}
       skip: ${{ steps.which.outputs.skip }}
+      made: ${{ steps.which.outputs.made }}
       look: ${{ steps.look.outputs.look }}
     steps:
       - uses: actions/checkout@v4
@@ -90,7 +91,7 @@ jobs:
           audio=$(curl -fsS "$R2_PUBLIC_URL/audio/$d/manifest.json" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).modes.quick.file" 2>/dev/null || true)
           if [ -z "$audio" ]; then echo "no recording for $d yet"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           made=$(curl -fsS "$R2_PUBLIC_URL/shorts/$d.json" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).audio" 2>/dev/null || true)
-          if [ "$made" = "$audio" ] && [ "$FORCE" != "true" ]; then echo "short for $d already matches $audio"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$made" = "$audio" ] && [ "$FORCE" != "true" ]; then echo "short for $d already matches $audio"; echo "skip=1" >> "$GITHUB_OUTPUT"; echo "made=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           # the recording is ready before the explainer's script: wait for it (its push starts this again) until 08:45 IST
           if [ ! -f "social/explainer/$d.json" ] && [ "$EVENT" != "workflow_dispatch" ] && [ "$EXPLAINER" != "off" ] && [ "$(date -u +%H%M)" -lt 0315 ]; then echo "waiting for social/explainer/$d.json"; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - name: Keep the listening model between days
@@ -229,3 +230,43 @@ jobs:
         run: |
           d="${{ needs.plan.outputs.date }}"
           if [ -f "out/shorts/$d.posted.json" ]; then aws s3 cp "out/shorts/$d.posted.json" "s3://$R2_BUCKET/shorts/$d.posted.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "no-store"; fi
+  # The video exists already: post it wherever it is still missing (30 Dec 2026: it reached YouTube but not Instagram and
+  # nothing tried again). The 09:00 IST start by the Vercel cron runs this every day; a date is never posted twice.
+  again:
+    needs: plan
+    if: needs.plan.outputs.made == '1' && !inputs.dry
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Post it where it is missing
+        id: post
+        continue-on-error: true
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+        run: node tools/video/publish.mjs --date "${{ needs.plan.outputs.date }}" --note out/posted
+      - name: Note what was posted
+        run: |
+          d="${{ needs.plan.outputs.date }}"
+          if [ -f "out/posted/$d.posted.json" ]; then aws s3 cp "out/posted/$d.posted.json" "s3://$R2_BUCKET/shorts/$d.posted.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "no-store"; fi
+      - name: Show a failed post as a failed run
+        if: steps.post.outcome == 'failure'
+        run: exit 1

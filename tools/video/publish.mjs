@@ -21,13 +21,21 @@ const PUBLIC = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a0
 const env = (k) => (process.env[k] || '').trim();
 
 // ---- KV (Upstash REST) ----
+// Over its monthly limit the database refuses every write but still answers most reads (28-30 Dec 2026: one refused read lost
+// the evening quiz twice and a Reel). So a refused read is asked again; a write is not (kvNote: posting never fails on one).
+const READS = new Set(['GET', 'HGETALL', 'HGET', 'HMGET', 'SMEMBERS', 'SISMEMBER', 'EXISTS', 'LRANGE', 'ZRANGE']);
 export async function kv(cmd) {
   if (!env('KV_REST_API_URL') || !env('KV_REST_API_TOKEN')) throw new Error('KV_REST_API_URL / KV_REST_API_TOKEN not set');
-  const r = await fetch(`${env('KV_REST_API_URL')}/${cmd.map(encodeURIComponent).join('/')}`, { headers: { Authorization: `Bearer ${env('KV_REST_API_TOKEN')}` } });
-  const j = await r.json();
-  if (j.error) throw new Error(`kv: ${j.error}`);
-  return j.result;
+  const tries = READS.has(String(cmd[0]).toUpperCase()) ? 40 : 1;
+  for (let i = 1; ; i++) {
+    const j = await fetch(`${env('KV_REST_API_URL')}/${cmd.map(encodeURIComponent).join('/')}`, { headers: { Authorization: `Bearer ${env('KV_REST_API_TOKEN')}` } })
+      .then((r) => r.json()).catch((e) => ({ error: e.message }));
+    if (!j.error) return j.result;
+    if (i >= tries) throw new Error(`kv: ${j.error}`);
+    await new Promise((ok) => setTimeout(ok, Math.min(200 * i, 2000)));
+  }
 }
+export const kvNote = (cmd) => kv(cmd).catch((e) => { console.warn(`not noted in the database (${cmd[0]} ${cmd[1]}): ${e.message.slice(0, 80)}`); return null; });
 
 // ---- YouTube ----
 export function youtubeBody(meta, privacy = 'public') {
@@ -86,7 +94,7 @@ export async function igAuth() {
   if ((a.host || 'graph.instagram.com') === 'graph.instagram.com' && Date.now() - (a.refreshedAt || 0) > 7 * 864e5) {
     const r = await fetch(`https://graph.instagram.com/refresh_access_token?${new URLSearchParams({ grant_type: 'ig_refresh_token', access_token: a.token })}`);
     const j = await r.json().catch(() => ({}));
-    if (j.access_token) { a = { ...a, token: j.access_token, refreshedAt: Date.now(), expiresAt: Date.now() + (j.expires_in || 0) * 1000 }; await kv(['SET', 'ig:auth', JSON.stringify(a)]); }
+    if (j.access_token) { a = { ...a, token: j.access_token, refreshedAt: Date.now(), expiresAt: Date.now() + (j.expires_in || 0) * 1000 }; await kvNote(['SET', 'ig:auth', JSON.stringify(a)]); }
     else console.warn('instagram token refresh failed:', (j.error && j.error.message) || r.status);
   }
   return a;
@@ -254,7 +262,8 @@ async function main() {
       const r = await fn();
       if (r.id) {
         const p2 = { ...(posted || {}), [name]: r.url || r.id }; if (posted) Object.assign(posted, p2);
-        if (local) fs.writeFileSync(path.join(local, `${date}.posted.json`), JSON.stringify(p2));
+        const keep = local || arg('--note');   // --note <folder>: a later run that only posts what is missing (short.yml, job again)
+        if (keep) { fs.mkdirSync(keep, { recursive: true }); fs.writeFileSync(path.join(keep, `${date}.posted.json`), JSON.stringify(p2)); }
         await kv(['SET', key, r.url || r.id, 'EX', String(30 * 86400)]).catch((e) => console.warn(`${name}: posted, but not noted in the database: ${e.message.slice(0, 80)}`));
       }
       console.log(`${name}:`, r.skipped ? `skipped, ${r.skipped}` : JSON.stringify(r));

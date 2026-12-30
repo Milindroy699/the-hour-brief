@@ -19,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { generate, STYLES } from './art.mjs';
 import { entityFor, freePhoto } from './photo.mjs';
-import { kv, igCall, igAuth } from '../video/publish.mjs';
+import { kv, kvNote, igCall, igAuth } from '../video/publish.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const req = createRequire(path.join(ROOT, 'tools/video/package.json'));
@@ -311,10 +311,18 @@ async function make(date, outDir) {
 }
 
 // ---- posting (the slides are already public on R2: social/ig/<date>/<n>.jpg) ----
+// Is a post with this caption on the account already? The account itself is the proof when the database can't answer or save
+// (over its monthly limit). Compared without spacing, over enough letters to tell two "Can you answer?" quizzes apart.
+export const sameCaption = (a, b) => { const n = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 160); return !!n(a) && n(a) === n(b); };
+async function onAccount(a, caption, limit = 15) {
+  const mine = await igCall('GET', `/${a.userId}/media`, { fields: 'id,caption,permalink', limit: String(limit), access_token: a.token }, a.host);
+  return (mine.data || []).find((m) => sameCaption(m.caption, caption)) || null;
+}
+const doneBefore = (key) => kv(['GET', key]).catch((e) => { console.warn(`${e.message.slice(0, 80)}; asking the account instead`); return null; });
 async function post(date, { dry, force }) {
   const meta = await (await fetch(`${PUBLIC}/social/ig/${date}/meta.json`, { cache: 'no-store' })).json();
   const key = `ig:carousel:${date}`;
-  if (!force && !dry) { const done = await kv(['GET', key]); if (done) { console.log(`instagram carousel: already posted for ${date} (${done})`); return; } }
+  if (!force && !dry) { const done = await doneBefore(key); if (done) { console.log(`instagram carousel: already posted for ${date} (${done})`); return; } }
   const a = await igAuth();
   if (!a) { console.log('instagram: not connected'); return; }
   const urls = meta.slides.map((s) => `${PUBLIC}/social/ig/${date}/${s}`);
@@ -322,11 +330,10 @@ async function post(date, { dry, force }) {
   // A carousel already put together by an earlier run that Instagram then refused to publish ("Application request limit
   // reached", 2026-12-02): publish that one instead of building 8 more (each build spends the same allowance).
   if (!force) {
-    const mine = await igCall('GET', `/${a.userId}/media`, { fields: 'id,caption,permalink', limit: '5', access_token: a.token }, a.host).catch(() => ({ data: [] }));
-    const hit = (mine.data || []).find((m) => (m.caption || '').slice(0, 60) === String(meta.caption).slice(0, 60));
+    const hit = await onAccount(a, meta.caption);
     if (hit) {
-      await kv(['SET', key, JSON.stringify({ id: hit.id, url: hit.permalink || '', style: meta.style, at: new Date().toISOString(), found: true }), 'EX', String(120 * 86400)]);
-      await kv(['SADD', 'ig:carousels', date]);
+      await kvNote(['SET', key, JSON.stringify({ id: hit.id, url: hit.permalink || '', style: meta.style, at: new Date().toISOString(), found: true }), 'EX', String(120 * 86400)]);
+      await kvNote(['SADD', 'ig:carousels', date]);
       console.log(`instagram carousel: already on the account for ${date} (${hit.permalink})`);
       return;
     }
@@ -370,8 +377,8 @@ async function post(date, { dry, force }) {
   await kv(['DEL', ckey]).catch(() => {});
   const link = await igCall('GET', `/${p.id}`, { fields: 'permalink', access_token: a.token }, a.host).catch(() => ({}));
   const rec = { id: p.id, url: link.permalink || '', style: meta.style, at: new Date().toISOString() };
-  await kv(['SET', key, JSON.stringify(rec), 'EX', String(120 * 86400)]);
-  await kv(['SADD', 'ig:carousels', date]);
+  await kvNote(['SET', key, JSON.stringify(rec), 'EX', String(120 * 86400)]);
+  await kvNote(['SADD', 'ig:carousels', date]);
   console.log(`instagram carousel posted: ${JSON.stringify(rec)}`);
 }
 
@@ -534,11 +541,21 @@ async function makeEvening(date, outDir) {
 async function postEvening(date, { dry, force }) {
   const meta = await (await fetch(`${PUBLIC}/social/ig/${date}/evening.json`, { cache: 'no-store' })).json();
   const key = `ig:evening:${date}`;
-  if (!force && !dry) { const done = await kv(['GET', key]); if (done) { console.log(`instagram evening post: already posted for ${date} (${done})`); return; } }
+  if (!force && !dry) { const done = await doneBefore(key); if (done) { console.log(`instagram evening post: already posted for ${date} (${done})`); return; } }
   const a = await igAuth();
   if (!a) { console.log('instagram: not connected'); return; }
   const url = `${PUBLIC}/social/ig/${date}/${meta.video || meta.image}`;
   if (dry) { console.log(JSON.stringify({ dry: true, account: a.username, style: meta.style, url, caption: meta.caption.slice(0, 200) + '…' }, null, 1)); return; }
+  if (!force) {
+    const hit = await onAccount(a, meta.caption);
+    if (hit) {
+      await kvNote(['SET', key, JSON.stringify({ id: hit.id, url: hit.permalink || '', style: meta.style, kind: 'evening', at: new Date().toISOString(), found: true }), 'EX', String(120 * 86400)]);
+      await kvNote(['SADD', 'ig:evenings', date]);
+      if (meta.model) await kvNote(['SADD', 'ig:ai-models', meta.model]);
+      console.log(`instagram evening post: already on the account for ${date} (${hit.permalink})`);
+      return;
+    }
+  }
   const media = meta.video
     ? { media_type: 'REELS', video_url: url, cover_url: `${PUBLIC}/social/ig/${date}/${meta.image}`, share_to_feed: 'true', caption: meta.caption, access_token: a.token }
     : { image_url: url, caption: meta.caption, access_token: a.token };
@@ -553,9 +570,9 @@ async function postEvening(date, { dry, force }) {
   const p = await igCall('POST', `/${a.userId}/media_publish`, { creation_id: c.id, access_token: a.token }, a.host);
   const link = await igCall('GET', `/${p.id}`, { fields: 'permalink', access_token: a.token }, a.host).catch(() => ({}));
   const rec = { id: p.id, url: link.permalink || '', style: meta.style, kind: 'evening', at: new Date().toISOString() };
-  await kv(['SET', key, JSON.stringify(rec), 'EX', String(120 * 86400)]);
-  await kv(['SADD', 'ig:evenings', date]);
-  if (meta.model) await kv(['SADD', 'ig:ai-models', meta.model]);
+  await kvNote(['SET', key, JSON.stringify(rec), 'EX', String(120 * 86400)]);
+  await kvNote(['SADD', 'ig:evenings', date]);
+  if (meta.model) await kvNote(['SADD', 'ig:ai-models', meta.model]);
   console.log(`instagram evening post: ${JSON.stringify(rec)}`);
 }
 
