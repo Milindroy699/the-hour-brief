@@ -10,7 +10,8 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildUnits, editionMeta, splitForApi } from './script.mjs';
 import { synthesize } from './sarvam.mjs';
-import { isKokoro, kokoroAll, voiceFor } from './kokoro.mjs';
+import { isKokoro, kokoroAll, sayable, voiceFor } from './kokoro.mjs';
+import { withSounds } from './said.mjs';
 import { silenceWav, toneWav } from './wav.mjs';
 
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : def; };
@@ -39,6 +40,8 @@ const FREE = isKokoro(VOICE);
 const PACE = Number(arg('--pace', process.env.AUDIO_PACE || (FREE ? '1.08' : '1.4')));
 console.log(`Edition ${meta.number} (${meta.date}) · voice ${VOICE} · pace ${PACE} · modes ${MODES.join(',')}${DRY ? ' · DRY RUN' : ''}`);
 
+// what the free voice is told to say: a corrected name (said.mjs, the daily voice check) or a corrected story changes it, and only then is the day recorded again
+const saidHash = (mode) => crypto.createHash('sha1').update(buildUnits(html, mode).map((u) => withSounds(sayable(u.text))).join('\n')).digest('hex').slice(0, 12);
 if (flag('--skip-existing') && !flag('--force') && process.env.R2_PUBLIC_URL) {
   const res = await fetch(`${process.env.R2_PUBLIC_URL}/audio/${meta.date}/manifest.json`);
   // A same-day fix/correction commit can change which stories are on the page after the first recording already
@@ -50,12 +53,13 @@ if (flag('--skip-existing') && !flag('--force') && process.env.R2_PUBLIC_URL) {
     const stillMatches = existing && MODES.every((mode) => {
       const have = existing.modes && existing.modes[mode];
       if (!have) return false;
+      if (FREE && have.said && have.said !== saidHash(mode)) return false;
       const currentIds = buildUnits(html, mode).map((u) => u.id);
       const recordedIds = (have.cues || []).map((c) => c.id);
       return currentIds.length === recordedIds.length && currentIds.every((id, i) => id === recordedIds[i]);
     });
     if (stillMatches) { console.log('Audio for this edition already exists and still matches the page; nothing to do.'); process.exit(0); }
-    console.log('A recording exists for this edition, but the page no longer matches it (content changed since) — recording again.');
+    console.log('A recording exists for this edition, but the page no longer matches it (a story or a pronunciation was corrected since) — recording again.');
   }
 }
 if (!DRY && !FREE && !KEY) { console.error('SARVAM_API_KEY is not set'); process.exit(1); }
@@ -140,7 +144,7 @@ for (const mode of MODES) {
   const hash = crypto.createHash('sha1').update(fs.readFileSync(mp3)).digest('hex').slice(0, 8);
   const named = `${mode}.${hash}.mp3`;
   fs.renameSync(mp3, path.join(outDir, named));
-  manifest.modes[mode] = { file: named, duration: round(secs), bytes: fs.statSync(path.join(outDir, named)).size, chars, cues };
+  manifest.modes[mode] = { file: named, duration: round(secs), bytes: fs.statSync(path.join(outDir, named)).size, chars, ...(FREE && { said: saidHash(mode) }), cues };
   console.log(`${named}: ${(secs / 60).toFixed(1)} min, ${(manifest.modes[mode].bytes / 1048576).toFixed(1)} MB`);
   fs.rmSync(work, { recursive: true, force: true });
 }

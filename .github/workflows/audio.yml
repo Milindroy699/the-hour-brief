@@ -6,7 +6,7 @@ name: Daily audio
 on:
   push:
     branches: [main]
-    paths: ['archive/20*.html']
+    paths: ['archive/20*.html', 'tools/audio/said.mjs']      # said.mjs: the daily voice check corrected a name
   schedule:
     - cron: '20 3 * * *'
     - cron: '20 4 * * *'
