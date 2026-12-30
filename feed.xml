@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-29T02:55:00Z</updated>
+  <updated>2026-12-30T02:55:00Z</updated>
+  <entry>
+    <title>Edition 134 — 30 December 2026</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2026-12-30.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2026-12-30.html</id>
+    <updated>2026-12-30T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: Trump says he won't sign Congress's unanimous AI chip-export bill but will let it become law anyway, as Anthropic pulls a hidden device-scanning module from Claude's desktop app after a "spyware" backlash and OpenAI's product lead mocks the episode on X, even as sworn declarations from former OpenAI, Anthropic, Meta and Google DeepMind safety staff accuse their old employers of bending safety standards to win the race, Britain's competition watchdog orders Meta to keep rival AI agents on WhatsApp during an antitrust probe, and Samsung agrees to pay $14.5 billion for data-centre cooling specialist Modexus in its largest-ever acquisition. Product &amp; Business: Tata Sons heads toward missing Thursday's December 31 AGM deadline with N Chandrasekaran staying on regardless, as Ather Energy overtakes a fading Ola Electric in November e-scooter registrations and posts its first quarterly profit, even as India mints 10 to 13 new unicorns in 2026 including its first spacetech and defence-tech entrants, global tech layoffs cross 164,725 for the year with AI tied to roughly two-thirds of them, and an Evercore ISI survey finds enterprise CIOs now rank Anthropic their top AI partner, ahead of Microsoft and OpenAI. Stock Market: Sensex and Nifty close lower on Tuesday's monthly F&amp;O expiry as banking and IT stocks lead the selling and the rupee slips to 93.57, leaving both indices on course for their first annual loss since 2015, even as Wall Street falls on rising Treasury yields and a chip-stock pullback and Asian markets rebound from Monday's chip-export-law selloff with the Nikkei back above 60,000.</summary>
+  </entry>
   <entry>
     <title>Edition 133 — 29 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-29.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-12-01.html</id>
     <updated>2026-12-01T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: Google doubles Gemini 4 Carbon's API pricing today as its introductory rate expires and Canon launches a new KrF scanner for memory and logic chipmaking this month, as OpenAI's new ChatGPT Wallet lets its shopping agent pay without exposing card details, even as Google ships Gemini 4 Neon with a 1-million-token context window and Apple's incoming CEO John Ternus reportedly pushes the company to close its AI gap. Product &amp; Business: Tata Sons' board approves its IPO over Noel Tata's dissent and rejects his restructuring plan as India's economy grows 7.9% in Q2 FY27, beating every forecast, even as industrial-AI startup Ripik.ai raises a $14 million Series B, WeWork India's profit jumps 219%, and product veteran Marty Cagan argues AI-era teams need direct access to users and data, not roadmaps. Stock Market: Indian markets rally into today's reopen after Monday's GDP-driven surge sent the Sensex up 2.02% and the Nifty up 2.12% as India's economy grew 7.9% in Q2 FY27 well ahead of the RBI's own forecast, with Tata Steel's board due to review feedback on its APL Apollo Tubes deal today, even as Wall Street's S&amp;P 500 and Nasdaq close out their worst November since 2008 despite Monday's chip-led rebound, and foreign investors keep buying Indian equities even as domestic institutions turn net sellers.</summary>
-  </entry>
-  <entry>
-    <title>Edition 104 — 30 November 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-11-30.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-11-30.html</id>
-    <updated>2026-11-30T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Anthropic denies training Claude to “sabotage” work after a startup founder's public accusation, as its shares close back above their IPO price and Nvidia halts licensed Hopper chip shipments to China, even as a new US rule closes a Southeast Asia loophole in AI-chip export controls, CISA's deadline passes for an actively exploited Cisco BroadWorks flaw, and OpenAI ships its GPT-6.2 Astra and Sol models. Product &amp; Business: Tata Sons' board meets today to weigh a six-month IPO timeline and Shapoorji Pallonji's stake as Home Depot names its CFO Richard McPhail as CEO, while Indian startups post a second straight weekly funding rise, Adani Airports' CEO says India needs a third national carrier even as the group denies wanting to run one itself, Bajaj Finance draws marquee global investors into a $1.2 billion share sale, and Razorpay wins a final payments licence for GIFT City. Stock Market: Sensex and Nifty head into today's session with India's Q2 FY27 GDP print due by evening, as the RBI's rate-setting panel meets December 2-4 fresh off October's move to 'calibrated tightening' and Wall Street weighs a December 4 payrolls report ahead of the Fed's own December 8-9 meeting, even as Indian benchmarks carry a snapped four-week winning streak into the new month.</summary>
   </entry>
 </feed>

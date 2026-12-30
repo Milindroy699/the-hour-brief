@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-30",
   "models": [
     {
       "id": "openai-gpt",
@@ -16,7 +16,10 @@
       ],
       "access": "ChatGPT Plus, Pro, Business and Enterprise plans; API as gpt-6.3-astra.",
       "open": false,
-      "source": { "name": "OpenAI", "url": "https://openai.com/index/introducing-gpt-6-3-astra/" },
+      "source": {
+        "name": "OpenAI",
+        "url": "https://openai.com/index/introducing-gpt-6-3-astra/"
+      },
       "use_cases": [
         "Use it to run an unattended coding task in Codex for up to 24 hours using the new persistent mode.",
         "Use it to analyze a recorded meeting or interview by having the model watch the video and listen to tone directly.",
@@ -34,9 +37,18 @@
         "Input beyond 272,000 tokens carries a surcharge, even though the context window reaches 1,050,000 tokens."
       ],
       "sources": [
-        { "name": "Simon Willison: GPT-6.3 Astra", "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/" },
-        { "name": "Simon Willison: Astra is a beast at video creation and 3D modeling", "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/" },
-        { "name": "OpenAI developer docs: GPT-6.3 Astra", "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra" }
+        {
+          "name": "Simon Willison: GPT-6.3 Astra",
+          "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/"
+        },
+        {
+          "name": "Simon Willison: Astra is a beast at video creation and 3D modeling",
+          "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/"
+        },
+        {
+          "name": "OpenAI developer docs: GPT-6.3 Astra",
+          "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+        }
       ]
     },
     {
@@ -54,7 +66,10 @@
       ],
       "access": "ChatGPT app on Free, Plus, Pro and Business plans; via the API as part of OpenAI's image tools.",
       "open": false,
-      "source": { "name": "OpenAI", "url": "https://openai.com/index/introducing-chatgpt-images-2-5/" },
+      "source": {
+        "name": "OpenAI",
+        "url": "https://openai.com/index/introducing-chatgpt-images-2-5/"
+      },
       "use_cases": [
         "Use it to make precise, multi-step edits to a product photo with the Sunburst model built for editing accuracy.",
         "Use it to generate quick marketing or social images with the faster, everyday Flare model (per OpenAI).",
@@ -71,9 +86,18 @@
         "Text rendering inside generated images is still a weak spot, a hands-on review by Eesel found."
       ],
       "sources": [
-        { "name": "Simon Willison: Introducing ChatGPT Images 2.5", "url": "https://simonwillison.net/2026/Sep/8/introducing-chatgpt-images-25/" },
-        { "name": "TechCrunch: ChatGPT can now virtually try on clothes for you", "url": "https://techcrunch.com/2026/10/01/chatgpt-can-now-virtually-try-on-clothes-for-you/" },
-        { "name": "OpenAI Developer Community: Introducing GPT Images 2.5", "url": "https://community.openai.com/t/introducing-gpt-images-2-5-in-the-api-and-chatgpt/1395897" }
+        {
+          "name": "Simon Willison: Introducing ChatGPT Images 2.5",
+          "url": "https://simonwillison.net/2026/Sep/8/introducing-chatgpt-images-25/"
+        },
+        {
+          "name": "TechCrunch: ChatGPT can now virtually try on clothes for you",
+          "url": "https://techcrunch.com/2026/10/01/chatgpt-can-now-virtually-try-on-clothes-for-you/"
+        },
+        {
+          "name": "OpenAI Developer Community: Introducing GPT Images 2.5",
+          "url": "https://community.openai.com/t/introducing-gpt-images-2-5-in-the-api-and-chatgpt/1395897"
+        }
       ]
     },
     {
@@ -91,7 +115,10 @@
       ],
       "access": "Claude apps and Claude Code on paid plans (Sonnet 5.6 also free); API as claude-opus-5-6 and claude-sonnet-5-6; also on AWS, Google Cloud and Microsoft Foundry.",
       "open": false,
-      "source": { "name": "Anthropic", "url": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6" },
+      "source": {
+        "name": "Anthropic",
+        "url": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6"
+      },
       "use_cases": [
         "Use it to audit a large codebase or trace a production outage to its root cause with less hand-holding (per Anthropic).",
         "Use it to read dense charts, documents and 3D designs as part of a research or engineering task (per Anthropic).",
@@ -109,9 +136,18 @@
         "Anthropic says its new safety classifiers are deliberately cautious and may block some legitimate requests."
       ],
       "sources": [
-        { "name": "Anthropic: Claude Opus 5.6", "url": "https://www.anthropic.com/news/claude-opus-5-6" },
-        { "name": "TechCrunch: Anthropic releases new Sonnet and Opus models with enhanced 3D skills", "url": "https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills/" },
-        { "name": "Simon Willison: Claude 5.6 Sonnet and Opus", "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/" }
+        {
+          "name": "Anthropic: Claude Opus 5.6",
+          "url": "https://www.anthropic.com/news/claude-opus-5-6"
+        },
+        {
+          "name": "TechCrunch: Anthropic releases new Sonnet and Opus models with enhanced 3D skills",
+          "url": "https://techcrunch.com/2026/12/21/anthropic-releases-new-sonnet-and-opus-models-with-enhanced-3d-skills/"
+        },
+        {
+          "name": "Simon Willison: Claude 5.6 Sonnet and Opus",
+          "url": "https://simonwillison.net/2026/Dec/21/claude-5-6/"
+        }
       ]
     },
     {
@@ -129,7 +165,10 @@
       ],
       "access": "Gemini API and Google AI Studio for developers; Gemini app for Google AI Pro and Ultra subscribers. API priced near $3 per million input tokens, $15 per million output tokens.",
       "open": false,
-      "source": { "name": "Google", "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/" },
+      "source": {
+        "name": "Google",
+        "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/"
+      },
       "use_cases": [
         "Use it to debug, refactor and generate code across a large repository inside Google Antigravity (per Google).",
         "Use it to run multi-file coding agent sessions that manage context efficiently over long tasks (per Google).",
@@ -148,10 +187,22 @@
         "Simon Willison notes Google's multi-tier Gemini 4 lineup and pricing are confusing, with the Carbon tier costing more for the hardest tasks."
       ],
       "sources": [
-        { "name": "Google Antigravity", "url": "https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/" },
-        { "name": "Simon Willison", "url": "https://simonwillison.net/2026/nov/18/llm-gemini/" },
-        { "name": "Android Headlines", "url": "https://androidheadlines.com/2026/11/google-gemini-4-neon-release-pricing-features.html" },
-        { "name": "Cursor docs", "url": "https://cursor.com/docs/models/gemini-4-neon" }
+        {
+          "name": "Google Antigravity",
+          "url": "https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/"
+        },
+        {
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2026/nov/18/llm-gemini/"
+        },
+        {
+          "name": "Android Headlines",
+          "url": "https://androidheadlines.com/2026/11/google-gemini-4-neon-release-pricing-features.html"
+        },
+        {
+          "name": "Cursor docs",
+          "url": "https://cursor.com/docs/models/gemini-4-neon"
+        }
       ]
     },
     {
@@ -169,7 +220,10 @@
       ],
       "access": "Gemini app and Google Flow for AI Plus, Pro and Ultra subscribers; free on YouTube Shorts and YouTube Create.",
       "open": false,
-      "source": { "name": "TechCrunch", "url": "https://techcrunch.com/2026/05/19/googles-gemini-omni-turns-images-audio-and-text-into-video-and-thats-just-the-start/" },
+      "source": {
+        "name": "TechCrunch",
+        "url": "https://techcrunch.com/2026/05/19/googles-gemini-omni-turns-images-audio-and-text-into-video-and-thats-just-the-start/"
+      },
       "use_cases": [
         "Use it to turn a photo, voice clip or text prompt into a short video for social posts or marketing (per TechCrunch).",
         "Use it to create a personalized avatar video of yourself after a one-time identity check (per TechCrunch).",
@@ -187,9 +241,18 @@
         "Google Cloud's model documentation caps early generated clips at around 10 seconds per video."
       ],
       "sources": [
-        { "name": "eWeek", "url": "https://www.eweek.com/news/google-gemini-omni-ai-video-model/" },
-        { "name": "Google Cloud docs", "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview" },
-        { "name": "The Next Web", "url": "https://thenextweb.com/news/google-gemini-omni-flash-video-model-io-2026" }
+        {
+          "name": "eWeek",
+          "url": "https://www.eweek.com/news/google-gemini-omni-ai-video-model/"
+        },
+        {
+          "name": "Google Cloud docs",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview"
+        },
+        {
+          "name": "The Next Web",
+          "url": "https://thenextweb.com/news/google-gemini-omni-flash-video-model-io-2026"
+        }
       ]
     },
     {
@@ -206,7 +269,10 @@
       ],
       "access": "Meta Model API and Muse Code now; rolling out later to Muse app subscribers ($20 or $100 a month).",
       "open": false,
-      "source": { "name": "Meta", "url": "https://about.fb.com/news/2026/10/introducing-muse-wonder-models/" },
+      "source": {
+        "name": "Meta",
+        "url": "https://about.fb.com/news/2026/10/introducing-muse-wonder-models/"
+      },
       "use_cases": [
         "Use it to automate everyday admin, like filing an insurance claim or tracking a lease renewal, via a personal agent (per Meta).",
         "Use it to build a personalized running or fitness plan by having the agent act across apps and the browser for you (per Meta).",
@@ -224,9 +290,18 @@
         "The New Stack's hands-on test found Claude Fable 5.1 more accurate and cheaper overall for agentic debugging than Muse Wonder."
       ],
       "sources": [
-        { "name": "Decrypt", "url": "https://decrypt.co/380768/meta-muse-wonder-zuckerberg-frontier-ai-race" },
-        { "name": "TechCrunch", "url": "https://techcrunch.com/2026/10/12/meta-releases-its-first-frontier-model-muse-wonder" },
-        { "name": "The New Stack", "url": "https://thenewstack.io/muse-wonder-claude-fable" }
+        {
+          "name": "Decrypt",
+          "url": "https://decrypt.co/380768/meta-muse-wonder-zuckerberg-frontier-ai-race"
+        },
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/10/12/meta-releases-its-first-frontier-model-muse-wonder"
+        },
+        {
+          "name": "The New Stack",
+          "url": "https://thenewstack.io/muse-wonder-claude-fable"
+        }
       ]
     },
     {
@@ -243,7 +318,10 @@
       ],
       "access": "Grok app, X, Cursor, Grok Build and the xAI API; priced from $2 per million input tokens and $6 per million output tokens.",
       "open": false,
-      "source": { "name": "Decrypt", "url": "https://decrypt.co/378824/xai-launches-grok-4-7" },
+      "source": {
+        "name": "Decrypt",
+        "url": "https://decrypt.co/378824/xai-launches-grok-4-7"
+      },
       "use_cases": [
         "Use it to tackle multi-hour coding and long-horizon agentic tasks, which xAI built Grok 4.7's training around.",
         "Use it to run coding agents inside Cursor, GitHub Copilot, or xAI's own Grok Build, where it launched on day one.",
@@ -261,9 +339,18 @@
         "One hands-on test found no measurable gain in self-checking over Grok 4.6 on three sample tasks (Puter review)."
       ],
       "sources": [
-        { "name": "xAI", "url": "https://x.ai/blog/grok-4-7" },
-        { "name": "VentureBeat", "url": "https://venturebeat.com/ai/grok-4-7-pairs-coding-gains-with-the-same-affordable-pricing-but-high-token-consumption-threatens-real-world-roi" },
-        { "name": "Puter", "url": "https://developer.puter.com/blog/grok-4-7-review/" }
+        {
+          "name": "xAI",
+          "url": "https://x.ai/blog/grok-4-7"
+        },
+        {
+          "name": "VentureBeat",
+          "url": "https://venturebeat.com/ai/grok-4-7-pairs-coding-gains-with-the-same-affordable-pricing-but-high-token-consumption-threatens-real-world-roi"
+        },
+        {
+          "name": "Puter",
+          "url": "https://developer.puter.com/blog/grok-4-7-review/"
+        }
       ]
     },
     {
@@ -280,7 +367,10 @@
       ],
       "access": "Public preview on Mistral's API/Mistral Studio for developers; pricing and full general availability not yet published.",
       "open": false,
-      "source": { "name": "Mistral AI", "url": "https://docs.mistral.ai/resources/release-notes/2026-10-06-mistral-large-4-public-preview" },
+      "source": {
+        "name": "Mistral AI",
+        "url": "https://docs.mistral.ai/resources/release-notes/2026-10-06-mistral-large-4-public-preview"
+      },
       "use_cases": [
         "Use it to process very long documents or codebases in one pass with its 1-million-token context window.",
         "Use it to work across more than 160 languages, including multilingual business documents, per Mistral.",
@@ -298,10 +388,22 @@
         "A review found its most notable strength was EU regulatory compliance rather than raw capability (wccftech)."
       ],
       "sources": [
-        { "name": "Mistral AI", "url": "https://mistral.ai/news/mistral-large-4-oss/" },
-        { "name": "Artificial Analysis", "url": "https://artificialanalysis.ai/models/mistral-large-4" },
-        { "name": "wccftech", "url": "https://wccftech.com/the-only-thing-the-mistral-large-4-model-truly-leads-is-on-regulation-which-is-quite-characteristic-of-a-european-llm/" },
-        { "name": "DeepLearning.AI The Batch", "url": "https://www.deeplearning.ai/the-batch/mistrals-skills-match-its-global-appeal/" }
+        {
+          "name": "Mistral AI",
+          "url": "https://mistral.ai/news/mistral-large-4-oss/"
+        },
+        {
+          "name": "Artificial Analysis",
+          "url": "https://artificialanalysis.ai/models/mistral-large-4"
+        },
+        {
+          "name": "wccftech",
+          "url": "https://wccftech.com/the-only-thing-the-mistral-large-4-model-truly-leads-is-on-regulation-which-is-quite-characteristic-of-a-european-llm/"
+        },
+        {
+          "name": "DeepLearning.AI The Batch",
+          "url": "https://www.deeplearning.ai/the-batch/mistrals-skills-match-its-global-appeal/"
+        }
       ]
     },
     {
@@ -318,7 +420,10 @@
       ],
       "access": "Open weights free to download; DeepSeek web, mobile app and API, with peak and off-peak pricing.",
       "open": true,
-      "source": { "name": "The News International", "url": "https://www.thenews.com.pk/latest/1412183-deepseek-officially-launches-v4-pro-as-chinas-ai-race-heats-up" },
+      "source": {
+        "name": "The News International",
+        "url": "https://www.thenews.com.pk/latest/1412183-deepseek-officially-launches-v4-pro-as-chinas-ai-race-heats-up"
+      },
       "use_cases": [
         "Use it to self-host a 1.6-trillion-parameter model under an MIT license for custom coding or research work.",
         "Use it to run coding-agent workflows, where DeepSeek reports strong LiveCodeBench and SWE-bench Verified scores.",
@@ -337,9 +442,18 @@
         "Its strongest benchmark claims come mainly from DeepSeek's own comparison tables, VentureBeat noted."
       ],
       "sources": [
-        { "name": "VentureBeat", "url": "https://venturebeat.com/ai/deepseek-v4-arrives-with-near-state-of-the-art-intelligence-at-1-6th-the-cost-of-opus-4-7-gpt-5-5/" },
-        { "name": "NVIDIA Build", "url": "https://build.nvidia.com/deepseek-ai/deepseek-v4-pro/modelcard" },
-        { "name": "Artificial Analysis", "url": "https://artificialanalysis.ai/models/releases/deepseek-v4-pro-0424" }
+        {
+          "name": "VentureBeat",
+          "url": "https://venturebeat.com/ai/deepseek-v4-arrives-with-near-state-of-the-art-intelligence-at-1-6th-the-cost-of-opus-4-7-gpt-5-5/"
+        },
+        {
+          "name": "NVIDIA Build",
+          "url": "https://build.nvidia.com/deepseek-ai/deepseek-v4-pro/modelcard"
+        },
+        {
+          "name": "Artificial Analysis",
+          "url": "https://artificialanalysis.ai/models/releases/deepseek-v4-pro-0424"
+        }
       ]
     },
     {
@@ -356,7 +470,10 @@
       ],
       "access": "Free download on Hugging Face under Apache 2.0; an official Qwen API is planned.",
       "open": true,
-      "source": { "name": "TechNode", "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/" },
+      "source": {
+        "name": "TechNode",
+        "url": "https://technode.com/2026/12/04/alibaba-opens-qwen4-35b-a3b-with-multimodal-input-and-million-token-context/"
+      },
       "use_cases": [
         "Use it to work through long contracts, codebases, or reports in a single pass, thanks to its 1-million-token context window.",
         "Use it to build a document or image-analysis assistant that reads text, images, and video in one query.",
@@ -375,9 +492,18 @@
         "A full 1-million-token request still needs far more memory and processing time than a short prompt, per independent testing."
       ],
       "sources": [
-        { "name": "Let's Data Science", "url": "https://letsdatascience.com/news/alibaba-qwen-releases-open-weight-qwen4-35b-a3b-under-apache-dfa38350" },
-        { "name": "AlphaSignal", "url": "https://alphasignal.ai/news/alibaba-s-qwen4-35b-a3b-packs-a-1m-token-window-into-one-gpu" },
-        { "name": "AI Weekly", "url": "https://aiweekly.co/alerts/alibaba-open-sources-qwen4-35b-a3b-with-1m-token-context" }
+        {
+          "name": "Let's Data Science",
+          "url": "https://letsdatascience.com/news/alibaba-qwen-releases-open-weight-qwen4-35b-a3b-under-apache-dfa38350"
+        },
+        {
+          "name": "AlphaSignal",
+          "url": "https://alphasignal.ai/news/alibaba-s-qwen4-35b-a3b-packs-a-1m-token-window-into-one-gpu"
+        },
+        {
+          "name": "AI Weekly",
+          "url": "https://aiweekly.co/alerts/alibaba-open-sources-qwen4-35b-a3b-with-1m-token-context"
+        }
       ]
     },
     {
@@ -394,7 +520,10 @@
       ],
       "access": "Microsoft Foundry and Azure AI Foundry (API, usage-based pricing); a faster, cheaper MAI-Image-2.6-Flash variant is also available.",
       "open": false,
-      "source": { "name": "Microsoft AI", "url": "https://microsoft.ai/news/mai-image-2-6-launches-at-no-2-on-arena-ahead-of-google-meta-and-xai" },
+      "source": {
+        "name": "Microsoft AI",
+        "url": "https://microsoft.ai/news/mai-image-2-6-launches-at-no-2-on-arena-ahead-of-google-meta-and-xai"
+      },
       "use_cases": [
         "Use it to produce final campaign assets and commercial design visuals, a use Microsoft recommends for this model.",
         "Use it to make complex multi-step image edits using up to five reference images in one workflow, per Windows Report.",
@@ -410,9 +539,18 @@
       ],
       "limits": [],
       "sources": [
-        { "name": "Windows Report", "url": "https://windowsreport.com/microsofts-mai-image-2-6-mai-image-2-6-flash-quality-and-speed-at/" },
-        { "name": "Microsoft Foundry Blog", "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/mai-image-2-6-and-mai-image-2-6-flash-quality-and-speed-at/ba-p/4550970" },
-        { "name": "Azure AI Foundry Catalog", "url": "https://ai.azure.com/catalog/models/MAI-Image-2.6" }
+        {
+          "name": "Windows Report",
+          "url": "https://windowsreport.com/microsofts-mai-image-2-6-mai-image-2-6-flash-quality-and-speed-at/"
+        },
+        {
+          "name": "Microsoft Foundry Blog",
+          "url": "https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/mai-image-2-6-and-mai-image-2-6-flash-quality-and-speed-at/ba-p/4550970"
+        },
+        {
+          "name": "Azure AI Foundry Catalog",
+          "url": "https://ai.azure.com/catalog/models/MAI-Image-2.6"
+        }
       ]
     },
     {
@@ -429,7 +567,10 @@
       ],
       "access": "Free weights download (Amazon Ergo Open-Weights License); Amazon Bedrock API from about $1 per million input tokens, $3 per million output tokens.",
       "open": true,
-      "source": { "name": "AWS", "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/" },
+      "source": {
+        "name": "AWS",
+        "url": "https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/"
+      },
       "use_cases": [
         "Use it to run autonomous coding agents in tools like Claude Code, Kiro, or OpenCode through Amazon Bedrock.",
         "Use it to self-host a 1.1-trillion-parameter coding model for free, since AWS released its weights under an open license.",
@@ -449,9 +590,18 @@
         "General knowledge and scientific reasoning are not its strong points, since Ergo is built and optimized mainly for coding (per AWS)."
       ],
       "sources": [
-        { "name": "AWS Builder Center", "url": "https://builder.aws.com/content/3NFcL1iJZtoOUFfY4c5ZJaDjLG8/meet-amazon-ergo-awss-open-weights-model-for-coding-and-ai-agents" },
-        { "name": "The New Stack", "url": "https://thenewstack.io/amazon-ergo-vs-claude-opus-5-5/" },
-        { "name": "Puter Developer Blog", "url": "https://developer.puter.com/blog/amazon-ergo-1-0-review/" }
+        {
+          "name": "AWS Builder Center",
+          "url": "https://builder.aws.com/content/3NFcL1iJZtoOUFfY4c5ZJaDjLG8/meet-amazon-ergo-awss-open-weights-model-for-coding-and-ai-agents"
+        },
+        {
+          "name": "The New Stack",
+          "url": "https://thenewstack.io/amazon-ergo-vs-claude-opus-5-5/"
+        },
+        {
+          "name": "Puter Developer Blog",
+          "url": "https://developer.puter.com/blog/amazon-ergo-1-0-review/"
+        }
       ]
     },
     {
@@ -466,9 +616,12 @@
         "Run the model yourself on a single workstation GPU using a 4-bit build",
         "Use tool-calling to connect the model to apps or agents"
       ],
-      "access": "Free, open weights on Hugging Face (Apache 2.0); Sarvam Token Factory API from \u20b910 per million input tokens.",
+      "access": "Free, open weights on Hugging Face (Apache 2.0); Sarvam Token Factory API from ₹10 per million input tokens.",
       "open": true,
-      "source": { "name": "Sarvam AI", "url": "https://www.sarvam.ai/blogs/sarvam-105b-1711/" },
+      "source": {
+        "name": "Sarvam AI",
+        "url": "https://www.sarvam.ai/blogs/sarvam-105b-1711/"
+      },
       "use_cases": [
         "Use it to draft or summarize text in Indian languages, since Sarvam reports it wins most pairwise Indic-language comparisons.",
         "Use it to build a voice agent or chatbot for Indian languages using the sarvam-105b-conversations variant.",
@@ -480,15 +633,24 @@
         "Indian-language performance jumped from 30.1 to 79.1 on Sarvam's own Indic benchmark suite (per Sarvam).",
         "Open-weight under the Apache License, so it can be downloaded, fine-tuned, and self-hosted at no license cost (per Sarvam).",
         "Runs on Sarvam's Token Factory platform with GPU inference inside India, per Sarvam's own documentation.",
-        "Priced at roughly \u20b910 per million input tokens and \u20b925 per million output tokens on introductory pricing (per Sarvam)."
+        "Priced at roughly ₹10 per million input tokens and ₹25 per million output tokens on introductory pricing (per Sarvam)."
       ],
       "limits": [
         "The sarvam-105b-conversations variant used for voice agents and chatbots is limited to a 32K-token context window (per Sarvam's docs)."
       ],
       "sources": [
-        { "name": "Sarvam AI Docs (Pricing)", "url": "https://docs.sarvam.ai/api/pricing" },
-        { "name": "Sarvam AI Docs (Model Card)", "url": "https://docs.sarvam.ai/api/getting-started/models/sarvam-105b" },
-        { "name": "MarkTechPost", "url": "https://www.marktechpost.com/2026/11/17/sarvam-token-factory-india-inference-platform/" }
+        {
+          "name": "Sarvam AI Docs (Pricing)",
+          "url": "https://docs.sarvam.ai/api/pricing"
+        },
+        {
+          "name": "Sarvam AI Docs (Model Card)",
+          "url": "https://docs.sarvam.ai/api/getting-started/models/sarvam-105b"
+        },
+        {
+          "name": "MarkTechPost",
+          "url": "https://www.marktechpost.com/2026/11/17/sarvam-token-factory-india-inference-platform/"
+        }
       ]
     }
   ]
