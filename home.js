@@ -2076,7 +2076,7 @@
     listenBtn = mk('button', 'hm-listen');
     listenBtn.type = 'button';
     listenBtn.setAttribute('aria-label', 'Listen to today’s brief');
-    listenBtn.innerHTML = '<span class="hm-listen-p">' + IC.play + '</span><span class="hm-listen-k">Listen</span>';
+    listenBtn.innerHTML = '<span class="hm-listen-p">' + IC.play + '</span>';   // the play button alone (owner, 2026-12-30)
     listenBtn.addEventListener('click', function () { listen(); });
     el.appendChild(listenBtn);
     document.body.appendChild(el);

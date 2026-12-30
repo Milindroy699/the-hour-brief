@@ -78,7 +78,7 @@ await c.ev(`document.querySelector('.dk-more .dk-cta').click()`); await waitFor(
 check('"Back to Home" on the closing card goes Home', await J(`HBHome.isOpen() && !HBCards.isOpen()`));
 await c.ev(`document.querySelector('.tab-bar:not([data-early]) .tab[data-tab=today]').click()`); await waitFor(`HBCards.isOpen()`); await c.sleep(300);
 t = await J(`({ first: document.querySelector('.dk-track > .dk-card').getAttribute('aria-label'), back: !document.querySelector('.dk-home-back').hidden })`);
-check('the Brief tab afterwards is the whole brief again (cover first, no back arrow)', !t.back && !/Product|Stock|AI/.test(t.first), JSON.stringify(t));
+check('the Brief tab afterwards is the whole brief again (its first section card, no back arrow)', !t.back && /^(Section 1 of 3|Cover)/i.test(t.first), JSON.stringify(t));
 
 // ---------- 4. the card you were on survives a reload ----------
 await c.ev(`HBCards.goTo(4, false)`); await c.sleep(400);
@@ -144,10 +144,10 @@ t = await J(`({ you: Math.round(document.querySelector('.you-top').getBoundingCl
 check('You: the header is the same height as the other screens, the numbers in one card at the top', Math.abs(t.you - t.home) <= 2 && t.hero, JSON.stringify(t));
 await c.shot(`${OUT}/04-you.png`);
 
-// ---------- 8. Home's Listen: a compact pill ----------
+// ---------- 8. Home's Listen: a round play button, no text ----------
 await c.ev(`document.querySelector('.hb-you .you-back').click()`); await c.sleep(300);
-t = await J(`(() => { const b = document.querySelector('.hm-listen').getBoundingClientRect(); return { w: Math.round(b.width), right: Math.round(innerWidth - b.right), text: document.querySelector('.hm-listen').textContent.trim() }; })()`);
-check('Home\'s Listen is a compact pill on the right ("Listen")', t.w < 150 && t.right <= 20 && t.text === 'Listen', JSON.stringify(t));
+t = await J(`(() => { const b = document.querySelector('.hm-listen').getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), label: document.querySelector('.hm-listen').getAttribute('aria-label') || '', right: Math.round(innerWidth - b.right), text: document.querySelector('.hm-listen').textContent.trim() }; })()`);
+check('Home\'s Listen is a small round play button on the right, no text, still named for screen readers', t.w === t.h && t.w >= 44 && t.w <= 50 && t.right <= 20 && t.text === '' && /Listen/.test(t.label), JSON.stringify(t));
 
 const errs = c.errors.filter((e) => !/r2\.dev|favicon|ERR_FAILED|CORS|ViewTransition/.test(e));
 check('no script errors anywhere in the run', !errs.length, errs.slice(0, 3).join(' | '));
