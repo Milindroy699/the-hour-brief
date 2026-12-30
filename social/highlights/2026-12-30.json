@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-30",
+ "title": "Trump won’t sign it. It becomes law anyway",
+ "ask": "Which of these stories matters most to you?",
+ "caption": "A bill can become law without the president signing it.\n\nThat, a missed deadline at Tata Sons, a red day for Sensex and Nifty, a hidden module in Claude’s desktop app, and Ather pulling ahead of Ola Electric: today’s five highlights.",
+ "x": "Trump won’t sign the AI chip-export bill, but it becomes law anyway. Today’s five highlights in one video.",
+ "tags": ["AI", "TataSons", "Sensex", "Ather"],
+ "stories": [
+  { "story": "ai-1", "source": "StockAnalysis", "scenes": [
+    {"say": "Trump says he won’t sign the AI chip-export bill,", "key": "won’t sign", "art": "person", "name": "Donald Trump", "role": "US President", "look": {"hair": "short", "hairColor": "blonde", "outfit": "suit"}},
+    {"say": "but will let it become law.", "key": "become law", "art": "doc", "title": "Export Controls Modernization Act", "lines": ["AI chip sales to China", "Tighter US limits"], "stamp": "Unsigned", "tone": "gold"},
+    {"say": "A bill Congress passed unanimously", "key": "unanimously", "art": "number", "value": "331-0", "label": "The House vote", "arrow": "none", "tone": "violet"},
+    {"say": "doesn’t need the president’s signature to take effect,", "key": "signature", "art": "place", "kind": "capitol", "sign": "US CONGRESS", "label": "The Senate cleared it as well"},
+    {"say": "so refusing to sign it is a political statement more than a practical one.", "key": "political", "art": "chip", "label": "AI chips", "sub": "US limits on sales to China"} ] },
+  { "story": "biz-1", "source": "Free Press Journal", "scenes": [
+    {"say": "Tata Sons set to miss its December 31 AGM deadline,", "key": "miss", "art": "place", "kind": "office", "sign": "TATA SONS", "label": "AGM unlikely before the deadline"},
+    {"say": "with Chandrasekaran staying on regardless.", "key": "staying on", "art": "person", "name": "N Chandrasekaran", "role": "Chairman, Tata Sons"},
+    {"say": "A missed deadline that changes nothing", "key": "changes nothing", "art": "deadline", "stamp": "Dec 31", "note": "Registrar of Companies’ deadline", "tone": "bad"},
+    {"say": "about who’s actually running the company", "key": "running", "art": "doc", "title": "Additional director", "lines": ["N Chandrasekaran", "Possible from January 1"]},
+    {"say": "shows how much of this fight is procedural, not about Chandrasekaran’s job itself.", "key": "procedural", "art": "versus", "left": {"title": "The fight", "sub": "Sir Ratan Tata Trust’s participation"}, "right": {"title": "The chairman", "sub": "Keeps his role, reports say"}} ] },
+  { "story": "mkt-1", "source": "Business Standard", "scenes": [
+    {"say": "Sensex and Nifty close lower", "key": "close lower", "art": "place", "kind": "exchange", "sign": "MARKETS", "label": "December 29"},
+    {"say": "on monthly F and O expiry", "key": "monthly", "art": "deadline", "stamp": "Expiry", "note": "India’s derivatives-expiry day", "tone": "gold"},
+    {"say": "as banking and IT stocks lead the selling.", "key": "banking", "art": "move", "dir": "down", "label": "Sensex", "sub": "Down 337.10 points to 82,181.98"},
+    {"say": "Expiry-day selling in banks and realty, not a fresh shock,", "key": "fresh shock", "art": "bars", "items": [{"label": "Sensex", "show": "-0.41%", "value": 0.41}, {"label": "Nifty 50", "show": "-0.46%", "value": 0.46, "hot": true}], "tone": "bad"},
+    {"say": "is a reminder that not every red day needs a dramatic explanation.", "key": "red day", "art": "number", "value": "93.57", "label": "Rupees to a dollar, from 93.50", "arrow": "none", "tone": "bad"} ] },
+  { "story": "ai-2", "source": "MacRumors", "scenes": [
+    {"say": "Anthropic pulls a hidden device-scanning module", "key": "hidden", "art": "item", "icon": "magnifier", "label": "Umber Finch", "sub": "The module’s internal name", "stamp": "Removed", "tone": "good"},
+    {"say": "from Claude’s desktop app after “spyware” backlash.", "key": "“spyware”", "art": "crowd", "value": "Under 10%", "label": "of accounts were in the test", "tone": "bad"},
+    {"say": "Anthropic’s own admission that the code could reach more", "key": "admission", "art": "doc", "title": "What Anthropic says", "lines": ["Broader than required", "Module removed", "Data being deleted"]},
+    {"say": "than the test needed is the real issue,", "key": "real issue", "art": "phone", "title": "Collected", "text": "Hardware, OS version, antivirus status and VPN use"},
+    {"say": "the intent may have been narrow, but the capability wasn’t.", "key": "capability", "art": "scale", "left": "INTENT", "right": "REACH", "tip": "right"} ] },
+  { "story": "biz-2", "source": "Inc42", "scenes": [
+    {"say": "Ather Energy overtakes a fading Ola Electric", "key": "overtakes", "art": "versus", "left": {"title": "Ather Energy", "sub": "Pulling ahead"}, "right": {"title": "Ola Electric", "sub": "Fading"}, "label": "Electric scooters"},
+    {"say": "in November e-scooter registrations,", "key": "November", "art": "bars", "items": [{"label": "Ather", "show": "32,758", "value": 32758, "hot": true}, {"label": "Ola Electric", "show": "8,771", "value": 8771}]},
+    {"say": "posts first profit.", "key": "posts", "art": "place", "kind": "factory", "sign": "ATHER", "label": "First quarterly net profit", "stamp": "Profit", "tone": "good"},
+    {"say": "A nearly 4-to-1 gap in monthly registrations", "key": "gap", "art": "number", "value": "4-to-1", "label": "November registrations, Ather to Ola", "tone": "gold"},
+    {"say": "is no longer a close race,", "key": "close race", "art": "scale", "left": "ATHER", "right": "OLA", "tip": "left"},
+    {"say": "it’s evidence one company solved its product and operations problems", "key": "solved", "art": "item", "icon": "bulb", "label": "Rizta scooter", "sub": "And an expanding retail network"},
+    {"say": "while the other didn’t.", "key": "didn’t", "art": "move", "dir": "down", "label": "Ola scooter sales", "sub": "Still sliding"} ] }
+ ]
+}

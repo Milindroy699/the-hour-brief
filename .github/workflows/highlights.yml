@@ -1,0 +1,200 @@
+name: Daily highlights
+
+# The day's five stories as one 3D film (YouTube Shorts, Instagram Reels) and as separate pieces for the app's story rings
+# (owner, 2026-12-30). Script: social/highlights/<date>.json, written by the "Explainer writer" task after the explainer's;
+# made by tools/video/highlights/. Free: GitHub's machines and the morning recording.
+#   a pushed script, or a new recording   makes the film and puts it on R2 (highlights/). Posts nothing.
+#   the 11:45 and 15:00 IST timers         (api/post-digest.js) start it with "post": posts the film once, or makes it first.
+on:
+  push:
+    branches: [main]
+    paths: ['social/highlights/*.json']
+  workflow_run:
+    workflows: ['Daily audio']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Edition date (YYYY-MM-DD) or "latest"
+        default: latest
+      post:
+        description: Post the film to YouTube and Instagram (once a day at most)
+        type: boolean
+        default: false
+      force:
+        description: Make it again even if it exists
+        type: boolean
+        default: false
+      dry:
+        description: Try it out (the film as a download here; publishes and posts nothing)
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-highlights
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+    outputs:
+      date: ${{ steps.which.outputs.date }}
+      make: ${{ steps.which.outputs.make }}
+      have: ${{ steps.which.outputs.have }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.dry && github.ref || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install tools
+        run: |
+          (cd tools/audio && npm ci --silent)
+          (cd tools/video && npm ci --silent)
+      - name: Which day, and is there anything to make
+        id: which
+        env:
+          DATE: ${{ inputs.date }}
+          FORCE: ${{ inputs.force || inputs.dry }}
+        run: |
+          d="${DATE:-latest}"
+          if [ "$d" = "latest" ]; then d=$(node -e "import('./tools/audio/script.mjs').then(m=>console.log(m.editionMeta(require('fs').readFileSync('index.html','utf8')).date))"); fi
+          echo "date=$d" >> "$GITHUB_OUTPUT"
+          have=$(curl -fsS "$R2_PUBLIC_URL/highlights/$d.json" | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).id" 2>/dev/null || true)
+          if [ -n "$have" ]; then echo "have=1" >> "$GITHUB_OUTPUT"; fi
+          if [ ! -f "social/highlights/$d.json" ]; then echo "no script for $d"; exit 0; fi
+          want=$(node tools/video/highlights/highlights.mjs --id "$d" || true)
+          if [ -z "$want" ]; then echo "no recording for $d yet"; exit 0; fi
+          if [ "$have" = "$want" ] && [ "$FORCE" != "true" ]; then echo "already made"; exit 0; fi
+          echo "make=1" >> "$GITHUB_OUTPUT"
+      - name: Keep the listening model between days
+        if: steps.which.outputs.make == '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: faster-whisper-base-en
+      - name: Plan the film (when each word is said, what each scene shows)
+        if: steps.which.outputs.make == '1'
+        run: |
+          bash tools/ci/ffmpeg.sh
+          python3 -m venv /tmp/py && timeout 240 /tmp/py/bin/pip install -q faster-whisper || echo "::warning::no word listener, times will be estimated"
+          PYTHON=/tmp/py/bin/python node tools/video/highlights/highlights.mjs --prepare "${{ steps.which.outputs.date }}" --out out/plan/plan.json
+      - uses: actions/upload-artifact@v4
+        if: steps.which.outputs.make == '1'
+        with:
+          name: plan
+          path: out/plan/plan.json
+          retention-days: 3
+  draw:
+    needs: plan
+    if: needs.plan.outputs.make == '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.dry && github.ref || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: out/plan
+      - name: Install the 3D tools
+        run: bash tools/video/editorial/setup.sh
+      - name: Draw this computer's share
+        run: node tools/video/editorial/render.mjs out/plan/plan.json out/frames --part ${{ matrix.part }}/16 --browsers 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: out/frames
+          compression-level: 0
+          retention-days: 1
+  film:
+    needs: [plan, draw]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.plan.outputs.make == '1' || (inputs.post && needs.plan.outputs.have == '1')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATE: ${{ needs.plan.outputs.date }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.dry && github.ref || 'main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the plan and the frames
+        if: needs.plan.outputs.make == '1'
+        uses: actions/download-artifact@v4
+        with:
+          path: out/3d
+          merge-multiple: true
+      - name: Draw any frames a computer did not deliver
+        if: needs.plan.outputs.make == '1' && needs.draw.result != 'success'
+        timeout-minutes: 15
+        run: bash tools/video/editorial/setup.sh && node tools/video/editorial/render.mjs out/3d/plan.json out/3d --missing --browsers 2
+      - name: Join the film and cut the app's pieces
+        if: needs.plan.outputs.make == '1'
+        run: |
+          bash tools/ci/ffmpeg.sh
+          (cd tools/audio && npm ci --silent); (cd tools/video && npm ci --silent)
+          node tools/video/highlights/highlights.mjs --make "$DATE" --frames out/3d --out out/highlights
+      - name: Keep a try-out as a download
+        if: ${{ inputs.dry }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: try-out
+          path: out/highlights
+          retention-days: 3
+      - name: Publish (videos and covers first, the json that announces them last)
+        if: ${{ needs.plan.outputs.make == '1' && !inputs.dry }}
+        run: |
+          up() { aws s3 cp "$1" "s3://$R2_BUCKET/highlights/$2" --endpoint-url "$R2_ENDPOINT" --content-type "$3" --cache-control "public, max-age=$4" --only-show-errors; }
+          for f in out/highlights/"$DATE"/*.mp4; do up "$f" "$DATE/$(basename "$f")" video/mp4 86400; done
+          for f in out/highlights/"$DATE"/*.jpg; do up "$f" "$DATE/$(basename "$f")" image/jpeg 86400; done
+          up "out/highlights/$DATE.mp4" "$DATE.mp4" video/mp4 300
+          up "out/highlights/$DATE.jpg" "$DATE.jpg" image/jpeg 300
+          up "out/highlights/$DATE.json" "$DATE.json" application/json 120
+          curl -fsS -o /dev/null -w "film: %{http_code} %{content_type} %{size_download} bytes\n" "$R2_PUBLIC_URL/highlights/$DATE.mp4"
+      - name: Post to YouTube Shorts and Instagram Reels (never the same date twice)
+        id: post
+        if: ${{ inputs.post && !inputs.dry }}
+        continue-on-error: true
+        env:
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+        run: node tools/video/publish.mjs --kind highlights --date "$DATE" --note out/posted
+      - name: Note what was posted
+        if: ${{ inputs.post && !inputs.dry }}
+        run: |
+          if [ -f "out/posted/$DATE.posted.json" ]; then aws s3 cp "out/posted/$DATE.posted.json" "s3://$R2_BUCKET/highlights/$DATE.posted.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "no-store"; fi
+      - name: Show a failed post as a failed run
+        if: steps.post.outcome == 'failure'
+        run: exit 1

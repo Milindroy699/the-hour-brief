@@ -5,7 +5,8 @@
 //     post twice (use --force to post again anyway);
 //   - never fails the other one.
 //
-//   node publish.mjs --date YYYY-MM-DD [--only youtube|instagram] [--dry] [--force]
+//   node publish.mjs --date YYYY-MM-DD [--only youtube|instagram] [--dry] [--force] [--kind highlights]
+//   --kind highlights: the day's highlights film (highlights.yml, R2 highlights/) instead of the short
 //
 // YouTube (Data API v3, videos.insert, resumable): env YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN (from youtube-auth.mjs).
 //   YT_PRIVACY (default public). Until Google approves the API project (YouTube API Services audit), YouTube itself locks uploads
@@ -99,12 +100,12 @@ export async function igAuth() {
   }
   return a;
 }
-async function toInstagram(meta, date, { dry }) {
+async function toInstagram(meta, date, { dry, kind = 'shorts' }) {
   if (!env('KV_REST_API_URL') || !env('KV_REST_API_TOKEN')) return { skipped: 'KV not configured (it holds the Instagram token)' };
   const a = await igAuth();
   if (!a) return { skipped: 'Instagram not connected (run: node publish.mjs --ig-token <token>)' };
   if (a.expiresAt && a.expiresAt - Date.now() < 7 * 864e5) console.warn(`instagram: the token expires ${new Date(a.expiresAt).toISOString().slice(0, 10)}; generate a new one and run --ig-token again`);
-  const params = { media_type: 'REELS', video_url: `${PUBLIC}/shorts/${date}.mp4`, cover_url: `${PUBLIC}/shorts/${date}.jpg`, caption: meta.instagram.caption.slice(0, 2200), share_to_feed: 'true', access_token: a.token };
+  const params = { media_type: 'REELS', video_url: `${PUBLIC}/${kind}/${date}.mp4`, cover_url: `${PUBLIC}/${kind}/${date}.jpg`, caption: meta.instagram.caption.slice(0, 2200), share_to_feed: 'true', access_token: a.token };
   if (dry) return { dry: true, account: a.username, params: { ...params, access_token: '…' } };
   const c = await igCall('POST', `/${a.userId}/media`, params, a.host);
   for (let i = 0; i < 40; i++) {                                         // Instagram fetches and processes the video: up to ~6 min
@@ -239,23 +240,24 @@ async function main() {
   if (arg('--ig-token')) { const me = await saveIgToken(arg('--ig-token'), arg('--ig-id')); console.log(`Instagram connected: @${me.username} (${me.account_type}, id ${me.user_id})`); return; }
   const date = arg('--date');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) throw new Error('--date YYYY-MM-DD');
+  const kind = arg('--kind', 'shorts'); if (!['shorts', 'highlights'].includes(kind)) throw new Error('--kind shorts or highlights');
   const dry = process.argv.includes('--dry'), force = process.argv.includes('--force'), only = arg('--only');
   const local = arg('--dir');
-  const meta = local ? JSON.parse(fs.readFileSync(path.join(local, `${date}.json`), 'utf8')) : await (await fetch(`${PUBLIC}/shorts/${date}.json`, { cache: 'no-store' })).json();
+  const meta = local ? JSON.parse(fs.readFileSync(path.join(local, `${date}.json`), 'utf8')) : await (await fetch(`${PUBLIC}/${kind}/${date}.json`, { cache: 'no-store' })).json();
   let video = null;
-  const getVideo = async () => (video ||= local ? fs.readFileSync(path.join(local, `${date}.mp4`)) : Buffer.from(await (await fetch(`${PUBLIC}/shorts/${date}.mp4`)).arrayBuffer()));
+  const getVideo = async () => (video ||= local ? fs.readFileSync(path.join(local, `${date}.mp4`)) : Buffer.from(await (await fetch(`${PUBLIC}/${kind}/${date}.mp4`)).arrayBuffer()));
   let failed = 0;
   // What went out is also kept next to the video on R2 (short.yml uploads it), so a post can still go out, and never twice,
   // when the database is not answering (28 Dec 2026: the free plan's monthly limit).
   const today = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10);
-  const posted = dry ? {} : await fetch(`${PUBLIC}/shorts/${date}.posted.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : r.status === 404 ? {} : null)).catch(() => null);
+  const posted = dry ? {} : await fetch(`${PUBLIC}/${kind}/${date}.posted.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : r.status === 404 ? {} : null)).catch(() => null);
   const already = async (key, name) => {
     if (posted && posted[name]) return posted[name];
     try { return await kv(['GET', key]); } catch (e) { if (posted && date === today) { console.warn(`${name}: the database is not answering (${e.message.slice(0, 80)}); R2 has no post for today, going on`); return null; } throw e; }
   };
-  for (const [name, fn] of [['youtube', async () => toYouTube(meta, await getVideo(), { dry })], ['instagram', () => toInstagram(meta, date, { dry })]]) {
+  for (const [name, fn] of [['youtube', async () => toYouTube(meta, await getVideo(), { dry })], ['instagram', () => toInstagram(meta, date, { dry, kind })]]) {
     if (only && only !== name) continue;
-    const key = `short:${name}:${date}`;
+    const key = `${kind === 'shorts' ? 'short' : kind}:${name}:${date}`;
     try {
       const done = !dry && !force && (await already(key, name));
       if (done) { console.log(`${name}: already posted for ${date} (${done})`); continue; }

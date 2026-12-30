@@ -57,7 +57,7 @@ function end(u) {
   if (logo) { x.save(); x.globalAlpha = k(0); x.beginPath(); x.roundRect(455, 300, 170, 170, 40); x.clip(); x.drawImage(logo, 455, 300, 170, 170); x.restore(); }
   let z = 124, L = lines(plan.ask, 'n', z, 900); while (L.length > 3) { z -= 8; L = lines(plan.ask, 'n', z, 900); } let y = 640; L.forEach((l, i) => { center(l, y, z, 'n', i === L.length - 1 && L.length > 1 ? '#5e43f3' : INK, k(0.1 + i * 0.08)); y += z * 1.02; }); center('Tell us in the comments', y + 10, 42, 'i', INK, k(0.3)); y += 70;
   if (qr) { x.save(); x.globalAlpha = k(0.4); x.shadowColor = 'rgba(10,6,24,.2)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(375, y, 330, 330, 26); x.fill(); x.shadowColor = 'transparent'; x.drawImage(qr, 395, y + 20, 290, 290); x.restore(); } y += 410;
-  center('The Hour Brief: free app', y, 46, 'i', INK, k(0.45)); center('thehourbrief.com', y + 62, 46, 'i', '#5e43f3', k(0.5)); center(`Source: ${plan.source}`, y + 140, 28, 'i', '#6d6780', k(0.55)); center('AI-generated voice. Illustration, not real footage.', y + 180, 28, 'i', '#6d6780', k(0.55));
+  center('The Hour Brief: free app', y, 46, 'i', INK, k(0.45)); center('thehourbrief.com', y + 62, 46, 'i', '#5e43f3', k(0.5)); center(`${plan.source.includes(', ') ? 'Sources' : 'Source'}: ${plan.source}`, y + 140, Math.min(28, 28 * 940 / meas(`Sources: ${plan.source}`, 'i', 28)), 'i', '#6d6780', k(0.55)); center('AI-generated voice. Illustration, not real footage.', y + 180, 28, 'i', '#6d6780', k(0.55));
 }
 window.shot = (t) => {
   x.setTransform(1, 0, 0, 1, 0, 0); let i = plan.scenes.findIndex((s) => t >= s.start && t < s.end);
@@ -69,7 +69,7 @@ window.shot = (t) => {
   // calm the picture behind the words
   const tone = o.dark ? '10,7,30' : '246,241,231', a = o.room ? 0.86 : 0.55, g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(${tone},${a})`); g.addColorStop(C((s.zone[0] - 150) / H), `rgba(${tone},${a * 0.72})`); g.addColorStop(C((s.zone[0] + 10) / H), `rgba(${tone},0)`); g.addColorStop(C((s.zone[1] - 130) / H), `rgba(${tone},0)`); g.addColorStop(C((s.zone[1] + 60) / H), `rgba(${tone},${a * 0.8})`); g.addColorStop(1, `rgba(${tone},${Math.min(1, a * 1.08)})`); x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (const q of o.tags || []) tag(q, u, o.dark, f);
-  x.save(); x.font = font('g', 27); x.letterSpacing = '5px'; x.fillStyle = o.dark ? '#b7a3ff' : '#6a50e8'; const kt = 'THE HOUR BRIEF · EXPLAINED'; x.fillText(kt, (W - x.measureText(kt).width) / 2, 176); x.restore();
+  x.save(); x.font = font('g', 27); x.letterSpacing = '5px'; x.fillStyle = o.dark ? '#b7a3ff' : '#6a50e8'; const kt = s.kick || 'THE HOUR BRIEF · EXPLAINED'; x.fillText(kt, (W - x.measureText(kt).width) / 2, 176); x.restore();
   const m = o.dark ? 'dark' : 'light', sh = o.dark ? 'rgba(8,4,26,.6)' : '';
   for (const w of s.words) word(w.t, w.x, w.y, w.size, w.f, w.role === 'key' ? TONED[m][s.tone] || COL[m].key : COL[m][w.role], E(P(t, w.at - 0.08, 0.3)), sh);
   return out();

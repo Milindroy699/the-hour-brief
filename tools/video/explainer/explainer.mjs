@@ -38,7 +38,8 @@ export function storyOf(html, id) {
 
 // ---- the check ----
 const WORDS = { 50: ['half'], 33.3: ['one-third', 'a third'], 66.7: ['two-thirds'], 25: ['a quarter', 'one-quarter'], 75: ['three-quarters', 'three quarters'] };
-export function check(s, html, date, strict = false) {          // strict: also what only the 3D look needs (the writer's check)
+export function check(s, html, date, strict = false, lean = false) {   // lean: the plain look's headlines (h) are not needed (highlights)
+           // strict: also what only the 3D look needs (the writer's check)
   const bad = [], err = (m) => bad.push(m);
   if (!s || typeof s !== 'object') return ['not a JSON object'];
   if (s.date !== date) err(`date must be ${date}`);
@@ -83,7 +84,7 @@ export function check(s, html, date, strict = false) {          // strict: also 
     const w = `scene ${i + 1}`;
     if (!x || !SPEC[x.art]) { err(`${w}: art must be one of ${Object.keys(SPEC).join(', ')}`); return; }
     if (typeof x.say !== 'string' || x.say.length < 14 || x.say.length > 90) err(`${w}.say: 14 to 90 characters (it is ${String(x.say || '').length}), so the scene lasts about 1.5 to 5 seconds`);
-    if (!Array.isArray(x.h) || x.h.length !== 2) err(`${w}.h: two lines`); else x.h.forEach((l, k) => { text(l, 24, `${w}.h[${k}]`); if (!l) err(`${w}.h[${k}] is empty`); });
+    if (lean && x.h === undefined) { /* only the plain look shows them */ } else if (!Array.isArray(x.h) || x.h.length !== 2) err(`${w}.h: two lines`); else x.h.forEach((l, k) => { text(l, 24, `${w}.h[${k}]`); if (!l) err(`${w}.h[${k}] is empty`); });
     obj(x, SPEC[x.art], w);
     if (x.key !== undefined || strict) {
       if (typeof x.key !== 'string' || !x.key) err(`${w}.key is missing: 1 to 3 words of "say" to show very big`);
@@ -159,16 +160,19 @@ async function prepare({ script, html, date, manifest, mp3, work }) {
 // ---- the 3D look (tools/video/editorial, owner's choice 2026-12-29) ----
 // Its frames take a computer without a graphics card about 5 seconds each, so short.yml shares them between several: prepare3d()
 // writes the plan, editorial/render.mjs draws a share of the frames, make() joins them. Anything missing: the plain look.
-const idOf = (script, manifest) => createHash('sha1').update(JSON.stringify([script, manifest.modes.quick.file])).digest('hex').slice(0, 12);
-export async function prepare3d(o, file) {
+export const idOf = (script, manifest) => createHash('sha1').update(JSON.stringify([script, manifest.modes.quick.file])).digest('hex').slice(0, 12);
+export async function plan3d(o) {                                 // one story: its voice (a wav) and what the 3D scenes show when
   const { st, vwav, voice, pauses, plan } = await prepare(o); let at = 0, heard = null;
   const scenes = plan.scenes.map((x, i) => { const say = st.rawSay.slice(at, at + norm(o.script.scenes[i].say).length); at += say.length + 1; return { ...o.script.scenes[i], say, start: x.start, end: x.end }; });
-  try { heard = JSON.parse((await run(process.env.PYTHON || 'python3', [path.join(import.meta.dirname, '../editorial/words.py'), vwav], { maxBuffer: 1e7, timeout: 240000 })).stdout); } catch (e) { console.warn('::warning::no word times, estimating them:', String(e.message).split('\n')[0]); }
-  const p = { id: idOf(o.script, o.manifest), fps: FPS, ...planEditorial(o.script, scenes, voice, heard, END, pauses) }; p.frames = Math.round(p.total * FPS);
+  if (o.hear !== false) try { heard = JSON.parse((await run(process.env.PYTHON || 'python3', [path.join(import.meta.dirname, '../editorial/words.py'), vwav], { maxBuffer: 1e7, timeout: 240000 })).stdout); } catch (e) { console.warn('::warning::no word times, estimating them:', String(e.message).split('\n')[0]); }
+  return { st, vwav, voice, ...planEditorial(o.script, scenes, voice, heard, END, pauses) };
+}
+export async function prepare3d(o, file) {
+  const { st, vwav, ...plan } = await plan3d(o), p = { id: idOf(o.script, o.manifest), fps: FPS, ...plan }; p.frames = Math.round(p.total * FPS);
   fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(p)); console.log(`3D plan: ${p.scenes.length} scenes, ${p.frames} frames, word times ${p.heard ? 'heard' : 'estimated'}`); return p;
 }
 const HIT3 = { people: (x) => (x.stamp ? (x.doc ? 1.2 : 0.95) : 0), person: (x) => (x.stamp ? 0.95 : 0), split: () => 0.62, scale: () => 0.75, deadline: () => 0.7, doc: (x) => (x.stamp ? 0.95 : 0), place: (x) => (x.stamp ? 0.95 : 0), chip: (x) => (x.stamp ? 0.95 : 0), phone: (x) => (x.stamp ? 1.05 : 0), number: () => 0.4, versus: () => 0.47, item: () => 0.42 };
-function frames3d(dir, id) {                                       // the plan and its frames, only when every one is there
+export function frames3d(dir, id) {                                       // the plan and its frames, only when every one is there
   if (!dir || !fs.existsSync(path.join(dir, 'plan.json'))) return null;
   const p = JSON.parse(fs.readFileSync(path.join(dir, 'plan.json'), 'utf8')); let miss = 0;
   if (p.id !== id) { console.warn('::warning::the 3D frames are for another script or recording: plain look'); return null; }
@@ -177,31 +181,40 @@ function frames3d(dir, id) {                                       // the plan a
   return p;
 }
 
+// the drawn frames as one silent film
+export const joinFrames = (dir, file) => run('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, '%05d.jpg'), '-vf', 'scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', file]);
+// music and effects under the voice, joined to the film
+export async function addSound({ files, vwav, plan, hits = HIT3, voice, date, work, mp4 }) {
+  const wav = path.join(work, 'music.wav');
+  makeSound(wav, { total: plan.total, cuts: [...plan.scenes.slice(1).map((x) => x.start), voice], hits: plan.scenes.map((x) => { const h = hits[x.art] ? hits[x.art](x) : 0; return h && h < x.end - x.start ? x.start + h : 0; }).filter(Boolean), end: voice, day: Math.round(Date.parse(date) / 864e5) });
+  fs.writeFileSync(path.join(work, 'ex.txt'), files.map((f) => `file '${f}'`).join('\n'));
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(work, 'ex.txt'), '-i', vwav, '-i', wav, '-filter_complex',
+    `[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${plan.total.toFixed(3)},asplit[v][k];[2:a][k]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=350[m];[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]`,
+    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', plan.total.toFixed(3), '-movflags', '+faststart', mp4]);
+}
+// a smaller copy for the app, whole or one part of the film
+export const appCopy = (mp4, app, from = 0, secs = 0) => run('ffmpeg', ['-y', '-loglevel', 'error', ...(secs ? ['-ss', from.toFixed(3), '-t', secs.toFixed(3)] : []), '-i', mp4, '-vf', 'scale=720:1280:flags=lanczos', ...(secs ? ['-af', `afade=t=in:d=0.12,afade=t=out:st=${(secs - 0.4).toFixed(3)}:d=0.4`] : []), '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-maxrate', '1600k', '-bufsize', '3200k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', app]);
+
 export async function make({ script, html, date, manifest, mp3, work, out, frames }) {
   const T0 = Date.now(), tick = (m) => console.log(`explainer +${((Date.now() - T0) / 1000).toFixed(1)}s ${m}`);
   const { st, vwav, voice, pauses, plan: flat } = await prepare({ script, html, date, manifest, mp3, work }), p3 = frames3d(frames, idOf(script, manifest)), plan = p3 || flat, n = Math.round(plan.total * FPS), hits = p3 ? HIT3 : HIT;
   tick(`${voice.toFixed(1)}s of voice, ${pauses.length} pauses, ${plan.scenes.length} scenes, ${n} frames`);
   const J = Math.max(2, Math.min(6, os.availableParallelism() - (process.env.CI ? 0 : 2))), files = [];
   const grain = path.join(work, 'grain.png'); fs.writeFileSync(grain, new Resvg(GRAIN).render().asPng());
-  if (p3) { files.push(path.join(work, 'ex-3d.mp4')); await run('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), '-vf', 'scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', files[0]]); }
+  if (p3) { files.push(path.join(work, 'ex-3d.mp4')); await joinFrames(frames, files[0]); }
   else await Promise.all(Array.from({ length: J }, (_, j) => new Promise((ok, no) => {
     const file = path.join(work, `ex-${j}.mp4`); files[j] = file;
     const w = new Worker(new URL(import.meta.url), { workerData: { explainer: true, plan, a: Math.round(n * j / J), b: Math.round(n * (j + 1) / J), file, grain } });
     w.on('error', no); w.on('exit', (c) => (c ? no(new Error(`drawing part ${j + 1} stopped`)) : ok()));
   })));
   tick('drawn');
-  const wav = path.join(work, 'music.wav');
-  makeSound(wav, { total: plan.total, cuts: [...plan.scenes.slice(1).map((x) => x.start), voice], hits: plan.scenes.map((x) => { const h = hits[x.art] ? hits[x.art](x) : 0; return h && h < x.end - x.start ? x.start + h : 0; }).filter(Boolean), end: voice, day: Math.round(Date.parse(date) / 864e5) });
-  fs.writeFileSync(path.join(work, 'ex.txt'), files.map((f) => `file '${f}'`).join('\n'));
   fs.mkdirSync(out, { recursive: true });
   const mp4 = path.join(out, `${date}.mp4`), app = path.join(out, `${date}-app.mp4`);
-  await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(work, 'ex.txt'), '-i', vwav, '-i', wav, '-filter_complex',
-    `[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=${plan.total.toFixed(3)},asplit[v][k];[2:a][k]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=350[m];[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]`,
-    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', plan.total.toFixed(3), '-movflags', '+faststart', mp4]);
+  await addSound({ files, vwav, plan, hits, voice, date, work, mp4 });
   const cover = plan.scenes[0], ct = Math.min(cover.end - 0.35, cover.start + 1.9);
   await Promise.all([
     // the app's copy: smaller, so it opens quickly on mobile data
-    run('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-vf', 'scale=720:1280:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-maxrate', '1600k', '-bufsize', '3200k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', app]),
+    appCopy(mp4, app),
     run('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ct.toFixed(2), '-i', mp4, '-frames:v', '1', '-q:v', '3', path.join(out, `${date}.jpg`)]),
   ]);
   tick('joined');
