@@ -1,7 +1,7 @@
 name: Daily audio
 
-# Reads the latest edition aloud with Sarvam (voice and pace set in tools/audio/generate.mjs) and publishes
-# an MP3 plus a manifest of story timings to R2, then refreshes the podcast feed (podcast.xml, see podcast.yml). Each run spends Sarvam credit (about ₹18 for Quick), so the
+# Reads the latest edition aloud with a free voice made on this machine (Sarvam only if that fails, about ₹18 of credit) and publishes
+# an MP3 plus a manifest of story timings to R2, then refreshes the podcast feed (podcast.xml, see podcast.yml). The
 # automatic triggers stay off until the repository variable AUDIO_ENABLED is 'true'; a manual run always works.
 on:
   push:
@@ -73,12 +73,12 @@ jobs:
         continue-on-error: true
         working-directory: tools/audio
         run: bad=0; for t in test/*.test.mjs; do node --test "$t" || bad=1; done; exit $bad
-      # AUDIO_VOICE (repository variable) names the voice: "neha" is Sarvam's; one with a "_" is the free Kokoro voice, made here
+      # "auto": the free voice of the day, made here (tools/audio/kokoro.mjs). The repository variable AUDIO_VOICE = neha goes back to Sarvam
       - name: Which voice
         id: voice
         env:
-          V: ${{ inputs.voice || vars.AUDIO_VOICE || 'neha' }}
-        run: echo "v=$V" >> "$GITHUB_OUTPUT"; case "$V" in *_*) echo "free=1" >> "$GITHUB_OUTPUT";; esac
+          V: ${{ inputs.voice || vars.AUDIO_VOICE || 'auto' }}
+        run: echo "v=$V" >> "$GITHUB_OUTPUT"; if [ "$V" != "neha" ]; then echo "free=1" >> "$GITHUB_OUTPUT"; fi
       - name: Keep the free voice between days
         if: steps.voice.outputs.free == '1'
         uses: actions/cache@v4
@@ -108,7 +108,7 @@ jobs:
           [ "$FORCE" = "true" ] && ARGS+=(--force)
           if node generate.mjs "${ARGS[@]}"; then exit 0; else code=$?; fi
           # the free voice failed: the paid one, so there is a recording every day (never on a try-out)
-          case "$AUDIO_VOICE" in *_*) if [ "$TRY" != "true" ] && [ -n "$SARVAM_API_KEY" ]; then echo "::warning::the free voice failed, using Sarvam today"; exec node generate.mjs "${ARGS[@]}" --voice neha --pace 1.4; fi;; esac
+          if [ "$AUDIO_VOICE" != "neha" ] && [ "$TRY" != "true" ] && [ -n "$SARVAM_API_KEY" ]; then echo "::warning::the free voice failed, using Sarvam today"; exec node generate.mjs "${ARGS[@]}" --voice neha --pace 1.4; fi
           exit $code
       - name: What a listener hears (try-out only)
         if: ${{ inputs.dry }}

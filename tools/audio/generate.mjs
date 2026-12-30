@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { buildUnits, editionMeta, splitForApi } from './script.mjs';
 import { synthesize } from './sarvam.mjs';
-import { isKokoro, kokoroAll } from './kokoro.mjs';
+import { isKokoro, kokoroAll, voiceFor } from './kokoro.mjs';
 import { silenceWav, toneWav } from './wav.mjs';
 
 const arg = (name, def) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : def; };
@@ -18,9 +18,6 @@ const flag = (name) => process.argv.includes(name);
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const DATE_ARG = arg('--date', 'latest');
 const MODES = arg('--modes', 'quick').split(',').map((m) => m.trim()).filter(Boolean);
-const VOICE = arg('--voice', process.env.AUDIO_VOICE || 'neha');
-const FREE = isKokoro(VOICE);
-const PACE = Number(arg('--pace', process.env.AUDIO_PACE || (FREE ? '1.08' : '1.4')));
 const OUT = path.resolve(arg('--out', 'out'));
 const DRY = flag('--dry');
 const MAX_CHARS = { quick: Number(process.env.AUDIO_MAX_CHARS_QUICK || 14000), full: Number(process.env.AUDIO_MAX_CHARS_FULL || 32000) };      // hard stop on runaway spend (a normal day is ~6,000 and ~17,700)
@@ -37,6 +34,9 @@ if (!fs.existsSync(htmlFile)) { console.error(`No edition page at ${htmlFile}`);
 const html = fs.readFileSync(htmlFile, 'utf8');
 const meta = editionMeta(html);
 if (!meta.date) { console.error('Could not read the edition date from the page'); process.exit(1); }
+const ASKED = arg('--voice', process.env.AUDIO_VOICE || 'neha'), VOICE = ASKED === 'auto' ? voiceFor(meta.date) : ASKED;   // auto: the voice of the day
+const FREE = isKokoro(VOICE);
+const PACE = Number(arg('--pace', process.env.AUDIO_PACE || (FREE ? '1.08' : '1.4')));
 console.log(`Edition ${meta.number} (${meta.date}) · voice ${VOICE} · pace ${PACE} · modes ${MODES.join(',')}${DRY ? ' · DRY RUN' : ''}`);
 
 if (flag('--skip-existing') && !flag('--force') && process.env.R2_PUBLIC_URL) {
