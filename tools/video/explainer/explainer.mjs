@@ -144,8 +144,8 @@ if (!isMainThread && workerData && workerData.explainer) await chunk(workerData)
 const HIT = { people: (x) => (x.stamp ? (x.doc ? 1.2 : 1) : 0), person: (x) => (x.stamp ? 0.95 : 0), scale: () => 0.78, deadline: () => 0.6, split: () => 0.62, doc: (x) => (x.stamp ? 1 : 0), chip: (x) => (x.stamp ? 0.95 : 0), item: (x) => (x.icon === 'gavel' ? 0.68 : x.stamp ? 0.95 : 0), place: (x) => (x.stamp ? 0.9 : 0), versus: () => 0.6, phone: (x) => (x.stamp ? 1.1 : 0) };
 
 // the story's part of the recording, and the plan for the plain look
-async function prepare({ script, html, date, manifest, mp3, work }) {
-  const bad = check(script, html, date);
+async function prepare({ script, html, date, manifest, mp3, work, lean }) {
+  const bad = check(script, html, date, false, lean);
   if (bad.length) throw new Error(`script not right: ${bad.join('; ')}`);
   const st = storyOf(html, script.story), q = manifest.modes.quick, i = q.cues.findIndex((c) => c.id === `story:${script.story}`);
   if (i < 0) throw new Error('the recording does not have this story');

@@ -56,7 +56,7 @@ export function joinPlans(s, parts) {
   return { fps: FPS, voice: at, total, frames: Math.round(total * FPS), scenes, stories, ask: s.ask, source: [...new Set(s.stories.map((p) => p.source))].join(', ') };
 }
 async function parts(s, html, manifest, mp3, work, hear = true) {     // one after the other: the word listener takes the whole machine
-  const out = []; for (const p of s.stories) { const w = path.join(work, p.story); fs.mkdirSync(w, { recursive: true }); out.push(await plan3d({ script: full(s, p), html, date: s.date, manifest, mp3, work: w, hear })); } return out;
+  const out = []; for (const p of s.stories) { const w = path.join(work, p.story); fs.mkdirSync(w, { recursive: true }); out.push(await plan3d({ script: full(s, p), html, date: s.date, manifest, mp3, work: w, hear, lean: true })); } return out;
 }
 export function words({ s, html, edition, when }) {
   const L = s.stories.map((p) => ({ id: p.story, head: storyOf(html, p.story).title })), n = L.length, tags = [...new Set(['Shorts', 'News', 'India', ...s.tags])].map((t) => '#' + t).join(' ');
