@@ -1,0 +1,48 @@
+name: Films
+# Draws a Blender film's frames on many free computers at once. Runs on the "films" branch, when tools/films/job.json changes:
+# {"film":"infection","size":"720x1280x20","batches":[[shot,first,last], ...]}; the frames come back as downloads.
+on:
+  push:
+    branches: [films]
+    paths: ['tools/films/job.json']
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.p.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "m=$(jq -c '[range(0;(.batches|length))]' tools/films/job.json)" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        i: ${{ fromJson(needs.plan.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-5.3.1
+      - name: Blender and a software graphics driver
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libegl1 libgl1-mesa-dri libglx-mesa0 libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libxrender1 libsm6 libice6 >/dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -fsSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1; }
+      - name: Draw
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          film=$(jq -r .film tools/films/job.json); size=$(jq -r .size tools/films/job.json); read s a b <<< "$(jq -r '.batches[${{ matrix.i }}]|join(" ")' tools/films/job.json)"
+          mkdir -p out && cd out; time xvfb-run -a ~/blender/blender -b --factory-startup -P ../tools/films/$film/shots.py -- $s all $size $a $b 2>&1 | grep -vE "^(Fra|Saved)" | tail -30
+          ls f$s | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.i }}
+          path: out/f*
+          compression-level: 0
+          retention-days: 2
