@@ -14,3 +14,9 @@ test('the evening files are the film, its cover and its own words', async () => 
 test('a film that cannot be fetched is refused, so the quiz is made instead', async () => {
   await assert.rejects(makeFilmEvening(films()[0], os.tmpdir(), 'http://x', async () => new Response('', { status: 404 })), /404/);
 });
+test('another film of ours can take a day: its own files, not called a finance film', async () => {
+  const f = films().find((q) => q.store), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wn-')), asked = [];
+  const m = await makeFilmEvening(f, dir, 'https://x', async (u) => { asked.push(u); return { ok: true, arrayBuffer: async () => new ArrayBuffer(2e6) }; });
+  assert.deepEqual(asked, [`https://x/${f.store}.mp4`, `https://x/${f.store}.jpg`]); assert.equal(m.style, 'whatsnew'); assert.equal(m.caption, f.instagram);
+  assert.equal(check([{ ...f, instagram: 'no line about how it was made' }]).length, 1);
+});

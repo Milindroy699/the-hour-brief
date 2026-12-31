@@ -43,4 +43,6 @@ jobs:
             put "out/$s.jpg" "$s.jpg" image/jpeg "public, max-age=86400"
             curl -fsS -o /dev/null -w "$s: %{http_code} %{content_type} %{size_download} bytes\n" "$R2_PUBLIC_URL/finance/$s.mp4"
           done
+          # a day another film of ours has taken: the app's Finance ring stays empty that day
+          for d in $(node tools/social/finance.mjs --other); do aws s3 rm "s3://$R2_BUCKET/finance/$d.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors; echo "$d: no finance film"; done
           for f in out/pages/*.json; do if [ -e "$f" ]; then put "$f" "$(basename "$f")" application/json "public, max-age=300"; echo "$(basename "$f") written"; fi; done
