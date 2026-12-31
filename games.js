@@ -167,6 +167,7 @@
       grid.appendChild(row); rows.push({ el: row, cells: cells });
     }
     sh.body.appendChild(grid);
+    var read = mk('p', 'hbg-read'); read.setAttribute('role', 'status'); read.hidden = true; sh.body.appendChild(read);   // what the last guess told you
     var hint = mk('p', 'hbg-hint'); hint.hidden = true; sh.body.appendChild(hint);
     var msg = mk('p', 'hbg-msg'); msg.setAttribute('role', 'status'); sh.body.appendChild(msg);   // shown in the sheet: a page toast sits behind it
     var msgT = 0;
@@ -206,11 +207,11 @@
         }
       });
     }
-    // after the first two guesses, the line under the title reads that guess back in plain words
-    var SUB = sub.textContent;
+    // Under the tiles, after every guess: that guess in plain words. The line under the title never changes, so what the
+    // word is about stays on screen all game (owner, 2026-12-31: "can we keep it permanent and below ... show the text").
     function explain() {
       var n = st.g.length;
-      if (st.done || !n || n > 2) { sub.textContent = SUB; sub.classList.remove('read'); return; }
+      if (st.done || !n) { read.hidden = true; return; }
       var g = st.g[n - 1], res = score(g, WORD.w), right = [], near = [], miss = 0;
       res.forEach(function (x, j) { if (x === 2) right.push(g[j]); else if (x === 1) { if (near.indexOf(g[j]) < 0 && right.indexOf(g[j]) < 0) near.push(g[j]); } else miss++; });
       var and = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]; };
@@ -219,7 +220,7 @@
       if (near.length) parts.push('\uD83D\uDFE8 ' + and(near) + (near.length > 1 ? ' are' : ' is') + ' in the word, in another spot.');
       if (!right.length && !near.length) parts.push('None of these letters are in the word. Try new ones.');
       else if (miss) parts.push('Grey letters aren\u2019t in it.');
-      sub.textContent = parts.join(' '); sub.classList.add('read');
+      read.textContent = parts.join(' '); read.hidden = false;
     }
     function paintHint() {
       explain();

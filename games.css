@@ -148,7 +148,20 @@ html.hbg-lock #mob-toast { z-index: 2147483200; }
 .hbg-lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .hbg-word .hbg-cell.mini, .hbg-cell.mini { width: 18px; height: 18px; min-width: 18px; min-height: 18px; font-size: 10.5px; border-radius: 4px; border-width: 0; animation: none; }
 .hbg-word .hbg-sub { min-height: 2.8em; display: flex; align-items: center; justify-content: center; }
-.hbg-word .hbg-sub.read { color: var(--ink, #17191c); font-weight: 600; }
+.hbg-word .hbg-sub, .hbg-read { text-wrap: balance; }
+.hbg-read { margin: 12px 0 0; font-size: 14px; line-height: 1.4; font-weight: 600; text-align: center; color: var(--ink, #17191c); }
+.hbg-word .hbg-read + .hbg-hint { margin-top: 4px; }
+/* short phones: the line under the tiles must not push Enter off the screen */
+@media (max-height: 760px) {
+  .hbg-word .hbg-sub { margin-bottom: 5px; font-size: 13px; line-height: 1.3; min-height: 0; }
+  .hbg-word .hbg-legend { margin: 0 0 7px; }
+  .hbg-word .hbg-cell:not(.mini) { width: min(13vw, calc((100dvh - 408px) / 6.6)); height: min(13vw, calc((100dvh - 408px) / 6.6)); min-width: 27px; min-height: 27px; }
+  .hbg-word .hbg-read { margin-top: 7px; font-size: 13px; line-height: 1.3; }
+  .hbg-word .hbg-hint { margin-top: 2px; font-size: 12.5px; }
+  .hbg-word .hbg-kb { padding-top: 7px; gap: 5px; }
+  .hbg-word .hbg-key { height: 43px; }
+}
+@media (max-height: 620px) { .hbg-word .hbg-key { height: 38px; } .hbg-word .hbg-check { min-height: 38px; } .hbg-word .hbg-grid { gap: 4px; } }
 
 /* ---- 2026-12-25: one primary game, shown big; past results; badges; the win celebration ---- */
 /* the featured tile: a violet banner with floating letter tiles */

@@ -51,9 +51,13 @@ for (let k = 0; k < 3; k++) await c.ev(`document.dispatchEvent(new KeyboardEvent
 t = await J(`(document.querySelector('.hbg-legend') || {}).textContent || ''`);
 check('the colour key says what violet, yellow and grey mean', /Right spot/.test(t) && /In word, wrong spot/.test(t) && /Not in word/.test(t), t);
 await typeWord('QUIRK');
-t = await J(`document.querySelector('.hbg-word .hbg-sub').textContent`);
-check('after a guess the line reads it back in plain words', /right spot|another spot|aren’t in it|None of these letters/.test(t), t);
+const LINES = `({ sub: document.querySelector('.hbg-word .hbg-sub').textContent, read: document.querySelector('.hbg-read').hidden ? '' : document.querySelector('.hbg-read').textContent, below: document.querySelector('.hbg-read').getBoundingClientRect().top >= document.querySelector('.hbg-grid').getBoundingClientRect().bottom })`;
+const READ = /right spot|another spot|aren’t in it|None of these letters/;
+t = await J(LINES);
+check('after a guess, a line under the tiles reads it back; what the word is about stays at the top', READ.test(t.read) && t.below && /money, markets or tech/.test(t.sub), JSON.stringify(t));
 await typeWord('FJORD'); await typeWord('NYMPH');
+t = await J(LINES);
+check('still so after the third guess', READ.test(t.read) && t.below && /money, markets or tech/.test(t.sub), JSON.stringify(t));
 t = await J(`({ hint: (document.querySelector('.hbg-hint') || {}).textContent || '', hidden: document.querySelector('.hbg-hint').hidden })`);
 check('after three misses a hint appears', !t.hidden && /Hint/.test(t.hint), JSON.stringify(t));
 await c.shot(`${OUT}/02-word-mid.png`);
