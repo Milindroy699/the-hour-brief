@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['settle webkit', 'settle chromium', 'boot webkit', 'boot chromium', 'talk webkit', 'talk chromium', 'stories webkit', 'home', 'games', 'podcast']
+        run: ['settle webkit', 'settle chromium', 'boot webkit', 'boot chromium', 'whatsnew webkit', 'whatsnew chromium', 'talk webkit', 'talk chromium', 'stories webkit', 'home', 'games', 'podcast']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

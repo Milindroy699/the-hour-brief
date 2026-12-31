@@ -99,6 +99,14 @@
     L.openHub(opts);
   }
 
+  function listenTalk() {                                // the conversation; the reading if today's isn't out yet (listen.js begin)
+    tap();
+    var L = window.HBListen;
+    if (!L || !L.openHub) { if (HC.tab) HC.tab('audio'); return; }
+    if (L.start) L.start('talk');
+    L.openHub();
+  }
+
   // ---- pieces ----
   function section(title, more, moreGo) {
     var s = mk('section', 'hm-sec');
@@ -585,6 +593,9 @@
     accCard = null;
     document.querySelectorAll('.acc-nudge').forEach(function (n) { n.style.transition = 'opacity .25s, max-height .3s'; n.style.opacity = '0'; setTimeout(function () { n.remove(); }, 300); });
   });
+  // the new things as short films (owner, 2027-01-01: "video animations ... to show what's new"), made by tools/video/whatsnew/
+  var WN_BASE = EX_BASE + 'whatsnew/2027-01/';
+  function firstRing(list) { for (var n = 0; n < list.length; n++) { var r = document.querySelector('.hm-rings .hm-ring[data-id="' + list[n] + '"]'); if (r) { storyFlow(list[n]); return true; } } return false; }
   function tipsList() {
     var t = [], you = function (act) { return function () { if (window.HBYouGo) window.HBYouGo(act); }; };
     var nat = native();
@@ -600,8 +611,13 @@
         go: function () { if (HC.use) HC.use('update_tap'); var P = (window.Capacitor && window.Capacitor.Plugins) || {}; if (P.Browser) P.Browser.open({ url: url }).catch(function () { window.open(url, '_system'); }); else window.open(url, '_system'); } });
     }
     // the gift programme has its own ring in the row (giftRing), so it is not here as well
+    var today = Array.prototype.map.call(document.querySelectorAll('section.lane .item[data-story-id]'), function (e) { return e.dataset.storyId; });
+    t.push({ id: 'films', film: 'films', where: 'Home \u203a the story rings', k: 'New', title: 'The top stories, as short films', text: 'Tap a story ring and watch the day\u2019s top news in 3D, about 15 seconds each.', cta: 'Watch today\u2019s stories', go: function () { if (!firstRing(today)) tab('today'); } });
+    t.push({ id: 'talk', film: 'talk', where: 'The player \u203a Conversation', k: 'New', title: 'The podcast is a conversation', text: 'Asha and Arjun, our two AI voices, talk through the day\u2019s big stories: what happened, why it matters and what comes next.', cta: 'Listen to the conversation', go: function () { listenTalk(); } });
     if (aiData && aiData.items && aiData.items.length)
-      t.push({ id: 'ai', where: 'Home \u203a the New in AI ring', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
+      t.push({ id: 'ai', film: 'ai', where: 'Home \u203a the New in AI ring', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
+    t.push({ id: 'explained', film: 'explained', where: 'Home \u203a the Explained ring', k: 'New', title: 'One big story, explained', text: 'Every day one story gets a short film of its own. Money ideas get theirs too, in Finance Explained.', cta: 'Watch Explained', go: function () { if (!firstRing(['explained', 'finance'].concat(today))) tab('today'); } });
+    t.push({ id: 'word', film: 'word', where: 'Challenge \u203a The Hour Word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Keep a streak and collect badges.', cta: 'Play today\u2019s word', go: function () { if (window.HBQuizTab) window.HBQuizTab('games'); setTimeout(function () { if (window.HBGames) window.HBGames.word(); }, 400); } });
     t.push({ id: 'saved', where: 'You \u203a Saved stories', k: 'Tip', title: 'Save stories into folders', text: 'Tap the bookmark on any story to save it. Then file it into your own folders, like Interview prep or Ideas.', cta: 'Open saved stories', go: you('saved') });
     if (nat) t.push({ id: 'reminder', where: 'You \u203a Your morning \u203a Daily reminder', k: 'Tip', title: 'Get it every morning', text: 'Set a daily reminder for the time that suits you. The brief is ready by 7 AM.', cta: 'Set my reminder', go: you('reminder') });
     // the home-screen widget (owner, 2026-12-27: "doesn't need to be extra screen … keep it in the what's new")
@@ -613,8 +629,6 @@
         text: pin ? 'Add the widget: the top story in AI, business and markets every morning, one tap from your home screen.' : ios ? 'Touch and hold an empty spot on your home screen, tap +, search for \u201cHour Brief\u201d and add the widget.' : 'Touch and hold an empty spot on your home screen, tap Widgets, find The Hour Brief and drag it on.',
         cta: pin ? 'Add the widget' : 'Got it', go: function () { if (pin) { try { window.HBNative.pinWidget(); } catch (e) { /* the steps are on the slide */ } } } });
     }
-    t.push({ id: 'audio', where: 'You \u203a Audio episodes, or the play button on Brief', k: 'Tip', title: 'Listen instead', text: 'Every edition has a short audio episode. Play it on your commute; it keeps going when your screen is off.', cta: 'Audio episodes', go: you('episodes') });
-    t.push({ id: 'word', where: 'Challenge \u203a The Hour Word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Keep a streak and collect badges.', cta: 'Play today\u2019s word', go: function () { if (window.HBQuizTab) window.HBQuizTab('games'); setTimeout(function () { if (window.HBGames) window.HBGames.word(); }, 400); } });
     t.push({ id: 'sections', where: 'You \u203a Sections', k: 'Tip', title: 'Only the sections you want', text: 'Hide what you don\u2019t read: AI & Tech, Business or Stock Market. Show them again any time.', cta: 'Choose sections', go: you('sections') });
     t.push({ id: 'theme', where: 'You \u203a Theme', k: 'Tip', title: 'Make it yours', text: 'Pick a theme. Night is easy on your eyes after dark, and a streak unlocks more.', cta: 'Pick a theme', go: you('theme') });
     return t;
@@ -661,7 +675,12 @@
     b.appendChild(mk('span', 'hm-ring-n', 'What\u2019s new'));
     b.hbSet = function () {
       return { use: 'tips_open', enter: function () { try { localStorage.setItem(TIPS_SEEN, sig); } catch (e) { /* ignore */ } b.classList.add('seen'); },
-        slides: tipsList().map(function (x) { return { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: x.shot || '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id }; }) };
+        slides: tipsList().map(function (x) {
+          var note = { tip: true, id: 'tip-' + x.id, k: x.k, title: x.title, text: x.text, where: x.where, src: x.shot || '/brand/tips/' + x.id + '.jpg', cta: x.cta, go: x.go, lane: 'What\u2019s new', tipId: x.id };
+          if (!x.film) return note;
+          note.src = WN_BASE + x.film + '.jpg';           // the film won't play: the same thing in words, with its picture
+          return { tip: true, id: note.id, tipId: x.id, head: x.title, video: WN_BASE + x.film + '.mp4', src: note.src, cta: x.cta, go: x.go, lane: note.lane, still: note };
+        }) };
     };
     b.addEventListener('click', function () { storyFlow('tips'); });
     return { el: b, fresh: !seen };
@@ -724,10 +743,11 @@
     var el = f.el, img = f.img, txt = f.txt;
     txt.textContent = ''; txt.style.backgroundImage = ''; txt.scrollTop = 0;
     el.classList.toggle('sv-is-video', !!s.video);
-    el.classList.toggle('sv-is-text', !!(s.before || s.tip || s.own));
+    var note = s.tip && !s.video;                    // a What's new slide in words; with a film it is painted like any film
+    el.classList.toggle('sv-is-text', !!(s.before || note || s.own));
     el.classList.toggle('sv-is-story', !!s.own);
-    el.classList.toggle('sv-is-tip', !!s.tip);
-    if (s.tip) {
+    el.classList.toggle('sv-is-tip', !!note);
+    if (note) {
       img.removeAttribute('src');
       if (s.icon) { var ic = mk('div', 'sv-play-ic hm-ring-p' + s.play); ic.innerHTML = '<span class="hm-ring-playic" aria-hidden="true">' + s.icon + '</span>'; txt.appendChild(ic); }
       if (s.src) {
@@ -825,7 +845,7 @@
       if (!s.quiz && !s.tip) ringMark(s.id);
       warm(list[i + 1] || (sets[k + 1] && sets[k + 1].slides[0]));
       // a reflection gets time to be read: about 4 words a second, 10-30 seconds
-      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : s.tip ? Math.max(6000, s.text.split(' ').length * 260) : s.own ? Math.min(20000, Math.max(STORY_MS, txt.textContent.split(' ').length * 250)) : STORY_MS;
+      left = s.before ? Math.min(30000, Math.max(10000, s.text.split(' ').length * 250)) : s.tip && !s.video ? Math.max(6000, s.text.split(' ').length * 260) : s.own ? Math.min(20000, Math.max(STORY_MS, txt.textContent.split(' ').length * 250)) : STORY_MS;
       dur = left;
       run();
     }
