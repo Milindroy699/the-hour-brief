@@ -1085,13 +1085,16 @@
   function settle() {
     if (foldAsked) return;
     foldAsked = true;
-    var t0 = Date.now(), ready = 0;
+    var t0 = Date.now(), ready = 0, asked = false;
     (function wait() {
       if (folded) return;
       var H = document.documentElement.classList, boot = H.contains('hb-boot') || H.contains('hb-onb-open') || !shown || document.hidden;
       var pics = [].slice.call(scroller.querySelectorAll('.hm-ring-img')).slice(0, 5);
       var inn = pics.every(function (i) { return i.tagName !== 'IMG' || i.complete; });
-      if (boot) { t0 = Date.now(); ready = 0; } else if (!ready && (inn || Date.now() - t0 > 5000)) ready = Date.now();
+      if (boot) { t0 = Date.now(); ready = 0; asked = false; } else if (!ready && !asked && (inn || Date.now() - t0 > 5000)) {
+        asked = true;                              // the time to read starts when it is really on the screen (a slow phone draws late)
+        requestAnimationFrame(function () { requestAnimationFrame(function () { ready = Date.now(); }); });
+      }
       var busy = Date.now() < railTouch || scroller.scrollTop > 4 || document.querySelector('.sv,.md,.rd-sheet-bg');
       if (!ready || Date.now() - ready < 2600 || busy) { setTimeout(wait, 200); return; }
       folded = true;
