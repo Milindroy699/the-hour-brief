@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2026-12-31",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "Snap agrees to pay up to $500 million to settle teen-safety claims with 38 states",
+      "summary": "Snap disclosed in an SEC filing on December 30 that it signed a settlement a day earlier with 38 state attorneys general, the District of Columbia and US territories over claims tied to Snapchat and teen-safety design. The deal runs ten years with phased compliance commitments and independent oversight, takes effect February 1 pending court approval in each state, and is not an admission of liability.",
+      "takeaway": "Snap becomes the first major platform after Meta's roughly $17 billion deal to formally settle the broad state campaign over teen safety — with real compliance deadlines, not just a payout.",
+      "source": { "name": "CNBC", "url": "https://www.cnbc.com/2026/12/30/snap-to-pay-up-to-500-million-in-settlement-child-social-media-use.html" }
+    }
+  ]
+}
