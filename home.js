@@ -530,6 +530,8 @@
       { tip: true, play: 'word', icon: '<i>H</i><i>O</i><i>U</i><i>R</i>', id: 'word', k: 'Daily game', title: 'The Hour Word', text: 'One word from today\u2019s news, six tries. Can you get it?', cta: 'Play today\u2019s word', go: function () { openGames('word'); }, lane: 'The Hour Word' });
     var tr = tipsRing();
     if (tr) { if (tr.fresh) row.insertBefore(tr.el, row.firstChild); else row.appendChild(tr.el); }   // AI models first (owner, 2026-12-27: "a separate set of stories at the top. Lets prioritise that")
+    var gr = giftRing(seen);
+    if (gr) row.insertBefore(gr, row.firstChild);
     // unread first (owner, 2026-12-27: "if some story is not viewed and rest are, show the unread ones first"); the default
     // order holds inside each group. Only when the row is drawn, so a ring never jumps while the reader is looking at it.
     Array.prototype.filter.call(row.children, function (r) { return r.classList.contains('seen'); }).forEach(function (r) { row.appendChild(r); });
@@ -597,8 +599,7 @@
         cta: ios ? 'Update on the App Store' : 'Update on Google Play',
         go: function () { if (HC.use) HC.use('update_tap'); var P = (window.Capacitor && window.Capacitor.Plugins) || {}; if (P.Browser) P.Browser.open({ url: url }).catch(function () { window.open(url, '_system'); }); else window.open(url, '_system'); } });
     }
-    if (window.HBGift && window.HBGift.season && window.HBGift.season())
-      t.push({ id: 'gift', where: 'Home \u203a the gift button, or You \u203a Gift The Hour Brief', k: 'This season', title: 'Gift The Hour Brief', text: 'Wrap a free gift link for a friend. They unwrap it, and it lands under your tree. The top gifters are announced on 6 January.', cta: 'Send a gift', go: function () { window.HBGift.open(); } });
+    // the gift programme has its own ring in the row (giftRing), so it is not here as well
     if (aiData && aiData.items && aiData.items.length)
       t.push({ id: 'ai', where: 'Home \u203a the New in AI ring', k: 'New', title: 'AI, without the overload', text: 'Each morning we pick the top AI launches: what each is, and what you can use it for. Everything else and every model sits one swipe away.', cta: 'See today\u2019s AI', go: function () { openAI(); } });
     t.push({ id: 'saved', where: 'You \u203a Saved stories', k: 'Tip', title: 'Save stories into folders', text: 'Tap the bookmark on any story to save it. Then file it into your own folders, like Interview prep or Ideas.', cta: 'Open saved stories', go: you('saved') });
@@ -618,12 +619,37 @@
     t.push({ id: 'theme', where: 'You \u203a Theme', k: 'Tip', title: 'Make it yours', text: 'Pick a theme. Night is easy on your eyes after dark, and a streak unlocks more.', cta: 'Pick a theme', go: you('theme') });
     return t;
   }
+  // ---- the gift programme as a story (owner, 2026-12-31: "show the referral thing in the story section and keep it there until
+  // the referral program is live. every morning surface the referral once"): first in the row each day until it is seen, then
+  // last with the other seen ones; gone when gift.js's season ends.
+  function giftOn() { return !!(window.HBGift && window.HBGift.season && window.HBGift.season()); }
+  function giftRing(seen) {
+    if (!giftOn()) return null;
+    var mine = null, n = 0;
+    try { mine = JSON.parse(localStorage.getItem('hb-gift-v1') || 'null'); n = Number(JSON.parse(localStorage.getItem('hb-gift-last') || '0')) || 0; } catch (e) { /* no gift yet */ }
+    var has = !!(mine && mine.code), b = mk('button', 'hm-ring hm-ring-gift' + (seen.indexOf('gift') >= 0 ? ' seen' : ''));
+    b.type = 'button'; b.dataset.id = 'gift';
+    b.setAttribute('role', 'listitem');
+    b.setAttribute('aria-label', 'Gift The Hour Brief to a friend');
+    var o = mk('span', 'hm-ring-o'), ic = mk('span', 'hm-ring-giftic'), im = mk('img');
+    im.src = '/brand/xmas/gift-red.webp'; im.alt = ''; im.decoding = 'async';
+    ic.appendChild(im); o.appendChild(ic); b.appendChild(o);
+    b.appendChild(mk('span', 'hm-ring-n', 'Gift it'));
+    b.hbSet = function () {
+      return { use: 'ring_gift', enter: function () { ringMark('gift'); }, slides: [{ tip: true, id: 'gift', tipId: 'gift', src: '/brand/xmas/' + (has ? 'tree-a' : 'gift-red') + '.webp', art: true, lane: 'Gift The Hour Brief', k: 'Until 6 January',
+        title: n ? n + (n === 1 ? ' friend has' : ' friends have') + ' opened your gift' : has ? 'Your gift is ready to send' : 'Gift the brief to a friend',
+        text: (has ? 'Send your link to one more friend. Each one who unwraps it puts a present under your tree.' : 'Wrap a free gift link with your name on it. When a friend unwraps it, a present lands under your tree.') + ' The top 3 gifters on 6 January win a surprise gift.',
+        cta: has ? 'Send my gift' : 'Wrap a gift', go: function () { window.HBGift.open(); } }] };
+    };
+    b.addEventListener('click', function () { storyFlow('gift'); });
+    return b;
+  }
   function tipsRing() {
     var list = tipsList();
     if (!list.length) return null;
     // a new or changed tip makes it unseen again, so it moves back to first like a fresh story (owner, 2026-12-27)
     var sig = list.map(function (x) { return x.id; }).join(','), seen = false;
-    try { seen = localStorage.getItem(TIPS_SEEN) === sig; } catch (e) { /* ignore */ }
+    try { seen = (localStorage.getItem(TIPS_SEEN) || '').split(',').filter(function (z) { return z !== 'gift'; }).join(',') === sig; } catch (e) { /* ignore */ }
     var b = mk('button', 'hm-ring hm-ring-tips' + (seen ? ' seen' : ''));
     b.type = 'button';
     b.dataset.id = 'tips';
@@ -705,7 +731,7 @@
       img.removeAttribute('src');
       if (s.icon) { var ic = mk('div', 'sv-play-ic hm-ring-p' + s.play); ic.innerHTML = '<span class="hm-ring-playic" aria-hidden="true">' + s.icon + '</span>'; txt.appendChild(ic); }
       if (s.src) {
-        var shot = mk('img', 'sv-tip-shot'); shot.src = s.src; shot.alt = ''; shot.decoding = 'async';
+        var shot = mk('img', 'sv-tip-shot' + (s.art ? ' sv-tip-art' : '')); shot.src = s.src; shot.alt = ''; shot.decoding = 'async';
         shot.onerror = function () { shot.remove(); };
         txt.appendChild(shot);
       }
@@ -992,34 +1018,87 @@
     var r = window.HBRead.streak();
     if (!r.date) return null;
     var set = {}; r.days.forEach(function (d) { set[d] = 1; });
-    var b = mk('button', 'hm-read' + (r.today ? ' done' : ''));
-    b.type = 'button';
-    var top = mk('span', 'hm-read-top');
+    // folds to the week's days a moment after the app opens; a tap brings the words and Share / Read back (owner, 2026-12-31)
+    var b = mk('section', 'hm-read' + (r.today ? ' done' : '')), shut = folded && !readOpen;
+    b.setAttribute('aria-label', 'Reading streak');
+    var fold = mk('div', 'hm-fold' + (shut ? ' shut' : '')), top = mk('div', 'hm-read-top');
+    fold.id = 'hm-read-more';
     var ric = mk('span', 'hm-read-ic'); ric.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'; top.appendChild(ric);
     var tx = mk('span', 'hm-read-t');
     tx.appendChild(mk('b', '', r.n ? r.n + '-day reading streak' : 'Start a reading streak'));
     tx.appendChild(mk('small', '', r.today ? (r.n >= r.best && r.n > 1 ? 'Your best yet. Read again tomorrow.' : 'Done for today. Come back tomorrow.') : r.n ? 'Read today\u2019s brief to keep it going.' : 'Read today\u2019s brief to start.'));
     top.appendChild(tx);
-    if (!r.today) top.appendChild(mk('span', 'hm-read-go', 'Read'));
+    var act = null;
+    if (!r.today) { act = mk('button', 'hm-read-go', 'Read'); act.addEventListener('click', function () { tab('today'); }); }
     // a live streak can be shared as a picture with its badge (owner, 2026-12-26); quiz.js draws it
-    else if (r.n >= 2 && window.HBShareStreak) { var rsh = mk('span', 'hm-read-go hm-read-sh', 'Share'); rsh.setAttribute('role', 'button'); rsh.setAttribute('aria-label', 'Share your ' + r.n + '-day reading streak'); top.appendChild(rsh); }
-    b.appendChild(top);
-    var wk = mk('span', 'hm-read-week');
-    var names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    else if (r.n >= 2 && window.HBShareStreak) {
+      act = mk('button', 'hm-read-go hm-read-sh', 'Share'); act.setAttribute('aria-label', 'Share your ' + r.n + '-day reading streak');
+      act.addEventListener('click', function () { tap(); window.HBShareStreak('read', r.n); });
+    }
+    if (act) { act.type = 'button'; top.appendChild(act); }
+    fold.appendChild(top);
+    b.appendChild(fold);
+    var wk = mk('button', 'hm-read-week');
+    wk.type = 'button';
+    wk.setAttribute('aria-controls', 'hm-read-more');
+    var names = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], got = 0;
     for (var k = 6; k >= 0; k--) {
       var d = new Date(Date.parse(r.date + 'T00:00:00Z') - k * 864e5), iso = d.toISOString().slice(0, 10);
       var dot = mk('span', 'hm-read-d' + (set[iso] ? ' on' : '') + (k === 0 ? ' today' : ''));
+      if (set[iso]) got++;
       dot.appendChild(mk('i', '', set[iso] ? '\u2713' : ''));
       dot.appendChild(mk('small', '', names[d.getUTCDay()]));
       wk.appendChild(dot);
     }
+    var chev = mk('span', 'hm-read-chev'); chev.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    wk.appendChild(chev);
     b.appendChild(wk);
-    b.setAttribute('aria-label', tx.textContent);
-    b.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('.hm-read-sh')) { tap(); window.HBShareStreak('read', r.n); return; }
-      tab('today');
+    function say(open) { wk.setAttribute('aria-expanded', open ? 'true' : 'false'); wk.setAttribute('aria-label', 'Reading streak: ' + got + ' of the last 7 days. ' + (open ? 'Hide' : 'Show') + ' details'); }
+    say(!shut);
+    b.hbSay = say;
+    wk.addEventListener('click', function () {
+      tap();
+      readOpen = fold.classList.contains('shut');
+      if (!readOpen) folded = true;               // closed by hand before it folded by itself
+      foldTo(fold, !readOpen); say(readOpen);
     });
     return b;
+  }
+
+  // ---- Home settles (owner, 2026-12-31: the greeting and the streak's words "hide after the app is opened after the assets are
+  // loaded with a smooth animation"): once the pictures at the top are in and there was time to read it, the greeting and the
+  // streak's header slide away together. Once per opening of the app; never under a finger, and not while the page is scrolled
+  // (it would move what is being read).
+  var folded = false, readOpen = false, foldBusy = 0, foldAsked = false, FOLD_MS = 520;
+  function foldTo(f, shut) {
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (f.classList.contains('shut') === shut) return;
+    if (calm) { f.classList.toggle('shut', shut); return; }
+    foldBusy = Date.now() + FOLD_MS + 60;
+    f.style.height = f.offsetHeight + 'px';
+    f.classList.add('moving');
+    void f.offsetHeight;                          // from here, so there is something to move from
+    f.classList.toggle('shut', shut);
+    f.style.height = shut ? '0px' : f.firstElementChild.offsetHeight + 'px';
+    setTimeout(function () { f.classList.remove('moving'); f.style.height = ''; }, FOLD_MS + 30);
+  }
+  function settle() {
+    if (foldAsked) return;
+    foldAsked = true;
+    var t0 = Date.now(), ready = 0;
+    (function wait() {
+      if (folded) return;
+      var H = document.documentElement.classList, boot = H.contains('hb-boot') || H.contains('hb-onb-open') || !shown || document.hidden;
+      var pics = [].slice.call(scroller.querySelectorAll('.hm-ring-img')).slice(0, 5);
+      var inn = pics.every(function (i) { return i.tagName !== 'IMG' || i.complete; });
+      if (boot) { t0 = Date.now(); ready = 0; } else if (!ready && (inn || Date.now() - t0 > 5000)) ready = Date.now();
+      var busy = Date.now() < railTouch || scroller.scrollTop > 4 || document.querySelector('.sv,.md,.rd-sheet-bg');
+      if (!ready || Date.now() - ready < 2600 || busy) { setTimeout(wait, 200); return; }
+      folded = true;
+      var h = scroller.querySelector('.hm-hello-fold'), c = scroller.querySelector('.hm-read');
+      if (h) foldTo(h, true);
+      if (c && !readOpen) { foldTo(c.querySelector('.hm-fold'), true); c.hbSay(false); }
+    })();
   }
 
   // ---- the daily games (games.js): what's left today, read from the device so it works before games.js has loaded ----
@@ -1853,7 +1932,7 @@
   var drawLater = 0;
   function draw(keepScroll) {
     if (!el) return;
-    if (keepScroll && Date.now() < railTouch) {       // mid-swipe: draw once the finger is off and the row has settled
+    if (keepScroll && Date.now() < Math.max(railTouch, foldBusy)) {       // mid-swipe or folding: draw once it has settled
       clearTimeout(drawLater);
       drawLater = setTimeout(function () { if (shown) draw(true); }, 400);
       return;
@@ -1883,7 +1962,9 @@
     h1.appendChild(document.createTextNode((nm ? greeting(hour).replace('.', ', ' + nm + '.') : greeting(hour)) + ' '));
     h1.appendChild(mk('b', '', all.length + (all.length === 1 ? ' story, ' : ' stories, ') + minutes(all) + ' minutes.'));
     hello.appendChild(h1);
-    scroller.appendChild(hello);
+    var hf = mk('div', 'hm-fold hm-hello-fold' + (folded ? ' shut' : ''));
+    hf.appendChild(hello);
+    scroller.appendChild(hf);
     // today's top stories as rings, first thing under the greeting
     var rings = storyRings(L, L[0] && storiesOf(L[0])[0]);
     if (rings) scroller.appendChild(rings);
@@ -2138,6 +2219,7 @@
       if (HC.use) HC.use('home');
       document.dispatchEvent(new CustomEvent('hb:hub'));
     } else scroller.scrollTo({ top: 0, behavior: 'smooth' });
+    settle();
     refreshVoices();
     if (first && HC.warmCards) setTimeout(HC.warmCards, 900);   // cards.js parsed while Home is read, so a story card opens at once
     if (window.HBWeekly && !(window.HBWeeklyNow && window.HBWeeklyNow())) window.HBWeekly().then(function (w) { if (w && shown) draw(true); });

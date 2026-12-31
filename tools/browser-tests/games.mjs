@@ -120,7 +120,7 @@ t = await J(`({ t: (document.querySelector('.hm-read') || {}).textContent || '',
 check('Home shows a 2-day reading streak, two days ticked, asks to read today', /2-day reading streak/.test(t.t) && /keep it going/.test(t.t) && t.on === 2, JSON.stringify(t));
 await c.ev(`document.querySelectorAll('.hb-thnudge').forEach((x) => x.remove()); document.querySelector('.hm-read').scrollIntoView({ block: 'center' })`); await c.sleep(200);
 await c.shot(`${OUT}/08-read-streak.png`);
-await c.ev(`document.querySelector('.hm-read').click()`); await c.sleep(900);
+await c.ev(`document.querySelector('.hm-read-go').click()`); await c.sleep(900);
 t = await J(`({ st: JSON.parse(localStorage.getItem('hb-read-v1')), r: HBRead.streak() })`);
 check('opening the Brief counts today: a 3-day streak, best 3', t.r.n === 3 && t.r.today && t.st.best === 3, JSON.stringify(t));
 

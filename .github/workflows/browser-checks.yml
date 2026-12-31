@@ -1,0 +1,33 @@
+# The browser tests of the phone pages, side by side on GitHub's free machines: push to a branch called check/<anything>, or start by
+# hand. Local copies of the pages only, nothing live. Pictures are kept on the run for 5 days.
+name: Browser checks
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ['check/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ['settle webkit', 'settle chromium', 'stories webkit', 'home', 'games']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Browsers
+        run: |
+          sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS" && sudo ln -s "$(which google-chrome)" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          (cd tools/video/editorial && npm ci --silent && case "${{ matrix.run }}" in *webkit) npx playwright install --with-deps webkit;; *chromium) npx playwright install --with-deps chromium;; esac)
+      - name: Test
+        env: { TZ: Asia/Kolkata, TMPDIR: /tmp/shots }
+        run: |
+          mkdir -p /tmp/shots; set -- ${{ matrix.run }}
+          if [ "$1" = settle ]; then node tools/browser-tests/settle.mjs "$2" /tmp/shots; else node "tools/browser-tests/$1.mjs" ${2:+"$2"}; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "shots-${{ strategy.job-index }}", path: '/tmp/shots/**/*.png', retention-days: 5 }

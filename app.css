@@ -1445,9 +1445,13 @@ html.hb-native #quiz-root:has(> .qz-intro), html.hb-native #quiz-root:has(> .qz-
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 12px 28px rgba(20, 18, 43, 0.3); }
 .hm-listen-p { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #5e43f3; color: #fff; }
 .hm-listen-p svg { width: 16px; height: 16px; }
-/* the play button alone, no "Listen" (owner, 2026-12-30: slimmer): a 46 px round button */
-.hb-home > .hm-listen { width: 46px; height: 46px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
+/* the play button alone, no "Listen" (owner, 2026-12-30: slimmer), then a little bigger with an edge so it stands out from the
+   cards behind it (owner, 2026-12-31): 56 px, a white rim and a thin violet line around it */
+.hb-home > .hm-listen { box-sizing: border-box; width: 56px; height: 56px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; border: 3px solid #fff; background: #5e43f3;
+  box-shadow: 0 0 0 1.5px rgba(94, 67, 243, 0.55), 0 12px 26px rgba(20, 18, 43, 0.34); }
 .hm-listen .hm-listen-p { width: 100%; height: 100%; }
+.hb-home .hm-listen-p svg { width: 21px; height: 21px; }
+:root[data-theme="dark"] .hb-home > .hm-listen { border-color: #f1eeff; box-shadow: 0 0 0 1.5px rgba(139, 108, 246, 0.7), 0 12px 26px rgba(0, 0, 0, 0.5); }
 body.hb-listening .hm-listen, body:has(> .hb-getapp) .hm-listen { display: none; }
 
 /* ---- One section in Cards (an Explore tile): the closing card offers the other sections ---- */
@@ -2326,3 +2330,21 @@ html.sv-on, html.sv-on body { overflow: hidden; }
 .sv-snd { display: none; margin-left: auto; }
 .sv-is-video .sv-snd { display: grid; }
 .sv-snd.off { color: #ffd27a; }
+
+/* Home settles after opening (home.js settle): the greeting and the streak's words fold away, a tap on the days brings them back */
+.hm-fold { overflow: hidden; }
+.hm-fold.shut { height: 0; opacity: 0; visibility: hidden; }
+.hm-fold.moving { transition: height 0.52s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.34s ease, visibility 0.52s; will-change: height, opacity; }
+.hm-hello-fold.shut + .hm-rings { padding-top: 12px; }
+.hm-hello-fold + .hm-rings { transition: padding-top 0.52s cubic-bezier(0.32, 0.72, 0, 1); }
+.hm-read { padding: 0 16px; }
+.hm-read-top { padding: 14px 0 12px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+button.hm-read-go { border: 0; font-family: inherit; line-height: 1.2; min-height: 36px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button.hm-read-week { grid-template-columns: repeat(7, 1fr) 22px; align-items: center; margin: 0; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.hm-read-chev { display: flex; justify-content: flex-end; color: var(--ink-faint); transition: transform 0.3s ease; }
+.hm-read-week[aria-expanded="true"] .hm-read-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .hm-read-chev, .hm-hello-fold + .hm-rings { transition: none; } }
+/* the gift programme's ring, and its story */
+.hm-ring-giftic { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--paper); background: radial-gradient(circle at 50% 30%, #3a2a7a, #14102e); }
+.hm-ring-giftic img { width: 58%; height: auto; }
+.sv-tip-shot.sv-tip-art { width: auto; max-width: 62%; height: auto; max-height: 34vh; border: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain; }
