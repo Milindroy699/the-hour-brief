@@ -1,0 +1,104 @@
+{
+  "slug": "post-quantum-cryptography-explained-android-phone-safe",
+  "type": "ai",
+  "audience": "pro",
+  "hub": "ai-explained",
+  "keyword": "post quantum cryptography explained is my android phone safe",
+  "tags": ["quantum-resistant encryption android", "what is harvest now decrypt later", "ml-kem ml-dsa explained", "android 17 post quantum security"],
+  "title": "Post-quantum encryption explained: is your Android phone safe?",
+  "description": "What quantum-resistant encryption is, what Google has actually shipped in Android, why labs are rushing migration, and what an Indian user should do.",
+  "date": "2026-12-31",
+  "answer": "Post-quantum cryptography (PQC) is encryption designed to survive a future quantum computer. As of 31 December 2026, Google says Android 17 (March 2026) added the first quantum-resistant pieces: NIST's ML-DSA signature standard in secure boot and in Keystore. Your phone is not broken today, but the full upgrade is still being rolled out.",
+  "why": "The messages, bank logins and files your phone protects today could be copied now and read later, which is why the upgrade is being rushed.",
+  "sections": [
+    {
+      "h": "What is post-quantum cryptography, in one sentence?",
+      "paras": [
+        "**Post-quantum cryptography (PQC) is a family of encryption and signature methods built on maths that a quantum computer is not expected to crack, and that still runs on ordinary phones and servers.** It is not quantum technology itself. It is a software and chip upgrade.",
+        "The reason is simple. Most of today's secure connections, including the padlock in your browser and the checks that prove an app is genuine, rely on RSA or elliptic-curve maths. A large enough quantum computer running Shor's algorithm could break both. No such machine exists today, but the upgrade takes years, so the migration has started early.",
+        "In August 2024 the US National Institute of Standards and Technology (NIST) published the first three finished PQC standards: FIPS 203 (ML-KEM, for agreeing on secret keys), FIPS 204 (ML-DSA, for digital signatures) and FIPS 205 (SLH-DSA, a hash-based backup signature). Those names are what you will now see in product announcements."
+      ]
+    },
+    {
+      "h": "Why is everyone rushing now if the quantum computer does not exist yet?",
+      "paras": [
+        "**Because of \"harvest now, decrypt later\": an attacker can copy encrypted traffic today and wait years until a quantum computer can open it.** Anything that must stay secret for a decade, such as identity documents, health records or business secrets, is exposed to that plan even before the machine arrives.",
+        "The pressure has visibly risen in the past month, according to The Hour Brief's editions:"
+      ],
+      "list": [
+        "On 5 December 2026, Anthropic and OpenAI said in a joint statement that unreleased models at each company had found weaknesses in some of the maths behind widely used internet encryption, and that both were moving their own PQC migration to the first half of 2027 (reported by the Associated Press).",
+        "On 27 December, Google DeepMind said it was adding guardrails to its Gemini Carbon and Neon models so they do not help break encryption, tying the move to a 2 December joint advisory from the NSA, CISA and the White House's cyber office urging faster PQC migration (reported by SiliconANGLE).",
+        "Also around 27 December, Microsoft was reported to have moved its own PQC deadline up to the end of 2027."
+      ]
+    },
+    {
+      "h": "What has Google actually shipped in Android so far?",
+      "paras": [
+        "**According to Google's own Android security post, Android 17 (March 2026) introduced the first phase of a quantum-resistant chain of trust.** Three pieces are named: ML-DSA in Android Verified Boot (the check that your phone starts with genuine software), hardware-backed ML-DSA keys in Android Keystore (where apps keep secrets), and a hybrid signing scheme in Google Play App Signing that pairs a classical key with a PQC key.",
+        "Google also says its Tensor G6 chip and Titan M3 security chip in the Pixel 11 are among the first mobile chipsets to support NIST-standardised post-quantum secure boot, that the Keystore SDK exposes ML-DSA-65 and ML-DSA-87, and that it has accelerated its own migration timeline to 2029.",
+        "Still on the roadmap, per Google: Merkle Tree Certificates, post-quantum upgrades to Transport Layer Security (the protocol behind HTTPS), ML-KEM support in Keystore, and post-quantum attestation chains. In short, signatures (proving something is genuine) came first; the protection of data in transit is next.",
+        "Headlines this week suggested the protection is also coming to older Android versions. We could not confirm that from Google's post, which ties the first phase to Android 17, so treat the older-phone claim as unverified and check your own phone's security update notes."
+      ]
+    },
+    {
+      "h": "Is my phone safe today, and what should I do?",
+      "paras": [
+        "**Yes, in the sense that nothing public shows today's encryption being broken, but \"safe for later\" depends on updates reaching your phone.** Two points matter for most Indian users.",
+        "First, you cannot switch on PQC yourself. It arrives through operating-system updates, app updates and the servers you connect to (your bank, UPI apps, messaging apps). Keeping Android, Google Play system updates and your apps current is the single most useful step.",
+        "Second, the biggest protection is the long chain behind your phone: browsers, banks and payment providers also have to upgrade. A useful question for any provider that holds long-lived sensitive data is whether it has a post-quantum plan. As of 31 December 2026, that question is no longer exotic: the labs and big platforms above have all published dates.",
+        "This article is general information, not security or investment advice."
+      ]
+    },
+    {
+      "h": "How is PQC different from \"quantum encryption\" or quantum key distribution?",
+      "paras": [
+        "**PQC uses ordinary maths on ordinary hardware, while quantum key distribution (QKD) needs special optical equipment and quantum physics.** That is why PQC, not QKD, is what Android, browsers and cloud providers are adopting: it can be rolled out as a software update across billions of devices.",
+        "A quick comparison:"
+      ],
+      "list": [
+        "PQC: runs on existing chips; standardised by NIST in August 2024; protects keys and signatures; rolled out via updates.",
+        "QKD: needs dedicated fibre or satellite links; mostly experimental or niche; does not help with signing apps or booting a phone."
+      ]
+    },
+    {
+      "h": "What does this mean for AI, and what should you watch next?",
+      "paras": [
+        "The Hour Brief's edition of 31 December notes that treating \"can this model help break encryption\" as its own safety category is a tacit admission that today's models are already good enough at cryptanalysis to worry about. Whether or not that holds, it shows why AI and PQC have become one story: AI speeds up the search for weak maths, so the replacement has to move faster.",
+        "Watch for four things in 2027: the Android rollout reaching more phones, browsers and banks enabling post-quantum key exchange, the labs' first-half-2027 migration milestones, and Microsoft's end-2027 deadline. For a daily read of how these stories connect, see [AI news today](/today/ai-news-today.html) and the [AI explained guide](/learn/ai-explained.html). If AI agents and your data are your concern, our explainer on [whether Google's free Gemini agent is safe](/learn/google-gemini-agent-free-is-it-safe-personal-intelligence.html) is a good companion read."
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "q": "What is quantum-resistant encryption?",
+      "a": "It is encryption and digital-signature methods, such as NIST's ML-KEM and ML-DSA, designed so that a future quantum computer should not be able to break them. They run on normal computers and phones."
+    },
+    {
+      "q": "Can a quantum computer break my phone's encryption today?",
+      "a": "No public evidence shows that a quantum computer can break today's widely used encryption. The concern is a future machine, and attackers copying encrypted data now to read later (harvest now, decrypt later)."
+    },
+    {
+      "q": "Does Android 17 support post-quantum cryptography?",
+      "a": "Yes, according to Google. Android 17 (March 2026) added ML-DSA to Verified Boot and Keystore, plus hybrid signing in Google Play App Signing. More pieces, such as ML-KEM and post-quantum TLS, are still planned."
+    },
+    {
+      "q": "What are ML-KEM and ML-DSA?",
+      "a": "ML-KEM (FIPS 203) is a NIST standard for agreeing on secret keys. ML-DSA (FIPS 204) is a NIST standard for digital signatures. Both were finalised in August 2024."
+    },
+    {
+      "q": "Do I need to do anything to get quantum-safe protection?",
+      "a": "Keep your phone, Google Play system updates and apps up to date. PQC is delivered through updates and through the services you connect to, so there is no setting to switch on yourself."
+    }
+  ],
+  "brief": [
+    { "title": "Google adds new safeguards to stop Gemini from helping break encryption", "url": "/archive/2026-12-31.html#ai-2" },
+    { "title": "OpenAI and Anthropic confirm their models found weaknesses in the internet's encryption", "url": "/archive/2026-12-09.html#ai-1" },
+    { "title": "Voices: Black Friday's agentic number is wrong, and so is the encryption panic", "url": "/voices/tech-ai-2026-12-07.html" }
+  ],
+  "sources": [
+    { "title": "Security for the quantum era: implementing post-quantum cryptography in Android", "url": "https://blog.google/security/security-for-the-quantum-era-implementing-post-quantum-cryptography-in-android/", "publisher": "Google Security Blog" },
+    { "title": "NIST releases first 3 finalized post-quantum encryption standards", "url": "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards", "publisher": "NIST" },
+    { "title": "Google rolls out safeguards to stop Gemini from being used to break cryptography", "url": "https://siliconangle.com/2026/12/27/google-rolls-out-safeguards-to-stop-gemini-from-being-used-to-break-cryptography/", "publisher": "SiliconANGLE" },
+    { "title": "AI models from Anthropic and OpenAI found weaknesses in some of the ways data is protected online", "url": "https://ktar.com/national-news/ai-models-from-anthropic-and-openai-found-weaknesses-in-some-of-the-ways-data-is-protected-online", "publisher": "Associated Press (via KTAR)" }
+  ]
+}
