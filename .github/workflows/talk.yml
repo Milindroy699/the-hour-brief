@@ -42,4 +42,9 @@ jobs:
           DATE: ${{ inputs.date }}
         run: |
           python3 -m venv /tmp/wv && /tmp/wv/bin/pip install -q faster-whisper
-          /tmp/wv/bin/python -c "import sys; from faster_whisper import WhisperModel as W; [print(round(s.start), s.text.strip()) for s in W('small.en', compute_type='int8').transcribe(sys.argv[1])[0]]" "out/$DATE.mp3"
+          /tmp/wv/bin/python - "out/$DATE.mp3" <<'PY'
+          import subprocess, sys, numpy as np
+          from faster_whisper import WhisperModel
+          x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-f', 's16le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
+          for s in WhisperModel('small.en', compute_type='int8').transcribe(x)[0]: print('HEARD', round(s.start), s.text.strip())
+          PY
