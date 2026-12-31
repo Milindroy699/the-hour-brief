@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-31",
+ "title": "Mistral was breached in November. It said so in December",
+ "ask": "Which of these stories matters most to you?",
+ "caption": "Mistral says an intruder got into some of its AI coding sandboxes on November 3-4. It confirmed this on December 27.\n\nAlso in today’s five highlights: Tata Sons’ AGM deadline, a sharp fall in Sensex and Nifty, new Gemini safeguards on encryption, and India’s unicorns of 2026.",
+ "x": "Mistral confirmed an intrusion into its AI coding sandboxes nearly two months after it happened. Today’s five highlights in one video.",
+ "tags": ["AI", "Mistral", "TataSons", "Sensex", "Startups"],
+ "stories": [
+  { "story": "ai-1", "source": "BleepingComputer", "scenes": [
+    {"say": "Mistral discloses a two-month-old breach", "key": "breach", "art": "place", "kind": "office", "sign": "MISTRAL", "label": "French AI lab", "stamp": "Disclosed", "tone": "bad"},
+    {"say": "of its AI coding sandboxes.", "key": "sandboxes", "art": "item", "icon": "lock", "label": "“Vibe” coding sandboxes", "sub": "Code and files potentially exposed"},
+    {"say": "A nearly two-month gap between the intrusion and its disclosure", "key": "gap", "art": "versus", "left": {"title": "November 3-4", "sub": "The intruder’s access"}, "right": {"title": "December 27", "sub": "Mistral confirms it"}},
+    {"say": "is the real story here, it says more about how slowly AI labs", "key": "slowly", "art": "deadline", "stamp": "Two months", "note": "From intrusion to disclosure", "tone": "bad"},
+    {"say": "detect sandbox breaches than about the breach itself.", "key": "detect", "art": "doc", "title": "What Mistral says it did", "lines": ["Credentials revoked", "Affected sandboxes shut", "Customers: rotate secrets"]} ] },
+  { "story": "biz-1", "source": "ANI", "scenes": [
+    {"say": "Tata Sons heads into Thursday’s AGM deadline", "key": "deadline", "art": "place", "kind": "office", "sign": "TATA SONS", "label": "AGM deadline: December 31"},
+    {"say": "with Chandrasekaran’s status still unresolved.", "key": "unresolved", "art": "person", "name": "N Chandrasekaran", "role": "Chairman, Tata Sons"},
+    {"say": "A 150-year-old institution’s governance machinery", "key": "150-year-old", "art": "doc", "title": "FY26 annual general meeting", "lines": ["August 18: adjourned", "Reason: no quorum", "No new date confirmed"]},
+    {"say": "has effectively stalled for over four months, proof a trust-level dispute", "key": "stalled", "art": "deadline", "stamp": "No date", "note": "Adjourned since August 18", "tone": "bad"},
+    {"say": "can freeze decision-making at India’s largest conglomerate", "key": "freeze", "art": "item", "icon": "gavel", "label": "Sir Ratan Tata Trust", "sub": "Under Charity Commissioner restrictions"},
+    {"say": "regardless of a regulatory deadline.", "key": "regulatory", "art": "versus", "left": {"title": "The meeting", "sub": "May need the NCLT if it cannot convene"}, "right": {"title": "The chairman", "sub": "Can continue, legal experts say"}} ] },
+  { "story": "mkt-1", "source": "MarketCalls", "scenes": [
+    {"say": "Sensex and Nifty erase early gains", "key": "erase", "art": "place", "kind": "exchange", "sign": "MARKETS", "label": "December 30", "sub": "Both opened higher"},
+    {"say": "to close sharply lower in 2026’s penultimate session.", "key": "sharply lower", "art": "bars", "items": [{"label": "Sensex", "show": "-0.77%", "value": 0.77}, {"label": "Nifty", "show": "-0.78%", "value": 0.78, "hot": true}], "tone": "bad"},
+    {"say": "A broad, late-session reversal that hit almost every sector,", "key": "every sector", "art": "number", "value": "Fourteen", "label": "of sixteen sectors fell", "arrow": "down", "tone": "bad"},
+    {"say": "not one weak spot, is a harder pattern to explain away", "key": "weak spot", "art": "bars", "items": [{"label": "Metals", "show": "-2.24%", "value": 2.24, "hot": true}, {"label": "FMCG", "show": "-1.81%", "value": 1.81}, {"label": "Durables", "show": "-1.81%", "value": 1.81}], "tone": "bad"},
+    {"say": "than an isolated selloff.", "key": "isolated", "art": "move", "dir": "down", "label": "Sensex", "sub": "Nearly 1,394 points off the day’s high"} ] },
+  { "story": "ai-2", "source": "SiliconANGLE", "scenes": [
+    {"say": "Google adds new safeguards to stop Gemini", "key": "safeguards", "art": "item", "icon": "shield", "label": "New Gemini guardrails", "sub": "On the Carbon and Neon models"},
+    {"say": "from helping break encryption.", "key": "encryption", "art": "phone", "title": "Gemini", "text": "No help with cryptanalysis of widely used encryption"},
+    {"say": "Treating “can this model help break encryption” as its own safety category", "key": "category", "art": "doc", "title": "What Google says", "lines": ["Narrow set of requests", "Defensive use untouched", "Some needless refusals"]},
+    {"say": "is a tacit admission that today’s models", "key": "admission", "art": "place", "kind": "office", "sign": "GOOGLE DEEPMIND", "label": "Announced on December 27"},
+    {"say": "are already good enough at cryptanalysis to worry about.", "key": "good enough", "art": "item", "icon": "lock", "label": "Post-quantum cryptography", "sub": "US agencies urged a faster move to it"} ] },
+  { "story": "biz-2", "source": "ANI", "scenes": [
+    {"say": "India mints roughly 13 new unicorns in 2026", "key": "unicorns", "art": "number", "value": "13", "label": "New unicorns in 2026, roughly", "arrow": "up", "tone": "good"},
+    {"say": "on close to $12 billion in startup funding.", "key": "funding", "art": "flow", "from": "Investors", "to": "Indian startups", "amount": "$12 billion", "label": "Approximately, in 2026"},
+    {"say": "Trackers landing on different numbers matters less than what they agree on,", "key": "agree on", "art": "versus", "left": {"title": "Inc42", "sub": "Around 13 new unicorns"}, "right": {"title": "YourStory", "sub": "A narrower count of 10"}, "label": "Two tallies for 2026"},
+    {"say": "deep-tech and defence, not consumer internet,", "key": "deep-tech", "art": "move", "dir": "up", "label": "Deep-tech funding", "sub": "Up 38% to about $3.1 billion"},
+    {"say": "drove this year’s unicorn class.", "key": "drove", "art": "item", "icon": "rocket", "label": "Skyroot and Raphe mPhibr", "sub": "Firsts in spacetech and defence-tech"} ] }
+ ]
+}
