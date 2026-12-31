@@ -1,0 +1,226 @@
+{
+ "id": "invite-2027-01",
+ "title": "Try The Hour Brief (Hinglish)",
+ "ask": "2027, apni soch se.",
+ "under": "Free app. Aaj hi try karo.",
+ "note": "AI-generated voice and video. Not real footage.",
+ "outro": {
+  "who": "arjun",
+  "mood": "excited",
+  "say": "The Hour Brief. Free app. Aaj hi try karo.",
+  "sounds": "ðɪ ˈaʊə bɹˈiːf. fɹˈiː ˈap. ˈaːdʒ hˈi ʈɾˈaːi kˈʌɾoː"
+ },
+ "clips": {
+  "rocket": {
+   "from": "highlights/2026-12-31/biz-2.mp4",
+   "at": 13.6,
+   "secs": 1.7
+  },
+  "shield": {
+   "from": "highlights/2026-12-31/ai-2.mp4",
+   "at": 0.7,
+   "secs": 1.3
+  },
+  "robot": {
+   "from": "shorts/2026-12-31-app.mp4",
+   "at": 4.6,
+   "secs": 2.2
+  },
+  "unicorns": {
+   "from": "highlights/2026-12-31/biz-2.mp4",
+   "at": 0.5,
+   "secs": 2.4
+  },
+  "deeptech": {
+   "from": "highlights/2026-12-31/biz-2.mp4",
+   "at": 11.2,
+   "secs": 2
+  },
+  "o-rocket": {
+   "from": "highlights/2026-12-31/biz-2.mp4",
+   "at": 14.2,
+   "secs": 1.1,
+   "crop": [
+    0.07,
+    0.38,
+    0.86
+   ]
+  },
+  "o-shield": {
+   "from": "highlights/2026-12-31/ai-2.mp4",
+   "at": 0.7,
+   "secs": 1.3,
+   "crop": [
+    0.1,
+    0.27,
+    0.8
+   ]
+  },
+  "o-robot": {
+   "from": "shorts/2026-12-31-app.mp4",
+   "at": 5,
+   "secs": 1.6,
+   "crop": [
+    0.08,
+    0.27,
+    0.84
+   ]
+  },
+  "o-market": {
+   "from": "highlights/2026-12-31/mkt-1.mp4",
+   "at": 0.6,
+   "secs": 1.2,
+   "crop": [
+    0.1,
+    0.3,
+    0.8
+   ]
+  },
+  "o-coins": {
+   "from": "highlights/2026-12-31/biz-2.mp4",
+   "at": 4.4,
+   "secs": 1.8,
+   "crop": [
+    0.05,
+    0.26,
+    0.9
+   ]
+  },
+  "explained": {
+   "from": "shorts/2026-12-31-app.mp4",
+   "at": 4.6,
+   "secs": 4.6
+  },
+  "finance": {
+   "from": "finance/scam-call-app.mp4",
+   "at": 24.2,
+   "secs": 5
+  }
+ },
+ "pieces": [
+  {
+   "id": "open",
+   "who": "arjun",
+   "kick": "THE HOUR BRIEF",
+   "scenes": [
+    {
+     "say": "Par pata hona chahiye, duniya mein chal kya raha hai.",
+     "sounds": "pˈʌɾ pətˈaː hˈoːnaː tʃˈaːhɪeː, dˈʊnɪjaː mẽː tʃˈʌl kjˈaː ɾəhaː hɛː",
+     "mood": "firm",
+     "key": "chal kya raha hai",
+     "art": "awake",
+     "clip": "rocket",
+     "ring": "o-robot",
+     "dark": true
+    }
+   ]
+  },
+  {
+   "id": "dekho",
+   "who": "arjun",
+   "kick": "DEKHO · STORIES",
+   "scenes": [
+    {
+     "say": "Dekho. Top stories, short 3D films mein.",
+     "sounds": "dˈeːkʰoː. tˈɒp stˈɔːɹiz, ʃˈɔːt θɹˈiː dˈiː fˈɪlmz mẽː",
+     "mood": "excited",
+     "key": "3D films",
+     "art": "rings",
+     "clips": [
+      "o-rocket",
+      "o-shield",
+      "o-robot",
+      "o-market",
+      "o-coins"
+     ],
+     "dark": false
+    }
+   ]
+  },
+  {
+   "id": "suno",
+   "who": "arjun",
+   "kick": "SUNO · PODCAST",
+   "scenes": [
+    {
+     "say": "Suno. Run pe podcast lagao.",
+     "sounds": "sˈʊnoː. ɹˈʌn peː pˈɒdkast ləɡˈaːoː",
+     "mood": "excited",
+     "key": "podcast",
+     "art": "hosts",
+     "who": "arjun"
+    }
+   ]
+  },
+  {
+   "id": "padho",
+   "who": "arjun",
+   "kick": "PADHO · AI, BUSINESS, MARKETS",
+   "scenes": [
+    {
+     "say": "Padho. AI, business, markets. Seedhi baat.",
+     "sounds": "pˈʌɽʰoː. ˌeɪˈaɪ, bˈɪznəs, mˈɑːkɪts. sˈiːdʰi bˈaːt",
+     "mood": "firm",
+     "key": "Seedhi baat",
+     "art": "sift",
+     "cards": [
+      "AI",
+      "Business",
+      "Markets"
+     ],
+     "on": "ai",
+     "dark": true
+    }
+   ]
+  },
+  {
+   "id": "khelo",
+   "hold": 0.5,
+   "who": "arjun",
+   "kick": "KHELO · THE HOUR WORD",
+   "scenes": [
+    {
+     "say": "Aur dimaag ki bhi exercise.",
+     "sounds": "ˈɔːɾ dɪmˈaːɡ ki bʰi ˈɛksəsˌaɪz",
+     "mood": "warm",
+     "key": "exercise",
+     "art": "word",
+     "rows": [
+      [
+       "TRADE",
+       "xgxxy"
+      ],
+      [
+       "BRIEF",
+       "ggggg"
+      ]
+     ],
+     "step": 0.45,
+     "win": true,
+     "dark": false
+    }
+   ]
+  },
+  {
+   "id": "roz",
+   "hold": 0.3,
+   "who": "arjun",
+   "kick": "HAR SUBAH, FREE",
+   "scenes": [
+    {
+     "say": "Body roz banate ho. Dimaag bhi roz banao.",
+     "sounds": "bˈɒɖi ɾˈoːz bənˈaːteː hoː. dɪmˈaːɡ bʰˈi ɾˈoːz bənˈaːoː",
+     "mood": "firm",
+     "key": "Dimaag bhi",
+     "art": "tap",
+     "clips": [
+      "unicorns",
+      "shield",
+      "robot"
+     ],
+     "dark": true
+    }
+   ]
+  }
+ ]
+}

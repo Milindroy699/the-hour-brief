@@ -9,7 +9,7 @@ import { speak, MOODS } from '../../audio/talk.mjs'; import { planEditorial } fr
 const run = promisify(execFile), FPS = 30, GAP = 0.32, BASE = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
 const HERE = import.meta.dirname, arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; }, ff = (...a) => run('ffmpeg', ['-nostdin', '-y', '-loglevel', 'error', ...a], { maxBuffer: 1 << 28 });
 const secs = async (f) => Number((await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f])).stdout);
-const s = JSON.parse(fs.readFileSync(path.join(HERE, 'script.json'), 'utf8')), out = path.resolve(arg('--out', 'out/whatsnew')); fs.mkdirSync(out, { recursive: true });
+const s = JSON.parse(fs.readFileSync(path.join(HERE, arg('--script', 'script.json')), 'utf8')), out = path.resolve(arg('--out', 'out/whatsnew')); fs.mkdirSync(out, { recursive: true });
 async function footage(work) {                                     // a few real frames of each film, small, carried inside the plan
   const F = {}, src = {}; for (const c of Object.values(s.clips)) src[c.from] ||= path.join(work, c.from.replace(/\W/g, '-') + '.mp4');
   await Promise.all(Object.entries(src).map(async ([u, f]) => { const r = await fetch(`${BASE}/${u}`); if (!r.ok) throw new Error(`${u}: ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }));
@@ -17,9 +17,11 @@ async function footage(work) {                                     // a few real
     await ff('-ss', String(c.at), '-t', String(c.secs), '-i', src[c.from], '-vf', `fps=15,${crop}:flags=lanczos`, '-q:v', '5', path.join(d, '%03d.jpg')); F[k] = { fps: 15, frames: fs.readdirSync(d).sort().map((f) => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(d, f)).toString('base64')) }; }
   return F;
 }
+const said = (x) => (x.sounds ? `{${x.say.replace(/[{}|]/g, '')}|${x.sounds}}` : x.say);      // sounds: a line in another language, in exact sounds (IPA)
 async function prepare() {
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-wn-')), P = s.pieces.flatMap((p, k) => p.scenes.map((x, i) => ({ who: p.who, mood: x.mood, text: x.say, k, i, raw: path.join(work, `r${k}-${i}.wav`), f: path.join(work, `s${k}-${i}.wav`) })));
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-wn-')), P = s.pieces.flatMap((p, k) => p.scenes.map((x, i) => ({ who: p.who, mood: x.mood, text: said(x), k, i, raw: path.join(work, `r${k}-${i}.wav`), f: path.join(work, `s${k}-${i}.wav`) })));
   for (const p of P) if (!MOODS[p.mood]) throw new Error(`no mood ${p.mood}`); for (const x of s.pieces.flatMap((p) => p.scenes)) if (!keySpan(x.say.split(/\s+/), x.key)) throw new Error(`"${x.key}" is not in "${x.say}"`);
+  const O = s.outro && { ...s.outro, text: said(s.outro), k: -1, i: 0, raw: path.join(work, 'ro.wav'), f: path.join(work, 'so.wav') }; if (O) P.push(O);   // said over the end card
   const sketch = process.argv.includes('--sketch'), silent = () => Promise.all(P.map((p) => ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', (p.text.length / 15).toFixed(2), p.f)));
   const [F] = await Promise.all([footage(work), sketch ? silent() : speak(P, work)]); let at = 0; const scenes = [], pieces = [], list = [];
   const quiet = async (d) => { const f = path.join(work, `q${d}.wav`); if (!fs.existsSync(f)) await ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', String(d), f); return `file '${f}'`; };
@@ -34,8 +36,8 @@ async function prepare() {
       if (S0.on) { const hit = z.filter((w) => w.t.toLowerCase().replace(/\W/g, '') === S0.on); o.at = (hit[(S0.nth || 1) - 1] || z[0]).at - start; } scenes.push(o); });
     pieces.push({ id: p.id, start: at, end: at + len }); console.log(`${p.id}: ${voice.toFixed(1)} s, words ${plan.heard ? 'heard' : 'estimated'}`); at += len; list.push(`file '${one}'`, await quiet(+(len - voice).toFixed(2)));
   }
-  fs.writeFileSync(path.join(work, 'all.txt'), list.join('\n')); await ff('-f', 'concat', '-safe', '0', '-i', path.join(work, 'all.txt'), '-c:a', 'pcm_s16le', path.join(out, 'voice.wav'));
-  const total = at + END, plan = { fps: FPS, voice: at, total, frames: Math.round(total * FPS), scenes, pieces, ask: s.ask, under: s.under, source: '', footage: F };
+  fs.writeFileSync(path.join(work, 'all.txt'), (O ? [...list, await quiet(0.3), `file '${O.f}'`] : list).join('\n')); await ff('-f', 'concat', '-safe', '0', '-i', path.join(work, 'all.txt'), '-c:a', 'pcm_s16le', path.join(out, 'voice.wav'));
+  const total = at + END, plan = { fps: FPS, voice: at, total, frames: Math.round(total * FPS), scenes, pieces, ask: s.ask, under: s.under, note: s.note, source: '', footage: F };
   fs.writeFileSync(path.join(out, 'plan.json'), JSON.stringify(plan)); fs.rmSync(work, { recursive: true, force: true }); console.log(`${scenes.length} scenes, ${total.toFixed(1)} s, ${plan.frames} frames, plan ${(fs.statSync(path.join(out, 'plan.json')).size / 1e6).toFixed(1)} MB`);
 }
 async function make() {

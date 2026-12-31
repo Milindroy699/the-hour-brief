@@ -11,6 +11,8 @@ on:
 concurrency:
   group: whatsnew-${{ github.ref }}
   cancel-in-progress: true
+env:
+  SCRIPT: ${{ github.ref == 'refs/heads/whatsnew/invite' && 'invite.json' || 'script.json' }}
 permissions:
   contents: read
 
@@ -35,7 +37,7 @@ jobs:
           mkdir -p ~/.cache/kokoro && cd ~/.cache/kokoro
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s "$f" ] || { curl -fsSL --retry 4 -o "$f.part" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f" && mv "$f.part" "$f"; }; done
       - name: Speak, and plan every scene
-        run: KOKORO_PYTHON=/tmp/py/bin/python PYTHON=/tmp/py/bin/python node tools/video/whatsnew/whatsnew.mjs --prepare --out out/plan
+        run: KOKORO_PYTHON=/tmp/py/bin/python PYTHON=/tmp/py/bin/python node tools/video/whatsnew/whatsnew.mjs --script ${{ env.SCRIPT }} --prepare --out out/plan
       - uses: actions/upload-artifact@v4
         with: { name: plan, path: out/plan, retention-days: 3 }
   draw:
@@ -69,7 +71,7 @@ jobs:
         run: |
           bash tools/ci/ffmpeg.sh
           (cd tools/audio && npm ci --silent); (cd tools/video && npm ci --silent)
-          node tools/video/whatsnew/whatsnew.mjs --make --frames out/3d --out out/whatsnew
+          node tools/video/whatsnew/whatsnew.mjs --script ${{ env.SCRIPT }} --make --frames out/3d --out out/whatsnew
           # three moments of every scene, to look at
           node -e 'const p=JSON.parse(require("fs").readFileSync("out/3d/plan.json"));for(const s of p.scenes)for(const f of [.3,.65,.97])console.log(String(Math.floor((s.start+(s.end-s.start)*f)*p.fps)).padStart(5,"0"));for(const t of [.5,1.2,2.4])console.log(String(Math.floor((p.voice+t)*p.fps)).padStart(5,"0"))' | sort | awk '{print "file '"$PWD"'/out/3d/"$1".jpg"}' > l.txt
           ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i l.txt -vf "scale=300:-2,tile=12x3" -frames:v 1 -q:v 3 out/whatsnew/sheet.jpg
