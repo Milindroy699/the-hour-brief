@@ -76,19 +76,20 @@ async function main() {
     fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify(out, null, 1));
     return;
   }
-  index.word = await wordPicture();
+  if (only) { if (!prev) throw new Error(`nothing published for ${ed.date} yet`); index.stories = { ...prev.stories }; index.word = prev.word; }   // one picture made again, the rest as published
+  else index.word = await wordPicture();
   const used = [], noPhotos = process.argv.includes('--no-photos'), seen = new Set();
   for (const lane of ed.lanes) {
     for (const st of lane.stories) {
       if (only && st.id !== only) continue;
-      const s = { ...st, lane: lane.tag, key: lane.key }, f = path.join(dir, `${s.id}.jpg`);
+      const s = { ...st, lane: lane.tag, key: lane.key }, f = path.join(dir, `${s.id}${only ? '-' + Date.now().toString(36) : ''}.jpg`);   // a new name when made again: phones keep a picture for a week
       let entry = null;
       if (!noPhotos) {
         for (const [kind, find] of [['person', entityFor], ['brand', brandFor]]) {
           try {
             const who = await find(s);
             if (!who || seen.has(who)) continue;          // the same face or brand twice in a day reads as a mistake
-            const p = await freePhoto(who);
+            const p = await freePhoto(who, { check: true });
             if (!p) continue;
             toJpeg(p.buf, f);
             seen.add(who);

@@ -25,6 +25,9 @@ on:
       restore_skip:
         description: Story ids NOT to restore from earlier files (e.g. a photo whose credit is unknown), comma-separated
         default: ''
+      only:
+        description: Make one story's picture again (its id, e.g. biz-3) and keep the rest; tick force too
+        default: ''
       word_only:
         description: Only add the picture for the day's "Before the news" word to a day already made
         type: boolean
@@ -76,7 +79,8 @@ jobs:
         if: steps.which.outputs.done != '1'
         env:
           RESTORE_SKIP: ${{ inputs.restore_skip }}
-        run: node tools/social/story-art.mjs --date "${{ steps.which.outputs.date }}" --out out/art ${{ inputs.word_only && '--word-only' || '' }}
+          ONLY: ${{ inputs.only }}
+        run: node tools/social/story-art.mjs --date "${{ steps.which.outputs.date }}" --out out/art ${{ inputs.word_only && '--word-only' || '' }} ${ONLY:+--only "$ONLY"}
       - name: Put them on R2 (pictures first, the index last)
         if: steps.which.outputs.done != '1'
         run: |

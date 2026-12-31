@@ -272,7 +272,7 @@ async function make(date, outDir) {
     if (!s.photo && (!local || forced[0] === String(k + 1)) && !arg('--no-photos')) {
       try {
         const who = forced[0] === String(k + 1) ? forced.slice(1).join(':') : local ? null : await entityFor(s);
-        const p = who ? await freePhoto(who) : null;
+        const p = who ? await freePhoto(who, { check: !local && forced[0] !== String(k + 1) }) : null;
         if (p) {
           const raw = path.join(dir, `photo-${k + 1}-raw`), f = path.join(dir, `photo-${k + 1}.jpg`);
           fs.writeFileSync(raw, p.buf);

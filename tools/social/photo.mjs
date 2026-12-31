@@ -14,11 +14,24 @@ async function getJson(url) {
 }
 const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-export async function freePhoto(title) {
+// Is the Wikipedia page we landed on really the person or brand asked for? "Acko" (the insurer) forwards to the city of Acre in
+// Israel, and the story carried a photo of its harbour (2026-12-31); "Apple" is a fruit. A forward to a page that shares no word
+// with the name, or a page about a place, a plant, an animal or a name, is refused: the story keeps its illustration.
+const THING = /^((an?|the|[\w-]+) ){0,3}(city|town|village|municipality|district|state|country|river|lake|mountain|island|region|fruit|plant|tree|animal|bird|fish|species|genus|family|surname|name|deity|goddess|god|planet|metal|element|word)\b( (in|of|on|that|from|grown|and|with)\b|$|,)/i;
+const words = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !['the', 'of', 'and', 'inc', 'ltd', 'company', 'limited'].includes(w));
+export function rightPage(asked, sum) {
+  const got = words(sum.title);
+  if (!words(asked).some((w) => got.some((g) => g === w || (w.length > 3 && g.startsWith(w)) || (g.length > 3 && w.startsWith(g))))) return false;
+  return !THING.test(String(sum.description || ''));
+}
+
+// check: the title came from entityFor or brandFor, so the page must be a person or a brand (not for the day's word)
+export async function freePhoto(title, { check = false } = {}) {
   if (!title) return null;
   let sum;
   try { sum = await getJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`); } catch (e) { return null; }
   if (!sum || sum.type === 'disambiguation' || !sum.originalimage || !sum.originalimage.source) return null;
+  if (check && !rightPage(title, sum)) { console.warn(`photo: "${title}" leads to "${sum.title}" (${sum.description || 'no description'}): not used`); return null; }
   // the file's own name: Wikipedia may hand back a thumbnail address (/commons/thumb/e/eb/<File>/3840px-thumbnail.jpg), whose
   // last segment is not the file (this missed most photos until 2026-11-29)
   const parts = new URL(sum.originalimage.source).pathname.split('/'), ti = parts.indexOf('thumb');
@@ -95,5 +108,5 @@ export async function brandFor(story) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('photo.mjs') && process.argv[2]) {
-  for (const t of process.argv.slice(2)) { const p = await freePhoto(t); console.log(t, '->', p ? `${p.credit} (${p.buf.length} bytes) ${p.url}` : 'no free photo'); }
+  for (const t of process.argv.slice(2)) { const p = await freePhoto(t, { check: true }); console.log(t, '->', p ? `${p.credit} (${p.buf.length} bytes) ${p.url}` : 'no free photo'); }
 }
