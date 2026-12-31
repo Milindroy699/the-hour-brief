@@ -52,5 +52,7 @@ const jobs = [
     const { p, x } = await phone({ at: '2027-01-07T08:00:00+05:30', store: { 'hb-skin-v1': 'midnight', 'hb-read-v1': JSON.stringify({ d: [ago(1), DATE], best: 2 }) }, opts: { reducedMotion: 'reduce' } }); await folded(p); await p.waitForTimeout(500); const s = await at(p); check('after 6 January the ring is gone', !s.rings.some((r) => /gift/.test(r)), s.rings); check('less motion: it folds without sliding', s.hello === 0 && s.head === 0, s); await p.screenshot({ path: `${S}/${eng}-5-night.png` }); await x.close();
   },
 ];
-await Promise.all(jobs.map((j) => j().catch((e) => check('ran to the end', false, e.message.slice(0, 300)))));
+const run = (j) => j().catch((e) => check('ran to the end', false, e.message.slice(0, 300)));
+if (eng === 'webkit') for (const j of jobs) await run(j);      // Safari's engine stops animation in a page that is not in front
+else await Promise.all(jobs.map(run));
 check('no page errors', !errs.length, errs); console.log(`${ok} passed, ${bad} failed`); await b.close(); process.exit(bad ? 1 : 0);
