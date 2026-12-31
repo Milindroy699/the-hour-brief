@@ -580,7 +580,13 @@
     if (P.App) P.App.addListener('appStateChange', function (s) {
       if (!s || !s.isActive) return;
       if (sw.controller) sw.controller.postMessage({ type: 'hb-check' });
-      if (pending && idle()) location.reload();
+      if (pending && idle()) {                        // the loader covers the old version while the new one opens (owner, 2027-01-01)
+        pending = false;
+        document.documentElement.classList.add('hb-leaving');
+        try { sessionStorage.setItem('hb-loader-at', String(Date.now())); } catch (e) { /* the new page just fades in */ }
+        setTimeout(function () { location.reload(); }, 60);
+        setTimeout(function () { document.documentElement.classList.remove('hb-leaving'); }, 10000);
+      }
     });
     return {
       // cb once the phone's copy has caught up with the server (or after 5 s, whichever is first)

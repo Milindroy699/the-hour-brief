@@ -2136,7 +2136,7 @@
     var sc = document.createElement('script');
     sc.src = '/home.js';
     sc.onload = function () { var q = homeQueue; homeQueue = []; q.forEach(function (e) { if (window.HBHome) e.ok(window.HBHome); else if (e.fail) e.fail(); }); };
-    sc.onerror = function () { homeLoad = 0; var q = homeQueue; homeQueue = []; q.forEach(function (e) { if (e.fail) e.fail(); }); };
+    sc.onerror = function () { homeLoad = 0; window.HB_HOME_FAILED = true; var q = homeQueue; homeQueue = []; q.forEach(function (e) { if (e.fail) e.fail(); }); };
     document.head.appendChild(sc);
   }
   // the Christmas loader (app.css html.hb-xmas): 24 Dec - 1 Jan, IST
@@ -2796,7 +2796,7 @@
   // It waits for the screen to settle first (whenSettled): lifting the loader the moment the screen's markup existed
   // showed it half-drawn, then the fonts and pictures popping in, which read as a flicker (owner, 2026-11-19).
   // Voices (leaders.html) calls it too, once its roundups are drawn (window.HBReveal).
-  var revealing = false;
+  var revealing = false, bootWait = 0;
   // Voices opens from a saved copy of its articles (leaders.html, localStorage hb-voices-v1). A reader who has never opened
   // it would wait for the network on the first tap; so, a few seconds after any other screen settles, fetch that copy
   // quietly (once a session, only if there is none yet or it is over 6 hours old), and warm the page itself.
@@ -2824,6 +2824,9 @@
   function bootDone() {
     var h = document.documentElement;
     if (!h.classList.contains('hb-boot') || h.classList.contains('hb-reveal') || revealing) return;
+    // In the apps the page under a late Home is the old list: the loader stays until Home is up, at most 8 s (index.html's
+    // head keeps the same limit; owner, 2027-01-01: "it temporarily loaded an old view")
+    if (NATIVE && homeTarget() && !window.HB_HOME_FAILED && !h.classList.contains('hb-home-open') && performance.now() < 8000) { clearTimeout(bootWait); bootWait = setTimeout(bootDone, 150); return; }
     revealing = true;
     whenSettled(function () {
       // the Christmas loader (html.hb-xmas) dissolves a little slower; if it never faded in (a quick start), it just goes

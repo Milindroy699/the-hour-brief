@@ -42,7 +42,14 @@
     var h = document.documentElement;
     h.classList.add('hb-boot');
     try { var xd = new Date(Date.now() + 19800000).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') { h.classList.add('hb-xmas'); new Image().src = '/brand/xmas/tree-a.webp'; } } catch (e) {}   // the Christmas loader (app.css)
-    setTimeout(function () { h.classList.remove('hb-boot'); }, 2500);   // never hide the page longer (speed audit, 2026-12-13: was 4 s)
+    // boot:start  never hide the page longer than 2.5 s (speed audit, 2026-12-13). In the apps the page underneath is the old list, so
+    // while Home is still on its way the loader stays, up to 8 s (owner, 2027-01-01: "it temporarily loaded an old view")
+    var t0 = Date.now(), lift = function () {
+      if (app && home && !window.HB_HOME_FAILED && !h.classList.contains('hb-home-open') && Date.now() - t0 < 8000) { setTimeout(lift, 150); return; }
+      setTimeout(function () { h.classList.remove('hb-boot'); }, Date.now() - t0 > 2600 && h.classList.contains('hb-home-open') ? 1500 : 0);
+    };
+    setTimeout(lift, 2500);
+    // boot:end
     // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
     // showLeaving), turning in step with it.
     h.style.setProperty('--hb-spin-delay', '0ms');

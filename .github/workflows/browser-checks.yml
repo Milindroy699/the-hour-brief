@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['settle webkit', 'settle chromium', 'talk webkit', 'talk chromium', 'stories webkit', 'home', 'games', 'podcast']
+        run: ['settle webkit', 'settle chromium', 'boot webkit', 'boot chromium', 'talk webkit', 'talk chromium', 'stories webkit', 'home', 'games', 'podcast']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p /tmp/shots; set -- ${{ matrix.run }}
           if [ "$1" = podcast ]; then bash tools/ci/ffmpeg.sh; cd tools/audio; npm ci --silent; node --test test/podcast.test.mjs test/talk.test.mjs; exit; fi
-          if [ "$1" = settle ] || [ "$1" = talk ]; then node "tools/browser-tests/$1.mjs" "$2" /tmp/shots; else node "tools/browser-tests/$1.mjs" ${2:+"$2"}; fi
+          if [ "$1" = settle ] || [ "$1" = talk ] || [ "$1" = boot ]; then node "tools/browser-tests/$1.mjs" "$2" /tmp/shots; else node "tools/browser-tests/$1.mjs" ${2:+"$2"}; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "shots-${{ strategy.job-index }}", path: '/tmp/shots/**/*.png', retention-days: 5 }
