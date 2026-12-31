@@ -1,7 +1,7 @@
 {
  "id": "invite-2027-01",
  "title": "Try The Hour Brief (Hinglish)",
- "ask": "2027, apni soch se.",
+ "ask": "2027, apni soch se.",
  "under": "Free app. Aaj hi try karo.",
  "note": "AI-generated voice and video. Not real footage.",
  "outro": {
@@ -121,7 +121,7 @@
    "kick": "DEKHO · STORIES",
    "scenes": [
     {
-     "say": "Dekho. Top stories, short 3D films mein.",
+     "say": "Dekho: Top stories, short 3D films mein.",
      "sounds": "dˈeːkʰoː. tˈɒp stˈɔːɹiz, ʃˈɔːt θɹˈiː dˈiː fˈɪlmz mẽː",
      "mood": "excited",
      "key": "3D films",
@@ -143,7 +143,7 @@
    "kick": "SUNO · PODCAST",
    "scenes": [
     {
-     "say": "Suno. Run pe podcast lagao.",
+     "say": "Suno: Run pe podcast lagao.",
      "sounds": "sˈʊnoː. ɹˈʌn peː pˈɒdkast ləɡˈaːoː",
      "mood": "excited",
      "key": "podcast",
@@ -158,7 +158,7 @@
    "kick": "PADHO · AI, BUSINESS, MARKETS",
    "scenes": [
     {
-     "say": "Padho. AI, business, markets. Seedhi baat.",
+     "say": "Padho: AI, business, markets. Seedhi baat.",
      "sounds": "pˈʌɽʰoː. ˌeɪˈaɪ, bˈɪznəs, mˈɑːkɪts. sˈiːdʰi bˈaːt",
      "mood": "firm",
      "key": "Seedhi baat",
@@ -208,7 +208,7 @@
    "kick": "HAR SUBAH, FREE",
    "scenes": [
     {
-     "say": "Body roz banate ho. Dimaag bhi roz banao.",
+     "say": "Body roz banate ho, Dimaag bhi roz banao.",
      "sounds": "bˈɒɖi ɾˈoːz bənˈaːteː hoː. dɪmˈaːɡ bʰˈi ɾˈoːz bənˈaːoː",
      "mood": "firm",
      "key": "Dimaag bhi",
