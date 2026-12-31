@@ -1135,23 +1135,47 @@ async function sendGamesLaunch({ date = istToday(), force = false, dry = false, 
   catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
 }
 
-// The Christmas gift campaign (gift.js, 2026-12-25): one push to every phone, once, in the 09:45 slot between 26 Dec and
-// 1 Jan, skipping phones that got another targeted push in the same slot. Opens the gift sheet.
+// The gift programme's morning push, in its New Year clothes (owner, 2027-01-01: "yes, connect it with new year theme"): in the
+// 09:45 slot, 1 to 6 January, once a morning at most, skipping phones that got another targeted push in the same slot. Someone who
+// already has a gift link is asked for one more friend, and only on 1, 3 and 6 January. Opens the gift sheet (gift.js).
+const GIFT_NY = {
+  '2027-01-01': ['Happy New Year! Gift a friend a smarter 2027 🎁', 'Wrap The Hour Brief with your name on it. It costs nothing, and they get the 7-minute brief every morning.'],
+  '2027-01-02': ['Who should read this with you in 2027? 🎁', 'Send a friend a New Year gift: the free morning brief, the daily quiz and The Hour Word.'],
+  '2027-01-03': ['A New Year gift that costs nothing 🎁', 'Put your name on it and send it. The top 3 gifters on 6 January win a surprise gift.'],
+  '2027-01-04': ['First Monday of 2027 🎁', 'Know someone who wants to follow business news this year? Gift them the free 7-minute brief.'],
+  '2027-01-05': ['Two days left to send a New Year gift 🎁', 'A friend unwraps it, a present lands under your tree. The top 3 gifters tomorrow win a surprise gift.'],
+  '2027-01-06': ['Last day: gift a friend a smarter 2027 🎁', 'The gifting ends today, and the top 3 gifters win a surprise gift.'],
+};
+const GIFT_NY_MORE = {
+  '2027-01-01': ['Happy New Year! Your gift can go to one more friend 🎁', 'Your link works for everyone you send it to. The top 3 gifters on 6 January win a surprise gift.'],
+  '2027-01-03': ['One more friend, one more present 🎁', 'Send your New Year gift again. The top 3 gifters on 6 January win a surprise gift.'],
+  '2027-01-06': ['Last day to climb Top gifters 🎁', 'Send your New Year gift to one more friend. The top 3 today win a surprise gift.'],
+};
 async function sendGiftLaunch({ date = istToday(), force = false, dry = false, skip = [] } = {}) {
-  if (!force && (date < '2026-12-26' || date > '2027-01-01')) return { ok: true, skipped: 'outside the gift window', date };
-  const key = 'push:gift-launch';
+  if (!GIFT_NY[date]) return { ok: true, skipped: 'outside the gift window', date };
+  const key = `push:gift-ny:${date}`;
   if (!dry && !force && (await kv(['GET', key]).catch(() => null) || {}).result) return { ok: true, skipped: 'already sent' };
   const pairs = (r) => { const a = (r && r.result) || [], o = {}; for (let i = 0; i + 1 < a.length; i += 2) o[a[i]] = a[i + 1]; return o; };
-  const [tokens, devTok] = await Promise.all([allTokens(), kv(['HGETALL', 'push:device-token'])]);
-  const T = pairs(devTok), skipTok = new Set(skip.map((d) => T[Array.isArray(d) ? d[0] : d]).filter(Boolean));
-  const to = tokens.filter((t) => !skipTok.has(t));
-  const payload = { kind: 'gift', label: 'Christmas gift', title: 'Gift The Hour Brief to a friend 🎁', body: 'Wrap a gift link with your name. Your friend taps to unwrap the brief, the quiz and The Hour Word.', url: `${CANON}/?gift=new&src=push-gift-launch` };
-  if (dry) return { ok: true, dry: true, phones: to.length, payload };
-  if (!to.length) return { ok: true, skipped: 'no phones' };
+  const [tokens, devTok, gifts] = await Promise.all([allTokens(), kv(['HGETALL', 'push:device-token']), kv(['HGETALL', 'gift:dev'])]);
+  // half an answer would tell people with a gift to make their first one, or push a phone twice in one slot
+  if (!devTok || devTok.error || !gifts || gifts.error) return { ok: false, error: 'the database did not answer' };
+  const T = pairs(devTok), tok = (d) => T[Array.isArray(d) ? d[0] : d];
+  const skipTok = new Set(skip.map(tok).filter(Boolean)), hasTok = new Set(Object.keys(pairs(gifts)).map(tok).filter(Boolean));
+  const free = tokens.filter((t) => !skipTok.has(t));
+  const msg = ([title, body], url) => ({ kind: 'gift', label: 'New Year gift', title, body, url: `${CANON}/?gift=${url}&src=push-gift-ny` });
+  const groups = [{ who: 'new', to: free.filter((t) => !hasTok.has(t)), payload: msg(GIFT_NY[date], 'new') }];
+  if (GIFT_NY_MORE[date]) groups.push({ who: 'more', to: free.filter((t) => hasTok.has(t)), payload: msg(GIFT_NY_MORE[date], 'me') });
+  if (dry) return { ok: true, dry: true, date, groups: groups.map((g) => ({ who: g.who, phones: g.to.length, payload: g.payload })) };
+  if (!groups.some((g) => g.to.length)) return { ok: true, skipped: 'no phones' };
   if (!process.env.FIREBASE_PROJECT_ID) return { ok: false, skipped: 'firebase not configured' };
-  if (!(await claim(key, force))) return { ok: true, skipped: 'already sent' };
-  try { const r = await sendToTokens(to, payload); await kv(['SET', key, String(r.successCount || 0)]); return { ok: true, sent: r.successCount || 0, failed: r.failureCount || 0 }; }
-  catch (e) { if (!force) await release(key); return { ok: false, error: e.message }; }
+  // no push while the database refuses to save: the gift links it invites to could not be made either (owner, 2027-01-01)
+  const c = force ? { result: 'OK' } : await kv(['SET', key, '1', 'EX', DEDUPE_TTL, 'NX']);
+  if (!c || c.error) return { ok: false, error: 'the database refuses writes' };
+  if (c.result === null) return { ok: true, skipped: 'already sent' };
+  let sent = 0, failed = 0; const errors = [];
+  for (const g of groups) if (g.to.length) try { const r = await sendToTokens(g.to, g.payload); sent += r.successCount || 0; failed += r.failureCount || 0; } catch (e) { errors.push(e.message); }
+  if (errors.length && !sent && !force) await release(key);
+  return { ok: !errors.length, sent, failed, ...(errors.length ? { errors } : {}) };
 }
 
 // ---- The 9 AM sprint (owner, 2026-12-25: "do a 5 min countdown timer at 9 am" + "some nice banner") ----

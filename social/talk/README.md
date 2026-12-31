@@ -3,6 +3,10 @@
 One file a day, `social/talk/<edition date>.json`: Asha and Arjun, our two AI voices, talk through the day's top stories for about
 7 minutes. Not a reading of the news: what happened in two lines, then who it touches, and **what happens next because of that**.
 
+It is the day's podcast episode (since 1 January 2027), and the app offers it next to the reading. Pushing the file is all it takes:
+`talk.yml` makes the sound and publishes it in about 5 minutes. No file by 09:30 IST: the podcast apps get the reading that day.
+`title` is the episode's name on Spotify: the day's two or three subjects in plain words, under 70 characters, no date in it.
+
 ## Steps
 1. `(cd tools/audio && npm ci --silent)`
 2. `node tools/audio/talk.mjs --stories DATE` prints every story in full. Read all of them.

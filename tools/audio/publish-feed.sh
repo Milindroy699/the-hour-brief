@@ -10,7 +10,7 @@ R2_PUBLIC_URL="${R2_PUBLIC_URL%/}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-aws s3 sync "s3://$R2_BUCKET/audio/" "$WORK/manifests" --exclude '*' --include '*/manifest.json' \
+aws s3 sync "s3://$R2_BUCKET/audio/" "$WORK/manifests" --exclude '*' --include '*/manifest.json' --include '*/talk.json' \
   --endpoint-url "$R2_ENDPOINT" --only-show-errors
 echo "manifests found: $(find "$WORK/manifests" -name manifest.json | wc -l | tr -d ' ')"
 

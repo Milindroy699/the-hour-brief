@@ -164,6 +164,20 @@ async function startHighlights({ dry = false, last = false } = {}) {
   return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
 }
 
+// The podcast feed, rebuilt from what is recorded (podcast.yml): a new day waits for its conversation until 09:30 IST, and without one
+// the reading goes out here. GitHub's own schedule runs hours late, so this starts it.
+async function startFeed({ dry = false } = {}) {
+  if (dry) return { ok: true, dry: true };
+  const token = process.env.GH_COMMIT_TOKEN;
+  if (!token) return { ok: false, error: 'GH_COMMIT_TOKEN not configured' };
+  const r = await fetch('https://api.github.com/repos/Milindroy699/the-hour-brief/actions/workflows/podcast.yml/dispatches', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'the-hour-brief' },
+    body: JSON.stringify({ ref: 'main' }), signal: AbortSignal.timeout(15000),
+  });
+  return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
+}
+
 // Daily check (owner, 2026-12-27: "update me on telegram"): trends committed before the 02:15 UTC SEO writer, a Learn
 // article today, and on the strong trend when there is one. Telegram on 28 Dec either way (first day of the fix), then only
 // when something is wrong.
@@ -298,6 +312,7 @@ module.exports = async (req, res) => {
   // 19:00: keep the day's channel numbers (Telegram subscribers, Instagram) for the Channels tab
   if (xs === 'score' && !q.job) { try { xslot = { ...(xslot || {}), channels: await snapshotChannels() }; } catch (e) { xslot = { ...(xslot || {}), channels: { ok: false, error: e.message } }; } }
   if (slot === '15 6 * * *' || slot === '30 9 * * *') { try { xslot = { ...(xslot || {}), highlights: await startHighlights({ last: slot === '30 9 * * *' }) }; } catch (e) { xslot = { ...(xslot || {}), highlights: { ok: false, error: e.message } }; } }
+  if (slot === '15 4 * * *' || slot === '15 6 * * *') { try { xslot = { ...(xslot || {}), feed: await startFeed() }; } catch (e) { xslot = { ...(xslot || {}), feed: { ok: false, error: e.message } }; } }
   const my = await turns(slot, dry);
   const send = (body, status = 200) => res.status(status).json({ job, ...(xslot ? { x: xslot } : {}), ...body });
   try {

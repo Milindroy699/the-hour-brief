@@ -146,8 +146,8 @@ jobs:
             done
             aws s3 cp "$d/manifest.json" "s3://$R2_BUCKET/audio/$d/manifest.json" --endpoint-url "$R2_ENDPOINT" \
               --content-type application/json --cache-control "public, max-age=300"
-            # drop older recordings of the same day (the manifest now points at the new files)
-            aws s3 sync "$d" "s3://$R2_BUCKET/audio/$d" --delete --size-only --endpoint-url "$R2_ENDPOINT" --only-show-errors
+            # drop older recordings of the same day (the manifest now points at the new files); talk* is the conversation, made by talk.yml
+            aws s3 sync "$d" "s3://$R2_BUCKET/audio/$d" --delete --exclude 'talk*' --size-only --endpoint-url "$R2_ENDPOINT" --only-show-errors
             echo "published $d"
           done
       - name: Track Sarvam credit (alerts you by email when it is low)

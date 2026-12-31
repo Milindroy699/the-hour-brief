@@ -108,7 +108,7 @@ body.opened #in{display:block;animation:rise .6s ease-out both}
 <main>
   <a class="brand" href="/?${q}"><img src="/brand/logo-256.png" alt="" width="26" height="26">The Hour Brief</a>
   <section id="out">
-    <p class="kick">A Christmas gift for you</p>
+    <p class="kick">A New Year gift for you</p>
     <h1>${esc(who)} sent you a gift</h1>
     <p class="sub">Something for your mornings. Tap the present to unwrap it.</p>
     <div class="stage" id="stage" role="button" tabindex="0" aria-label="Unwrap your gift">

@@ -32,7 +32,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'Something went wrong.'); return j; }); });
   }
   function shareText(g) {
-    return '\uD83C\uDF81 I\u2019m gifting you The Hour Brief app this Christmas: a free 7-minute morning brief on AI, business and markets on your phone, plus a daily quiz and a word game. Unwrap it and get the app here: ' + g.url;
+    return '\uD83C\uDF81 I\u2019m gifting you The Hour Brief app for the New Year: a free 7-minute morning brief on AI, business and markets on your phone, plus a daily quiz and a word game. Unwrap it and get the app here: ' + g.url;
   }
 
   // ---------- the look (kept here so the feature is one file) ----------
@@ -118,7 +118,7 @@
     '.hm-gift .gf-stage{gap:6px;align-items:flex-end;position:relative}',
     '.hm-gift .gf-stage:before{content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:18px;border-radius:50%;background:rgba(244,241,255,.9);box-shadow:0 0 18px rgba(244,241,255,.35)}',
     '.gf-ht{position:relative;height:132px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform-origin:50% 100%;animation:gf-sway2 4s ease-in-out infinite}',
-    '.gf-hs{position:relative;height:96px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform-origin:50% 100%;animation:gf-bob 2.6s ease-in-out infinite}',
+    '.gf-hs{position:relative;height:64px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform-origin:50% 100%;animation:gf-bob 2.6s ease-in-out infinite}',
     '@keyframes gf-sway2{50%{transform:rotate(1.5deg)}}',
     '.hm-gift .hm-gift-s{display:block;font-size:.88rem;line-height:1.45;color:#d6d0f5}',
     '.hm-gift .hm-go{color:#f7d878}',
@@ -234,7 +234,7 @@
     var g = get(KEY);
     if (!g || !g.code) return wrapForm(body, '');
     var last = +(get('hb-gift-last') || 0);
-    var sc = scene(body, last, '\uD83C\uDF84 Your Christmas tree', 'Every friend who unwraps your gift puts a present under it.', true);
+    var sc = scene(body, last, '\uD83C\uDF84 Your gift tree', 'Every friend who unwraps your gift puts a present under it.', true);
     bragBtn(sc, last, g);
     body.appendChild(mk('span', 'gf-lbl', 'Your gift link (from ' + g.name + ')'));
     body.appendChild(mk('span', 'gf-url', g.url.replace(/^https:\/\//, '')));
@@ -257,8 +257,8 @@
       var n = s.opens || 0, j = s.joined || 0;
       var sub = n ? (n === 1 ? 'A friend unwrapped your gift' : n + ' friends unwrapped your gift') + (j ? ', and ' + (j === 1 ? 'one now reads' : j + ' now read') + ' the brief' : '') + '. Thank you for sharing! \u2728'
         : 'Your tree is waiting for its first present. Send your gift to a friend who\u2019d love a smarter morning.';
-      if (n !== last) { put('hb-gift-last', n); var fresh = scene(body, n, n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree', sub, true); sc.el.remove(); sc = fresh; }
-      else { sc.el.querySelector('h3').textContent = n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your Christmas tree'; sc.p.textContent = sub; }
+      if (n !== last) { put('hb-gift-last', n); var fresh = scene(body, n, n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your gift tree', sub, true); sc.el.remove(); sc = fresh; }
+      else { sc.el.querySelector('h3').textContent = n ? '\uD83C\uDF84 ' + n + (n === 1 ? ' present' : ' presents') + ' under your tree' : '\uD83C\uDF84 Your gift tree'; sc.p.textContent = sub; }
       if (s.name && s.name !== g.name) { g.name = s.name; put(KEY, g); }
       bragBtn(sc, n, g);
       rankPill(body);
@@ -312,7 +312,7 @@
     x.fillStyle = '#b9acff'; x.fillText('BRIEF', bx + x.measureText('THE HOUR ').width, by + 54);
     // headline
     x.textAlign = 'center';
-    x.font = '700 30px ' + LABEL; var tag = myRank && myRank <= 10 ? 'TOP GIFTER  #' + myRank : 'MY CHRISTMAS TREE', tw = x.measureText(tag).width + 56;
+    x.font = '700 30px ' + LABEL; var tag = myRank && myRank <= 10 ? 'TOP GIFTER  #' + myRank : 'MY GIFT TREE', tw = x.measureText(tag).width + 56;
     x.fillStyle = 'rgba(242,201,76,0.18)'; rr(x, (W - tw) / 2, 410, tw, 58, 29); x.fill();
     x.fillStyle = '#f7d878'; x.fillText(tag, W / 2, 450);
     x.font = '500 104px ' + SERIF; x.fillStyle = '#fff'; x.fillText('My tree is full!', W / 2, 580);
@@ -344,14 +344,14 @@
     return c;
   }
   function treeText(n, g) {
-    return '\uD83C\uDF84 My Christmas tree is full: ' + n + ' friends unwrapped The Hour Brief from me. Get yours, the free 7-minute morning brief app: ' + g.url;
+    return '\uD83C\uDF84 My gift tree is full: ' + n + ' friends unwrapped The Hour Brief from me. Get yours, the free 7-minute morning brief app: ' + g.url;
   }
   function shareTree(n, g) {
     var Cap = window.Capacitor, P = (Cap && Cap.Plugins) || {}, native = Cap && Cap.isNativePlatform && Cap.isNativePlatform();
     var text = treeText(n, g);
     function plain() {
       var q;
-      try { if (native && P.Share) q = P.Share.share({ title: 'My Christmas tree', text: text, dialogTitle: 'Share your tree' }); else if (navigator.share) q = navigator.share({ title: 'My Christmas tree', text: text }); else copy(text); }
+      try { if (native && P.Share) q = P.Share.share({ title: 'My gift tree', text: text, dialogTitle: 'Share your tree' }); else if (navigator.share) q = navigator.share({ title: 'My gift tree', text: text }); else copy(text); }
       catch (e) { copy(text); }
       if (q && q.catch) q.catch(function () { /* cancelled */ });
     }
@@ -362,7 +362,7 @@
       if (native && P.Filesystem && P.Share) {
         return P.Filesystem.writeFile({ path: 'hour-brief-tree.png', data: cv.toDataURL('image/png').split(',')[1], directory: 'CACHE' })
           .then(function (r) {
-            var q = P.Share.share({ title: 'My Christmas tree', text: text, files: [r.uri], dialogTitle: 'Share your tree' });
+            var q = P.Share.share({ title: 'My gift tree', text: text, files: [r.uri], dialogTitle: 'Share your tree' });
             if (q && q.catch) q.catch(function () { /* cancelled */ });
           }, plain);
       }
@@ -371,7 +371,7 @@
         cv.toBlob(function (blob) {
           var file = null;
           try { file = blob && new File([blob], 'hour-brief-tree.png', { type: 'image/png' }); } catch (e) { /* old browser */ }
-          if (file && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'My Christmas tree', text: text }).catch(function () { /* cancelled */ });
+          if (file && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'My gift tree', text: text }).catch(function () { /* cancelled */ });
           else plain();
           ok();
         }, 'image/png');
@@ -397,7 +397,7 @@
     var w = mk('section', 'gf-lb ld'); w.setAttribute('aria-label', 'Top gifters');
     var h = mk('h4', '', '\uD83C\uDFC6 Top gifters'); w.appendChild(h);
     // the contest (owner, 2026-12-25): "winners will be announced the day the competition ends"
-    var pz = mk('p', 'pz'); pz.appendChild(mk('b', '', '\uD83C\uDF81 Christmas contest: ')); pz.appendChild(document.createTextNode('the top 3 gifters on 6 Jan win a surprise gift. If presents are level, whoever got there first ranks higher. Winners announced on 6 Jan.')); w.appendChild(pz);
+    var pz = mk('p', 'pz'); pz.appendChild(mk('b', '', '\uD83C\uDF81 New Year contest: ')); pz.appendChild(document.createTextNode('the top 3 gifters on 6 Jan win a surprise gift. If presents are level, whoever got there first ranks higher. Winners announced on 6 Jan.')); w.appendChild(pz);
     var ol = mk('ol'); w.appendChild(ol);
     var nx = mk('p', 'nx', 'Loading the board\u2026'); w.appendChild(nx);
     body.appendChild(w);
@@ -437,7 +437,7 @@
   }
 
   function wrapForm(body, name) {
-    scene(body, 0, 'Give The Hour Brief this Christmas', 'Gift a friend the app: the free 7-minute morning brief on their phone, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
+    scene(body, 0, 'Give a friend a smarter 2027', 'Gift a friend the app: the free 7-minute morning brief on their phone, the daily quiz and The Hour Word. Each friend who unwraps it puts a present under your tree.', false);
     var l = mk('label', 'gf-lbl', 'Your first name, for the gift tag');
     l.setAttribute('for', 'gf-name');
     body.appendChild(l);
@@ -489,11 +489,11 @@
     var g = get(KEY);
     var b = mk('button', 'hm-card hm-gift'); b.type = 'button';
     snow(b, 12);
-    var t = mk('span', 'hm-tag hm-tag-gold', 'Christmas gift');
+    var t = mk('span', 'hm-tag hm-tag-gold', 'New Year gift');
     b.appendChild(t);
     b.appendChild(mk('span', 'hm-card-t', g && g.code ? 'Send your gift to another friend' : 'Gift a friend the app'));
     b.appendChild(mk('span', 'hm-gift-s', g && g.code ? 'See who unwrapped it under your tree. Top 3 gifters on 6 Jan win a surprise gift.' : 'They unwrap a present and get the free app. Top 3 gifters on 6 Jan win a surprise gift.'));
-    var st = mk('span', 'gf-stage'); st.appendChild(clay('santa', 'gf-hs')); st.appendChild(clay('tree-a', 'gf-ht')); b.appendChild(st);
+    var st = mk('span', 'gf-stage'); st.appendChild(clay('gift-gold', 'gf-hs')); st.appendChild(clay('tree-a', 'gf-ht')); b.appendChild(st);
     b.appendChild(mk('span', 'hm-go', g && g.code ? 'Open your gift' : 'Wrap a gift \uD83C\uDF81'));
     b.addEventListener('click', function () { use('gift_home'); open(b); });
     return b;

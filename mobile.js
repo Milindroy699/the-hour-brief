@@ -2077,7 +2077,7 @@
     if (pods.length) lib.push(['podcasts', ICON.audio, 'Listen in a podcast app', pods.map(function (p) { return p[1]; }).join(' · '), function (b) { openPodcasts(b); }]);
     group('Library', lib);
     group('Look and reading', reading);
-    var share = [['gift', GIFT_SVG, 'Gift The Hour Brief', giftSeason() ? 'Send a friend a Christmas present to unwrap' : 'Send a friend a gift link', function (b) { closeYou(); withGift(function (G) { G.open(b); }); }],
+    var share = [['gift', GIFT_SVG, 'Gift The Hour Brief', giftSeason() ? 'Send a friend a New Year present to unwrap' : 'Send a friend a gift link', function (b) { closeYou(); withGift(function (G) { G.open(b); }); }],
       ['share', SHARE_SVG, 'Share The Hour Brief', isFeed() ? 'Send today’s edition to a friend' : 'Send this page to a friend', function () { shareEdition(); }]];
     CHANNELS.forEach(function (ch) {
       share.push([ch[0], ch[0] === 'telegram' ? TG_SVG : WA_SVG, 'Follow on ' + ch[1], 'The brief every morning, free', function () {

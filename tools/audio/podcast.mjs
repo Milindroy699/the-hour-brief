@@ -18,8 +18,8 @@ import { editionMeta } from './script.mjs';
 export const SHOW = {
   title: 'The Hour Brief',
   site: 'https://www.thehourbrief.com',   // the show's website link (2026-12-12); the feed URL and episode guids are unchanged
-  description: 'A daily news brief, read aloud in about seven minutes: what moved in AI and technology, product and business in India and around the world, and what the Indian stock market did and why. Every story links back to its original source at thehourbrief.com. Get the free app for iPhone and Android (the brief at 7am, the daily quiz and your streak): https://www.thehourbrief.com/app?src=podcast . The brief every morning on WhatsApp (https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L) and Telegram (https://t.me/thehourbrief). Narrated by an AI-generated voice.',
-  subtitle: 'Your daily brief on AI, business and the markets, read aloud.',
+  description: 'The day\'s news, talked through in about eight minutes: Asha and Arjun, two AI voices, discuss what moved in AI and technology, business and the markets in India and around the world, who it touches, and what may happen next because of it. (Episodes before 2027, and a day without a conversation, are the brief read aloud.) Every story links back to its original source at thehourbrief.com. Get the free app for iPhone and Android (the brief at 7am, the daily quiz and your streak): https://www.thehourbrief.com/app?src=podcast . The brief every morning on WhatsApp (https://whatsapp.com/channel/0029Vb9RU0kCXC3F1pRY6q2L) and Telegram (https://t.me/thehourbrief). Both hosts are AI-generated voices. Analysis, not financial advice.',
+  subtitle: 'Two AI hosts on the day\'s AI, business and market news, and what comes next.',
   language: 'en-IN',
   author: 'The Hour Brief',
   ownerName: 'The Hour Brief',
@@ -92,6 +92,32 @@ export function episodeFrom(manifest, html, { audioBase, site }) {
     pubDate: new Date(`${date}T03:30:00Z`).toUTCString(),           // 09:00 in India, the time the edition is out
     url: `${audioBase}/audio/${date}/${q.file}`, bytes: q.bytes, duration: q.duration, page, voice: manifest.voice || '',
   };
+}
+
+// ---- the conversation (owner, 2027-01-01: "Shall I make this the daily podcast? - Yes") ----
+// From 1 January 2027 the podcast apps get Asha and Arjun's conversation (talk.mjs, talk.yml → audio/<date>/talk.json) instead of
+// the reading. The app keeps both. Same guid as the reading's episode, so a late conversation replaces it and never doubles it.
+export const TALK_FROM = '2027-01-01', TALK_WAIT = '04:00';      // no conversation by 04:00 UTC (09:30 IST): the reading goes out
+export function talkEpisode(t, reading, { audioBase }) {
+  if (!t || t.v !== 1 || t.date !== reading.date || !/^talk\.[0-9a-f]{8}\.mp3$/.test(t.file || '') || !(t.duration > 0) || !(t.bytes > 0) || !t.title) return null;
+  const mmss = (s) => `${pad(Math.floor(s / 60))}:${pad(Math.floor(s % 60))}`, cues = (t.cues || []).filter((c) => c.label && c.start >= 0);
+  const site = reading.page.replace(/\/archive\/.*$/, '');
+  return {
+    ...reading, url: `${audioBase}/audio/${t.date}/${t.file}`, bytes: t.bytes, duration: t.duration, voice: 'asha',
+    title: `${t.title} · ${longDate(t.date).replace(/^\w+, /, '')}`,
+    description: [
+      `Asha and Arjun talk through the stories of ${longDate(t.date)}: what happened, who it touches, and what may happen next because of it.`,
+      ...(cues.length ? [`In this episode:\n${cues.map((c) => `(${mmss(c.start)}) ${c.label}`).join('\n')}`] : []),
+      `Every story, with its original source: ${reading.page}?src=podcast`,
+      `Get the free app for iPhone and Android, with the brief, the daily quiz and a word game: ${site}/app?src=podcast`,
+      'Asha and Arjun are AI-generated voices. This is analysis, not financial advice.',
+    ].join('\n\n'),
+  };
+}
+// What the podcast apps get: the conversation where there is one; a new day without one waits until 09:30 IST for it.
+export function forFeed(eps, now = Date.now()) {
+  const fresh = (e) => !e.talk && e.date >= TALK_FROM && now < Date.parse(`${e.date}T${TALK_WAIT}:00Z`);
+  return eps.filter((e) => !fresh(e)).map((e) => e.talk || e);
 }
 
 // The list the Audio screen shows ("all episodes"): newest first, just what a row needs. The audio itself is opened from the
@@ -168,6 +194,7 @@ export function collect(dir, { repo, audioBase, site = SHOW.site } = {}) {
       if (editionMeta(t).date === d) { html = t; break; }
     }
     const ep = episodeFrom(manifest, html, { audioBase, site });
+    if (ep && d >= TALK_FROM) { try { const t = talkEpisode(JSON.parse(fs.readFileSync(path.join(dir, d, 'talk.json'), 'utf8')), ep, { audioBase }); if (t) ep.talk = t; } catch (e) { /* no conversation that day (yet) */ } }
     if (ep) eps.push(ep); else console.warn(`skipping ${d}: no usable Quick recording in its manifest`);
   }
   return eps;
@@ -258,11 +285,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!eps.length) { console.error('No recorded episodes found: refusing to write an empty feed.'); process.exit(1); }
     // --track-base: enclosures go through the site's download counter (/ep/<date>/<file>.mp3 → api/track.js → R2)
     const trackBase = (arg('--track-base', '') || '').replace(/\/$/, '');
-    const xml = buildFeed(eps, { feedUrl, show: { ...SHOW, site, ...(trackBase ? { trackBase } : {}) } });
+    const feed = forFeed(eps);
+    if (!feed.length) { console.error('Nothing for the feed yet.'); process.exit(1); }
+    const xml = buildFeed(feed, { feedUrl, show: { ...SHOW, site, ...(trackBase ? { trackBase } : {}) } });
     const problems = checkFeedXml(xml);
     if (problems.length) { console.error('Feed problems:\n - ' + problems.join('\n - ')); process.exit(1); }
     fs.writeFileSync(path.resolve(arg('--out', 'podcast.xml')), xml);
     if (arg('--episodes-out')) fs.writeFileSync(path.resolve(arg('--episodes-out')), JSON.stringify(buildEpisodeList(eps)));
-    console.log(`Wrote ${eps.length} episode(s) to ${arg('--out', 'podcast.xml')}`);
+    console.log(`Wrote ${feed.length} episode(s), ${feed.filter((e) => /\/talk\./.test(e.url)).length} of them conversations, to ${arg('--out', 'podcast.xml')}`);
   }
 }

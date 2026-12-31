@@ -9,7 +9,7 @@ import path from 'node:path';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import * as cheerio from 'cheerio';
-import { buildEpisodeList, buildFeed, checkFeedXml, collect, episodeFrom, esc, hms, sections, SHOW } from '../podcast.mjs';
+import { buildEpisodeList, buildFeed, checkFeedXml, collect, episodeFrom, esc, forFeed, talkEpisode, hms, sections, SHOW } from '../podcast.mjs';
 
 const run = promisify(execFile);
 const DIR = path.resolve(import.meta.dirname, '..');
@@ -184,8 +184,10 @@ test('the cover art is a 2048px RGB JPEG under 512 KB, where the feed says it is
   const buf = fs.readFileSync(f);
   assert.equal(buf[0], 0xff); assert.equal(buf[1], 0xd8);                        // JPEG signature
   assert.ok(buf.length < 512 * 1024, `cover is ${buf.length} bytes`);
-  const out = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', '-g', 'space', f]).toString();
-  assert.match(out, /pixelWidth: 2048/); assert.match(out, /pixelHeight: 2048/); assert.match(out, /space: RGB/);
+  if (process.platform === 'darwin') {
+    const out = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', '-g', 'space', f]).toString();
+    assert.match(out, /pixelWidth: 2048/); assert.match(out, /pixelHeight: 2048/); assert.match(out, /space: RGB/);
+  } else assert.match(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height,pix_fmt', '-of', 'csv=p=0', f]).toString(), /^2048,2048,yuvj?4\d\dp/);   // GitHub's machines: three colour channels
   assert.equal(SHOW.coverBase + SHOW.cover, 'https://the-hour-brief.vercel.app/brand/podcast-cover.jpg');   // the artwork URL the platforms already have
 });
 
@@ -198,7 +200,7 @@ function fakeBucket() {
 set -e
 [ "$1" = s3 ] || exit 2
 case "$2" in
-  sync) dest="$4"; mkdir -p "$dest"; for m in "$FAKE_BUCKET"/audio/*/manifest.json; do [ -e "$m" ] || continue; d="$(basename "$(dirname "$m")")"; mkdir -p "$dest/$d"; cp "$m" "$dest/$d/manifest.json"; done ;;
+  sync) dest="$4"; mkdir -p "$dest"; for m in "$FAKE_BUCKET"/audio/*/manifest.json; do [ -e "$m" ] || continue; d="$(basename "$(dirname "$m")")"; mkdir -p "$dest/$d"; cp "$m" "$dest/$d/manifest.json"; [ -e "$(dirname "$m")/talk.json" ] && cp "$(dirname "$m")/talk.json" "$dest/$d/"; done; true ;;
   cp)   key="\${4#s3://*/}"; cp "$3" "$FAKE_BUCKET/$key"; while [ $# -gt 0 ]; do [ "$1" = --content-type ] && printf '%s' "$2" > "$FAKE_BUCKET/$key.ctype"; shift; done ;;
   *) exit 2 ;;
 esac
@@ -282,6 +284,22 @@ test('the episode list for the Audio screen: newest first, one row per recorded 
   assert.equal(first.voice, 'neha');
   assert.ok(first.minutes >= 1 && Number.isInteger(first.minutes));
   assert.ok(!/https?:/.test(JSON.stringify(list)), 'no links in the list: the page builds its own');
+});
+
+test('from 2027 the conversation is the episode; a new day waits for it until 09:30 IST, then the reading goes out', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hb-talk-feed-')), day = (d, talk) => {
+    const m = JSON.parse(fs.readFileSync(path.join(AUDIO, '2026-09-24', 'manifest.json'), 'utf8')); fs.mkdirSync(path.join(dir, d)); fs.writeFileSync(path.join(dir, d, 'manifest.json'), JSON.stringify({ ...m, date: d }));
+    if (talk) fs.writeFileSync(path.join(dir, d, 'talk.json'), JSON.stringify({ v: 1, date: d, title: 'Oil, a breach & a pact', duration: 468, bytes: 5600000, file: 'talk.0a1b2c3d.mp3', cues: [{ label: 'Welcome', start: 0 }, { label: 'The oil bill', start: 72.4 }], ...talk }));
+  };
+  day('2026-12-31', {}); day('2027-01-01', {}); day('2027-01-02'); day('2027-01-03', { file: '../x.mp3' });
+  const e = collect(dir, { repo: REPO, audioBase: BASE }), early = forFeed(e, Date.parse('2027-01-02T03:00:00Z')), late = forFeed(e, Date.parse('2027-01-02T04:00:00Z'));
+  assert.deepEqual(early.map((x) => x.guid), ['hourbrief-2026-12-31', 'hourbrief-2027-01-01']);
+  assert.match(early[0].url, /quick\./, 'days before 2027 keep the reading'); assert.equal(early[1].url, `${BASE}/audio/2027-01-01/talk.0a1b2c3d.mp3`);
+  assert.equal(early[1].title, 'Oil, a breach & a pact · 1 January 2027'); assert.match(early[1].description, /\(01:12\) The oil bill/); assert.match(early[1].description, /AI-generated voices.*not financial advice/);
+  assert.match(late.find((x) => x.date === '2027-01-02').url, /quick\./); assert.ok(!e.find((x) => x.date === '2027-01-03').talk, 'a strange file name is not used');
+  assert.deepEqual(checkFeedXml(buildFeed(late, { feedUrl: FEED })), []);
+  assert.ok(buildEpisodeList(e).episodes.every((x) => x.voice === 'neha'), "the app's list keeps the readings");
+  assert.equal(talkEpisode({ v: 1 }, e[0], { audioBase: BASE }), null);
 });
 
 test('publish-feed.sh also publishes episodes.json (JSON content type, short cache) next to the feed', async () => {

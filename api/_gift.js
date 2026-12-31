@@ -128,7 +128,10 @@ async function handle(req, res, body, { limited }) {
     if (await limited(req, 'gift-new', 12)) return bad('Too many gift links from here today. Try tomorrow.', 429);
     for (let i = 0; i < 5; i++) {
       const c = newCode();
-      const took = val(await kv(['HSETNX', `gift:${c}`, 't', String(Date.now())]));
+      const r = await kv(['HSETNX', `gift:${c}`, 't', String(Date.now())]);
+      // the database refuses to save (its monthly limit, 28-31 Dec 2026): say so, trying again at once can't help
+      if (r && r.error) return bad('We can\u2019t save new gift links right now. Please try again in a few hours.', 503);
+      const took = val(r);
       if (took !== 1) continue;
       await Promise.all([
         kv(['HSET', `gift:${c}`, 'dev', dev, 'name', name]),

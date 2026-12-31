@@ -23,6 +23,9 @@
  * The reader's section choices (mobile.js: sections switched off or moved) are followed: hidden sections are left out, and
  * the recording jumps over them / plays sections in the reader's order using the manifest's timings.
  *
+ * From 1 January 2027 there is also the conversation (Asha and Arjun, tools/audio/talk.mjs → audio/<date>/talk.json): when the day
+ * has one, the full player offers both, and the choice is remembered. It is a mode of its own ('talk') whose units are its chapters.
+ *
  * Speed is remembered per length on this device (localStorage "hb-listen-v1").
  */
 (function () {
@@ -84,7 +87,7 @@
   var AUDIO_BASE = window.HB_AUDIO_BASE || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev';   // R2 bucket with the recordings
 
   // src: 'rec' = recorded audio, 'tts' = the device voice.  cues[mode][i] is the recording's timing for unit i.
-  var S = { mode: 'quick', rate: 1, rates: { quick: 1, full: 1.25 }, units: {}, list: [], ui: 0, ci: 0, state: 'idle', gen: 0, started: false, timer: 0, dog: 0, cur: null,
+  var S = { mode: 'quick', rate: 1, rates: { quick: 1, full: 1.25, talk: 1 }, pick: 'quick', talk: null, units: {}, list: [], ui: 0, ci: 0, state: 'idle', gen: 0, started: false, timer: 0, dog: 0, cur: null,
     src: 'tts', manifest: null, date: '', cues: {}, until: {}, jump: {}, bad: {}, seekTo: null, seeking: false, edge: 0 };
   var cta = null, liveEl = null, goEl = null, player = null, nowEl = null, laneEl = null, badgeEl = null, noteEl = null, playBtn = null, prevBtn = null, nextBtn = null, rateMinusBtn = null, rateValEl = null, ratePlusBtn = null;
   var audio = null;
@@ -95,10 +98,12 @@
       var o = JSON.parse(localStorage.getItem(KEY) || '{}');
       if (o.rates && RATES.indexOf(o.rates.quick) >= 0) S.rates.quick = o.rates.quick;
       if (o.rates && RATES.indexOf(o.rates.full) >= 0) S.rates.full = o.rates.full;
+      if (o.rates && RATES.indexOf(o.rates.talk) >= 0) S.rates.talk = o.rates.talk;
+      if (o.pick === 'talk') S.pick = 'talk';
     } catch (e) { /* ignore */ }
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ rates: S.rates })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ rates: S.rates, pick: S.pick })); } catch (e) { /* ignore */ }
   }
 
   function mk(tag, cls, text) {
@@ -264,9 +269,9 @@
 
   // ---- Recorded audio ----
   function hasRec(mode) { return !!S.cues[mode] && !S.bad[mode]; }
-  function avail(mode) { return hasRec(mode) || !!synth; }
+  function avail(mode) { return mode === 'talk' ? !!S.cues.talk : hasRec(mode) || !!synth; }
   function voiceName() { var v = (S.manifest && S.manifest.voice) || ''; return v ? v.charAt(0).toUpperCase() + v.slice(1) : 'AI'; }
-  function recUrl(mode) { return AUDIO_BASE + '/audio/' + S.date + '/' + S.manifest.modes[mode].file; }
+  function recUrl(mode) { if (mode === 'talk') return AUDIO_BASE + '/audio/' + S.talk.date + '/' + S.talk.file; return AUDIO_BASE + '/audio/' + S.date + '/' + S.manifest.modes[mode].file; }
 
   // Timings are used only if every unit on this page has one (the page and the recording must agree).
   // The recording is in the edition's own order. Where the next unit to play is not the next one in the
@@ -307,6 +312,43 @@
       })
       .catch(function (e) { if (window.console) console.warn('[hour-brief] recording manifest unavailable, using the device voice:', e); })
       .then(function () { clearTimeout(t); done(); });
+  }
+
+  // ---- The conversation ----
+  var talkAt = 0;
+  function mapTalk() {
+    var t = S.talk;
+    if (!t) return;
+    var c = t.cues;
+    S.units.talk = c.map(function (q, i) { return { id: 'talk:' + i, kind: 'part', el: null, lane: 'Asha & Arjun', title: q.label, label: q.label, about: (q.stories || []).length, pos: '', chunks: [], words: 0 }; });
+    S.cues.talk = c.map(function (q, i) { return { start: q.start, end: i + 1 < c.length ? c[i + 1].start : t.duration }; });
+    S.until.talk = S.cues.talk.map(function (q) { return q.end; });
+    S.jump.talk = [];
+    if (S.pick === 'talk' && S.state === 'idle') { S.mode = 'talk'; S.rate = S.rates.talk; S.list = S.units.talk; }
+  }
+  function loadTalk() {
+    var date = pageDate();
+    if (S.talk || !window.fetch || !/^\d{4}-\d{2}-\d{2}$/.test(date || '') || date < '2027-01-01' || Date.now() - talkAt < 30000) return;
+    talkAt = Date.now();
+    fetch(AUDIO_BASE + '/audio/' + date + '/talk.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (t) {
+        if (!t || t.v !== 1 || t.date !== date || !/^talk\.[0-9a-f]{8}\.mp3$/.test(t.file) || !(t.duration > 0) || !Array.isArray(t.cues) || !t.cues.length) return;
+        for (var i = 0; i < t.cues.length; i++) if (!(t.cues[i].start >= (i ? t.cues[i - 1].start : 0)) || t.cues[i].start >= t.duration) return;
+        S.talk = t;
+        mapTalk();
+        render();
+      })
+      .catch(function () { /* none today: only the reading is offered */ });
+  }
+  function choose(mode) {                              // the two buttons in the player
+    if (mode === S.mode) return;
+    S.pick = mode;
+    if (S.state === 'playing') { begin(mode); return; }
+    if (S.state !== 'idle') stop();
+    S.mode = mode; S.rate = S.rates[mode]; S.list = S.units[mode]; S.ui = 0;
+    save();
+    render();
   }
 
   function ensureAudio() {
@@ -367,7 +409,7 @@
     S.bad[S.mode] = true;
     if (audio) audio.pause();
     if (window.console) console.warn('[hour-brief] recorded audio failed to play, falling back to the device voice:', audio && audio.error);
-    if (synth) { S.src = 'tts'; S.ci = 0; go(); render(); }
+    if (synth && S.mode !== 'talk') { S.src = 'tts'; S.ci = 0; go(); render(); }     // nobody can speak a conversation in one device voice
     else fail();
   }
   function mediaMeta() {
@@ -378,7 +420,7 @@
       ms.metadata = new window.MediaMetadata({
         title: u.title || 'The Hour Brief',
         artist: 'The Hour Brief · ' + (u.lane || 'Daily brief'),
-        album: 'Edition ' + (S.manifest.edition || ''),
+        album: S.mode === 'talk' ? S.talk.title : 'Edition ' + ((S.manifest && S.manifest.edition) || ''),
         artwork: [{ src: '/og-image.png', sizes: '1200x630', type: 'image/png' }],
       });
     } catch (e) { /* ignore */ }
@@ -464,6 +506,8 @@
   }
 
   function begin(mode, startAt) {
+    mode = mode || S.mode;
+    if (mode === 'talk' && !S.cues.talk) mode = 'quick';
     var carry = S.state === 'playing' || S.state === 'paused';
     var el = carry && S.list[S.ui] && S.list[S.ui].el;
     haltAll();
@@ -493,7 +537,7 @@
   // feature (quiz, votes, leagues) already had one. deviceId is only present in the apps
   // (capacitor-bridge.js); web plays still count toward the daily total, just not uniquely.
   function trackListenPlay() {
-    if (window.HBUse) window.HBUse('audio_play');
+    if (window.HBUse) { window.HBUse('audio_play'); if (S.mode === 'talk') window.HBUse('audio_talk'); }
     var deviceId = null;
     try { deviceId = localStorage.getItem('hb-device-id-v1'); } catch (e) {}
     try {
@@ -509,6 +553,7 @@
     else if (S.state === 'paused') { S.state = 'playing'; render(); go(); }
     else if (S.state === 'done' || S.state === 'error') {
       var retry = S.state === 'error';
+      if (S.mode === 'talk') S.bad.talk = false;
       S.src = hasRec(S.mode) ? 'rec' : 'tts';
       S.state = 'playing';
       enter(retry ? S.ui : 0);
@@ -646,7 +691,7 @@
       laneEl.textContent = (u.lane || '') + (u.pos ? ' · ' + u.pos : '') + (S.state === 'paused' ? ' · Paused' : '');
       nowEl.textContent = u.title || '';
     }
-    badgeEl.textContent = S.state === 'error' || S.state === 'done' ? '' : S.src === 'rec' ? 'AI voice · ' + voiceName() : 'Device voice';
+    badgeEl.textContent = S.state === 'error' || S.state === 'done' ? '' : S.mode === 'talk' ? 'AI voices' : S.src === 'rec' ? 'AI voice · ' + voiceName() : 'Device voice';
     var playing = S.state === 'playing';
     var again = S.state === 'done' || S.state === 'error';
     try { if (S.src === 'rec' && navigator.mediaSession) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused'; } catch (e) { /* ignore */ }
@@ -781,6 +826,19 @@
     hubEl.date = mk('span', 'hub-date');
     kick.appendChild(hubEl.ed);
     kick.appendChild(hubEl.date);
+    hubEl.pick = mk('div', 'hub-pick');                       // the reading or the conversation; shown on days that have both
+    hubEl.pick.hidden = true;
+    hubEl.pick.setAttribute('role', 'group');
+    hubEl.pick.setAttribute('aria-label', 'What to listen to');
+    [['quick', 'The brief'], ['talk', 'Conversation']].forEach(function (m) {
+      var b = mk('button', 'hub-pick-b');
+      b.type = 'button';
+      b.setAttribute('data-pick', m[0]);
+      b.appendChild(mk('b', '', m[1]));
+      b.appendChild(mk('small'));
+      b.addEventListener('click', function () { choose(m[0]); });
+      hubEl.pick.appendChild(b);
+    });
     hubEl.title = mk('h2', 'hub-title', 'Today’s brief');
     hubEl.sub = mk('p', 'hub-sub');
     var prog = mk('div', 'hub-prog');
@@ -814,7 +872,7 @@
     hubEl.next.addEventListener('click', function () { skip(1); });
     hubEl.play.addEventListener('click', function () { if (S.state === 'idle') begin(S.mode); else toggle(); });
     [hubRateGroup, hubEl.prev, hubEl.play, hubEl.next].forEach(function (b) { ctl.appendChild(b); });
-    var voice = mk('div', 'hub-voice');
+    var voice = hubEl.voiceRow = mk('div', 'hub-voice');
     var mic = mk('span', 'hub-mic');
     mic.innerHTML = I_MIC;
     var vt = mk('div');
@@ -825,6 +883,7 @@
     voice.appendChild(vt);
     hubEl.msg = mk('p', 'hub-msg');
     hubEl.msg.setAttribute('role', 'status');
+    card.appendChild(hubEl.pick);
     card.appendChild(kick);
     card.appendChild(hubEl.title);
     card.appendChild(hubEl.sub);
@@ -930,7 +989,7 @@
       var tm = mk('span', 'hub-t', hasRec(S.mode) ? fmt(when) : String(k + 1));
       var tx = mk('span', 'hub-tx');
       tx.appendChild(mk('b', '', u.kind === 'intro' ? 'Introduction' : u.kind === 'outro' ? 'Wrap-up' : (u.label || u.title)));
-      tx.appendChild(mk('small', '', u.kind === 'lane' ? stories + (stories === 1 ? ' story' : ' stories') + ' · ' + Math.max(1, Math.round(sectionSecs(i, next) / 60)) + ' min' : u.kind === 'intro' ? 'Edition and the day’s quote' : 'Before you go'));
+      tx.appendChild(mk('small', '', u.kind === 'part' ? (u.about ? u.about + (u.about === 1 ? ' story' : ' stories') + ' · ' : '') + fmt(sectionSecs(i, next)) : u.kind === 'lane' ? stories + (stories === 1 ? ' story' : ' stories') + ' · ' + Math.max(1, Math.round(sectionSecs(i, next) / 60)) + ' min' : u.kind === 'intro' ? 'Edition and the day’s quote' : 'Before you go'));
       var ic = mk('span', 'hub-i');
       b.appendChild(tm);
       b.appendChild(tx);
@@ -940,7 +999,7 @@
       hubEl.list.appendChild(li);
       n++;
     });
-    hubEl.chn.textContent = n + (n === 1 ? ' section' : ' sections');
+    hubEl.chn.textContent = n + (S.mode === 'talk' ? (n === 1 ? ' part' : ' parts') : n === 1 ? ' section' : ' sections');
   }
   function sectionSecs(from, to) { var t = 0; for (var i = from; i < to; i++) t += unitSecs(S.mode, i, S.rate); return t; }
   function playFrom(i) {
@@ -965,10 +1024,22 @@
     var pe = document.querySelector('.pause-edition'), parts = pe ? pe.textContent.split(' \u00B7 ') : [];
     hubEl.ed.textContent = (parts[0] || 'Today').toUpperCase();
     hubEl.date.textContent = parts[1] || '';
-    var rec = hasRec(S.mode);
+    var rec = hasRec(S.mode), talk = S.mode === 'talk';
+    if (talk) stories = list.length;
+    hubEl.pick.hidden = !S.cues.talk;
+    hub.classList.toggle('has-pick', !!S.cues.talk);
+    hubEl.pill.parentNode.hidden = !!S.cues.talk;              // room for the two buttons: the line under the title says it is AI
+    hubEl.voiceRow.hidden = !!S.cues.talk;                     // the two buttons say whose voice it is
+    hubEl.pick.querySelectorAll('button').forEach(function (b) {
+      var m = b.getAttribute('data-pick');
+      b.setAttribute('aria-pressed', String(m === S.mode));
+      b.querySelector('small').textContent = (m === 'talk' ? 'Asha & Arjun' : hasRec(m) ? voiceName() : 'Device voice') + (S.cues.talk || m !== 'talk' ? ' · ' + minutes(m) + ' min' : '');
+    });
+    hubEl.title.textContent = talk ? S.talk.title : 'Today’s brief';
+    hubEl.title.classList.toggle('long', talk);
     hubEl.pill.className = 'hub-pill ' + (rec ? 'rec' : 'dev');
-    hubEl.pill.textContent = !can ? 'Audio unavailable' : rec ? 'AI voice ready' : 'Device voice';
-    hubEl.sub.textContent = stories ? Math.max(1, Math.round(progress().tot / 60)) + ' min · ' + stories + (stories === 1 ? ' story' : ' stories') + ' across ' + lanes + (lanes === 1 ? ' section' : ' sections') : 'Nothing to play: every section with stories is switched off.';
+    hubEl.pill.textContent = !can ? 'Audio unavailable' : talk ? 'Two AI voices' : rec ? 'AI voice ready' : 'Device voice';
+    hubEl.sub.textContent = talk ? 'Two AI voices on what may happen next' : stories && rec && S.cues.talk ? 'Read by an AI voice · ' + stories + ' stories' : stories ? Math.max(1, Math.round(progress().tot / 60)) + ' min · ' + stories + (stories === 1 ? ' story' : ' stories') + ' across ' + lanes + (lanes === 1 ? ' section' : ' sections') : 'Nothing to play: every section with stories is switched off.';
     hubEl.voice.textContent = rec ? voiceName() + ' (AI voice)' : 'Your device’s voice';
     var playing = S.state === 'playing', again = S.state === 'done' || S.state === 'error', idle = S.state === 'idle';
     hubEl.play.innerHTML = playing ? I_PAUSE : again ? I_REPLAY : I_PLAY;
@@ -977,7 +1048,7 @@
     hubEl.prev.disabled = idle || S.state === 'done' || S.ui <= 0;
     hubEl.next.disabled = idle || S.state === 'done' || S.ui >= list.length - 1;
     renderRateGroup(hubEl.rateVal, hubEl.rateMinus, hubEl.ratePlus);
-    hubEl.msg.textContent = S.state === 'error' ? 'Audio isn’t available right now. Check your connection or your device’s text-to-speech settings.' : !can ? 'Audio isn’t available on this device yet.' : '';
+    hubEl.msg.textContent = S.state === 'error' && talk ? 'The conversation didn’t play. Check your connection and try again.' : S.state === 'error' ? 'Audio isn’t available right now. Check your connection or your device’s text-to-speech settings.' : !can ? 'Audio isn’t available on this device yet.' : '';
     // chapter rows: done, current, upcoming
     var chs = chapters(), curK = -1;
     chs.forEach(function (i, k) { if (i <= S.ui) curK = k; });
@@ -1077,6 +1148,7 @@
   }
   function openHub(opts) {
     buildHub();
+    loadTalk();
     loadEpisodes();
     var eps = !!(opts && opts.episodes);
     try { if (sessionStorage.getItem('hb-open-eps')) { sessionStorage.removeItem('hb-open-eps'); eps = true; } } catch (e) { /* ignore */ }
@@ -1141,6 +1213,8 @@
     MODES.forEach(function (m) { S.units[m] = build(m); });
     S.list = S.units[S.mode];
     if (S.manifest) MODES.forEach(mapCues);
+    mapTalk();
+    S.list = S.units[S.mode] || S.units.quick;
     ensureCta();
     render();
   }
@@ -1152,6 +1226,7 @@
     MODES.forEach(function (m) { S.units[m] = build(m); });
     S.list = S.units[S.mode];
     ensureCta();                                   // shown at once where the device can speak
+    loadTalk();
     loadManifest(function () { ensureCta(); render(); });   // then upgraded once we know there is a recording
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

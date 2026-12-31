@@ -159,7 +159,7 @@ function giftCard(q) {
   return frame('', [
     h({ alignItems: 'center', justifyContent: 'space-between', width: '100%' }, [
       h({ flexDirection: 'column', width: 700 }, [
-        h({ fontFamily: LABEL, fontSize: 28, fontWeight: 700, color: '#f2c94c', letterSpacing: 3 }, 'A CHRISTMAS GIFT'),
+        h({ fontFamily: LABEL, fontSize: 28, fontWeight: 700, color: '#f2c94c', letterSpacing: 3 }, 'A NEW YEAR GIFT'),
         h({ fontFamily: SERIF, fontSize: name && name.length > 12 ? 70 : 84, fontWeight: 500, lineHeight: 1.05, marginTop: 12, letterSpacing: -2 }, `${name || 'A friend'} sent you a gift`),
         h({ fontSize: 32, fontWeight: 400, color: C.body, marginTop: 22, lineHeight: 1.35 }, 'Tap to unwrap a free 7-minute morning brief on AI, business and markets, plus a daily quiz and a word game.'),
       ]),

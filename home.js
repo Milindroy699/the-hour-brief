@@ -95,7 +95,7 @@
     tap();
     var L = window.HBListen;
     if (!L || !L.openHub) { if (HC.tab) HC.tab('audio'); return; }
-    if (!(opts && opts.episodes) && L.state && L.state() === 'idle' && L.start) L.start('quick');
+    if (!(opts && opts.episodes) && L.state && L.state() === 'idle' && L.start) L.start();
     L.openHub(opts);
   }
 
@@ -637,7 +637,7 @@
     b.appendChild(mk('span', 'hm-ring-n', 'Gift it'));
     b.hbSet = function () {
       return { use: 'ring_gift', enter: function () { ringMark('gift'); }, slides: [{ tip: true, id: 'gift', tipId: 'gift', src: '/brand/xmas/' + (has ? 'tree-a' : 'gift-red') + '.webp', art: true, lane: 'Gift The Hour Brief', k: 'Until 6 January',
-        title: n ? n + (n === 1 ? ' friend has' : ' friends have') + ' opened your gift' : has ? 'Your gift is ready to send' : 'Gift the brief to a friend',
+        title: n ? n + (n === 1 ? ' friend has' : ' friends have') + ' opened your gift' : has ? 'Your New Year gift is ready to send' : 'Give a friend a smarter 2027',
         text: (has ? 'Send your link to one more friend. Each one who unwraps it puts a present under your tree.' : 'Wrap a free gift link with your name on it. When a friend unwraps it, a present lands under your tree.') + ' The top 3 gifters on 6 January win a surprise gift.',
         cta: has ? 'Send my gift' : 'Wrap a gift', go: function () { window.HBGift.open(); } }] };
     };
