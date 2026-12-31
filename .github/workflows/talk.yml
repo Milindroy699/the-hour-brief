@@ -1,0 +1,45 @@
+# The conversation episode (Asha and Arjun): makes social/talk/<date>.json into sound on GitHub's free machines (tools/audio/talk.mjs).
+# By hand only for now: the owner has the last word before it goes into the podcast. The result is a file on the run, nothing is published.
+name: Conversation episode
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Edition date (YYYY-MM-DD)
+        required: true
+permissions:
+  contents: read
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: ffmpeg
+        run: bash tools/ci/ffmpeg.sh
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/kokoro, key: kokoro-v1.0 }
+      - name: Get the voices ready
+        run: |
+          python3 -m venv /tmp/kv && /tmp/kv/bin/pip install -q kokoro-onnx==0.7.0 soundfile praat-parselmouth
+          mkdir -p ~/.cache/kokoro && cd ~/.cache/kokoro
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s "$f" ] || { curl -fsSL --retry 4 -o "$f.part" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f" && mv "$f.part" "$f"; }; done
+          cd "$GITHUB_WORKSPACE/tools/audio" && npm ci --silent
+      - name: Check and make
+        env:
+          DATE: ${{ inputs.date }}
+          KOKORO_PYTHON: /tmp/kv/bin/python
+        run: |
+          node --test tools/audio/test/talk.test.mjs
+          node tools/audio/talk.mjs --make "$DATE" --out out
+      - uses: actions/upload-artifact@v4
+        with: { name: "talk-${{ inputs.date }}", path: out, retention-days: 14 }
+      - name: What a listener hears
+        continue-on-error: true
+        env:
+          DATE: ${{ inputs.date }}
+        run: |
+          python3 -m venv /tmp/wv && /tmp/wv/bin/pip install -q faster-whisper
+          /tmp/wv/bin/python -c "import sys; from faster_whisper import WhisperModel as W; [print(round(s.start), s.text.strip()) for s in W('small.en', compute_type='int8').transcribe(sys.argv[1])[0]]" "out/$DATE.mp3"

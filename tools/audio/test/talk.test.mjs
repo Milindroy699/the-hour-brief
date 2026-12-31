@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { check, opening, CLOSING } from '../talk.mjs';
+import { check, opening, CLOSING, pieces, named } from '../talk.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const html = fs.readFileSync(path.join(ROOT, 'archive/2026-12-31.html'), 'utf8');
 const good = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'social/talk/2026-12-31.json'), 'utf8'));
@@ -17,3 +17,10 @@ test('advice, a story that does not exist, and one voice going on and on are ref
   s = good(); s.parts[0].lines.splice(1, 0, ['asha', 'One.'], ['asha', 'Two.']); says(s, /three times/);
 });
 test('it always says they are AI voices and that it is not advice', () => { assert.match(opening('2026-12-31').flat().join(' '), /AI voices/); assert.match(CLOSING.flat().join(' '), /not financial advice/); });
+test('moods: read from the line, never spoken, and never all the same', () => {
+  assert.deepEqual(pieces('[firm] One. Two. [quiet] Three.'), [{ mood: 'firm', text: 'One. Two.' }, { mood: 'quiet', text: 'Three.' }]);
+  assert.deepEqual(pieces('Why?').concat(pieces('Yes!'), pieces('Yes.')).map((x) => x.mood), ['curious', 'excited', 'plain']);
+  let s = good(); s.parts[0].lines[0][1] = '[angry] Hello.'; says(s, /no mood called "angry"/);
+  s = good(); s.parts.forEach((p) => p.lines.forEach((l) => { l[1] = '[plain] ' + l[1].replace(/\[[a-z]+\]\s*/g, ''); })); says(s, /only 1 moods/); says(s, /40% at most/);
+});
+test('the hosts say their own names right', () => assert.equal(named("I'm Asha. Arjun's here."), "I'm {Asha|ˈɑːʃɑː}. {Arjun|ˈʌɾdʒʊn}'s here."));

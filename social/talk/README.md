@@ -22,6 +22,23 @@ listener knows: a home loan, a job, a price, a contract, a supplier.
 - **Mind the clock and the cause.** New York opens after Mumbai closes. Two things on one day are not cause and effect unless the source says so.
 - No advice to buy, sell or hold. No blame on a person beyond what the source reports. No jokes about deaths, disasters or crimes against people.
 
+## Feeling
+A mood goes in square brackets before a sentence and holds until the next one: `[excited] That's nearly two months! [quiet] And nobody knew.`
+
+| mood | sounds | for |
+|---|---|---|
+| plain | even | facts and steps |
+| excited | higher, louder, faster | a surprise, a twist, good news, agreeing |
+| curious | higher, livelier | real questions |
+| warm | easy, friendly | explaining, the other side |
+| firm | louder, slower | the sentence to remember |
+| serious | lower, slower | losses, breaches, disputes |
+| quiet | softest, slowest | the line that should sink in |
+
+- Every turn starts with a mood. Use all seven; no mood over 40% (checked). Change it inside a turn when the thought turns.
+- Never excited about somebody's loss, a crime, an accident or a falling market. Surprise at a delay or a twist is fine.
+- One quiet line after a loud one works better than three loud ones.
+
 ## Sound
 - Short sentences, spoken words, contractions. A friend explains; nobody lectures. No markets jargon without a plain word next to it.
 - They disagree now and then, correct each other and ask real questions. One of them is not always the teacher.
