@@ -1,6 +1,7 @@
 // The page that draws the film, one frame at a time: the 3D scene, then the words on top.
 import { THREE, C, P, E } from './kit.js';
 import { SCENES, ROOM, cast } from './scenes.js';
+import { loadFootage } from './features.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -18,7 +19,7 @@ const W = 1080, H = 1920, INK = '#1b1536', FONT = { n: ['500', 'N', -0.03], i: [
 let R, plan, cv, x, env, cam, comp, rp, bk, logo, qr; const built = {};
 const img = (u) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; });
 window.boot = async (p, q = 1) => {
-  plan = p; cast(p.scenes); await Promise.all(['500 20px N', '700 20px I', '700 20px G'].map((f) => document.fonts.load(f, 'AaĀ₹é')));
+  plan = p; cast(p.scenes); await loadFootage(p.footage); await Promise.all(['500 20px N', '700 20px I', '700 20px G'].map((f) => document.fonts.load(f, 'AaĀ₹é')));
   [logo, qr] = await Promise.all([img('logo.png'), img('qr.png')]);
   R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(W * q, H * q); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
   env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; cam = new THREE.PerspectiveCamera(44, W / H, 0.1, 80);
@@ -55,9 +56,9 @@ const lines = (t, f, z, max) => { const L = ['']; for (const w of t.split(' ')) 
 function end(u) {
   const k = (d) => E(P(u, d, 0.4)); const g = x.createRadialGradient(540, 820, 100, 540, 820, 1250); g.addColorStop(0, '#fbf8f1'); g.addColorStop(1, '#e4dccb'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(94,67,243,.16)'; x.lineWidth = 120; x.beginPath(); x.moveTo(-100, 1500); x.bezierCurveTo(300, 1200, 200, 700, 700, 560); x.quadraticCurveTo(1100, 400, 1200, 100); x.stroke();
   if (logo) { x.save(); x.globalAlpha = k(0); x.beginPath(); x.roundRect(455, 300, 170, 170, 40); x.clip(); x.drawImage(logo, 455, 300, 170, 170); x.restore(); }
-  let z = 124, L = lines(plan.ask, 'n', z, 900); while (L.length > 3) { z -= 8; L = lines(plan.ask, 'n', z, 900); } let y = 640; L.forEach((l, i) => { center(l, y, z, 'n', i === L.length - 1 && L.length > 1 ? '#5e43f3' : INK, k(0.1 + i * 0.08)); y += z * 1.02; }); center('Tell us in the comments', y + 10, 42, 'i', INK, k(0.3)); y += 70;
+  let z = 124, L = lines(plan.ask, 'n', z, 900); while (L.length > 3) { z -= 8; L = lines(plan.ask, 'n', z, 900); } let y = 640; L.forEach((l, i) => { center(l, y, z, 'n', i === L.length - 1 && L.length > 1 ? '#5e43f3' : INK, k(0.1 + i * 0.08)); y += z * 1.02; }); center(plan.under || 'Tell us in the comments', y + 10, 42, 'i', INK, k(0.3)); y += 70;
   if (qr) { x.save(); x.globalAlpha = k(0.4); x.shadowColor = 'rgba(10,6,24,.2)'; x.shadowBlur = 50; x.shadowOffsetY = 20; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(375, y, 330, 330, 26); x.fill(); x.shadowColor = 'transparent'; x.drawImage(qr, 395, y + 20, 290, 290); x.restore(); } y += 410;
-  center('The Hour Brief: free app', y, 46, 'i', INK, k(0.45)); center('thehourbrief.com', y + 62, 46, 'i', '#5e43f3', k(0.5)); center(`${plan.source.includes(', ') ? 'Sources' : 'Source'}: ${plan.source}`, y + 140, Math.min(28, 28 * 940 / meas(`Sources: ${plan.source}`, 'i', 28)), 'i', '#6d6780', k(0.55)); center('AI-generated voice. Illustration, not real footage.', y + 180, 28, 'i', '#6d6780', k(0.55));
+  center('The Hour Brief: free app', y, 46, 'i', INK, k(0.45)); center('thehourbrief.com', y + 62, 46, 'i', '#5e43f3', k(0.5)); if (plan.source) center(`${plan.source.includes(', ') ? 'Sources' : 'Source'}: ${plan.source}`, y + 140, Math.min(28, 28 * 940 / meas(`Sources: ${plan.source}`, 'i', 28)), 'i', '#6d6780', k(0.55)); center('AI-generated voice. Illustration, not real footage.', y + 180, 28, 'i', '#6d6780', k(0.55));
 }
 window.shot = (t) => {
   x.setTransform(1, 0, 0, 1, 0, 0); let i = plan.scenes.findIndex((s) => t >= s.start && t < s.end);

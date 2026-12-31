@@ -23,6 +23,6 @@ export function planEditorial(script, scenes, voice, heard, end, pauses = []) { 
   let k = 0, studio = 0; const out = scenes.map((s, i) => { const n = lists[i].length, l = layout(s.say, s.key), times = T.slice(k, k + n), start = i ? Math.max(0, times[0] - 0.1) : 0; k += n; return { ...s, start, zone: l.zone, words: l.words.map((w) => ({ ...w, at: times[w.i] })) }; });
   out.forEach((s, i) => { s.end = i + 1 < out.length ? out[i + 1].start : voice; });
   // a boardroom scene is dark; studio scenes are light, and every second one in a row is dark
-  const ROOMS = ['people', 'person', 'split', 'scale', 'deadline', 'doc', 'quote', 'place']; for (const s of out) { if (ROOMS.includes(s.art)) { s.dark = true; studio = 0; } else s.dark = studio++ % 2 === 1; }
+  const ROOMS = ['people', 'person', 'split', 'scale', 'deadline', 'doc', 'quote', 'place', 'hosts', 'whys', 'cinema']; for (const s of out) { if (ROOMS.includes(s.art)) { s.dark = true; studio = 0; } else s.dark = studio++ % 2 === 1; }
   return { voice, total: voice + end, scenes: out, ask: script.ask, source: script.source, heard: !!at };
 }

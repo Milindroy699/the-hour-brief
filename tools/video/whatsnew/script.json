@@ -1,0 +1,43 @@
+{
+  "id": "2027-01", "title": "What's new in The Hour Brief",
+  "ask": "The news, brought to life.", "under": "Free, on your phone, every morning",
+  "clips": {
+    "rocket":   { "from": "highlights/2026-12-31/biz-2.mp4", "at": 13.6, "secs": 1.7 },
+    "shield":   { "from": "highlights/2026-12-31/ai-2.mp4", "at": 0.7, "secs": 1.3 },
+    "robot":    { "from": "shorts/2026-12-31-app.mp4", "at": 4.6, "secs": 2.2 },
+    "unicorns": { "from": "highlights/2026-12-31/biz-2.mp4", "at": 0.5, "secs": 2.4 },
+    "deeptech": { "from": "highlights/2026-12-31/biz-2.mp4", "at": 11.2, "secs": 2 },
+    "o-rocket":   { "from": "highlights/2026-12-31/biz-2.mp4", "at": 14.2, "secs": 1.1, "crop": [0.07, 0.38, 0.86] },
+    "o-shield":   { "from": "highlights/2026-12-31/ai-2.mp4", "at": 0.7, "secs": 1.3, "crop": [0.1, 0.27, 0.8] },
+    "o-robot":    { "from": "shorts/2026-12-31-app.mp4", "at": 5, "secs": 1.6, "crop": [0.08, 0.27, 0.84] },
+    "o-market":   { "from": "highlights/2026-12-31/mkt-1.mp4", "at": 0.6, "secs": 1.2, "crop": [0.1, 0.3, 0.8] },
+    "o-coins":    { "from": "highlights/2026-12-31/biz-2.mp4", "at": 4.4, "secs": 1.8, "crop": [0.05, 0.26, 0.9] },
+    "explained":  { "from": "shorts/2026-12-31-app.mp4", "at": 4.6, "secs": 4.6 },
+    "finance":    { "from": "finance/scam-call-app.mp4", "at": 24.2, "secs": 5 }
+  },
+  "pieces": [
+    { "id": "open", "hold": 0.4, "who": "arjun", "scenes": [
+      { "say": "Your morning news just came alive.", "mood": "excited", "key": "came alive", "art": "awake", "clip": "rocket", "ring": "o-robot", "dark": true }
+    ] },
+    { "id": "films", "who": "asha", "kick": "WHAT’S NEW · STORIES", "scenes": [
+      { "say": "The day’s top stories are now short films.", "mood": "excited", "key": "short films", "art": "rings", "clips": ["o-rocket", "o-shield", "o-robot", "o-market", "o-coins"] },
+      { "say": "Tap a ring and watch the news in 3D.", "mood": "warm", "key": "in 3D", "art": "tap", "clips": ["unicorns", "shield", "robot"], "dark": true }
+    ] },
+    { "id": "talk", "hold": 0.5, "who": "arjun", "kick": "WHAT’S NEW · PODCAST", "scenes": [
+      { "say": "The podcast is now a conversation.", "mood": "excited", "key": "conversation", "art": "hosts", "who": "arjun" },
+      { "say": "Asha and I ask what happened, why it matters, and what comes next.", "mood": "curious", "key": "what comes next", "art": "whys", "cards": ["What happened", "Why it matters", "What’s next"] }
+    ] },
+    { "id": "ai", "hold": 0.4, "who": "asha", "kick": "WHAT’S NEW · AI", "scenes": [
+      { "say": "Too much AI news? We pick the launches that matter.", "mood": "curious", "key": "that matter", "art": "sift", "cards": ["New model", "New tool", "New feature"], "on": "pick", "dark": true },
+      { "say": "What each one is, and what you can use it for.", "mood": "plain", "key": "use it for", "art": "turn", "a": "WHAT IT IS", "front": "A new AI model", "b": "USE IT FOR", "back": "Checking a long contract", "on": "what", "nth": 2 }
+    ] },
+    { "id": "explained", "who": "arjun", "kick": "WHAT’S NEW · EXPLAINED", "scenes": [
+      { "say": "One big story, explained every day.", "mood": "firm", "key": "explained", "art": "cinema", "clip": "explained" },
+      { "say": "And money ideas, made simple.", "mood": "warm", "key": "made simple", "art": "cinema", "clip": "finance", "coins": true }
+    ] },
+    { "id": "word", "hold": 1.1, "who": "asha", "kick": "WHAT’S NEW · DAILY GAME", "scenes": [
+      { "say": "Then play The Hour Word.", "mood": "excited", "key": "The Hour Word", "art": "word", "rows": [["TRADE", "xgxxy"]], "dark": true },
+      { "say": "One word from the news. Six tries.", "mood": "excited", "key": "Six tries", "art": "word", "rows": [["TRADE", "xgxxy"], ["PRICE", "xggxy"], ["BRIEF", "ggggg"]], "step": 0.45, "win": true }
+    ] }
+  ]
+}

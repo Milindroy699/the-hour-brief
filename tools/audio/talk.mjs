@@ -81,7 +81,7 @@ export function check(s, html) {
   return bad;
 }
 
-async function speak(P, tmp, procs = Number(process.env.TALK_PROCS) || 2) {
+export async function speak(P, tmp, procs = Number(process.env.TALK_PROCS) || 2) {
   const home = process.env.KOKORO_DIR || path.join(os.homedir(), '.cache', 'kokoro'), here = import.meta.dirname;
   const items = P.map((p) => { const m = MOODS[p.mood]; return { text: withSounds(named(sayable(p.text))), out: p.raw, voice: VOICES[p.who], prosody: PROSODY[p.who], speed: PACE[p.who] * m.speed, pitch: m.pitch, range: m.range, db: m.db }; });
   await Promise.all(Array.from({ length: procs }, (_, k) => new Promise((ok, no) => {

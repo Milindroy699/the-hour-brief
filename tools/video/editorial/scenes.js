@@ -3,8 +3,9 @@
 // ROOM scenes play in the night boardroom, the others in a studio that is light or dark, so the film keeps changing.
 import { THREE, C, P, E, IO, L, B, V, spring, rng, clay, metal, glow, mesh, box, ball, cyl, lathe, group, plate, limb, label, say, decal, wood, windowWall, city, lamp, chair, rubberStamp, inkStamp } from './kit.js';
 import { person as clayPerson, I, P as BUILDINGS, arrow, quoteMark, chip as chipModel, phone as phoneModel, hourglass } from './objects.js';
+import { FEATURES } from './features.js';
 const PI = Math.PI, VIO = '#5e43f3', RED = '#e23b2e', GREEN = '#1f9d74', WHITE = '#f4efff', INK = '#17112a';
-export const ROOM = new Set(['people', 'person', 'split', 'scale', 'deadline', 'doc', 'quote', 'place']);
+export const ROOM = new Set(['people', 'person', 'split', 'scale', 'deadline', 'doc', 'quote', 'place', 'hosts', 'whys', 'cinema']);
 const TONE = { good: GREEN, bad: RED, gold: '#d99a24', violet: VIO };
 const move = (a, b, k) => ({ p: a.p.map((v, i) => L(v, b.p[i], k)), t: a.t.map((v, i) => L(v, b.t[i], k)) });
 const wobble = (u, at, k = 8, f = 70) => (u > at ? Math.exp(-(u - at) * k) * Math.sin(u * f) : 0);
@@ -141,4 +142,5 @@ S.item = (s, dark) => {
   const g = group(studio(dark), plinth(dark, 2.8)), o = I[s.icon](), bb = new THREE.Box3().setFromObject(o), c0 = bb.getCenter(V(0, 0, 0)), sz = bb.getSize(V(0, 0, 0)), k0 = Math.min(3.7 / sz.y, 4.3 / Math.hypot(sz.x, sz.z * 0.6)), w = group(o), sg = s.stamp && sign(s.stamp, s.tone, [0.4, -0.45, 2.2], 0.85); o.position.sub(c0); w.scale.setScalar(k0); g.add(w); if (sg) g.add(sg); const y = -1.08 + sz.y * k0 / 2 + 0.12;
   return { set: g, hero: [w, sg], tags: s.label ? [{ foot: true, a: s.label, b: s.sub, from: 0.6 }] : [], cam: orbit(-0.5, 0.24, 12, 10.8, 3.4, 2.3, 0.95), pose: (u) => { const k = E(P(u, 0, 0.45)); w.position.y = L(6.5, y, k) + 0.1 * Math.abs(wobble(u, 0.42, 6, 16)); w.rotation.y = -1.6 * (1 - E(P(u, 0, 1))) + 0.35 + 0.18 * Math.sin(u * 1.2); if (sg) sg.drop(u); } };
 };
+Object.assign(S, FEATURES({ room, studio, plinth, seat, headOf, card, lines, wrap, orbit, move, someone }));      // the app's own things (What's new)
 export const SCENES = S;
