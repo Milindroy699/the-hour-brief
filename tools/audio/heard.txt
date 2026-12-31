@@ -10,12 +10,14 @@ AI-as-the-whole-product
 AI-assisted
 AI-bubble
 AI-buildout
+AI-business
 AI-capex
 AI-chip
 AI-content
 AI-data
 AI-disclosure
 AI-driven
+AI-enabled
 AI-era
 AI-exposed
 AI-financing
@@ -32,6 +34,7 @@ AI-memory
 AI-misalignment
 AI-model
 AI-native
+AI-powered
 AI-profit
 AI-related
 AI-search
@@ -50,6 +53,7 @@ Aakash
 Abandoning
 Accel
 Accenture
+Acko
 Act
 Adani
 Adobe
@@ -66,6 +70,7 @@ Alok
 Altman
 Alto
 Amazon
+Amazon-backed
 Ambak
 America
 American
@@ -409,6 +414,7 @@ H1
 HBM
 HCL
 HVAC
+Haircare
 Handing
 Hang
 Happiest
@@ -419,6 +425,7 @@ Helium
 Hesper
 High
 Hiking
+Hocco
 Holdings
 Home
 Hong
@@ -449,6 +456,7 @@ IST
 IT
 IT-services
 ITC
+Ice-cream
 If
 Image
 InCred
@@ -481,6 +489,7 @@ JAX
 JPMorgan
 January
 Japan
+Japanese
 Jeff
 Jefferies
 Jensen
@@ -493,6 +502,7 @@ Kalyan
 Kamath
 Keeping
 Kong
+Korea
 KrF
 Kris
 Krishnamurthy
@@ -764,6 +774,7 @@ Sitharaman
 Six
 Skillmatics
 Smith
+Sofina
 SoftBank
 Soket
 Sol
@@ -773,6 +784,7 @@ Sonnet
 Sons
 Sons-Tata
 Soota
+South
 Southeast
 SpaceX
 SpaceXSI
@@ -828,6 +840,7 @@ Trainium
 Trainium3SR
 Trane
 Transline
+Traya
 Treasury
 Trimming
 Tripling
@@ -972,6 +985,7 @@ agentic
 agents
 ages
 aggregate
+aggregators
 ago
 agree
 agreed
@@ -1051,11 +1065,13 @@ appear
 appearance
 appetite
 appliance
+application
 apply
 appointment
 approval
 approved
 approves
+apps
 are
 aren't
 aren’t
@@ -1138,6 +1154,7 @@ bank
 bank-breach
 banking
 banks
+bans
 bar
 barely
 bars
@@ -1212,6 +1229,7 @@ biology
 bipartisan
 bit
 bitcoin
+bite
 bites
 black
 blamed
@@ -1255,6 +1273,7 @@ bracing
 bragging
 brakes
 brand
+brands
 breach
 breached
 breaches
@@ -1315,6 +1334,7 @@ cabinet
 cable
 cadence
 cage
+calculated
 calculation
 calendar
 calibrated
@@ -1324,6 +1344,7 @@ calling
 calls
 calm
 came
+camera
 camp
 campaign
 campaigns
@@ -1451,6 +1472,7 @@ claiming
 claims
 clamping
 clarity
+class
 claws
 clean
 cleaner
@@ -1594,6 +1616,7 @@ consumes
 consuming
 contact
 contained
+containment
 content
 content-watermarking
 contest
@@ -1659,6 +1682,7 @@ courts
 cover
 covering
 covers
+covert-filming
 covert-recording
 crash
 creation
@@ -1688,12 +1712,14 @@ crowns
 crude
 crude-driven
 crunch
+cryptanalysis
 crypto
 crypto-exchange
 cryptographic
 cryptography
 cue
 cues
+curbed
 curbs
 current
 currently
@@ -1748,6 +1774,7 @@ decided
 decides
 deciding
 decision
+decision-making
 decisions
 decisive
 decisively
@@ -1820,6 +1847,7 @@ despite
 destination
 detail
 details
+detect
 determine
 developer
 developers
@@ -1864,6 +1892,7 @@ dispute
 disputes
 disputing
 disrupt
+disrupting
 disruption
 dissent
 distancing
@@ -1879,6 +1908,7 @@ does
 doesn't
 doesn’t
 doing
+dollar
 dollars
 domestic
 dominance
@@ -1914,6 +1944,7 @@ draws
 dressed
 drew
 dried
+drifting
 drifts
 drinks
 drive
@@ -2005,6 +2036,7 @@ entirely
 entirely-OFS
 entrants
 entry
+environment
 equation
 equipment
 equities
@@ -2063,6 +2095,7 @@ expecting
 expects
 expensive
 experiment
+experimental
 experimenting
 expert
 experts
@@ -2070,6 +2103,7 @@ expire
 expires
 expiry
 explain
+explaining
 explains
 explanation
 explicit
@@ -2354,6 +2388,7 @@ glut
 go
 go-to
 goal
+goals
 goes
 going
 gold
@@ -2382,15 +2417,18 @@ growing
 grows
 growth
 growth-at-all-costs
+growth-equity
 grunt
 guard
 guarding
+guardrails
 guidance
 guided
 guides
 guiding
 habit
 habits
+hack
 hacked
 hacker
 hackers
@@ -2528,6 +2566,7 @@ impact
 implicit
 imply
 import
+import-cost
 important
 imported
 importer
@@ -2583,6 +2622,7 @@ inspector
 instantly
 instead
 instinct
+institution
 institutional
 institutions
 insurance
@@ -2590,9 +2630,11 @@ insurance-claims
 insurance-distribution
 insurer
 insurtech
+insurtechs
 intact
 intensify
 intent
+interactions
 interesting
 interim
 internal
@@ -2689,6 +2731,7 @@ largest-ever
 laser-driven
 last
 late
+late-session
 late-stage
 late-week
 later
@@ -2824,12 +2867,14 @@ lunchboxes
 lurching
 luring
 machine
+machinery
 macro
 made
 magnet
 magnify
 mainboard
 mainland
+mainstream
 maintenance
 major
 majority
@@ -2885,10 +2930,12 @@ measurably
 mechanically
 mechanics
 mechanism
+mediate
 meet
 meeting
 meets
 mega-round
+mega-rounds
 megadeals
 megamerger
 megaround
@@ -2920,6 +2967,7 @@ million-token
 million-token-context
 mind
 miniature
+minimum
 minority
 mints
 minutes
@@ -2935,6 +2983,7 @@ mixed
 moat
 mode
 model
+model-layer
 models
 modems
 moderation
@@ -3051,6 +3100,7 @@ notches
 note
 nothing
 notice
+noticeably
 now
 now-or-never
 now-tradable
@@ -3096,6 +3146,7 @@ one
 one-company
 one-day
 one-horse
+one-month
 one-off
 one-times
 ones
@@ -3210,6 +3261,7 @@ parental
 parked
 part
 partial
+participation
 parties
 partly
 partner
@@ -3236,6 +3288,7 @@ patient
 pattern
 pause
 paused
+pauses
 pay
 paychecks
 paying
@@ -3257,6 +3310,7 @@ penalty
 pencils
 pension
 pensions
+penultimate
 people
 per
 percentage
@@ -3462,6 +3516,7 @@ pure
 pure-fintech
 purely
 purpose
+pursuing
 push
 pushed
 pushes
@@ -3509,6 +3564,7 @@ rarely
 rate
 rate-cut
 rate-decision
+rate-driven
 rate-hike
 rate-sensitive
 rate-setting
@@ -3558,6 +3614,7 @@ recognised
 recognition
 recommending
 record
+record-setting
 recorder
 recording
 recordings
@@ -3566,11 +3623,13 @@ recovering
 recovers
 recovery
 recruit
+recurring
 red
 referee
 reflect
 reflects
 reform
+reframes
 refusing
 regardless
 region
@@ -3646,6 +3705,7 @@ respect
 respecting
 respond
 response
+responsible
 rest
 restart
 restarting
@@ -3683,6 +3743,7 @@ revised
 revising
 revival
 revives
+reward
 rewarding
 rhythm
 ride-hailing
@@ -3759,6 +3820,7 @@ sales
 same
 sample
 sandbox
+sandboxes
 sat
 satellite
 satisfied
@@ -3797,12 +3859,14 @@ season
 seasonal
 second
 second-guessing
+secondary
 secondary-market
 secretary
 sector
 sector-led
 sector-specific
 sector-wide
+sectoral
 sectors
 secured
 securing
@@ -3822,6 +3886,7 @@ self-imposed
 self-regulate
 self-reliance
 self-reported
+self-set
 sell
 sell-off
 sellable
@@ -3960,6 +4025,7 @@ skip
 skipped
 slice
 slide
+slides
 sliding
 slip
 slips
@@ -4049,6 +4115,7 @@ standalone
 standard
 standards
 standoff
+standout
 start
 started
 starting
@@ -4185,6 +4252,7 @@ synchronized
 system
 systems
 table
+tacit
 tag
 tailwind
 tailwinds
@@ -4323,6 +4391,7 @@ towns
 trace
 traced
 track
+tracked
 tracker-count
 trackers
 tracks
@@ -4351,6 +4420,7 @@ transition
 transparency
 travel-booking
 travel-tech
+travelers
 treat
 treated
 treating
@@ -4380,6 +4450,7 @@ truce
 truck
 true
 trust
+trust-level
 trustee
 trusts
 try
@@ -4400,6 +4471,8 @@ two
 two-app
 two-day
 two-horse
+two-month
+two-month-old
 two-sentence
 two-sided
 two-thirds
@@ -4540,6 +4613,7 @@ wallets
 walls
 wander
 want
+wanted
 wants
 war
 warehouse
@@ -4573,6 +4647,7 @@ weaknesses
 wealth
 weaponizing
 wearables
+wearer
 web
 wedding
 week
@@ -4669,6 +4744,8 @@ x
 xAI
 year
 year-end
+year-in-review
+year-old
 year-on-year
 year-over-year
 years

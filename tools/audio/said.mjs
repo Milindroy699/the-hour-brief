@@ -11,13 +11,13 @@ export const SAID = {
   Alok: 'ɑːlˈəʊk', Ashok: 'ɐʃˈəʊk', Bhagat: 'bˈʌɡət', Venu: 'vˈeɪnuː', Soota: 'sˈuːtə', Prabhu: 'pɹˈʌbuː', Nilekani: 'nɪlˈeɪkəni',
   // the rest of the world
   Evercore: 'ˈɛvəkˌɔː', Modexus: 'məʊdˈɛksəs', Qwen: 'kwˈɛn', Baseten: 'bˈeɪstˌɛn', Cagan: 'kˈeɪɡən', Stratechery: 'stɹətˈɛkəɹi', Amodei: 'ˌɑːmədˈeɪ', Quantinuum: 'kwɒntˈɪnjuːəm', 'Couche-Tard': 'kˌuːʃtˈɑː', Pernod: 'pˈɛənəʊ', Ricard: 'ɹɪkˈɑː', 'Nestlé': 'nˈɛsleɪ', Palo: 'pˈaləʊ',
-  Hormuz: 'hɔːmˈuːz', Santander: 'sˌantandˈeə', Xiaomi: 'ʃˈaʊmi', AU10TIX: 'ɔːθˈɛntɪks', Veritas: 'vˈɛɹɪtˌɑːs',
+  Hormuz: 'hɔːmˈuːz', Santander: 'sˌantandˈeə', Xiaomi: 'ʃˈaʊmi', AU10TIX: 'ɔːθˈɛntɪks', Veritas: 'vˈɛɹɪtˌɑːs', Sofina: 'səʊfˈiːnə',
   // capitals that are said as a word
   SEBI: 'sˈɛbi', Sebi: 'sˈɛbi', ICRA: 'ˈɪkɹə', SIDBI: 'sˈɪdbi', EBITDA: 'ˈiːbɪtdˌɑː', ESOP: 'ˈiːsɒp', GLAS: 'ɡlˈas',
   SIM: 'sˈɪm', OYO: 'ˈɔɪəʊ', DRAM: 'dˈiːɹam', NAND: 'nˈand', NIST: 'nˈɪst', GIFT: 'ɡˈɪft', CISA: 'sˈiːsə', ISRO: 'ˈɪsɹəʊ', IRDAI: 'ˈɜːdˌaɪ', JAX: 'dʒˈaks',
   XV: 'fˌɪftˈiːn', III: 'θɹˈiː', II: 'tˈuː',
   // everyday words
-  lakh: 'lˈɑːk', rupee: 'ɹuːpˈiː', paise: 'pˈaɪsə', demat: 'dˈiːmat',
+  lakh: 'lˈɑːk', rupee: 'ɹuːpˈiː', paise: 'pˈaɪsə', demat: 'dˈiːmat', insurtech: 'ˈɪnʃɔːtˌɛk', Insurtech: 'ˈɪnʃɔːtˌɛk',
 };
 const AZ = { A: 'eɪ', B: 'biː', C: 'siː', D: 'diː', E: 'iː', F: 'ɛf', G: 'dʒiː', H: 'eɪtʃ', I: 'aɪ', J: 'dʒeɪ', K: 'keɪ', L: 'ɛl', M: 'ɛm', N: 'ɛn', O: 'əʊ', P: 'piː', Q: 'kjuː', R: 'ɑː', S: 'ɛs', T: 'tiː', U: 'juː', V: 'viː', W: 'dʌbəljuː', X: 'ɛks', Y: 'waɪ', Z: 'zɛd' };
 // two or three capitals are letters (AI, IPO, FY) unless they are here; four or more are left to the voice unless they are in LONG
