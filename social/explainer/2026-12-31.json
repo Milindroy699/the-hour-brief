@@ -1,0 +1,118 @@
+{
+ "date": "2026-12-31",
+ "story": "biz-9",
+ "title": "Is Nvidia now competing with its own buyers?",
+ "ask": "Should Nvidia build its own chatbot model?",
+ "source": "No Priors podcast, via Flavio Copes",
+ "caption": "Nvidia calls itself \"the frontier\" in nearly every AI field. The one exception is large language models.\n\nJensen Huang conceded those to OpenAI, Anthropic, Google's Gemini and xAI's Grok, and said Nvidia will stay close through open weights and partnerships.",
+ "x": "Jensen Huang says Nvidia is the frontier in nearly every AI field, except large language models.",
+ "tags": [
+  "Nvidia",
+  "JensenHuang",
+  "AI",
+  "Chips"
+ ],
+ "scenes": [
+  {
+   "say": "Nvidia’s Jensen Huang says the chipmaker is now a “frontier” AI company,",
+   "key": "“frontier”",
+   "h": [
+    "The chip giant says",
+    "it leads in AI"
+   ],
+   "art": "person",
+   "name": "Jensen Huang",
+   "role": "CEO, Nvidia",
+   "look": {
+    "hair": "short",
+    "hairColor": "grey",
+    "glasses": true
+   }
+  },
+  {
+   "say": "except in language models.",
+   "key": "language",
+   "h": [
+    "One field it leaves",
+    "to other companies"
+   ],
+   "art": "item",
+   "icon": "robot",
+   "label": "Large language models",
+   "sub": "The one exception"
+  },
+  {
+   "say": "Nvidia is positioning itself",
+   "key": "positioning",
+   "h": [
+    "Nvidia says it is",
+    "a frontier AI firm"
+   ],
+   "art": "place",
+   "kind": "office",
+   "sign": "NVIDIA",
+   "label": "A model-layer player",
+   "sub": "Not only a chipmaker"
+  },
+  {
+   "say": "as a model-layer competitor to its own biggest customers",
+   "key": "competitor",
+   "h": [
+    "Buyers of its chips",
+    "build models too"
+   ],
+   "art": "versus",
+   "left": {
+    "title": "Nvidia",
+    "sub": "Makes the chips"
+   },
+   "right": {
+    "title": "Its customers",
+    "sub": "The biggest ones"
+   },
+   "label": "Now also rivals in AI models"
+  },
+  {
+   "say": "in every category except the one",
+   "key": "except",
+   "h": [
+    "Open models for",
+    "robots and driving"
+   ],
+   "art": "doc",
+   "title": "Nvidia's open models",
+   "lines": [
+    "Cosmos: physical AI",
+    "Groot: humanoid robots",
+    "Alpamayo: driving",
+    "BioNeMo: biology"
+   ]
+  },
+  {
+   "say": "that matters most commercially today,",
+   "key": "matters most",
+   "h": [
+    "Huang concedes big",
+    "language models"
+   ],
+   "art": "phone",
+   "title": "LLM leaders",
+   "text": "OpenAI, Anthropic, Google's Gemini and xAI's Grok",
+   "stamp": "Conceded"
+  },
+  {
+   "say": "a calculated hedge, not a full pivot.",
+   "key": "hedge",
+   "h": [
+    "Open weights and",
+    "partnerships instead"
+   ],
+   "art": "scale",
+   "left": "HEDGE",
+   "right": "PIVOT",
+   "tip": "left",
+   "who": "Jensen Huang",
+   "role": "CEO, Nvidia"
+  }
+ ]
+}
