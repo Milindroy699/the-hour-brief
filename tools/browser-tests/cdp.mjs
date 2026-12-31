@@ -11,7 +11,7 @@ export async function launch(port = 9333, opts = {}) {
     ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--autoplay-policy=no-user-gesture-required', `--remote-debugging-port=${port}`,
      '--user-data-dir=' + PROFILE, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let targets;
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.find(t => t.type === 'page')) break; } catch (e) {}
     await new Promise(r => setTimeout(r, 200));
   }

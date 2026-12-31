@@ -9,7 +9,9 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ${{ contains(matrix.run, 'webkit') && 'macos-latest' || 'ubuntu-latest' }}      # Safari's engine needs a Mac
+    runs-on: ubuntu-latest
+    # Safari's engine comes ready in Playwright's own image (its version = the one in tools/video/editorial/package-lock.json)
+    container: ${{ contains(matrix.run, 'webkit') && 'mcr.microsoft.com/playwright:v1.49.1-noble' || '' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -21,9 +23,8 @@ jobs:
         with: { node-version: 24 }
       - name: Browsers
         run: |
-          [ "$RUNNER_OS" = macOS ] || sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS"
-          [ "$RUNNER_OS" = macOS ] || sudo ln -s "$(which google-chrome)" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-          (cd tools/video/editorial && npm ci --silent && case "${{ matrix.run }}" in *webkit) npx playwright install webkit;; *chromium) npx playwright install --with-deps chromium;; esac)
+          if command -v google-chrome; then sudo mkdir -p "/Applications/Google Chrome.app/Contents/MacOS"; sudo ln -s "$(which google-chrome)" "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; fi
+          (cd tools/video/editorial && npm ci --silent && case "${{ matrix.run }}" in *chromium) npx playwright install --with-deps chromium;; esac)
       - name: Test
         env: { TZ: Asia/Kolkata, TMPDIR: /tmp/shots }
         run: |
