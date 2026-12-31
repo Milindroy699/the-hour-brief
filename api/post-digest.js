@@ -131,21 +131,28 @@ async function startTrends({ dry = false } = {}) {
 
 // 09:00 IST: start short.yml by hand. It does nothing when the day's video exists; when the explainer's script never came, this
 // is what makes the older three-headlines Reel, so there is one Reel every day (GitHub's own schedules run hours late).
-async function startShort({ dry = false } = {}) {
+async function startShort({ dry = false, instagram = false } = {}) {
   if (dry) return { ok: true, dry: true };
   const token = process.env.GH_COMMIT_TOKEN;
   if (!token) return { ok: false, error: 'GH_COMMIT_TOKEN not configured' };
   const r = await fetch('https://api.github.com/repos/Milindroy699/the-hour-brief/actions/workflows/short.yml/dispatches', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': 'the-hour-brief' },
-    body: JSON.stringify({ ref: 'main' }), signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({ ref: 'main', ...(instagram ? { inputs: { instagram: 'true' } } : {}) }), signal: AbortSignal.timeout(15000),
   });
   return r.status === 204 ? { ok: true, started: new Date().toISOString() } : { ok: false, status: r.status, error: (await r.text()).slice(0, 300) };
 }
 
 // The day's highlights film (owner, 2026-12-30: "a consolidated video of the highlights posted as a short on youtube and reel on
 // instagram"): 11:45 IST, again at 15:00. highlights.yml makes it if it isn't there yet and posts a date only once.
-async function startHighlights({ dry = false } = {}) {
+// It is Instagram's one Reel of the morning (owner, 2026-12-31: it replaces the single-story video there). Still no film at 15:00:
+// the single-story video goes out instead, so the day has its Reel.
+async function startHighlights({ dry = false, last = false } = {}) {
+  if (last) {
+    const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10), base = (process.env.R2_PUBLIC_URL || 'https://pub-1dafea4a948540db8413a044895e083c.r2.dev').replace(/\/$/, '');
+    const code = await fetch(`${base}/highlights/${day}.json`, { method: 'HEAD', signal: AbortSignal.timeout(10000) }).then((r) => r.status).catch(() => 0);
+    if (code === 404) return { ...(await startShort({ dry, instagram: true })), instead: 'the single-story video' };
+  }
   if (dry) return { ok: true, dry: true };
   const token = process.env.GH_COMMIT_TOKEN;
   if (!token) return { ok: false, error: 'GH_COMMIT_TOKEN not configured' };
@@ -290,7 +297,7 @@ module.exports = async (req, res) => {
   if (xs && !q.job) { try { xslot = await deliverXSlot({ slot: xs }); } catch (e) { xslot = { ok: false, error: e.message }; } }
   // 19:00: keep the day's channel numbers (Telegram subscribers, Instagram) for the Channels tab
   if (xs === 'score' && !q.job) { try { xslot = { ...(xslot || {}), channels: await snapshotChannels() }; } catch (e) { xslot = { ...(xslot || {}), channels: { ok: false, error: e.message } }; } }
-  if (slot === '15 6 * * *' || slot === '30 9 * * *') { try { xslot = { ...(xslot || {}), highlights: await startHighlights() }; } catch (e) { xslot = { ...(xslot || {}), highlights: { ok: false, error: e.message } }; } }
+  if (slot === '15 6 * * *' || slot === '30 9 * * *') { try { xslot = { ...(xslot || {}), highlights: await startHighlights({ last: slot === '30 9 * * *' }) }; } catch (e) { xslot = { ...(xslot || {}), highlights: { ok: false, error: e.message } }; } }
   const my = await turns(slot, dry);
   const send = (body, status = 200) => res.status(status).json({ job, ...(xslot ? { x: xslot } : {}), ...body });
   try {

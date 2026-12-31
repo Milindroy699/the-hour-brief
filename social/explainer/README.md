@@ -1,7 +1,7 @@
 # The daily explainer: how to write today's script
 
 One file a day, `social/explainer/<edition date>.json`, turns the day's biggest story into an illustrated video of about 20
-seconds. It goes to Instagram Reels and YouTube Shorts, to X by hand from the Telegram message, and to the app ("Explained" in
+seconds. It goes to YouTube Shorts (Instagram gets the highlights film instead), to X by hand from the Telegram message, and to the app ("Explained" in
 the stories on Home). The voice is that story's own part of the morning recording, so the words are fixed: you decide where the
 scenes cut, what the headline says and what is drawn. Pushing the file to `main` starts the video (`.github/workflows/short.yml`).
 

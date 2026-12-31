@@ -25,6 +25,10 @@ on:
         description: Try it out (makes the video as a download here, publishes and posts nothing)
         type: boolean
         default: false
+      instagram:
+        description: Also post it as the day's Instagram Reel (only when there is no highlights film)
+        type: boolean
+        default: false
       check:
         description: Only check the YouTube / Instagram connections (makes and posts nothing)
         type: boolean
@@ -213,7 +217,7 @@ jobs:
           aws s3 cp "out/shorts/$d.jpg" "s3://$R2_BUCKET/shorts/$d.jpg" --endpoint-url "$R2_ENDPOINT" --content-type image/jpeg --cache-control "public, max-age=300"
           aws s3 cp "out/shorts/$d.json" "s3://$R2_BUCKET/shorts/$d.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json --cache-control "public, max-age=120"
           curl -fsS -o /dev/null -w "video: %{http_code} %{content_type} %{size_download} bytes\n" "$R2_PUBLIC_URL/shorts/$d.mp4"
-      - name: Post to YouTube Shorts and Instagram Reels (each skips until its account is connected; never posts a date twice)
+      - name: Post to YouTube Shorts (Instagram gets the highlights film instead; never posts a date twice)
         if: ${{ !inputs.dry }}
         continue-on-error: true          # a platform hiccup must not mark the video itself as failed
         env:
@@ -224,6 +228,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+          SHORT_INSTAGRAM: ${{ inputs.instagram && 'on' || '' }}
         run: node tools/video/publish.mjs --date "${{ needs.plan.outputs.date }}" --dir out/shorts
       - name: Note what was posted (so a re-run never posts twice, even when the database is down)
         if: ${{ !inputs.dry }}
@@ -264,6 +269,7 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           IG_GRAPH_VERSION: ${{ vars.IG_GRAPH_VERSION }}
+          SHORT_INSTAGRAM: ${{ inputs.instagram && 'on' || '' }}
         run: node tools/video/publish.mjs --date "${{ needs.plan.outputs.date }}" --note out/posted
       - name: Note what was posted
         run: |

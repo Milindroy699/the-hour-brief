@@ -192,6 +192,11 @@ async function youtubeStats() {
   return out;
 }
 
+// Instagram gets three posts a day: the highlights film, the carousel, and the finance film or quiz (owner, 2026-12-31: "a combined
+// story highlights reel replacing the single video story"). The single-story explainer goes to YouTube, X and the app only;
+// SHORT_INSTAGRAM=on lets it out as the Reel on a day without a highlights film (post-digest.js, 15:00 IST).
+export const goesTo = (platform, kind) => !(platform === 'instagram' && kind === 'shorts' && env('SHORT_INSTAGRAM') !== 'on');
+
 // ---- run ----
 async function main() {
   const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
@@ -257,6 +262,7 @@ async function main() {
   };
   for (const [name, fn] of [['youtube', async () => toYouTube(meta, await getVideo(), { dry })], ['instagram', () => toInstagram(meta, date, { dry, kind })]]) {
     if (only && only !== name) continue;
+    if (!goesTo(name, kind)) { console.log(`${name}: not posted there, the highlights film is the day's Reel`); continue; }
     const key = `${kind === 'shorts' ? 'short' : kind}:${name}:${date}`;
     try {
       const done = !dry && !force && (await already(key, name));
