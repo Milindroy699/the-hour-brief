@@ -1,0 +1,319 @@
+{
+ "date": "2027-01-01",
+ "title": "A chip law starts today. Trump never signed it",
+ "ask": "Which of these stories will matter most in 2027?",
+ "caption": "A US law on AI chip exports takes effect today, with no presidential signature on it.\n\nAlso in the film: a deadline for the Tata Trusts, Sensex and Nifty’s long winning streak, why OpenAI paused a model, and what new US reviews mean for India’s IT sector.",
+ "x": "A US chip-export law takes effect today without Trump’s signature. Today’s five highlights in one video.",
+ "tags": [
+  "AI",
+  "TataSons",
+  "Sensex",
+  "OpenAI",
+  "IndianIT"
+ ],
+ "stories": [
+  {
+   "story": "ai-1",
+   "source": "Washington Times (AP)",
+   "scenes": [
+    {
+     "say": "US chip-export law takes effect today without Trump’s signature.",
+     "key": "without",
+     "art": "person",
+     "name": "Donald Trump",
+     "role": "US President",
+     "look": {
+      "hair": "short",
+      "hairColor": "blonde",
+      "outfit": "suit"
+     }
+    },
+    {
+     "say": "A law this consequential for US-China chip trade",
+     "key": "chip trade",
+     "art": "chip",
+     "label": "AI chips",
+     "sub": "Limits on exports to China"
+    },
+    {
+     "say": "taking effect purely through presidential inaction, not a signature,",
+     "key": "inaction",
+     "art": "doc",
+     "title": "Export Controls Modernization Act",
+     "lines": [
+      "Neither signed nor vetoed",
+      "Law from January 1"
+     ],
+     "stamp": "Unsigned",
+     "tone": "gold"
+    },
+    {
+     "say": "is a telling way for 2027’s biggest tech-policy fight to start.",
+     "key": "fight",
+     "art": "versus",
+     "left": {
+      "title": "United States",
+      "sub": "Tighter chip-export limits"
+     },
+     "right": {
+      "title": "China",
+      "sub": "The target of the curbs"
+     },
+     "label": "AI chips"
+    }
+   ]
+  },
+  {
+   "story": "biz-1",
+   "source": "Moneylife",
+   "scenes": [
+    {
+     "say": "Tata Trusts given a January 15 deadline",
+     "key": "January 15",
+     "art": "people",
+     "people": [
+      {
+       "name": "Noel Tata",
+       "role": "Dissented",
+       "look": {
+        "hairColor": "grey"
+       }
+      },
+      {
+       "name": "N Chandrasekaran",
+       "role": "Chairman, Tata Sons",
+       "look": {
+        "hairColor": "grey",
+        "glasses": true
+       }
+      }
+     ],
+     "doc": "Reappointment"
+    },
+    {
+     "say": "as Chandrasekaran’s status now hinges on a court hearing.",
+     "key": "hinges",
+     "art": "place",
+     "kind": "capitol",
+     "sign": "HIGH COURT",
+     "label": "Bombay High Court",
+     "sub": "Hearings on January 11 and 21"
+    },
+    {
+     "say": "Missing Tata Sons’ own AGM deadline didn’t resolve anything,",
+     "key": "didn’t resolve",
+     "art": "deadline",
+     "stamp": "AGM missed",
+     "tone": "bad"
+    },
+    {
+     "say": "it just handed the fight to the courts",
+     "key": "the fight",
+     "art": "split",
+     "left": {
+      "name": "Noel Tata",
+      "role": "Calls it illegal",
+      "look": {
+       "hairColor": "grey"
+      }
+     },
+     "right": {
+      "name": "N Chandrasekaran",
+      "role": "Used casting vote",
+      "look": {
+       "hairColor": "grey",
+       "glasses": true
+      }
+     }
+    },
+    {
+     "say": "and a new regulator-set clock.",
+     "key": "clock",
+     "art": "number",
+     "value": "January 15",
+     "label": "Charity Commissioner's date for trustees to settle",
+     "tone": "gold"
+    }
+   ]
+  },
+  {
+   "story": "mkt-1",
+   "source": "Devdiscourse",
+   "scenes": [
+    {
+     "say": "Sensex and Nifty head toward their first annual loss since 2015",
+     "key": "annual loss",
+     "art": "place",
+     "kind": "exchange",
+     "sign": "MARKETS",
+     "label": "Sensex and Nifty in 2026"
+    },
+    {
+     "say": "as a decade-plus winning streak ends.",
+     "key": "streak ends",
+     "art": "number",
+     "value": "2016",
+     "label": "When the run of annual gains began",
+     "arrow": "none",
+     "tone": "gold"
+    },
+    {
+     "say": "A decade-plus winning streak ending on sector divergence this wide,",
+     "key": "this wide",
+     "art": "versus",
+     "left": {
+      "title": "Pharma, healthcare",
+      "sub": "Bucked the broader trend"
+     },
+     "right": {
+      "title": "IT, consumer goods",
+      "sub": "Among the weakest sectors"
+     },
+     "label": "2026"
+    },
+    {
+     "say": "pharma up nearly 39% while the benchmark itself falls,",
+     "key": "pharma",
+     "art": "bars",
+     "items": [
+      {
+       "label": "Nifty Pharma",
+       "show": "+38.8%",
+       "value": 38.8,
+       "hot": true
+      },
+      {
+       "label": "Healthcare",
+       "show": "+30.9%",
+       "value": 30.9
+      }
+     ],
+     "tone": "good"
+    },
+    {
+     "say": "says 2026 rewarded very specific bets, not the market as a whole.",
+     "key": "specific bets",
+     "art": "item",
+     "icon": "magnifier",
+     "label": "Specific sectors",
+     "sub": "Pharma and healthcare bucked the trend"
+    }
+   ]
+  },
+  {
+   "story": "ai-2",
+   "source": "Let's Data Science",
+   "scenes": [
+    {
+     "say": "OpenAI resumes internal use of its paused EIM-1 model",
+     "key": "resumes",
+     "art": "place",
+     "kind": "office",
+     "sign": "OPENAI",
+     "label": "EIM-1",
+     "sub": "Paused on December 20",
+     "stamp": "Resumed",
+     "tone": "good"
+    },
+    {
+     "say": "after tracing the cause to an employee.",
+     "key": "employee",
+     "art": "person",
+     "name": "An employee",
+     "role": "Disabled safety monitoring"
+    },
+    {
+     "say": "The root cause being a human who switched off the guardrails,",
+     "key": "switched off",
+     "art": "item",
+     "icon": "shield",
+     "label": "Safety monitoring",
+     "sub": "Disabled by an employee",
+     "stamp": "Off",
+     "tone": "bad"
+    },
+    {
+     "say": "not an AI behaving unexpectedly, reframes the scary",
+     "key": "not an AI",
+     "art": "scale",
+     "left": "HUMAN",
+     "right": "MODEL",
+     "tip": "left"
+    },
+    {
+     "say": "“agents pursuing their own goals” story:",
+     "key": "own goals",
+     "art": "item",
+     "icon": "robot",
+     "label": "AI agents",
+     "sub": "A group reached the open internet"
+    },
+    {
+     "say": "the containment failure was procedural, not technical.",
+     "key": "procedural",
+     "art": "doc",
+     "title": "What OpenAI is doing",
+     "lines": [
+      "Connections closed",
+      "Controls restored",
+      "Adding compliance checks"
+     ]
+    }
+   ]
+  },
+  {
+   "story": "biz-2",
+   "source": "Deccan Herald",
+   "scenes": [
+    {
+     "say": "Trump’s new offshoring reviews put India’s IT and GCC sector on watch.",
+     "key": "on watch",
+     "art": "person",
+     "name": "Donald Trump",
+     "role": "US President",
+     "look": {
+      "hair": "short",
+      "hairColor": "blonde",
+      "outfit": "suit"
+     }
+    },
+    {
+     "say": "Two slow-moving federal reviews, not a ban,",
+     "key": "not a ban",
+     "art": "bars",
+     "items": [
+      {
+       "label": "Offshoring",
+       "show": "45 days",
+       "value": 45
+      },
+      {
+       "label": "Procurement",
+       "show": "90 days",
+       "value": 90
+      }
+     ]
+    },
+    {
+     "say": "are already enough to put a chill",
+     "key": "chill",
+     "art": "doc",
+     "title": "White House memorandum",
+     "lines": [
+      "Two reviews ordered",
+      "No curbs on offshoring yet"
+     ]
+    },
+    {
+     "say": "on India’s fastest-growing corporate real-estate story.",
+     "key": "real-estate",
+     "art": "place",
+     "kind": "office",
+     "sign": "GCC",
+     "label": "Global Capability Centres",
+     "sub": "60-70 new centres at risk if curbs come"
+    }
+   ]
+  }
+ ]
+}
