@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "window": {
-  "start": "2026-12-04",
-  "end": "2026-12-31"
+  "start": "2026-12-05",
+  "end": "2027-01-01"
  },
  "totals": {
   "imp": 82,
@@ -10,7 +10,7 @@
   "pos": 42,
   "page1": 29,
   "expected": 3.899,
-  "days": 19
+  "days": 20
  },
  "daily": [
   {
@@ -107,6 +107,11 @@
    "date": "2026-12-29",
    "imp": 0,
    "clk": 0
+  },
+  {
+   "date": "2026-12-30",
+   "imp": 1,
+   "clk": 0
   }
  ],
  "lessons": [
@@ -116,13 +121,13 @@
   "doMore": [],
   "refreshEvery": 3,
   "explore": [
+   "explainer",
    "ai",
    "markets",
    "weekly",
    "finance",
    "voices",
-   "product",
-   "explainer"
+   "product"
   ],
   "note": "Keep the weekday plan, but when a day allows a choice, pick a topic in a doMore type or from gaps; one day in three, if refresh has a candidate with 10+ impressions, revise it instead (set updated, add sections/FAQs answering its queries)."
  },
@@ -202,6 +207,17 @@
  ],
  "learnByType": [
   {
+   "type": "explainer",
+   "articles": 5,
+   "shown": 0,
+   "imp": 0,
+   "clk": 0,
+   "pos": 0,
+   "page1": 0,
+   "expected": 0,
+   "perArticle": 0
+  },
+  {
    "type": "ai",
    "articles": 5,
    "shown": 0,
@@ -266,23 +282,12 @@
    "page1": 0,
    "expected": 0,
    "perArticle": 0
-  },
-  {
-   "type": "explainer",
-   "articles": 4,
-   "shown": 0,
-   "imp": 0,
-   "clk": 0,
-   "pos": 0,
-   "page1": 0,
-   "expected": 0,
-   "perArticle": 0
   }
  ],
  "learnByAudience": [
   {
    "audience": "-",
-   "articles": 31,
+   "articles": 32,
    "shown": 0,
    "imp": 0,
    "clk": 0,
