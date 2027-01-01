@@ -5,13 +5,13 @@ export const SAID = {
   // India: companies and places
   Ather: 'ˈeɪθə', Dalal: 'dəlˈɑːl', Adani: 'ɐdˈɑːni', Ambani: 'ʌmbˈɑːni', Bajaj: 'bədʒˈɑːdʒ', Birla: 'bˈɪɹlə', Paytm: 'pˌeɪtˌiːˈɛm', Navi: 'nˈʌvi', IndiGo: 'ˈɪndɪɡˌəʊ', Atomberg: 'ˈatɒmbˌɜːɡ', Aakash: 'ɑːkˈɑːʃ',
   Manipal: 'mˈʌnɪpˌɑːl', Oswal: 'ˈəʊswɑːl', Svatantra: 'svətˈʌntɹə', Yatri: 'jˈɑːtɹi', Yatra: 'jˈɑːtɹɑː', Namma: 'nˈʌmə', Matangi: 'mətˈʌŋɡi', Gaja: 'ɡˈʌdʒə', Trackk: 'tɹˈak', Mahanadi: 'məhˈɑːnədi', Shapoorji: 'ʃəpˈʊədʒi', Pallonji: 'pəlˈɒndʒi',
-  Zomato: 'zəmˈɑːtəʊ', Zerodha: 'zɛɹˈəʊdɑː', Nykaa: 'nˈaɪkɑː', Mahindra: 'məhˈɪndɹə', Maruti: 'mˈɑːɹʊti', Vedanta: 'vədˈɑːntə', Infosys: 'ˈɪnfəʊsˌɪs', Bengaluru: 'bˈɛŋɡəlˌuːɹuː', Gurugram: 'ɡˈʊɹuːɡɹˌɑːm', Gujarat: 'ɡˌʊdʒəɹˈɑːt', Hyderabad: 'hˈaɪdɹəbˌɑːd', Bombay: 'bɒmbˈeɪ', Dholera: 'dəʊlˈɛɹə',
+  Zomato: 'zəmˈɑːtəʊ', Zerodha: 'zɛɹˈəʊdɑː', Nykaa: 'nˈaɪkɑː', Mahindra: 'məhˈɪndɹə', Maruti: 'mˈɑːɹʊti', Vedanta: 'vədˈɑːntə', Infosys: 'ˈɪnfəʊsˌɪs', Bengaluru: 'bˈɛŋɡəlˌuːɹuː', Gurugram: 'ɡˈʊɹuːɡɹˌɑːm', Gujarat: 'ɡˌʊdʒəɹˈɑːt', Hyderabad: 'hˈaɪdɹəbˌɑːd', Bombay: 'bɒmbˈeɪ', Dholera: 'dəʊlˈɛɹə', Tracxn: 'tɹˈakʃən',
   // India: people
   Chandrasekaran: 'tʃˌʌndɹəsˈeɪkəɹən', Bansal: 'bˈʌnsəl', Sachin: 'sˈʌtʃɪn', Kamath: 'kˈɑːməθ', Gopalakrishnan: 'ɡˌəʊpɑːləkɹˈɪʃnən', Krishnamurthy: 'kɹˌɪʃnəmˈʊɹθi', Sitharaman: 'sˌiːθɑːɹˈɑːmən', Srinivasan: 'ʃɹˌiːnɪvˈɑːsən', Ananya: 'ənˈʌnjə', Sagar: 'sˈɑːɡə',
   Alok: 'ɑːlˈəʊk', Ashok: 'ɐʃˈəʊk', Bhagat: 'bˈʌɡət', Venu: 'vˈeɪnuː', Soota: 'sˈuːtə', Prabhu: 'pɹˈʌbuː', Nilekani: 'nɪlˈeɪkəni',
   // the rest of the world
   Evercore: 'ˈɛvəkˌɔː', Modexus: 'məʊdˈɛksəs', Qwen: 'kwˈɛn', Baseten: 'bˈeɪstˌɛn', Cagan: 'kˈeɪɡən', Stratechery: 'stɹətˈɛkəɹi', Amodei: 'ˌɑːmədˈeɪ', Quantinuum: 'kwɒntˈɪnjuːəm', 'Couche-Tard': 'kˌuːʃtˈɑː', Pernod: 'pˈɛənəʊ', Ricard: 'ɹɪkˈɑː', 'Nestlé': 'nˈɛsleɪ', Palo: 'pˈaləʊ',
-  Hormuz: 'hɔːmˈuːz', Santander: 'sˌantandˈeə', Xiaomi: 'ʃˈaʊmi', AU10TIX: 'ɔːθˈɛntɪks', Veritas: 'vˈɛɹɪtˌɑːs', Sofina: 'səʊfˈiːnə',
+  Hormuz: 'hɔːmˈuːz', Santander: 'sˌantandˈeə', Xiaomi: 'ʃˈaʊmi', AU10TIX: 'ɔːθˈɛntɪks', Veritas: 'vˈɛɹɪtˌɑːs', Sofina: 'səʊfˈiːnə', Changi: 'tʃˈɑːŋi',
   // capitals that are said as a word
   SEBI: 'sˈɛbi', Sebi: 'sˈɛbi', ICRA: 'ˈɪkɹə', SIDBI: 'sˈɪdbi', EBITDA: 'ˈiːbɪtdˌɑː', ESOP: 'ˈiːsɒp', GLAS: 'ɡlˈas',
   SIM: 'sˈɪm', OYO: 'ˈɔɪəʊ', DRAM: 'dˈiːɹam', NAND: 'nˈand', NIST: 'nˈɪst', GIFT: 'ɡˈɪft', CISA: 'sˈiːsə', ISRO: 'ˈɪsɹəʊ', IRDAI: 'ˈɜːdˌaɪ', JAX: 'dʒˈaks',
