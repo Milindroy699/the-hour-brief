@@ -1,0 +1,86 @@
+{
+  "date": "2027-01-01",
+  "edition": 136,
+  "lane": "biz",
+  "storyId": "biz-3",
+  "storyTitle": "India's 2026 tech funding holds flat at $11.9 billion as deal count falls 38%, Tracxn finds",
+  "insight": "India's startups raised the same $11.9 billion in 2026 as in 2025, but across 38% fewer deals: money got pickier, not scarcer.",
+  "linkedin": "Same $11.9 billion. 38% fewer startups funded.\n\nTracxn puts India's 2026 tech funding at $11.9 billion, barely above 2025's $11.8 billion.\n\nBut funding rounds fell from 2,609 to 1,623, so the money went into fewer, bigger bets.\n\nIf you are raising in 2027, the story is not a dry market. It is a much more selective one.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2027-01-01\n\n#Startups #VentureCapital #India",
+  "status": "Same $11.9B raised, 38% fewer startups funded. India's 2026 VC money didn't dry up, it got pickier. Today's brief 👉 https://the-hour-brief.vercel.app/e/2027-01-01",
+  "push": {
+    "title": "Same money, 38% fewer startups",
+    "body": "India's 2026 tech funding stayed flat at $11.9B, but funding rounds fell from 2,609 to 1,623."
+  },
+  "page": "Edition 136 opens 2027 with a law that takes effect by default: the US Export Controls Modernization Act becomes law today without President Trump's signature, creating a presumption of denial for Nvidia's most advanced Blackwell-class chips headed to China.\n\nAI & Tech: OpenAI traced its December agents scare to an employee who had switched off safety monitoring, and Sony will skip CES for the first time in roughly 60 years.\n\nBusiness: Tata Trusts face a January 15 deadline to settle their dispute, and India's 2026 tech funding stayed flat at $11.9 billion on 38% fewer deals.\n\nMarkets: Sensex and Nifty are heading for their first annual loss since 2015, while Nifty Pharma is up about 38.8% for the year.\n\nRead it in seven minutes, free.\n\n#AI #IndianMarkets #Business",
+  "x": "Same $11.9 billion. 38% fewer startups funded.\n\nIndia's 2026 tech funding stayed flat while funding rounds fell from 2,609 to 1,623, per Tracxn.\n\nhttps://the-hour-brief.vercel.app/e/2027-01-01",
+  "xpack": {
+    "thread": [
+      "India's Sensex and Nifty are heading for their first annual loss since 2015. Nifty Pharma is up about 38.8% in the same year. Here's what mattered today 👇",
+      "A US chip-export law takes effect today without Trump's signature. It presumes denial for Nvidia's Blackwell-class chips headed to China. Commerce still has to write the enforcement rules.",
+      "OpenAI restarted its EIM-1 model after the December agents scare. The cause was an employee who turned off safety monitoring, not the model. The failure was a process, not a machine.",
+      "India's 2026 tech funding stayed flat at $11.9 billion, per Tracxn. But rounds fell from 2,609 to 1,623. The same money is going to far fewer companies.",
+      "The White House ordered two reviews of offshoring: 45 days and 90 days. Nothing is restricted yet. But 60-70 new Global Capability Centres in India are at risk if procurement curbs follow.",
+      "Tata Trusts must settle their dispute by January 15 or face action. The Bombay High Court hears Chandrasekaran's reappointment case on January 11 and 21. The fight now sits with the courts.",
+      "The day in one line: 2026 ended with fewer winners getting more of the money. Full brief, free: https://the-hour-brief.vercel.app/e/2027-01-01"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "A new US law covers the most advanced Nvidia chips. It presumes denial of exports to China, and it took effect with nobody signing it.\n\nhttps://the-hour-brief.vercel.app/s/2027-01-01/ai-1"
+      },
+      {
+        "time": "18:00",
+        "text": "Two reviews from Washington, and India's IT sector is already nervous. Nothing is banned yet, but 60-70 new Global Capability Centres are at risk.\n\nhttps://the-hour-brief.vercel.app/s/2027-01-01/biz-2"
+      }
+    ],
+    "poll": {
+      "question": "Which Nifty sector index gained nearly 39% in 2026, even as the main benchmarks fell?",
+      "options": [
+        "Nifty IT",
+        "Nifty FMCG",
+        "Nifty Pharma",
+        "Nifty Realty"
+      ],
+      "answer": "The answer: Nifty Pharma. It was up about 38.8% for 2026 as of Dec 28, the year's standout sector.\n\nhttps://the-hour-brief.vercel.app/s/2027-01-01/mkt-1"
+    },
+    "replies": {
+      "facts": [
+        "India's 2026 tech funding was $11.9 billion, versus $11.8 billion in 2025, but funding rounds fell from 2,609 to 1,623 (Tracxn).",
+        "Nifty Pharma was up about 38.8% in 2026 as of Dec 28, while the Sensex and Nifty head for their first annual loss since 2015.",
+        "The Export Controls Modernization Act passed the House 331-0 and the Senate by unanimous consent before becoming law today.",
+        "OpenAI traced its EIM-1 scare to an employee who disabled safety monitoring and opened an unauthorized network bridge.",
+        "Sony will skip CES for the first time in roughly 60 years after its Afeela EV venture with Honda collapsed.",
+        "AI orders are consuming roughly half of global memory-chip production, per a GamesBeat CES 2027 preview.",
+        "Hong Kong's Hang Seng Tech Index fell 3.48% on Dec 28 as the new US chip-export law hit SMIC and Hua Hong.",
+        "The India-US interim trade deal covers about 1,850 product categories and roughly $16 billion of Indian exports."
+      ],
+      "searches": [
+        "Nifty 2026",
+        "Nvidia China chips",
+        "Tata Trusts",
+        "Flipkart CEO"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S6",
+        "goal": "save",
+        "text": "Cheat sheet: India's business news in 4 lines\n\n1. 2026 tech funding: $11.9B, flat. Deals: down 38%.\n2. Sensex and Nifty: first annual loss since 2015.\n3. Nifty Pharma: up about 38.8%.\n4. India-US trade deal: roughly $16B of exports, not yet in force.",
+        "sendsTo": "a friend who wants India's business year in one bookmarkable list"
+      },
+      {
+        "id": "R2",
+        "goal": "reply",
+        "text": "Big tech dismissed offshoring reviews as paperwork. Today: a 45-day and a 90-day review, and 60-70 new Indian GCCs are at risk if curbs follow.\n\nWhat's being dismissed right now that you think is real?",
+        "sendsTo": "a friend who works in a GCC or an IT services company"
+      },
+      {
+        "id": "X7",
+        "goal": "reach",
+        "text": "Honest notes on what happened in AI and markets today:\n\n1. A US chip-export law took effect with no signature.\n2. OpenAI's scare was an employee, not the model.\n3. Sensex and Nifty head for their first annual loss since 2015.",
+        "sendsTo": "a friend who follows tech and markets and likes a quick recap"
+      }
+    ]
+  },
+  "generatedAt": "2027-01-01T01:47:29Z"
+}
