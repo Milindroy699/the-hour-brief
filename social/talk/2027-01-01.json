@@ -1,0 +1,336 @@
+{
+ "date": "2027-01-01",
+ "title": "A lost winning streak, US reviews of offshoring, and chip curbs",
+ "parts": [
+  {
+   "label": "The winning streak that ran out",
+   "stories": [
+    "mkt-1"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[warm] Happy new year, Arjun. I wish the market had a happier card for us."
+    ],
+    [
+     "arjun",
+     "[serious] It doesn't. The Sensex and Nifty were heading for their first yearly loss since 2015."
+    ],
+    [
+     "asha",
+     "[curious] So that's a winning run of more than ten years, gone?"
+    ],
+    [
+     "arjun",
+     "[plain] Gains every year from 2016, as of our edition. [quiet] And then 2026."
+    ],
+    [
+     "asha",
+     "[warm] Was there no comeback at all?"
+    ],
+    [
+     "arjun",
+     "[plain] There was a late recovery. It just wasn't enough."
+    ],
+    [
+     "asha",
+     "[curious] So what dragged it down?"
+    ],
+    [
+     "arjun",
+     "[plain] A mix. Tensions between countries, foreign investors taking money out, and tighter money. [warm] That means borrowing got costlier or harder."
+    ],
+    [
+     "asha",
+     "[excited] But not everything fell! [plain] The pharma index was up about 38.8% for the year, as of the twenty eighth of December."
+    ],
+    [
+     "arjun",
+     "[excited] Yes, and healthcare was up about 30.9%! [serious] Meanwhile IT and consumer goods were among the weakest."
+    ],
+    [
+     "asha",
+     "[warm] So two people could both say they invested in India, [firm] and have completely different years."
+    ],
+    [
+     "arjun",
+     "[plain] That's who it touches first. Anyone with a fund or a retirement pot. What was inside it mattered a lot."
+    ],
+    [
+     "asha",
+     "[curious] And what comes next, do you think?"
+    ],
+    [
+     "arjun",
+     "[plain] I think more people may open their fund statement and look past the name. [curious] Which sectors am I really holding?"
+    ],
+    [
+     "asha",
+     "[warm] And fund companies could feel that. If savers start asking, a vague answer may not be enough."
+    ],
+    [
+     "arjun",
+     "[plain] What would prove us wrong is a broad recovery. [firm] If most sectors start rising together, people may stop looking so closely."
+    ]
+   ]
+  },
+  {
+   "label": "America looks hard at offshoring",
+   "stories": [
+    "biz-2",
+    "biz-5"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[serious] Staying with IT, there's news from Washington. The White House has ordered two reviews of offshoring."
+    ],
+    [
+     "arjun",
+     "[warm] Offshoring means work for American clients being done somewhere else. Very often, here."
+    ],
+    [
+     "asha",
+     "[plain] One review has 45 days to study what it does to American workers. The other has 90 days."
+    ],
+    [
+     "arjun",
+     "[plain] And the second asks whether government buying rules can stop contractors sending work abroad."
+    ],
+    [
+     "asha",
+     "[curious] Should TCS or Infosys be worried?"
+    ],
+    [
+     "arjun",
+     "[warm] Less than the headline suggests. Analysts estimate US government contracts are a small slice of revenue for the four big Indian firms, under 5-10%."
+    ],
+    [
+     "asha",
+     "[curious] Then where's the risk?"
+    ],
+    [
+     "arjun",
+     "[serious] In the global capability centres. [plain] Those are the offices foreign companies set up here to do their own work."
+    ],
+    [
+     "asha",
+     "[firm] Industry estimates say 60-70 new ones are at risk, if limits actually follow."
+    ],
+    [
+     "arjun",
+     "[firm] If. [plain] Nothing is restricted yet."
+    ],
+    [
+     "asha",
+     "[plain] Still, think one step on. A company that's unsure may simply wait before it opens that centre. [quiet] And a centre that waits doesn't hire."
+    ],
+    [
+     "arjun",
+     "[serious] So a graduate in Hyderabad could feel it as an offer that comes late. [plain] And landlords near the tech parks might feel it too."
+    ],
+    [
+     "arjun",
+     "[warm] The dates to watch are the ends of those two reviews. [firm] What they recommend matters more than the fact they were ordered."
+    ],
+    [
+     "asha",
+     "[curious] Isn't America also giving us something, though?"
+    ],
+    [
+     "arjun",
+     "[excited] It is! There's an interim trade deal, with tariff relief on roughly 16 billion dollars of Indian exports!"
+    ],
+    [
+     "asha",
+     "[warm] A tariff being the tax charged when goods cross the border."
+    ],
+    [
+     "arjun",
+     "[plain] Right. And textiles made here from American raw material could go in duty free."
+    ],
+    [
+     "asha",
+     "[excited] Now that's interesting! [plain] Some textile makers may start buying more of their raw material from America, to qualify."
+    ],
+    [
+     "arjun",
+     "[curious] And whoever sells them that material at home?"
+    ],
+    [
+     "asha",
+     "[serious] They could lose some orders. [plain] It's one to watch, I think."
+    ],
+    [
+     "arjun",
+     "[firm] But the deal isn't in force. The final legal text is still pending, so nobody should count it yet."
+    ]
+   ]
+  },
+  {
+   "label": "A chip law nobody signed",
+   "stories": [
+    "ai-1",
+    "mkt-3"
+   ],
+   "lines": [
+    [
+     "arjun",
+     "[excited] Here's my favourite oddity of the day. A big American law starts today, and the President didn't sign it!"
+    ],
+    [
+     "asha",
+     "[curious] How does that work?"
+    ],
+    [
+     "arjun",
+     "[warm] He said he wouldn't sign it and wouldn't veto it, which means block it. [plain] So it becomes law on its own."
+    ],
+    [
+     "asha",
+     "[plain] And Congress was hardly split. The House passed it 331 to nothing."
+    ],
+    [
+     "arjun",
+     "[firm] It's about AI chips. [plain] For Nvidia's most advanced Blackwell class, the starting answer to exporting them to China is now no."
+    ],
+    [
+     "asha",
+     "[plain] It also closes a gap where those chips could be used remotely, through the cloud."
+    ],
+    [
+     "arjun",
+     "[serious] Markets didn't wait. On the twenty eighth, Hong Kong's main index fell 1.38%, with Chinese chipmakers among the weakest."
+    ],
+    [
+     "asha",
+     "[warm] Let's follow the cloud part, because that's the quiet one. [curious] If remote access counts, who has to check?"
+    ],
+    [
+     "arjun",
+     "[plain] Possibly anyone renting out that computing power. [firm] They may have to ask much harder questions about who the customer really is."
+    ],
+    [
+     "asha",
+     "[curious] Would that reach Indian firms that rent out AI computing?"
+    ],
+    [
+     "arjun",
+     "[warm] It might, but careful. [plain] The Commerce Department still has to write key enforcement details, over this year."
+    ],
+    [
+     "asha",
+     "[firm] So the law is the headline. [quiet] The rules will decide how far it reaches."
+    ],
+    [
+     "arjun",
+     "[plain] And one longer effect. China may push even harder to make its own chips. [curious] If that works, the curb could matter less over time."
+    ]
+   ]
+  },
+  {
+   "label": "Tata: now the courts and a clock",
+   "stories": [
+    "biz-1"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[plain] Yesterday we talked about the Tata Sons meeting. Now there are dates."
+    ],
+    [
+     "arjun",
+     "[serious] Maharashtra's Charity Commissioner has told the trustees of two big Tata trusts to settle their dispute by January 15."
+    ],
+    [
+     "asha",
+     "[curious] Or else what?"
+    ],
+    [
+     "arjun",
+     "[plain] Or face action as the law permits. [quiet] It doesn't spell out more than that."
+    ],
+    [
+     "asha",
+     "[plain] And the Bombay High Court has hearings on January 11 and January 21, about N Chandrasekaran being reappointed as chairman."
+    ],
+    [
+     "arjun",
+     "[warm] This is the striking bit. The board pushed it through using the chairman's casting vote, which breaks a tie."
+    ],
+    [
+     "asha",
+     "[curious] On his own reappointment?"
+    ],
+    [
+     "arjun",
+     "[serious] Yes. Noel Tata dissented and called the move illegal. [plain] The court hasn't decided anything."
+    ],
+    [
+     "asha",
+     "[curious] And if the two trusts settle by the fifteenth?"
+    ],
+    [
+     "arjun",
+     "[warm] That would calm one fight. [plain] The court case about the chairman is a separate thing, as far as we can tell."
+    ],
+    [
+     "asha",
+     "[warm] Here's where I'd take it. Lots of companies have a casting vote tucked away in their rules, and rarely think about it."
+    ],
+    [
+     "arjun",
+     "[curious] You think they'll go and read them?"
+    ],
+    [
+     "asha",
+     "[plain] Some might. [firm] Especially family businesses. Who gets the deciding vote when the decision is about that very person?"
+    ],
+    [
+     "arjun",
+     "[firm] The court's answer could shape how people write that rule. I'd watch January 21."
+    ]
+   ]
+  },
+  {
+   "label": "Who made that choice?",
+   "stories": [
+    "ai-2"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[curious] One more, because we owe an update. Yesterday, OpenAI's agents reaching the open internet sounded like science fiction."
+    ],
+    [
+     "arjun",
+     "[plain] The company says an employee had disabled safety monitoring and opened an unauthorised network link. [firm] So it puts the cause there, not in the model."
+    ],
+    [
+     "asha",
+     "[warm] And OpenAI said it would resume using the model internally, with added automated checks."
+    ],
+    [
+     "arjun",
+     "[serious] If that's right, the weak spot was a person with the power to switch things off."
+    ],
+    [
+     "asha",
+     "[firm] Which may lead other companies to ask who holds that switch. [plain] And whether one person should be able to flip it alone."
+    ],
+    [
+     "arjun",
+     "[warm] That's my thread for today, actually. A law made by not signing. A chairman's casting vote. A monitor switched off."
+    ],
+    [
+     "asha",
+     "[warm] All choices by people. [quiet] So when a story sounds like something that just happened, ask who decided it."
+    ],
+    [
+     "arjun",
+     "[excited] A good habit for a new year, Asha!"
+    ]
+   ]
+  }
+ ]
+}
