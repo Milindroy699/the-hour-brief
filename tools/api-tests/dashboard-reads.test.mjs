@@ -8,7 +8,8 @@ Object.assign(process.env, { KV_REST_API_URL: 'http://kv.test', KV_REST_API_TOKE
 const wait = setTimeout; globalThis.setTimeout = (f) => wait(f, 0);
 const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 let refuse = 0, todayActive = 0, writes = [];
-const answer = ([c, k]) => {
+const answer = ([c, k, ...more]) => {
+  if (c === 'MGET') return [k, ...more].map((x) => answer(['GET', x]));
   if (c === 'SCAN') return ['0', ['acct:u1', 'acct:u2', 'acct:fb:x']];
   if (c === 'HGETALL') return k === 'gift:dev' ? ['d1', 'ABC234'] : /^gift:/.test(k) ? ['t', '5', 'name', 'A'] : /^learn:/.test(k) ? ['view', '3', 'view|a', '3'] : /^bl$/.test(k) ? ['dirs:a', '{"x":1}'] : ['a', '7'];
   if (c === 'ZCARD') return 4;

@@ -24,6 +24,14 @@ async function kvPipeline(commands) {
   return res.json();
 }
 
+// The counters readers see (2027-01-01). Every opening of Home asked for 42 pieces x 3 numbers and every page for 18 stories x 2, one
+// command each: most of the 500,000 a month the free database allows (used up on 28 Dec 2026). Now one MGET reads them all, and
+// Vercel's edge keeps the answer for a few minutes, so most openings don't reach the database. A refusal is never kept: 503, no zeros.
+const { pipeRead } = require('./_kvread');
+const mget = async (keys) => (await pipeRead([['MGET', ...keys]], 4))[0];
+const keep = (res, secs) => res.setHeader('Vercel-CDN-Cache-Control', `public, s-maxage=${secs}, stale-while-revalidate=${secs}`);
+const refused = (res, e) => { console.error('counters not read', e.message); res.setHeader('Cache-Control', 'no-store'); res.status(503).json({ error: 'try again later' }); };
+
 function clientIp(req) {
   const fwd = req.headers['x-forwarded-for'];
   return (fwd ? fwd.split(',')[0].trim() : req.socket && req.socket.remoteAddress) || 'unknown';
@@ -87,19 +95,11 @@ async function vote(req, res) {
     const raw = (req.query && req.query.ids) || '';
     const ids = raw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 60);
     if (!ids.length) { res.status(200).json({}); return; }
-    const commands = [];
-    ids.forEach((id) => {
-      commands.push(['GET', `votes:like:${id}`]);
-      commands.push(['GET', `votes:dislike:${id}`]);
-    });
-    const results = await kvPipeline(commands);
+    let got;
+    try { got = await mget(ids.flatMap((id) => [`votes:like:${id}`, `votes:dislike:${id}`])); } catch (e) { refused(res, e); return; }
     const out = {};
-    ids.forEach((id, i) => {
-      out[id] = {
-        like: num(results[i * 2] && results[i * 2].result),
-        dislike: num(results[i * 2 + 1] && results[i * 2 + 1].result),
-      };
-    });
+    ids.forEach((id, i) => { out[id] = { like: num(got[i * 2]), dislike: num(got[i * 2 + 1]) }; });
+    keep(res, 60);
     res.status(200).json(out);
     return;
   }
@@ -156,21 +156,19 @@ async function leaderStats(req, res) {
   const raw = (req.query && req.query.ids) || '';
   const ids = raw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 60);
   if (!ids.length) { res.status(200).json({}); return; }
-  const commands = [];
-  ids.forEach((id) => {
-    commands.push(['GET', `leader:likes:${id}`]);
-    commands.push(['GET', `leader:views:${id}`]);
-    commands.push(['LLEN', `leader:comments:${id}`]);
-  });
-  const results = await kvPipeline(commands);
   const out = {};
-  ids.forEach((id, i) => {
-    out[id] = {
-      likes: num(results[i * 3] && results[i * 3].result),
-      views: num(results[i * 3 + 1] && results[i * 3 + 1].result),
-      comments: num(results[i * 3 + 2] && results[i * 3 + 2].result),
-    };
-  });
+  try {
+    const got = await mget(ids.flatMap((id) => [`leader:likes:${id}`, `leader:views:${id}`, `leader:ccount:${id}`]));
+    ids.forEach((id, i) => { out[id] = { likes: num(got[i * 3]), views: num(got[i * 3 + 1]), comments: num(got[i * 3 + 2]) }; });
+    // how many comments: kept as a number next to the list; a piece without one yet is counted once
+    const none = ids.filter((id, i) => got[i * 3 + 2] == null);
+    if (none.length) {
+      const len = await pipeRead(none.map((id) => ['LLEN', `leader:comments:${id}`]), 4);
+      none.forEach((id, i) => { out[id].comments = num(len[i]); });
+      await kvPipeline(none.map((id, i) => ['SET', `leader:ccount:${id}`, String(num(len[i])), 'NX'])).catch(() => null);
+    }
+  } catch (e) { refused(res, e); return; }
+  keep(res, 900);
   res.status(200).json(out);
 }
 
@@ -235,7 +233,8 @@ async function leaderComments(req, res) {
     if (rlCount > 8) { res.status(429).json({ error: 'rate limited' }); return; }
 
     const entry = { alias: escapeHtml(alias), text: escapeHtml(text), ts: new Date().toISOString() };
-    await kv(['RPUSH', `leader:comments:${id}`, JSON.stringify(entry)]);
+    const len = num((await kv(['RPUSH', `leader:comments:${id}`, JSON.stringify(entry)])).result);
+    if (len) await kv(['SET', `leader:ccount:${id}`, String(Math.min(len, 500))]);
     await kv(['LTRIM', `leader:comments:${id}`, '-500', '-1']);
     res.status(200).json({ ok: true, comment: entry });
     return;
