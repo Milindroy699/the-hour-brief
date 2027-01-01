@@ -1,167 +1,191 @@
 {
- "date": "2026-12-31",
- "generated": "2026-12-31T01:35:08.233Z",
+ "date": "2027-01-01",
+ "generated": "2027-01-01T01:34:48.948Z",
  "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
  "sources": {
-  "headlines": 128,
+  "headlines": 129,
   "trends": 10,
-  "baselineDays": 6
+  "baselineDays": 7
  },
  "picks": [
   {
-   "topic": "Android",
-   "type": "ai",
+   "topic": "US Fed",
+   "type": "markets",
    "score": 85,
    "strong": true,
    "rising": true,
    "headlines": 6,
-   "usual": 0,
+   "usual": 1.9,
    "searches": null,
    "searchQuery": null,
-   "why": "6 of today’s top business/tech headlines (usual: 0.0) · rising",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "Xiaomi 18 Pro vs iQoo 16: How 2027’s first two upcoming Android flagships compare",
-     "source": "The Times of India"
-    },
-    {
-     "title": "Gmail for Android gets big M3 Expressive settings redesign",
-     "source": "9to5Google"
-    },
-    {
-     "title": "Not just Android 18: Google brings quantum-resistant encryption to Android 12+ phones as well",
-     "source": "Android Authority"
-    },
-    {
-     "title": "Google Antigravity for Android hits 1 million downloads on Play Store",
-     "source": "9to5Google"
-    },
-    {
-     "title": "Open-source project brings Huawei’s HarmonyOS 7 to Android phones without rooting",
-     "source": "TechNode"
-    },
-    {
-     "title": "This unofficial project revives Windows 10 Mobile as an Android app",
-     "source": "Android Authority"
-    }
-   ]
-  },
-  {
-   "topic": "US Fed",
-   "type": "markets",
-   "score": 75,
-   "strong": true,
-   "rising": true,
-   "headlines": 5,
-   "usual": 1.3,
-   "searches": null,
-   "searchQuery": null,
-   "why": "5 of today’s top business/tech headlines (usual: 1.3) · rising",
-   "action": "covered",
+   "why": "6 of today’s top business/tech headlines (usual: 1.9) · rising",
+   "action": "refresh",
    "article": "fed-minutes-explained-what-they-mean-for-gold-rupee-sensex-december-2026",
    "news": [
     {
-     "title": "Asia stocks hesitant as AI concerns weigh on chipmakers; Fed minutes eyed",
-     "source": "Investing.com"
+     "title": "Gold, silver price outlook 2027: Precious metals eye $4,500 as weaker dollar and Fed policy offer support",
+     "source": "Livemint"
     },
     {
-     "title": "Gold price tests $3,500 as Fed minutes fuel more rate hike bets",
-     "source": "FXStreet"
+     "title": "Gold Rallies May Fade as Fed Minutes Back More Rate Hikes",
+     "source": "FXEmpire"
+    },
+    {
+     "title": "Fed hawkishness, Iran tensions and copper tariffs - What’s moving markets",
+     "source": "Investing.com"
     },
     {
      "title": "Breaking: FOMC minutes show progress on lowering inflation stalled",
      "source": "FXStreet"
     },
     {
-     "title": "World shares stay down after hawkish Fed minutes, oil drops",
-     "source": "Reuters"
+     "title": "Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31",
+     "source": "NDTV Profit"
     },
     {
-     "title": "Dollar holds gains after Fed meeting minutes",
-     "source": "Reuters"
+     "title": "Commodity Corner: Oil rises over 2% on Middle East tensions; gold subdued on hawkish Fed outlook",
+     "source": "TradingView"
     }
    ]
   },
   {
-   "topic": "Google",
-   "type": "ai",
-   "score": 75,
-   "strong": true,
-   "rising": true,
-   "headlines": 5,
-   "usual": 0,
+   "topic": "Gold price",
+   "type": "markets",
+   "score": 70,
+   "strong": false,
+   "rising": false,
+   "headlines": 7,
+   "usual": 3.7,
    "searches": null,
    "searchQuery": null,
-   "why": "5 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "why": "7 of today’s top business/tech headlines (usual: 3.7)",
    "action": "refresh",
-   "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
+   "article": "fed-minutes-explained-what-they-mean-for-gold-rupee-sensex-december-2026",
    "news": [
     {
-     "title": "Google says hackers stole code from Gemini AI models",
-     "source": "Al Jazeera"
+     "title": "Gold Rate Today December 31: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
+     "source": "BusinessLine"
     },
     {
-     "title": "Google is removing Camera Coach from Pixel 10 and 11 phones on Jan. 31",
-     "source": "MLQ.ai"
+     "title": "Gold, silver price outlook 2027: Precious metals eye $4,500 as weaker dollar and Fed policy offer support",
+     "source": "Livemint"
     },
     {
-     "title": "Google could soon let you chat with Gemini even when your phone is offline",
-     "source": "Android Authority"
+     "title": "Gold Rallies May Fade as Fed Minutes Back More Rate Hikes",
+     "source": "FXEmpire"
     },
     {
-     "title": "Not just Android 18: Google brings quantum-resistant encryption to Android 12+ phones as well",
-     "source": "Android Authority"
+     "title": "Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31",
+     "source": "NDTV Profit"
     },
     {
-     "title": "Phishers favor free services provided by Google and Cloudflare",
-     "source": "Help Net Security"
+     "title": "Gold and Silver Suffer Worst Years on Record",
+     "source": "WSJ"
+    },
+    {
+     "title": "Inside India newsletter: Gold’s worst drop since 2013 puts India’s booming loan industry at risk",
+     "source": "CNBC"
     }
    ]
   },
   {
    "topic": "AI models",
    "type": "ai",
-   "score": 60,
+   "score": 70,
    "strong": false,
    "rising": false,
-   "headlines": 6,
-   "usual": 4.8,
+   "headlines": 7,
+   "usual": 5,
    "searches": null,
    "searchQuery": null,
-   "why": "6 of today’s top business/tech headlines (usual: 4.8)",
+   "why": "7 of today’s top business/tech headlines (usual: 5.0)",
    "action": "refresh",
    "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
    "news": [
     {
-     "title": "Google says hackers stole code from Gemini AI models",
-     "source": "Al Jazeera"
+     "title": "Anthropic CEO says hack prevented, days after Google code stolen",
+     "source": "Tech Xplore"
     },
     {
-     "title": "Anthropic Admits 'Spyware' in Claude Desktop Was on Your Smartphone Too",
-     "source": "Decrypt"
+     "title": "Anthropic finds out SpaceX was using Claude to train Grok: A complaint to SpaceX leaders, access cut at T",
+     "source": "The Times of India"
     },
     {
-     "title": "Oracle borrowing up to $16 billion to buy OpenAI's Jalapeño chips, the Information reports",
-     "source": "Reuters"
+     "title": "Anthropic gives Microsoft a new kind of rival",
+     "source": "Business Insider"
     },
     {
-     "title": "Google could soon let you chat with Gemini even when your phone is offline",
-     "source": "Android Authority"
+     "title": "Claude Code, AI Engineering, and Python: The 10 Most-Read KDnuggets Articles of 2026",
+     "source": "KDnuggets"
     },
     {
-     "title": "Neuralink Already Enables Interaction with Grok via Implant",
-     "source": "Brief IA"
+     "title": "No Internet? The Next Version of Gemini for Android Might Not Care",
+     "source": "ExtremeTech"
     },
     {
-     "title": "AI New Year's Resolutions For 2027: ChatGPT, Claude And Gemini",
-     "source": "Forbes"
+     "title": "Skydive and the Freefall of the Desktop: Could OpenAI Render Windows and Office Obsolete?",
+     "source": "TechSpective"
     }
    ]
   },
   {
-   "topic": "Apple",
+   "topic": "Tariffs and trade",
+   "type": "explainer",
+   "score": 55,
+   "strong": true,
+   "rising": true,
+   "headlines": 3,
+   "usual": 0,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "action": "write",
+   "article": null,
+   "news": [
+    {
+     "title": "Oil and copper jump as Trump imposes tariffs, US stocks pull back",
+     "source": "Reuters"
+    },
+    {
+     "title": "Precious metals rally as U.S. jobless claims rise, copper surges on new import tariffs – Kitco AM Report",
+     "source": "Kitco"
+    },
+    {
+     "title": "Fed hawkishness, Iran tensions and copper tariffs - What’s moving markets",
+     "source": "Investing.com"
+    }
+   ]
+  },
+  {
+   "topic": "Google",
+   "type": "ai",
+   "score": 55,
+   "strong": true,
+   "rising": true,
+   "headlines": 3,
+   "usual": 0.7,
+   "searches": null,
+   "searchQuery": null,
+   "why": "3 of today’s top business/tech headlines (usual: 0.7) · rising",
+   "action": "covered",
+   "article": "post-quantum-cryptography-explained-android-phone-safe",
+   "news": [
+    {
+     "title": "Anthropic CEO says hack prevented, days after Google code stolen",
+     "source": "Tech Xplore"
+    },
+    {
+     "title": "Google to remove Camera Coach AI feature from Pixel phones: What changes",
+     "source": "Business Standard"
+    },
+    {
+     "title": "Google is updating devices as far back as Android 12 to improve security",
+     "source": "9to5Google"
+    }
+   ]
+  },
+  {
+   "topic": "Microsoft",
    "type": "ai",
    "score": 55,
    "strong": true,
@@ -175,157 +199,133 @@
    "article": null,
    "news": [
     {
-     "title": "iPhone 18e may be the first Apple's 'e' lineup model to get Camera Control button",
+     "title": "Microsoft buyout offer to 60,000 employees and IBM’s ‘relocate or resign’ ultimatum: Thousands of tech wo",
      "source": "The Times of India"
     },
     {
-     "title": "Apple's titanium iPhone 20 Pro special edition could shrink a bit - GSMArena.com news",
-     "source": "GSMArena.com"
+     "title": "Anthropic gives Microsoft a new kind of rival",
+     "source": "Business Insider"
     },
     {
-     "title": "iPhones may get costlier in India | Apple last increased prices in September | Inshorts",
-     "source": "Inshorts"
+     "title": "\"If you could improve only one thing, what would you pick?\" Microsoft asks Windows 11 users, after bringing back the movable taskbar",
+     "source": "Windows Latest"
     }
    ]
   },
   {
-   "topic": "Gold price",
-   "type": "markets",
-   "score": 40,
-   "strong": false,
-   "rising": false,
-   "headlines": 4,
-   "usual": 3.7,
+   "topic": "CES",
+   "type": "ai",
+   "score": 55,
+   "strong": true,
+   "rising": true,
+   "headlines": 3,
+   "usual": 0,
    "searches": null,
    "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 3.7)",
-   "action": "covered",
-   "article": "fed-minutes-explained-what-they-mean-for-gold-rupee-sensex-december-2026",
+   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "action": "write",
+   "article": null,
    "news": [
     {
-     "title": "Gold loan stress shifts to bigger-ticket borrowers; share of loans above Rs 5 lakh more than doubles: RBI",
-     "source": "Moneycontrol.com"
+     "title": "Samsung set for CES bonanza as it unveils new gaming monitors, more",
+     "source": "TradingView"
     },
     {
-     "title": "Gold price tests $3,500 as Fed minutes fuel more rate hike bets",
-     "source": "FXStreet"
+     "title": "Eforthink previews UWB navigation and tracking at CES 2027",
+     "source": "Vietnam Investment Review - VIR"
     },
     {
-     "title": "Gold could reclaim $4,500 in 2027 even as silver’s recovery potential builds – Saxo Bank",
-     "source": "Kitco"
-    },
-    {
-     "title": "Gold Rate Today December 30: Check latest Gold prices in Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune & Other Cities",
-     "source": "BusinessLine"
+     "title": "From Hidonix to Qualcomm: What Should XR Buyers Watch at CES 2027?",
+     "source": "UC Today"
     }
    ]
   },
   {
    "topic": "Sensex and Nifty",
    "type": "markets",
-   "score": 40,
+   "score": 50,
    "strong": false,
    "rising": false,
-   "headlines": 4,
-   "usual": 3.5,
+   "headlines": 5,
+   "usual": 3.6,
    "searches": null,
    "searchQuery": null,
-   "why": "4 of today’s top business/tech headlines (usual: 3.5)",
+   "why": "5 of today’s top business/tech headlines (usual: 3.6)",
    "action": "covered",
    "article": "sensex-nifty-first-annual-loss-since-2015-what-it-means-for-investors-2026",
    "news": [
     {
-     "title": "Nifty eyes 30,000; Sensex may cross 1,00,000 milestone in 2027: Analysts",
-     "source": "Business Standard"
-    },
-    {
-     "title": "Stock Market Highlights, Dec 30: Sensex ends 635 pts down at 81,546, Nifty closes at 25,078; BSE, Shriram Finance lose most",
-     "source": "BusinessLine"
-    },
-    {
-     "title": "NALCO to Hindustan Copper: Nifty Metal tanks 2.5%; what's driving it lower?",
-     "source": "Business Standard"
-    },
-    {
-     "title": "Why is market rising today? Sensex rallies over 700 points, Nifty above 25,450. 4 factors behind Rs 4 lakh",
-     "source": "The Economic Times"
-    }
-   ]
-  },
-  {
-   "topic": "RBI and repo rate",
-   "type": "explainer",
-   "score": 20,
-   "strong": false,
-   "rising": false,
-   "headlines": 2,
-   "usual": 1,
-   "searches": null,
-   "searchQuery": null,
-   "why": "2 of today’s top business/tech headlines (usual: 1.0)",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "RBI asks banks to simulate cyberattacks as AI-powered threats mount: Report",
-     "source": "The Economic Times"
-    },
-    {
-     "title": "Gold loan stress shifts to bigger-ticket borrowers; share of loans above Rs 5 lakh more than doubles: RBI",
+     "title": "The A to Z of 2026 stock market: The twists, turns and returns",
      "source": "Moneycontrol.com"
+    },
+    {
+     "title": "Stock Market Highlights, Sensex Today: Sensex Close 600 Points Higher On Year's Final Trading Day",
+     "source": "NDTV"
+    },
+    {
+     "title": "Trade Setup For Dec 31: Nifty Slips Below 25,200 On Wild Swings; Can Bulls Defend Crucial Support?",
+     "source": "NDTV Profit"
+    },
+    {
+     "title": "Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31",
+     "source": "NDTV Profit"
+    },
+    {
+     "title": "Stock Market Holiday Today: Are BSE And NSE Closed On January 1, New Year's Day?",
+     "source": "NDTV Profit"
     }
    ]
   }
  ],
  "trends": [
   {
-   "query": "రిజర్వేషన్లు",
+   "query": "పవన్ కళ్యాణ్",
    "searches": 100,
    "business": false
   },
   {
-   "query": "கப்பல்",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "காவல்துறை அதிகாரி",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "31 december 2026",
-   "searches": 100,
-   "business": false
-  },
-  {
-   "query": "அமைச்சர்",
-   "searches": 500,
-   "business": false
-  },
-  {
-   "query": "2026",
-   "searches": 500,
-   "business": false
-  },
-  {
-   "query": "कोहरा",
-   "searches": 2000,
-   "business": false
-  },
-  {
-   "query": "झारखंड",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "बैंक ऑफ़ इंडिया",
+   "query": "rte",
    "searches": 100,
    "business": true
   },
   {
-   "query": "ప్రధాన మంత్రి కిసాన్ సమ్మాన్ నిధి",
-   "searches": 1000,
+   "query": "pelicans vs lakers",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "திரைப்படம்",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "हरियाणा",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "नुसरत भरूचा",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "കുട്ടി",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "cartoon",
+   "searches": 100,
+   "business": false
+  },
+  {
+   "query": "hall ticket rrb ntpc admit card",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "அஜித் அகர்கர்",
+   "searches": 100,
    "business": false
   }
  ]
