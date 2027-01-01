@@ -1,0 +1,17 @@
+{
+  "date": "2027-01-01",
+  "story": "biz-1",
+  "title": "Will a court settle the Tata Sons fight?",
+  "ask": "Can the Tata dispute be settled out of court?",
+  "source": "Moneylife",
+  "caption": "The Tata fight now has dates on it.\n\nThe Bombay High Court hears the chairman's reappointment on January 11 and 21, and the trustees of two Tata trusts have until January 15 to settle their own dispute.",
+  "x": "Tata's fight now runs on a calendar: court hearings on January 11 and 21, and a January 15 deadline for the trustees to settle.",
+  "tags": ["TataSons", "TataTrusts", "Tata", "BombayHighCourt"],
+  "scenes": [
+    { "say": "Tata Trusts given a January 15 deadline", "key": "January 15", "h": ["The Tata fight", "now has a deadline"], "art": "people", "people": [{ "name": "Noel Tata", "role": "Dissented", "look": { "hairColor": "grey" } }, { "name": "N Chandrasekaran", "role": "Chairman, Tata Sons", "look": { "hairColor": "grey", "glasses": true } }], "doc": "Reappointment" },
+    { "say": "as Chandrasekaran’s status now hinges on a court hearing.", "key": "hinges", "h": ["Bombay High Court", "has set two dates"], "art": "place", "kind": "capitol", "sign": "HIGH COURT", "label": "Bombay High Court", "sub": "Hearings on January 11 and 21" },
+    { "say": "Missing Tata Sons’ own AGM deadline didn’t resolve anything,", "key": "didn’t resolve", "h": ["A date passed,", "the fight did not"], "art": "deadline", "stamp": "AGM missed", "tone": "bad" },
+    { "say": "it just handed the fight to the courts", "key": "the fight", "h": ["Noel Tata calls", "the move illegal"], "art": "split", "left": { "name": "Noel Tata", "role": "Calls it illegal", "look": { "hairColor": "grey" } }, "right": { "name": "N Chandrasekaran", "role": "Used casting vote", "look": { "hairColor": "grey", "glasses": true } } },
+    { "say": "and a new regulator-set clock.", "key": "clock", "h": ["Trustees are told", "to settle it"], "art": "number", "value": "January 15", "label": "Charity Commissioner's date for trustees to settle", "tone": "gold" }
+  ]
+}
