@@ -1,7 +1,23 @@
 {
- "updated": "2026-12-31T01:17:54.758Z",
+ "updated": "2027-01-01T01:18:21.478Z",
  "note": "Leads only: confirm every launch at the maker’s own source before adding it (ai/README.md).",
  "leads": [
+  {
+   "creator": "Vaibhav Sisinty",
+   "videoId": "7Z8--OY0HJA",
+   "url": "https://www.youtube.com/watch?v=7Z8--OY0HJA",
+   "title": "Claude's Desktop App Could Reach More Than Anyone Knew (Here's What It Really Checked)",
+   "published": "2026-12-31T14:58:17+00:00",
+   "description": "📘 Free playbook, \"Who Checked Your Laptop?\": https://stayingahead.com/claude-hidden-check\n\nAnthropic put a hidden check inside the Claude desktop app and didn't tell users. It's called Umber Finch, and Anthropic says it ran from 15 to 27 December 2026 on fewer than 10% of personal accounts. It has been removed, but people then found two more checks in the same app.\n\nHere's what it saw on people's laptops, what it didn't, which viral claims are wrong, and the one number to check on your Mac or Windows laptop.\n\n💻 CHECK YOUR LAPTOP\n1. Find your version. Mac: Claude → About Claude. Windows: Help → About Claude.\n2. Look for 20.10192 or higher. That's our advice. Anthropic's minimum for removing Umber Finch is 20.3155.2 (stable), 20.9373.0 (latest) or 19.39161.8 (staggered).\n3. To update, choose Check for Updates in the same menu, then quit Claude fully and reopen it. On an office laptop, ask your IT team.\n4. Updating doesn't remove Sift, a fraud check from an outside company.\n5. Optional: email privacy@anthropic.com from your Claude account's email to ask for a copy of your data, or to delete it.\n6. To uninstall. Mac: Finder → Applications → drag Claude to the Trash. Windows: Settings → Apps → Installed apps → Claude → Uninstall. This doesn't delete your account or data Anthropic already has.\n\n🔗 MAIN SOURCES (the rest are in the comments)\nAnthropic's help page: https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude\nHow to update: https://support.claude.com/en/articles/10065433-install-claude-desktop\nAxios: https://www.axios.com/2026/12/29/anthropic-backlash-claude-secret-tracking-tool\nObjective-See: https://objective-see.org/blog/blog_0x8B.html\nLiteLoaderCC: https://github.com/LiteLoaderCC/claude-risk-control-report/blob/main/README.en.md\nSymbolic Software: https://symbolic.software/blog/2026-12-29-umber-finch/\nSulat, on Sift: https://news.sulat.com/2026/12/30/claude-desktop-sift/\nAddy Osmani's apology: https://x.com/addyosmani/status/2137782466043654191\n\n🎥 WATCH NEXT\n35 things Claude can do: https://youtu.be/PTm9ll8-uTY\nEdit videos with ChatGPT 6.3 Astra: https://youtu.be/HraE-IWuSvQ\nEdit videos with Antigravity: https://youtu.be/kgycqNmuw30\n\n#Claude #Anthropic #ClaudeDesktop #Privacy #AINews\n\n⚠️ DISCLAIMER\n\n🤖 This video was created with the assistance of AI tools. The script, voiceover, visuals and some editing elements were generated or enhanced using AI, with human oversight applied to fact-check and structure the content.\n🔄 AI moves fast, so features, versions and company statements may change after recording. Always verify details from official sources.\n📚 This content is educational only, not financial, legal, medical or professional advice.\n™️ All names and brands remain the property of their respective owners.\n\n✅ Stay critical, stay curious, and use AI responsibly."
+  },
+  {
+   "creator": "The AI Advantage",
+   "videoId": "u1Bvd5oRlEw",
+   "url": "https://www.youtube.com/watch?v=u1Bvd5oRlEw",
+   "title": "How to Build and Install Your First iPhone App with Chat GPT",
+   "published": "2026-12-31T12:27:58+00:00",
+   "description": "Join The AI Advantage Club\nhttps://joinaiaclub.com/igor\n\nI’ll show you step by step how to set up Codex in ChatGPT, build your own iPhone app, and install it on your iPhone using Xcode on a Mac.\n\nDownload ChatGPT for Mac and iPhone\nhttps://chatgpt.com/download/\n\nDownload Xcode for Mac\nhttps://apps.apple.com/us/app/xcode/id497799835\n\nEnable Developer Mode on your iPhone\nhttps://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device\n\nChapters:\n0:00 What you can build with ChatGPT\n1:32 Set up Codex Cloud\n2:10 The SwiftUI prompt for my workshop timer\n3:20 Test the app on your iPhone\n4:24 Install the app with Xcode on a Mac\n6:49 The finished app and the 7-day limit\n7:08 Three more iPhone app ideas\n\nLet's Connect:\n📸 Instagram: https://www.instagram.com/igorpogany/"
+  },
   {
    "creator": "Vaibhav Sisinty",
    "videoId": "PTm9ll8-uTY",
