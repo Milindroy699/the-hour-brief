@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2026-12-31T02:55:00Z</updated>
+  <updated>2027-01-01T02:55:00Z</updated>
+  <entry>
+    <title>Edition 136 — 1 January 2027</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2027-01-01.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2027-01-01.html</id>
+    <updated>2027-01-01T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: A sweeping AI chip-export law takes effect in the US today without President Trump's signature as OpenAI resumes internal use of its EIM-1 model after tracing December's agents-gone-rogue scare to an employee who had switched off safety monitoring, even as Singapore's Changi Airport discloses a breach exposing 1.7 million travelers' passport data, Sony skips CES for the first time in roughly 60 years, and previews for CES 2027 point to AI dominating every product category from chips to humanoid robots. Product &amp; Business: Tata Trusts face a January 15 deadline to settle their dispute as N Chandrasekaran's status as Tata Sons chairman now hinges on a January 21 Bombay High Court hearing, even as Washington's new offshoring reviews put India's IT and GCC sector on watch, Tracxn counts India's 2026 tech funding flat at $11.9 billion on 38% fewer deals, Flipkart sets AI as the centre of its 2027 plan under an incoming new CEO, an India-US interim trade deal promises tariff relief on roughly $16 billion of exports, and Jaipur's Oswal Cables draws strong demand for a ₹435 crore mainboard IPO. Stock Market: Sensex and Nifty head toward their first annual loss since 2015, ending a decade-plus winning streak even as pharma and healthcare stocks outperform, while Hong Kong's Hang Seng sinks on the new US chip-export law, Japan's Nikkei slips back below 60,000, and Europe's Stoxx 600 extends a year-end rally.</summary>
+  </entry>
   <entry>
     <title>Edition 135 — 31 December 2026</title>
     <link href="https://the-hour-brief.vercel.app/archive/2026-12-31.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-12-03.html</id>
     <updated>2026-12-03T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: Nvidia CEO Jensen Huang testifies before the Senate today after a week of unsatisfied House grilling over the company's China ties, as OpenAI pushes its always-on Dots agent down to ChatGPT's $20 Plus tier, Microsoft's 60,000 employees face this week's deadline to decide on its buyout offer, and Anthropic launches a new AWS platform letting enterprise customers keep Claude's processing inside their own walls. Product &amp; Business: Tata Sons wins in-principle approval for a ₹10,000-crore-plus Air India capital infusion as the airline's losses more than double, as EV battery-swap startup Baaz raises a ₹46-crore Series B, India's top IT firms spend a record $7.5 billion on acquisitions to close AI capability gaps, Encube Ethicals clears SEBI's nod for a ₹3,000-crore IPO on a 75% profit jump, and Silicon Valley Product Group's Marty Cagan says AI's impact on product management is still the hardest question in the room. Stock Market: Sensex and Nifty extend losses to a second straight session as crude prices surge and the RBI's rate decision looms tomorrow, even as both FIIs and DIIs turn net buyers and Wall Street splits overnight between a seven-session Dow win streak and chip-led Nasdaq weakness, with Tata Sons' IPO push now moving to an RBI review against a December 10 deadline.</summary>
-  </entry>
-  <entry>
-    <title>Edition 106 — 2 December 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-12-02.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-12-02.html</id>
-    <updated>2026-12-02T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Anthropic delays its next frontier model's training by six weeks to shore up safety and security as Dario Amodei pushes new AI-pacing rules, even as OpenAI's scaled-back $20 billion funding round struggles to close and its IPO slips toward 2027, Nvidia's CFO insists its growth plans are "completely still intact" after Jensen Huang's own leadership turmoil, CISA orders US federal agencies to patch an actively exploited file-server flaw by Thursday, and Apple strikes AI-news licensing deals with more than 20 publishers while exploring letting shoppers buy its products through AI chatbots. Product &amp; Business: Tata Sons' board pushes its IPO plan through over Noel Tata's dissent and opens talks with banks ahead of the RBI's December 11 deadline, as government-backed Soket AI Labs raises $27 million and seven IPOs crowd into India's first week of December, even as wearable-chip startup Ixana and a SIDBI-anchored ₹800 crore fund add to the week's funding activity, and SpaceX's $1.11-billion-a-month compute deal with an unnamed customer takes effect today. Stock Market: Sensex and Nifty close lower for a second straight session as auto and realty stocks drag even as Tata group shares surge up to 12% on Sons' IPO nod, with the RBI's three-day rate decision beginning today against a Reuters-polled consensus for a 25-basis-point hike to 5.75%, even as Wall Street's S&amp;P 500 and Nasdaq extend their rebound from November's rout.</summary>
   </entry>
 </feed>
