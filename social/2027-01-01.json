@@ -69,9 +69,9 @@
         "sendsTo": "a friend who wants India's business year in one bookmarkable list"
       },
       {
-        "id": "R2",
+        "id": "R7",
         "goal": "reply",
-        "text": "Big tech dismissed offshoring reviews as paperwork. Today: a 45-day and a 90-day review, and 60-70 new Indian GCCs are at risk if curbs follow.\n\nWhat's being dismissed right now that you think is real?",
+        "text": "Two US reviews on offshoring: 45 days and 90 days. Nothing is restricted yet, but 60-70 new Global Capability Centres in India are at risk if curbs follow.\n\nHow exposed is your job to this?",
         "sendsTo": "a friend who works in a GCC or an IT services company"
       },
       {
@@ -82,5 +82,22 @@
       }
     ]
   },
-  "generatedAt": "2027-01-01T01:47:29Z"
+  "generatedAt": "2027-01-01T01:47:29Z",
+  "leaders": {
+    "id": "product-2026-12-07",
+    "category": "product",
+    "title": "The $3 billion startup that never hired a product manager",
+    "post": "A $3 billion startup has never hired a product manager.\n\nServal's founding forward deployed engineer says the real cost is the telephone game: a request passes through an account executive, a sales engineer and a PM before an engineer sees it.\n\nServal puts engineers in front of the customer instead, so the person who hears the problem builds the answer. Lenny's Podcast covered it, and the guest still says PMs are not cooked.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=product-2026-12-07\n\n#Product #StartupLessons #AI",
+    "hooks": [
+      "Best thing I read this week on product teams, and it shows the trade-offs too.",
+      "Forward deployed engineering roles grew 400% in a year, and most people can't say what the job is.",
+      "Your product process may be the most expensive thing standing between customers and engineers.",
+      "How many people sit between your customer and the person who writes the code?"
+    ],
+    "email": {
+      "subject": "The $3B startup with no product managers",
+      "preview": "Serval has never hired a PM. Here is why, and what it means for your team.",
+      "intro": "Forward deployed engineering roles grew 400% in a year, yet most people cannot say what the job is. In this Lenny's Podcast conversation, Serval's founding FDE explains why the $3 billion startup has never hired a product manager: every hop between customer and engineer drops signal. The fix is engineers who hear the customer directly. He still says PMs are not cooked, and the useful takeaway is to audit your own chain.\n\nRead it 👉 https://www.thehourbrief.com/voices/product-2026-12-07.html?src=voices-email\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  }
 }
