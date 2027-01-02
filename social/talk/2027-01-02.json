@@ -1,0 +1,284 @@
+{
+ "date": "2027-01-02",
+ "title": "Electric rides, buyouts in Germany, and new AI rules in America",
+ "parts": [
+  {
+   "label": "More electric, and dearer oil",
+   "stories": [
+    "biz-3",
+    "mkt-5"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[curious] Arjun, have you noticed more silent scooters going past lately?"
+    ],
+    [
+     "arjun",
+     "[excited] The numbers back you up! Registrations of pure electric vehicles nearly doubled in December, compared with a year before!"
+    ],
+    [
+     "asha",
+     "[warm] And that's from Vahan, the government's vehicle registration data. [plain] Vehicles of all kinds were up close to 20%."
+    ],
+    [
+     "arjun",
+     "[plain] Two wheelers did a lot of the lifting, with a jump of roughly 30%."
+    ],
+    [
+     "asha",
+     "[curious] Wasn't that just the festive discounts?"
+    ],
+    [
+     "arjun",
+     "[warm] The report says those had already faded. [plain] So its reading is that demand for electric may be running on its own now."
+    ],
+    [
+     "asha",
+     "[firm] May be. [plain] One strong month is still one month."
+    ],
+    [
+     "arjun",
+     "[serious] Now put oil next to it. Brent crude, the main world price, was on track to end the year up roughly 43%."
+    ],
+    [
+     "asha",
+     "[curious] Even though it fell on the thirtieth?"
+    ],
+    [
+     "arjun",
+     "[plain] Even after that. American crude stocks had grown unexpectedly, and Brent dropped 2.62% that day."
+    ],
+    [
+     "asha",
+     "[warm] We can't say costly oil sold those electric vehicles. The data doesn't show why people bought."
+    ],
+    [
+     "arjun",
+     "[plain] Fair. [curious] But if oil stays high and pump prices follow, what happens to someone choosing their next bike?"
+    ],
+    [
+     "asha",
+     "[plain] The running cost may weigh more. [excited] And then it isn't only the buyer!"
+    ],
+    [
+     "arjun",
+     "[curious] Who else?"
+    ],
+    [
+     "asha",
+     "[warm] The neighbourhood mechanic. [plain] An electric scooter has no engine oil to change. If this lasts, workshops may have to learn batteries and wiring."
+    ],
+    [
+     "arjun",
+     "[serious] And petrol pumps could slowly lose some of their two wheeler visits. [firm] Watch January's registrations. A sharp fall back would sink our theory."
+    ]
+   ]
+  },
+  {
+   "label": "Paying people to leave, and hiring here",
+   "stories": [
+    "biz-4",
+    "biz-5",
+    "biz-2"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[serious] To jobs. Mercedes Benz has reopened a voluntary exit scheme to more than 30,000 salaried staff in Germany."
+    ],
+    [
+     "arjun",
+     "[curious] Voluntary, meaning they pay you to go?"
+    ],
+    [
+     "asha",
+     "[plain] Yes. Reportedly up to 422,000 euros, depending on things like age, seniority and pay."
+    ],
+    [
+     "arjun",
+     "[warm] That's a lot of money to be offered."
+    ],
+    [
+     "asha",
+     "[warm] There's a reason. A job protection pact bars forced layoffs there until 2034. [firm] So buying people out is the main tool left."
+    ],
+    [
+     "arjun",
+     "[serious] Spotify is cutting too. About 400 jobs, roughly 5% of its people. [plain] It didn't name AI as the cause."
+    ],
+    [
+     "asha",
+     "[curious] And here at home?"
+    ],
+    [
+     "arjun",
+     "[excited] Nearly the opposite picture! A report counts 385 new global capability centre units in India in 2026, up 74%!"
+    ],
+    [
+     "asha",
+     "[warm] Those are the offices where foreign companies do their own work. [plain] Most of the new ones were existing centres expanding."
+    ],
+    [
+     "arjun",
+     "[plain] And Hyderabad went past Bengaluru in brand new centres."
+    ],
+    [
+     "asha",
+     "[curious] So where does that lead, do you think?"
+    ],
+    [
+     "arjun",
+     "[plain] Experienced managers could get harder to keep. An Indian firm may find its best people being courted from across the road."
+    ],
+    [
+     "asha",
+     "[warm] Rents and school seats near those offices might feel it as well."
+    ],
+    [
+     "arjun",
+     "[serious] The catch is Washington, which is reviewing what offshoring does to American jobs. [firm] If that turns into limits, the pace could slow."
+    ],
+    [
+     "asha",
+     "[quiet] A huge year of setting up doesn't promise the next one."
+    ]
+   ]
+  },
+  {
+   "label": "America's states write AI rules",
+   "stories": [
+    "ai-2",
+    "ai-1"
+   ],
+   "lines": [
+    [
+     "asha",
+     "[serious] Now children and chatbots. America's trade regulator says Google switched on Gemini by default for children's accounts, without proper notice or parental consent."
+    ],
+    [
+     "arjun",
+     "[plain] And there's a proposed settlement of 1 billion dollars. [firm] A court still has to approve it."
+    ],
+    [
+     "asha",
+     "[warm] Parents would get an off switch, and Google would delete children's Gemini data unless a parent chooses to keep it."
+    ],
+    [
+     "arjun",
+     "[curious] Does this change anything on a phone in Nagpur?"
+    ],
+    [
+     "asha",
+     "[warm] Not directly. It's an American order. [plain] But other companies may think twice about turning AI on for children before a parent says yes."
+    ],
+    [
+     "arjun",
+     "[firm] Which matters, because the setting you never touch is the one most people live with."
+    ],
+    [
+     "asha",
+     "[plain] And in New York, a safety law for the biggest AI developers has just taken effect."
+    ],
+    [
+     "arjun",
+     "[excited] With a clock in it! They have 72 hours to tell the state about a safety incident!"
+    ],
+    [
+     "asha",
+     "[curious] And if they don't?"
+    ],
+    [
+     "arjun",
+     "[plain] The attorney general can seek up to 1 million dollars per violation. [warm] Colorado's rewritten law starts too, about automated systems making important decisions."
+    ],
+    [
+     "asha",
+     "[curious] So two states, two different rulebooks?"
+    ],
+    [
+     "arjun",
+     "[serious] Yes, and still no federal AI law. [plain] If more states join in, companies might simply build to the toughest rule."
+    ],
+    [
+     "asha",
+     "[warm] Or they might push Congress for a single one. [firm] I'd watch which happens first."
+    ]
+   ]
+  },
+  {
+   "label": "Brokerages look to the end of 2027",
+   "stories": [
+    "mkt-3"
+   ],
+   "lines": [
+    [
+     "arjun",
+     "[warm] Last, a bit of hope after a losing year. Several brokerages see the Nifty between 28,000 and 30,000 by the end of 2027."
+    ],
+    [
+     "asha",
+     "[curious] How big a climb is that?"
+    ],
+    [
+     "arjun",
+     "[excited] A double digit gain from where it was, for every one of those targets!"
+    ],
+    [
+     "asha",
+     "[serious] And they're forecasts. [plain] What has to go right?"
+    ],
+    [
+     "arjun",
+     "[plain] Company profits recovering, demand at home holding up, and foreign investors coming back."
+    ],
+    [
+     "asha",
+     "[firm] That last one is big. Their selling helped drive the losses."
+    ],
+    [
+     "arjun",
+     "[curious] Suppose they don't return?"
+    ],
+    [
+     "asha",
+     "[plain] Then those targets may get trimmed. [warm] And someone who planned around them, say for a house deposit, could come up short."
+    ],
+    [
+     "arjun",
+     "[firm] So the thing to watch is company results. [quiet] A target is only as good as the profits under it."
+    ]
+   ]
+  },
+  {
+   "label": "Check back later",
+   "stories": [],
+   "lines": [
+    [
+     "asha",
+     "[curious] What ties today together for you, Arjun?"
+    ],
+    [
+     "arjun",
+     "[warm] Things we can go back and check. [plain] Electric sales next month. A court saying yes or no to Google. Where the Nifty stands in December."
+    ],
+    [
+     "asha",
+     "[warm] I like that. [plain] Mine is the gap between a headline and a habit. A mechanic learning batteries. A parent finding a switch."
+    ],
+    [
+     "arjun",
+     "[quiet] Those changes don't make much noise."
+    ],
+    [
+     "asha",
+     "[excited] Like your silent scooters!"
+    ],
+    [
+     "arjun",
+     "[excited] Exactly where we came in!"
+    ]
+   ]
+  }
+ ]
+}
