@@ -1,0 +1,18 @@
+{
+  "date": "2027-01-02",
+  "story": "mkt-1",
+  "title": "Why did Sensex and Nifty have such a bad 2026?",
+  "ask": "Will markets bounce back this year?",
+  "source": "Business World",
+  "caption": "An 11-year winning streak is over.\n\nSensex and Nifty ended 2026 lower, their worst year since 2015. FII outflows topped ₹1 lakh crore, and a sharp November rebound was not enough to win it back.",
+  "x": "Sensex and Nifty just had their worst year since 2015. Even a 13-14% rebound in November could not pull markets back into the green.",
+  "tags": ["Sensex", "Nifty", "StockMarket"],
+  "scenes": [
+    { "say": "Sensex and Nifty close out 2026", "key": "Sensex", "h": ["India's two big", "indices end 2026"], "art": "place", "kind": "exchange", "sign": "SENSEX NIFTY", "label": "India's benchmarks", "sub": "2026 is over" },
+    { "say": "as their worst year since 2015,", "key": "worst year", "h": ["The first lower", "year since 2015"], "art": "move", "dir": "down", "label": "Sensex in 2026", "sub": "Down around 3.6%" },
+    { "say": "ending an 11-year winning streak.", "key": "winning streak", "h": ["Annual gains since", "2016 have stopped"], "art": "number", "value": "11-year", "label": "Winning streak, now over", "tone": "bad" },
+    { "say": "A rebound that strong in November", "key": "rebound", "h": ["November brought", "a sharp bounce"], "art": "move", "dir": "up", "label": "November rebound", "sub": "Up 13-14%" },
+    { "say": "still falling short of erasing the year’s losses", "key": "falling short", "h": ["It was not enough", "to turn green"], "art": "versus", "left": { "title": "November", "sub": "Sharp rebound of 13-14%" }, "right": { "title": "2026", "sub": "Still ended in the red" }, "label": "The bounce fell short" },
+    { "say": "shows just how deep the earlier damage from FII selling and geopolitics ran.", "key": "FII selling", "h": ["Crude and the", "US-Iran conflict too"], "art": "number", "value": "₹1 lakh crore", "label": "FII outflows in 2026 were more than this", "arrow": "down", "tone": "bad" }
+  ]
+}
