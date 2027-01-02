@@ -1,0 +1,293 @@
+{
+ "date": "2027-01-02",
+ "title": "New AI rules arrive, one US state at a time",
+ "ask": "Which of these stories matters most to you?",
+ "caption": "Congress still has no federal AI law, so states are writing their own. New York and Colorado rules take effect.\n\nAlso in the film: Uppercase raises more money, Sensex and Nifty end their worst year since 2015, Google’s proposed $1 billion FTC settlement and India’s new capability centres.",
+ "x": "New AI rules take effect in New York and Colorado. Plus markets’ worst year since 2015, and a proposed $1 billion Google settlement.",
+ "tags": [
+  "AI",
+  "Google",
+  "Sensex",
+  "GCC",
+  "Startups"
+ ],
+ "stories": [
+  {
+   "story": "ai-1",
+   "source": "Wiley Law",
+   "scenes": [
+    {
+     "say": "New York’s RAISE Act and a rewritten Colorado AI law take effect today.",
+     "key": "take effect",
+     "art": "versus",
+     "left": {
+      "title": "New York",
+      "sub": "RAISE Act"
+     },
+     "right": {
+      "title": "Colorado",
+      "sub": "Rewritten AI law"
+     },
+     "label": "In effect from January 1"
+    },
+    {
+     "say": "With Congress still without a federal AI law,",
+     "key": "federal",
+     "art": "place",
+     "kind": "capitol",
+     "sign": "US CONGRESS",
+     "label": "No federal AI law yet"
+    },
+    {
+     "say": "the US is getting its first real frontier-AI transparency rules",
+     "key": "transparency",
+     "art": "doc",
+     "title": "New York’s RAISE Act",
+     "lines": [
+      "Large frontier developers",
+      "Report safety incidents",
+      "Within 72 hours"
+     ],
+     "stamp": "In effect",
+     "tone": "good"
+    },
+    {
+     "say": "one state at a time, starting today.",
+     "key": "one state",
+     "art": "deadline",
+     "stamp": "Jan 1",
+     "note": "New York and Colorado rules begin",
+     "tone": "violet"
+    }
+   ]
+  },
+  {
+   "story": "biz-1",
+   "source": "SiliconIndia",
+   "scenes": [
+    {
+     "say": "Sustainable luggage brand Uppercase",
+     "key": "Uppercase",
+     "art": "place",
+     "kind": "shop",
+     "sign": "UPPERCASE",
+     "label": "Luggage maker from Bengaluru"
+    },
+    {
+     "say": "raises ₹29.06 crore Series B extension.",
+     "key": "Series B",
+     "art": "flow",
+     "from": "Equentis",
+     "to": "Uppercase",
+     "amount": "₹29.06 crore",
+     "label": "Equentis led the round",
+     "sub": "Accel India and others joined"
+    },
+    {
+     "say": "Small, steady top-ups like this are the clearest sign",
+     "key": "top-ups",
+     "art": "bars",
+     "items": [
+      {
+       "label": "April 2026",
+       "show": "₹534 cr",
+       "value": 534
+      },
+      {
+       "label": "This round",
+       "show": "₹575 cr",
+       "value": 575,
+       "hot": true
+      }
+     ],
+     "tone": "good"
+    },
+    {
+     "say": "that early and growth-stage D2C funding hasn’t dried up",
+     "key": "dried up",
+     "art": "item",
+     "icon": "cart",
+     "label": "D2C funding",
+     "sub": "Early and growth stage"
+    },
+    {
+     "say": "even as India’s mega-rounds stay scarce.",
+     "key": "mega-rounds",
+     "art": "scale",
+     "left": "TOP-UPS",
+     "right": "MEGA",
+     "tip": "left"
+    }
+   ]
+  },
+  {
+   "story": "mkt-1",
+   "source": "Business World",
+   "scenes": [
+    {
+     "say": "Sensex and Nifty close out 2026",
+     "key": "Sensex",
+     "art": "place",
+     "kind": "exchange",
+     "sign": "SENSEX NIFTY",
+     "label": "India's benchmarks",
+     "sub": "2026 is over"
+    },
+    {
+     "say": "as their worst year since 2015,",
+     "key": "worst year",
+     "art": "move",
+     "dir": "down",
+     "label": "Sensex in 2026",
+     "sub": "Down around 3.6%"
+    },
+    {
+     "say": "ending an 11-year winning streak.",
+     "key": "winning streak",
+     "art": "number",
+     "value": "11-year",
+     "label": "Winning streak, now over",
+     "tone": "bad"
+    },
+    {
+     "say": "A rebound that strong in November",
+     "key": "rebound",
+     "art": "move",
+     "dir": "up",
+     "label": "November rebound",
+     "sub": "Up 13-14%"
+    },
+    {
+     "say": "still falling short of erasing the year’s losses",
+     "key": "falling short",
+     "art": "versus",
+     "left": {
+      "title": "November",
+      "sub": "Sharp rebound of 13-14%"
+     },
+     "right": {
+      "title": "2026",
+      "sub": "Still ended in the red"
+     },
+     "label": "The bounce fell short"
+    },
+    {
+     "say": "shows just how deep the earlier damage from FII selling and geopolitics ran.",
+     "key": "FII selling",
+     "art": "number",
+     "value": "₹1 lakh crore",
+     "label": "FII outflows in 2026 were more than this",
+     "arrow": "down",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "story": "ai-2",
+   "source": "Dexerto",
+   "scenes": [
+    {
+     "say": "Google to pay a record $1 billion FTC fine",
+     "key": "record",
+     "art": "number",
+     "value": "$1 billion",
+     "label": "Proposed FTC settlement, needs court nod",
+     "tone": "bad"
+    },
+    {
+     "say": "over enabling Gemini for children without consent.",
+     "key": "children",
+     "art": "phone",
+     "title": "Gemini",
+     "big": "On",
+     "text": "On by default for children’s accounts, the FTC says"
+    },
+    {
+     "say": "A record COPPA fine turns “AI defaulted on for kids”",
+     "key": "COPPA",
+     "art": "doc",
+     "title": "Proposed order",
+     "lines": [
+      "Delete children’s data",
+      "unless parents opt to keep",
+      "Add a parental off-switch"
+     ],
+     "stamp": "Pending",
+     "tone": "gold"
+    },
+    {
+     "say": "from a privacy footnote into the year’s biggest child-safety enforcement story.",
+     "key": "child-safety",
+     "art": "item",
+     "icon": "shield",
+     "label": "Schools and parents",
+     "sub": "Could disable AI features"
+    }
+   ]
+  },
+  {
+   "story": "biz-2",
+   "source": "Deccan Herald",
+   "scenes": [
+    {
+     "say": "India adds 385 new Global Capability Centres in 2026,",
+     "key": "Capability Centres",
+     "art": "number",
+     "value": "385",
+     "label": "New centre units in India in 2026",
+     "arrow": "up",
+     "tone": "good"
+    },
+    {
+     "say": "up 74% from last year.",
+     "key": "up 74%",
+     "art": "bars",
+     "items": [
+      {
+       "label": "2025",
+       "show": "221",
+       "value": 221
+      },
+      {
+       "label": "2026",
+       "show": "385",
+       "value": 385,
+       "hot": true
+      }
+     ],
+     "tone": "good"
+    },
+    {
+     "say": "India’s GCC boom accelerating",
+     "key": "boom",
+     "art": "move",
+     "dir": "up",
+     "label": "India’s capability centres",
+     "sub": "385 new units in 2026"
+    },
+    {
+     "say": "even as Washington reviews offshoring’s effect on US jobs",
+     "key": "offshoring’s",
+     "art": "place",
+     "kind": "capitol",
+     "sign": "WASHINGTON",
+     "label": "Reviewing offshoring and US jobs"
+    },
+    {
+     "say": "shows how separate the India growth story has become from that policy fight.",
+     "key": "separate",
+     "art": "versus",
+     "left": {
+      "title": "India",
+      "sub": "GCC boom speeding up"
+     },
+     "right": {
+      "title": "Washington",
+      "sub": "Reviewing offshoring"
+     },
+     "label": "Two separate stories"
+    }
+   ]
+  }
+ ]
+}
