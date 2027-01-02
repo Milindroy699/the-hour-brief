@@ -1,330 +1,93 @@
 {
- "date": "2027-01-01",
- "generated": "2027-01-01T01:34:48.948Z",
+ "date": "2027-01-02",
+ "generated": "2027-01-02T01:35:33.095Z",
  "note": "Read by the SEO writer (learn/README.md › Trending today). strong = rising against its own 7-day usual, big on Google Trends, or in 8+ top headlines. action: write (no Learn article in 7 days), refresh (one exists: update it), covered (written in the last 2 days).",
  "sources": {
-  "headlines": 129,
+  "headlines": 0,
   "trends": 10,
   "baselineDays": 7
  },
  "picks": [
   {
-   "topic": "US Fed",
+   "topic": "Crude oil",
    "type": "markets",
-   "score": 85,
-   "strong": true,
-   "rising": true,
-   "headlines": 6,
-   "usual": 1.9,
-   "searches": null,
-   "searchQuery": null,
-   "why": "6 of today’s top business/tech headlines (usual: 1.9) · rising",
-   "action": "refresh",
-   "article": "fed-minutes-explained-what-they-mean-for-gold-rupee-sensex-december-2026",
-   "news": [
-    {
-     "title": "Gold, silver price outlook 2027: Precious metals eye $4,500 as weaker dollar and Fed policy offer support",
-     "source": "Livemint"
-    },
-    {
-     "title": "Gold Rallies May Fade as Fed Minutes Back More Rate Hikes",
-     "source": "FXEmpire"
-    },
-    {
-     "title": "Fed hawkishness, Iran tensions and copper tariffs - What’s moving markets",
-     "source": "Investing.com"
-    },
-    {
-     "title": "Breaking: FOMC minutes show progress on lowering inflation stalled",
-     "source": "FXStreet"
-    },
-    {
-     "title": "Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31",
-     "source": "NDTV Profit"
-    },
-    {
-     "title": "Commodity Corner: Oil rises over 2% on Middle East tensions; gold subdued on hawkish Fed outlook",
-     "source": "TradingView"
-    }
-   ]
-  },
-  {
-   "topic": "Gold price",
-   "type": "markets",
-   "score": 70,
+   "score": 23,
    "strong": false,
    "rising": false,
-   "headlines": 7,
-   "usual": 3.7,
-   "searches": null,
-   "searchQuery": null,
-   "why": "7 of today’s top business/tech headlines (usual: 3.7)",
-   "action": "refresh",
-   "article": "fed-minutes-explained-what-they-mean-for-gold-rupee-sensex-december-2026",
-   "news": [
-    {
-     "title": "Gold Rate Today December 31: Check latest Gold prices in Coimbatore, Nagpur, Visakhapatnam, Surat, Jaipur, Lucknow, Chandigarh & Other Cities",
-     "source": "BusinessLine"
-    },
-    {
-     "title": "Gold, silver price outlook 2027: Precious metals eye $4,500 as weaker dollar and Fed policy offer support",
-     "source": "Livemint"
-    },
-    {
-     "title": "Gold Rallies May Fade as Fed Minutes Back More Rate Hikes",
-     "source": "FXEmpire"
-    },
-    {
-     "title": "Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31",
-     "source": "NDTV Profit"
-    },
-    {
-     "title": "Gold and Silver Suffer Worst Years on Record",
-     "source": "WSJ"
-    },
-    {
-     "title": "Inside India newsletter: Gold’s worst drop since 2013 puts India’s booming loan industry at risk",
-     "source": "CNBC"
-    }
-   ]
-  },
-  {
-   "topic": "AI models",
-   "type": "ai",
-   "score": 70,
-   "strong": false,
-   "rising": false,
-   "headlines": 7,
-   "usual": 5,
-   "searches": null,
-   "searchQuery": null,
-   "why": "7 of today’s top business/tech headlines (usual: 5.0)",
-   "action": "refresh",
-   "article": "how-google-measures-ai-taste-gemini-neon-behavior-metrics-product-teams",
-   "news": [
-    {
-     "title": "Anthropic CEO says hack prevented, days after Google code stolen",
-     "source": "Tech Xplore"
-    },
-    {
-     "title": "Anthropic finds out SpaceX was using Claude to train Grok: A complaint to SpaceX leaders, access cut at T",
-     "source": "The Times of India"
-    },
-    {
-     "title": "Anthropic gives Microsoft a new kind of rival",
-     "source": "Business Insider"
-    },
-    {
-     "title": "Claude Code, AI Engineering, and Python: The 10 Most-Read KDnuggets Articles of 2026",
-     "source": "KDnuggets"
-    },
-    {
-     "title": "No Internet? The Next Version of Gemini for Android Might Not Care",
-     "source": "ExtremeTech"
-    },
-    {
-     "title": "Skydive and the Freefall of the Desktop: Could OpenAI Render Windows and Office Obsolete?",
-     "source": "TechSpective"
-    }
-   ]
-  },
-  {
-   "topic": "Tariffs and trade",
-   "type": "explainer",
-   "score": 55,
-   "strong": true,
-   "rising": true,
-   "headlines": 3,
-   "usual": 0,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
+   "headlines": 0,
+   "usual": 0.6,
+   "searches": 200,
+   "searchQuery": "crude oil price",
+   "why": "Google Trends India: 200+ searches (“crude oil price”)",
    "action": "write",
    "article": null,
    "news": [
     {
-     "title": "Oil and copper jump as Trump imposes tariffs, US stocks pull back",
-     "source": "Reuters"
+     "title": "Deadly attacks, deadlocked talks, a defiant regime: Why Trump is considering new strikes on Iran",
+     "source": "CNN",
+     "url": "https://www.cnn.com/2026/12/31/middleeast/trump-iran-strikes-latam-intl"
     },
     {
-     "title": "Precious metals rally as U.S. jobless claims rise, copper surges on new import tariffs – Kitco AM Report",
-     "source": "Kitco"
+     "title": "Trump holds meetings with national security team to discuss Iran options — WSJ",
+     "source": "The Times of Israel",
+     "url": "https://www.timesofisrael.com/liveblog_entry/trump-holds-meetings-with-national-security-team-to-discuss-iran-options-wsj/"
     },
     {
-     "title": "Fed hawkishness, Iran tensions and copper tariffs - What’s moving markets",
-     "source": "Investing.com"
-    }
-   ]
-  },
-  {
-   "topic": "Google",
-   "type": "ai",
-   "score": 55,
-   "strong": true,
-   "rising": true,
-   "headlines": 3,
-   "usual": 0.7,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 0.7) · rising",
-   "action": "covered",
-   "article": "post-quantum-cryptography-explained-android-phone-safe",
-   "news": [
-    {
-     "title": "Anthropic CEO says hack prevented, days after Google code stolen",
-     "source": "Tech Xplore"
-    },
-    {
-     "title": "Google to remove Camera Coach AI feature from Pixel phones: What changes",
-     "source": "Business Standard"
-    },
-    {
-     "title": "Google is updating devices as far back as Android 12 to improve security",
-     "source": "9to5Google"
-    }
-   ]
-  },
-  {
-   "topic": "Microsoft",
-   "type": "ai",
-   "score": 55,
-   "strong": true,
-   "rising": true,
-   "headlines": 3,
-   "usual": 0,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "Microsoft buyout offer to 60,000 employees and IBM’s ‘relocate or resign’ ultimatum: Thousands of tech wo",
-     "source": "The Times of India"
-    },
-    {
-     "title": "Anthropic gives Microsoft a new kind of rival",
-     "source": "Business Insider"
-    },
-    {
-     "title": "\"If you could improve only one thing, what would you pick?\" Microsoft asks Windows 11 users, after bringing back the movable taskbar",
-     "source": "Windows Latest"
-    }
-   ]
-  },
-  {
-   "topic": "CES",
-   "type": "ai",
-   "score": 55,
-   "strong": true,
-   "rising": true,
-   "headlines": 3,
-   "usual": 0,
-   "searches": null,
-   "searchQuery": null,
-   "why": "3 of today’s top business/tech headlines (usual: 0.0) · rising",
-   "action": "write",
-   "article": null,
-   "news": [
-    {
-     "title": "Samsung set for CES bonanza as it unveils new gaming monitors, more",
-     "source": "TradingView"
-    },
-    {
-     "title": "Eforthink previews UWB navigation and tracking at CES 2027",
-     "source": "Vietnam Investment Review - VIR"
-    },
-    {
-     "title": "From Hidonix to Qualcomm: What Should XR Buyers Watch at CES 2027?",
-     "source": "UC Today"
-    }
-   ]
-  },
-  {
-   "topic": "Sensex and Nifty",
-   "type": "markets",
-   "score": 50,
-   "strong": false,
-   "rising": false,
-   "headlines": 5,
-   "usual": 3.6,
-   "searches": null,
-   "searchQuery": null,
-   "why": "5 of today’s top business/tech headlines (usual: 3.6)",
-   "action": "covered",
-   "article": "sensex-nifty-first-annual-loss-since-2015-what-it-means-for-investors-2026",
-   "news": [
-    {
-     "title": "The A to Z of 2026 stock market: The twists, turns and returns",
-     "source": "Moneycontrol.com"
-    },
-    {
-     "title": "Stock Market Highlights, Sensex Today: Sensex Close 600 Points Higher On Year's Final Trading Day",
-     "source": "NDTV"
-    },
-    {
-     "title": "Trade Setup For Dec 31: Nifty Slips Below 25,200 On Wild Swings; Can Bulls Defend Crucial Support?",
-     "source": "NDTV Profit"
-    },
-    {
-     "title": "Stock Market Today: Gift Nifty, US Fed Minutes To Gold Rates; Five Key Factors That May Drive Sensex, Nifty 50 On December 31",
-     "source": "NDTV Profit"
-    },
-    {
-     "title": "Stock Market Holiday Today: Are BSE And NSE Closed On January 1, New Year's Day?",
-     "source": "NDTV Profit"
+     "title": "Middle East war: Trump says Iran 'misbehaving' as Tehran turns 'locked and loaded' threat on US; tanker explosion off Oman",
+     "source": "Gulf News",
+     "url": "https://gulfnews.com/world/mena/middle-east-war-trump-says-iran-misbehaving-as-tehran-turns-locked-and-loaded-threat-on-us-tanker-explosion-off-oman-1.500802199"
     }
    ]
   }
  ],
  "trends": [
   {
-   "query": "పవన్ కళ్యాణ్",
+   "query": "al jazeera",
    "searches": 100,
    "business": false
   },
   {
-   "query": "rte",
+   "query": "बैंक ऑफ महाराष्ट्र",
    "searches": 100,
    "business": true
   },
   {
-   "query": "pelicans vs lakers",
+   "query": "उत्तर प्रदेश",
+   "searches": 1000,
+   "business": false
+  },
+  {
+   "query": "சென்னை உயர் நீதிமன்றம்",
    "searches": 200,
    "business": false
   },
   {
-   "query": "திரைப்படம்",
+   "query": "सलमान खान",
    "searches": 200,
    "business": false
   },
   {
-   "query": "हरियाणा",
+   "query": "crude oil price",
+   "searches": 200,
+   "business": true
+  },
+  {
+   "query": "കേരള പോലീസ്",
+   "searches": 200,
+   "business": false
+  },
+  {
+   "query": "बारिश",
    "searches": 100,
    "business": false
   },
   {
-   "query": "नुसरत भरूचा",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "കുട്ടി",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "cartoon",
+   "query": "bbc news",
    "searches": 100,
    "business": false
   },
   {
-   "query": "hall ticket rrb ntpc admit card",
-   "searches": 200,
-   "business": false
-  },
-  {
-   "query": "அஜித் அகர்கர்",
+   "query": "babar azam",
    "searches": 100,
    "business": false
   }
