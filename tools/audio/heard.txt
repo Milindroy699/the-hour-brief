@@ -38,6 +38,7 @@ AI-native
 AI-powered
 AI-profit
 AI-related
+AI-research
 AI-search
 AI-specific
 AI-spending
@@ -60,6 +61,7 @@ Adani
 Adobe
 After
 Agent
+Agility
 Aikido
 Air
 Aircoil
@@ -157,6 +159,7 @@ BroadWorks
 Broadcom
 Broadcom-led
 Brockman
+Brokerages
 Brussels
 Building
 Business
@@ -175,6 +178,7 @@ CISA
 CLARC
 CNN
 COO
+COPPA
 CPI
 CPP
 CSAM
@@ -226,6 +230,7 @@ Coalfields
 Codex
 Cognition
 Coinbase
+Colorado
 Columbia
 Competing
 Compute
@@ -279,6 +284,7 @@ Democratic
 Depot
 Dholera
 Diet-tracking
+Digit
 Digital
 Disavowing
 Discovery
@@ -399,6 +405,7 @@ Gating
 Gemini
 Gen
 Georgia
+German
 Getting
 GitHub
 Giving
@@ -556,6 +563,7 @@ Meesho
 Meeting
 Megaspeed
 Mela
+Mercedes-Benz
 Meta
 Mexico
 Miami
@@ -797,6 +805,7 @@ South
 Southeast
 SpaceX
 SpaceXSI
+Spotify
 Srinivasan
 Starbase
 Steel
@@ -805,6 +814,7 @@ Strait
 Straive
 Stratechery
 Street
+Strip
 Strong
 Sun
 Sundaram-Clayton
@@ -877,6 +887,7 @@ Ukraine
 Undercutting
 Unlike
 Up
+Uppercase
 VC
 VPN
 Venture
@@ -1133,6 +1144,7 @@ auditor
 auditors
 audits
 auto
+automakers
 automate
 automated
 automatic
@@ -1164,6 +1176,7 @@ ban
 band
 bank
 bank-breach
+bankers
 banking
 banks
 bans
@@ -1310,6 +1323,7 @@ broader
 broadly
 broken
 brokerage
+brokerages
 brothers
 brought
 bruising
@@ -1344,6 +1358,7 @@ buyer
 buyers
 buying
 buyout
+buyouts
 buys
 by
 cabinet
@@ -1456,6 +1471,7 @@ cheering
 cheque
 cheques
 chief
+child-safety
 children
 chill
 chip
@@ -1483,6 +1499,7 @@ chose
 churn
 circular
 circulating
+cite
 cited
 cities
 citing
@@ -1749,6 +1766,7 @@ current
 currently
 curve
 cushion
+cushioning
 custom-silicon
 customer
 customers
@@ -1820,6 +1838,7 @@ deeper
 deeptech
 deeptech-focused
 default
+defaulted
 defence
 defence-equipment
 defence-sector
@@ -1910,6 +1929,7 @@ disclosing
 disclosure
 disclosures
 discount
+discounting
 discovery
 discuss
 disguised
@@ -1952,6 +1972,7 @@ double-digit
 doubled
 doubles
 doubling
+doubts
 dovish
 down
 downgrading
@@ -2025,6 +2046,7 @@ eighteen
 either
 eke
 ekes
+electric
 electricity
 electronics
 eleven
@@ -2039,6 +2061,7 @@ employees
 employers
 employing
 employment
+enabling
 encrypted
 encryption
 end
@@ -2049,6 +2072,7 @@ ends
 energy
 enforce
 enforceable
+enforcement
 enforcing
 engaged
 engineer
@@ -2160,6 +2184,7 @@ extend
 extended
 extending
 extends
+extension
 external
 extortion
 extra
@@ -2176,6 +2201,7 @@ facing
 factor
 factory
 fade
+faded
 fades
 fading
 failed
@@ -2190,6 +2216,7 @@ fallout
 falls
 family
 far
+farther
 fashion
 fast
 fast-growing
@@ -2203,10 +2230,12 @@ favourable
 fear
 fears
 feature
+features
 federal
 feedback
 feeling
 fell
+festive
 festive-season
 few
 fewer
@@ -2242,6 +2271,7 @@ fintech
 fintechs
 firewall
 firewalls
+firing
 firm
 firmer
 firmly
@@ -2296,6 +2326,7 @@ food
 food-delivery-and-quick-commerce
 foothold
 footing
+footnote
 for
 force
 forced
@@ -2349,6 +2380,7 @@ freeway
 freeze
 fresh
 friction
+frictionless
 from
 front
 frontier
@@ -2403,6 +2435,7 @@ genuine
 genuinely
 geopolitical
 geopolitically-driven
+geopolitics
 get
 gets
 getting
@@ -2452,6 +2485,7 @@ grows
 growth
 growth-at-all-costs
 growth-equity
+growth-stage
 grunt
 guard
 guarding
@@ -2600,6 +2634,7 @@ immediate
 immune
 impact
 implicit
+implies
 imply
 import
 import-cost
@@ -2608,10 +2643,12 @@ imported
 importer
 impose
 imposes
+impossible
 improving
 in
 in-house
 in-principle
+in-store
 inaction
 inaugurates
 incentive
@@ -2684,6 +2721,7 @@ intra-city
 introduces
 introductory
 intrusion
+inventory
 investigation
 investigations
 investigators
@@ -2733,6 +2771,7 @@ keeping
 keeps
 kept
 key
+kids
 kind
 knew
 know
@@ -2824,6 +2863,7 @@ level
 levels
 lever
 leverage
+levers
 liabilities
 liability
 liable
@@ -2899,6 +2939,7 @@ louder
 low
 lower
 lowered
+luggage
 lukewarm
 lull
 lunchboxes
@@ -2910,6 +2951,7 @@ macro
 made
 magnet
 magnify
+main
 mainboard
 mainland
 mainstream
@@ -3082,9 +3124,11 @@ near-6
 near-certain
 near-dead-flat
 near-doubling
+near-record
 near-term
 near-total
 near-unanimous
+nearer
 nearly
 nears
 need
@@ -3528,6 +3572,7 @@ proofs
 proposal
 propose
 proposed
+proposes
 proposing
 propping
 proprietary
@@ -3795,6 +3840,7 @@ revives
 reward
 rewarded
 rewarding
+rewritten
 rhythm
 ride-hailing
 ride-pooling
@@ -3816,6 +3862,7 @@ rivals
 roadmap
 roadmaps
 roadshow
+robot
 robotaxi
 robotaxis
 robotics
@@ -3835,6 +3882,7 @@ rose
 rotating
 rotation
 rough
+rougher
 roughly
 round
 round-number
@@ -3884,6 +3932,7 @@ scale
 scaled-back
 scaling
 scanner
+scarce
 scarcity
 scare
 scares
@@ -4075,6 +4124,7 @@ size
 sizeable
 sizes
 skeptic
+skill
 skip
 skipped
 slice
@@ -4113,6 +4163,7 @@ software
 software-company
 sold
 solid
+solve
 solved
 solving
 some
@@ -4169,6 +4220,7 @@ stalled
 stand
 standalone
 standard
+standardizing
 standards
 standoff
 standout
@@ -4181,6 +4233,7 @@ startup-funding
 startups
 state
 state-backed
+state-by-state
 stated
 statement
 states
@@ -4206,6 +4259,7 @@ stock
 stock-market
 stock-picking
 stock-specific
+stockpile
 stocks
 stole
 stolen
@@ -4220,6 +4274,7 @@ stories
 story
 storylines
 straight
+straightforward
 straining
 strands
 strategic
@@ -4245,6 +4300,7 @@ studios
 styling
 sub
 sub-peak
+subdued
 subpoena
 subpoenas
 subprime-adjacent
@@ -4342,6 +4398,7 @@ teams
 tech
 tech-led
 tech-policy
+tech-services
 technical
 technology
 telecom
@@ -4394,6 +4451,7 @@ thousands
 thread
 threads
 threat
+threats
 three
 three-day
 three-part
@@ -4436,6 +4494,7 @@ tooling
 tools
 top
 top-25
+top-ups
 topline
 topped
 topping
@@ -4779,6 +4838,7 @@ words
 work
 workaround
 worked
+workers
 workflow
 workflows
 workforce
