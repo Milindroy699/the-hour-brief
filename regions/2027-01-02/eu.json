@@ -1,0 +1,13 @@
+{
+  "region": "eu",
+  "date": "2027-01-02",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "UK doubles its bank tax surcharge to 6% for 15 months from today",
+      "summary": "The UK's corporation tax surcharge on banking companies doubled from 3% to 6% on January 1, 2027, under a measure announced at the October 2026 Budget, before reverting to 3% from April 1, 2028. The Treasury expects the temporary increase to raise about £1.5 billion, with roughly £1 billion of that in the 2027-28 tax year; the change is in the Finance Bill 2026-27, which still needs Royal Assent.",
+      "takeaway": "A tax rise with a built-in expiry date lets the Treasury raise money from banks now without locking in a permanently higher rate that could dent London's competitiveness.",
+      "source": { "name": "HM Government (gov.uk)", "url": "https://www.gov.uk/government/publications/increase-in-the-banking-surcharge-rate-for-a-temporary-period/increase-in-rate-of-banking-surcharge-for-temporary-period" }
+    }
+  ]
+}

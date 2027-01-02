@@ -1,0 +1,13 @@
+{
+  "region": "us",
+  "date": "2027-01-02",
+  "stories": [
+    {
+      "lane": "business",
+      "title": "California's minimum wage rises to $17.40 an hour, among the highest in the country",
+      "summary": "California's statewide minimum wage rose to $17.40 an hour on January 1, 2027, up from $16.90, under the state's automatic inflation-indexing law certified by the Department of Finance on July 31, 2026. Governor Newsom's office called it higher than any other state's current minimum, though Connecticut's own new rate of $17.48 is slightly above it; a separate new rule also raises the overtime-exemption salary threshold to $72,384 a year.",
+      "takeaway": "A wage floor this high arriving automatically, with no new legislative fight required, shows how entrenched inflation-indexed minimum wage laws have become in large states.",
+      "source": { "name": "ABC7 / California DIR", "url": "https://abc7.com/post/gov-newsom-announces-raise-ca-minimum-wage-become-highest-statewide-rate-nation/19606911/" }
+    }
+  ]
+}

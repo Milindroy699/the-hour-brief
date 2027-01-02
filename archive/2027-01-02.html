@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- First thing on the page: its background, so the moment between two pages in the app never shows the app's dark frame (a black flash on iPhone switching to and from Voices, owner 2026-11-21). -->
+<script>
+// The phone themes (app and phone website): Dawn by day, Midnight from 8 PM to 6 AM; Newsprint and Markets once a streak
+// badge unlocks them (chosen in You). Set before anything paints. mobile.js applySkin() keeps the same rules and re-checks.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (window.HB_NO_HOME || (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches))) return;
+    var s = localStorage.getItem('hb-skin-v1') || 'dawn', b = (JSON.parse(localStorage.getItem('hb-quiz-v1') || '{}') || {}).b || {};
+    if ((s === 'newsprint' && !b.streak7) || (s === 'markets' && !b.streak30) || (s !== 'newsprint' && s !== 'markets' && s !== 'dawn' && s !== 'midnight')) { var h = new Date().getHours(); s = h >= 6 && h < 20 ? 'dawn' : 'midnight'; }
+    document.documentElement.setAttribute('data-skin', s);
+    document.documentElement.setAttribute('data-theme', s === 'midnight' || s === 'markets' ? 'dark' : 'light');
+  } catch (e) { /* the phone's own light/dark setting applies */ }
+})();
+</script>
+<style>html{background:#faf9fd}@media (prefers-color-scheme:dark){html{background:#121316}}html[data-skin=dawn]{background:#faf7f4}html[data-skin=midnight]{background:#0e0c20}html[data-skin=newsprint]{background:#f3ede1}html[data-skin=markets]{background:#0b1c17}</style>
+<script>if ("scrollRestoration" in history) history.scrollRestoration = "manual";</script>
+<script>
+// Arriving on a particular screen (Audio or Challenge from another page's tab bar, or Cards, the saved reading view):
+// keep the page hidden, all but the tab bar, until mobile.js has that screen up. Otherwise the list painted first, then
+// the cards, then Audio or Challenge on top: a visible jitter coming back from Voices (owner 2026-11-18). mobile.js
+// lifts it (bootDone); the timer is only a safety net.
+(function () {
+  try {
+    var app = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    if (!app && !(window.matchMedia && matchMedia('(max-width: 640px)').matches)) return;
+    var q = location.search, cards = true;
+    try { cards = sessionStorage.getItem('hb-view-v1') !== 'list'; } catch (e) {}
+    // Home (2026-11-25): a plain open of today's edition lands on Home, whatever the reading view; ?brief=1 is the Brief tab.
+    var home = !location.hash && !/[?&]((quiz|brief)=1|join=|beat=)/.test(q);
+    var screen = /[?&](audio|quiz)=1(&|$)/.test(q) || home || (cards && !location.hash && !/[?&](join|beat)=/.test(q));
+    // Arriving from the loader (a tab, or a link opened in the app: capacitor-bridge appUrlOpen) also counts: keep the
+    // hourglass up until that page's screen has settled instead of showing it build up (owner, 2026-12-06)
+    var fromLoader = false;
+    try { var at0 = +sessionStorage.getItem('hb-loader-at'); fromLoader = app && at0 && Date.now() - at0 < 10000; } catch (e) {}
+    if (!screen && !fromLoader) return;
+    var h = document.documentElement;
+    h.classList.add('hb-boot');
+    try { var xd = new Date(Date.now() + 19800000).toISOString().slice(0, 10); if (xd >= '2026-12-24' && xd <= '2027-01-01') { h.classList.add('hb-xmas'); new Image().src = '/brand/xmas/tree-a.webp'; } } catch (e) {}   // the Christmas loader (app.css)
+    // boot:start  never hide the page longer than 2.5 s (speed audit, 2026-12-13). In the apps the page underneath is the old list, so
+    // while Home is still on its way the loader stays, up to 8 s (owner, 2027-01-01: "it temporarily loaded an old view")
+    var t0 = Date.now(), lift = function () {
+      if (app && home && !window.HB_HOME_FAILED && !h.classList.contains('hb-home-open') && Date.now() - t0 < 8000) { setTimeout(lift, 150); return; }
+      setTimeout(function () { h.classList.remove('hb-boot'); }, Date.now() - t0 > 2600 && h.classList.contains('hb-home-open') ? 1500 : 0);
+    };
+    setTimeout(lift, 2500);
+    // boot:end
+    // The hourglass loader (app.css) shows while hidden; straight away if the last page left with one (mobile.js
+    // showLeaving), turning in step with it.
+    h.style.setProperty('--hb-spin-delay', '0ms');
+    // After a tab trip the loader carries on from the same point of its turn (its clock starts at the tap), and mobile.js
+    // keeps it up for at least one turn from then (data-hb-loader-at).
+    try { var at = +sessionStorage.getItem('hb-loader-at'); sessionStorage.removeItem('hb-loader-at'); if (at && Date.now() - at < 10000) { h.classList.add('hb-from-loader'); h.setAttribute('data-hb-loader-at', String(at)); h.style.setProperty('--hb-spin-delay', -(Date.now() - at) + 'ms'); } } catch (e) {}
+    // Start fetching what that screen needs now, not after the page has loaded: the hidden moment is that much shorter.
+    var pre = function (src) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.appendChild(l); };
+    pre('/cards.js');
+    if (home) pre('/home.js');
+    if (/[?&]audio=1(&|$)/.test(q)) pre('/listen.js');
+  } catch (e) {}
+})();
+</script>
+<script>
+// The tab bar from the very first frame (owner, 2026-11-19): mobile.js builds the real one a beat after the page first
+// paints, so arriving here from another tab the bar vanished and came back under the loader. This draws the same markup
+// as soon as <body> exists; mobile.js swaps in the real one (same look) in a single step. Phones and the apps only.
+(function () {
+  try {
+    if (!(window.matchMedia && matchMedia('(max-width: 640px)').matches) || !window.MutationObserver) return;
+    var q = location.search, lit = /[?&]quiz=1(&|$)/.test(q) ? 'quiz' : (/[?&](brief=1|join=|beat=)/.test(q) || location.hash) ? 'today' : 'home';
+    var tabs = [['home','Home','/','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>'], ['today','Today','/?brief=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h12.5v13H6.5a2.5 2.5 0 0 1-2.5-2.5V5.5z"/><path d="M16.5 9H20v7a2.5 2.5 0 0 1-2.5 2.5"/><path d="M7.5 9h6M7.5 12h6M7.5 15h3.5"/></svg>'], ['leaders','Voices','/leaders.html','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H9l-3.5 3v-3h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M16.5 8.5h3a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2h-1v2.5L15 18h-3.5a2 2 0 0 1-1.9-1.4"/></svg>'], ['quiz','Challenge','/?quiz=1','<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg>']];
+    var mo = new MutationObserver(function () {
+      if (!document.body) return;
+      mo.disconnect();
+      var nav = document.createElement('nav');
+      nav.className = 'tab-bar';
+      nav.setAttribute('data-early', '');
+      nav.setAttribute('aria-hidden', 'true');
+      nav.innerHTML = '<div class="tab-row">' + tabs.map(function (t) {
+        return '<a class="tab" data-tab="' + t[0] + '" href="' + t[2] + '"' + (t[0] === lit ? ' aria-current="page"' : '') +
+          '><span class="tab-ic">' + t[3] + '</span><span class="tab-lb">' + t[1] + '</span></a>';
+      }).join('') + '</div>';
+      document.body.appendChild(nav);
+    });
+    mo.observe(document.documentElement, { childList: true });
+  } catch (e) { /* mobile.js draws it */ }
+})();
+</script>
+<!-- The root paints the app's background while the body is hidden; without it the app's dark native background showed
+     through and switching screens flashed black (owner, 2026-11-18). -->
+<style>html.hb-boot { background-color: var(--bg, #faf9fd); } html.hb-boot:not(.hb-reveal) body { visibility: hidden; } html.hb-boot .tab-bar { visibility: visible; }</style>
+<!-- iPhone Safari's own "Open in the App Store" banner for website visitors (other browsers get mobile.js's bar) -->
+<script>/* Safari's app banner: "Open" takes an app user to this exact page in the app (app-argument), not just the app's home */document.write('<meta name="apple-itunes-app" content="app-id=6817195056, app-argument=' + location.href.replace(/["<>]/g, encodeURIComponent) + '">');</script>
+<noscript><meta name="apple-itunes-app" content="app-id=6817195056"></noscript>
+<title>The Hour Brief</title>
+<meta name="description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:title" content="The Hour Brief">
+<meta property="og:description" content="A free daily one-hour digest of AI/tech, product & business (India + global), and the Indian stock market — every item links to its original source.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://the-hour-brief.vercel.app/og-image.png?v=5">
+<meta name="twitter:image" content="https://the-hour-brief.vercel.app/og-image.png?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="The Hour Brief" href="../feed.xml">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #f2f3ee;
+    --paper: #ffffff;
+    --paper-2: #e7e9e1;
+    --ink: #17191c;
+    --ink-soft: #52585a;
+    --ink-faint: #838a8a;
+    --line: #d7dad2;
+    --brand: #5b3e96;
+    --brand-soft: #efe9f7;
+    --tag-ai: #206b5a;
+    --tag-ai-soft: #e0ede9;
+    --tag-biz: #a3721f;
+    --tag-biz-soft: #f3e9d5;
+    --tag-mkt: #2c5490;
+    --tag-mkt-soft: #e2e9f2;
+    --up: #2f7a52;
+    --down: #b23b3b;
+    --shadow: 0 1px 2px rgba(23,25,28,0.06), 0 10px 28px rgba(23,25,28,0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131417;
+      --paper: #1b1d21;
+      --paper-2: #24262b;
+      --ink: #edeeec;
+      --ink-soft: #a9adaf;
+      --ink-faint: #757a7c;
+      --line: #2c2f34;
+      --brand: #a487d9;
+      --brand-soft: #241f34;
+      --tag-ai: #4fb59e;
+      --tag-ai-soft: #16241f;
+      --tag-biz: #d9a94e;
+      --tag-biz-soft: #2b2417;
+      --tag-mkt: #7ea2d6;
+      --tag-mkt-soft: #1b2532;
+      --up: #4fb579;
+      --down: #d9645f;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #131417;
+    --paper: #1b1d21;
+    --paper-2: #24262b;
+    --ink: #edeeec;
+    --ink-soft: #a9adaf;
+    --ink-faint: #757a7c;
+    --line: #2c2f34;
+    --brand: #a487d9;
+    --brand-soft: #241f34;
+    --tag-ai: #4fb59e;
+    --tag-ai-soft: #16241f;
+    --tag-biz: #d9a94e;
+    --tag-biz-soft: #2b2417;
+    --tag-mkt: #7ea2d6;
+    --tag-mkt-soft: #1b2532;
+    --up: #4fb579;
+    --down: #d9645f;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Masthead band ---- */
+  .masthead-band {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 30px 24px 26px;
+  }
+  .masthead-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .wordmark {
+    font-family: -apple-system, "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 2.1rem;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+  .wordmark span { color: var(--brand); }
+  .tagline {
+    margin: 6px 0 0;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--bg) 70%, transparent);
+    max-width: 42ch;
+  }
+  .edition {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--bg) 65%, transparent);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+    align-items: start;
+  }
+  .main-col { min-width: 0; }
+  .side-col { position: sticky; top: 72px; }
+  .page:not(:has(> .side-col)) { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: 1fr; max-width: 720px; }
+    .side-col { position: static; }
+  }
+
+  /* ---- Pause band ---- */
+  .pause-band {
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .pause-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 22px 24px;
+  }
+  .pause-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  .pause-text {
+    margin: 0;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 62ch;
+    text-wrap: balance;
+  }
+  .pause-word {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .pause-attr {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-style: normal;
+    color: var(--ink-faint);
+  }
+  .pause-attr a { color: var(--ink-soft); }
+
+  /* ---- About strip ---- */
+  .about {
+    padding: 22px 0 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .about p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 66ch;
+  }
+  .about strong { color: var(--ink); }
+  .about .free-line {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+  }
+
+  /* ---- Subscribe box ---- */
+  .subscribe-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 20px 0 0;
+    box-shadow: var(--shadow);
+  }
+  .subscribe-box .sub-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--tag-mkt);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .subscribe-box p {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .subscribe-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .subscribe-form input[type="email"] {
+    flex: 1 1 220px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  .subscribe-form input[type="email"]:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .subscribe-form button {
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .subscribe-form button:hover { opacity: 0.9; }
+  .subscribe-note {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+  .subscribe-status {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    min-height: 1.1em;
+  }
+  .subscribe-status.ok { color: var(--up); }
+  .subscribe-status.err { color: var(--down); }
+
+  .nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    padding: 14px 0;
+  }
+  .nav a {
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--paper);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .nav a:hover, .nav a:focus-visible { color: var(--ink); border-color: var(--ink-soft); }
+  .nav a.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .nav a:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 2px; }
+
+  /* ---- Section ---- */
+  section.lane { margin-bottom: 48px; scroll-margin-top: 20px; }
+
+  .lane-head { margin-bottom: 20px; }
+  .lane-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .ai .lane-tag { background: var(--tag-ai-soft); color: var(--tag-ai); }
+  .biz .lane-tag { background: var(--tag-biz-soft); color: var(--tag-biz); }
+  .mkt .lane-tag { background: var(--tag-mkt-soft); color: var(--tag-mkt); }
+
+  .lane-head h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .ai .lane-head h2 { border-left: 4px solid var(--tag-ai); padding-left: 13px; }
+  .biz .lane-head h2 { border-left: 4px solid var(--tag-biz); padding-left: 13px; }
+  .mkt .lane-head h2 { border-left: 4px solid var(--tag-mkt); padding-left: 13px; }
+
+  /* ---- Items ---- */
+  .item {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 12px;
+    padding: 15px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item:first-of-type { border-top: none; padding-top: 0; }
+  .item .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; justify-self: center; }
+  .ai .item .dot { background: var(--tag-ai); }
+  .biz .item .dot { background: var(--tag-biz); }
+  .mkt .item .dot { background: var(--tag-mkt); }
+
+  .item h3 { font-size: 1.03rem; font-weight: 650; margin: 0 0 4px; line-height: 1.35; }
+  .item p { margin: 0; font-size: 0.94rem; line-height: 1.6; color: var(--ink-soft); max-width: 66ch; }
+  .item .src { display: inline-block; margin-top: 8px; font-size: 0.76rem; color: var(--ink-faint); letter-spacing: 0.02em; }
+  .item .src a { color: inherit; text-decoration-color: var(--line); }
+
+  /* ---- Takeaway ---- */
+  .item .takeaway {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .lane-head .lane-takeaway {
+    margin: 14px 0 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--brand);
+    background: var(--paper-2);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+  .item .takeaway-label,
+  .lane-takeaway .takeaway-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--brand);
+    margin-right: 6px;
+  }
+
+  /* ---- Comments ---- */
+  .comments-section {
+    margin: 48px 0 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .comments-section h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.3rem;
+    margin: 0 0 6px;
+  }
+  .comments-section .comments-sub {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    margin: 0 0 18px;
+  }
+  .comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .comment-form input, .comment-form textarea {
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .comment-form textarea { min-height: 70px; }
+  .comment-form input:focus-visible, .comment-form textarea:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  .comment-form button {
+    align-self: flex-start;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: var(--bg);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .comment-form button:hover { opacity: 0.9; }
+  .comment-form button:disabled { opacity: 0.6; cursor: default; }
+  .comment-status { font-size: 0.82rem; color: var(--ink-faint); min-height: 1.2em; }
+  .comments-list { display: flex; flex-direction: column; gap: 0; }
+  .comment-item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .comment-item:first-child { border-top: none; padding-top: 0; }
+  .comment-alias { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+  .comment-time { font-size: 0.74rem; color: var(--ink-faint); margin-left: 8px; }
+  .comment-text { margin: 4px 0 0; font-size: 0.92rem; color: var(--ink-soft); line-height: 1.55; white-space: pre-wrap; }
+  .comments-empty { font-size: 0.88rem; color: var(--ink-faint); font-style: italic; }
+
+  /* ---- Vote row ---- */
+  .vote-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-faint);
+    font-size: 0.78rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .vote-btn:hover { border-color: var(--ink-soft); color: var(--ink-soft); }
+  .vote-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .vote-btn.voted-like { border-color: var(--up); color: var(--up); background: color-mix(in srgb, var(--up) 12%, var(--paper)); }
+  .vote-btn.voted-dislike { border-color: var(--down); color: var(--down); background: color-mix(in srgb, var(--down) 12%, var(--paper)); }
+  .vote-btn:disabled { cursor: default; opacity: 0.85; }
+  .vote-count { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Locked / subscriber reader's note ---- */
+  .locked {
+    border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+    background: var(--brand-soft);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 4px;
+  }
+  .locked .locked-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 10px;
+  }
+  .locked ul { margin: 0; padding-left: 18px; }
+  .locked li { font-size: 0.92rem; line-height: 1.6; color: var(--ink-soft); margin-bottom: 6px; }
+  .locked li:last-child { margin-bottom: 0; }
+  .locked a { color: var(--ink); font-weight: 600; }
+  .locked .paid-tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+    border-radius: 4px;
+    padding: 1px 6px;
+    vertical-align: middle;
+  }
+  .locked .note { margin-top: 10px; font-size: 0.82rem; color: var(--ink-faint); }
+
+  /* ---- Ticker ---- */
+  .ticker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .ticker .cell { background: var(--paper); padding: 12px 14px; }
+  .ticker .idx { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 4px; }
+  .ticker .val { font-size: 1.15rem; font-weight: 700; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .ticker .chg { font-size: 0.8rem; margin-left: 6px; }
+  .world-mkts { margin: 0 0 12px; padding: 9px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule, rgba(0,0,0,.08)); font-size: 0.86rem; line-height: 1.5; color: var(--ink-soft, inherit); }
+  .world-mkts .wm-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); margin-right: 4px; }
+  .world-mkts b { color: var(--ink, inherit); font-weight: 700; }
+  .chg.up { color: var(--up); }
+  .chg.down { color: var(--down); }
+
+  .movers { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 26px; }
+  .movers .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); margin-bottom: 6px; display: block; }
+  .movers .row { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 2px 0; font-size: 0.86rem; display: block; }
+
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .callout strong { color: var(--ink); }
+
+  .hbe-promo { margin-top: 40px; }
+  .hbe-promo a { color: var(--brand); }
+  .hbe-list { margin: 10px 0 0; padding-left: 18px; }
+  .hbe-list li { margin: 4px 0; }
+  .hbe-list li a { color: var(--ink); font-weight: 600; }
+  footer.colophon {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    line-height: 1.75;
+  }
+  footer.colophon a { color: var(--ink-soft); }
+  footer.colophon .disclaimer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+  }
+
+  @media (max-width: 480px) {
+    .wordmark { font-size: 1.6rem; }
+    .masthead-inner { align-items: flex-start; }
+    .edition { text-align: left; }
+  }
+</style>
+<link rel="stylesheet" href="/mobile.css" media="(max-width: 640px)">
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/capacitor-bridge.js"></script>
+<script defer src="/mobile.js"></script>
+<link rel="stylesheet" href="/quiz.css">
+<script defer src="/quiz.js"></script>
+</head>
+<body>
+
+<div class="masthead-band">
+  <div class="masthead-inner">
+    <div>
+      <h1 class="wordmark">The Hour <span>Brief</span></h1>
+      <p class="tagline">AI, business and Indian markets in 7 minutes. Get your morning hour back.</p>
+    </div>
+    <div class="edition">Edition 137<br>Sat, 2 Jan 2027</div>
+  </div>
+</div>
+
+<div class="pause-band">
+  <div class="pause-inner">
+    <span class="pause-label">Before the news</span>
+    <p class="pause-text">The Japanese word <span class="pause-word">kaizen</span> means change for the better &mdash; continuous improvement through small, deliberate steps rather than one dramatic leap. It fits the second day of a new year, once the easy resolutions are already made: a lab pushing its next model back by weeks rather than starting over, a rupee that moved by a handful of paise, a Nifty target built on a recovery brokerages expect to take all year to arrive. None of today&rsquo;s stories promise transformation overnight. Each is the kind of incremental move kaizen was built to describe.</p>
+  </div>
+</div>
+
+<div class="page" data-edition-date="2027-01-02">
+
+<div class="archive-banner" style="max-width:1080px;margin:16px auto 0;padding:10px 24px;"><div style="background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;padding:10px 16px;font-size:0.86rem;color:var(--ink-soft);">🗄️ You’re viewing an archived edition from Jan 2, 2027. <a href="https://the-hour-brief.vercel.app/" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600;">See today’s latest edition &rarr;</a></div></div>
+
+  <div class="main-col">
+
+  <div class="about">
+    <p><strong>The Hour Brief</strong> is a 7-minute morning brief, ready by 7 AM: what moved in AI and technology, what's shaping product and business across India and the rest of the world, and what the Indian stock market did and why. Every item links back to its original source — read the take here, click through for the full story.</p>
+    <p class="free-line">Free to read, no account or sign-up needed. A few items point to stories from paid publications — those are marked and link out; everything else on this page is open.</p>
+  </div>
+
+  <nav class="nav" aria-label="Sections">
+    <a href="#ai">AI &amp; Tech</a>
+    <a href="#biz">Product &amp; Business</a>
+    <a href="#mkt">Stock Market</a>
+    <a href="#quiz">Quiz</a>
+    <a href="./" target="_blank" rel="noopener">Past Editions</a>
+    <a href="../podcasts.html" target="_blank" rel="noopener">Podcasts</a>
+    <a href="../leaders.html" target="_blank" rel="noopener">Voices</a>
+    <a href="/events/">Business Events</a>
+    <a href="https://guitar.thehourbrief.com/" target="_blank" rel="noopener">Guitar Game</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <!-- AI & TECH -->
+  <section class="lane ai" id="ai">
+    <div class="lane-head">
+      <span class="lane-tag">AI &amp; Tech</span>
+      <h2>New state AI-safety laws from New York to California take effect across the US today as Google agrees to pay a record $1 billion FTC fine over enabling Gemini for children without parental consent, even as Anthropic discloses it pushed back pretraining of its next frontier model over its own rising AI-research-risk concerns, Microsoft moves its full post-quantum encryption deadline two years earlier to counter AI-accelerated threats, and Agility Robotics readies an Nvidia-powered humanoid prototype for its CES debut next week</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> A state-by-state US AI rulebook, a record child-safety fine, and a lab delaying its own model over safety doubts all point the same way as 2027 opens: governance, not raw capability, is where AI&rsquo;s real action is right now.</p>
+    </div>
+
+    <div class="item" data-story-id="ai-1">
+      <span class="dot"></span>
+      <div>
+        <h3>New York&rsquo;s RAISE Act and a rewritten Colorado AI law take effect today</h3>
+        <p>New York&rsquo;s Responsible AI Safety and Education Act, signed via chapter amendment by Governor Hochul on March 27, 2026, takes effect January 1, 2027, requiring &ldquo;large&rdquo; frontier AI developers &mdash; those with aggregate training-compute spend over $100 million &mdash; to disclose safety incidents to the state within 72 hours, enforced by the attorney general with penalties up to $1 million per violation. The same day, Colorado&rsquo;s rewritten AI law (SB 26-189, signed May 14, 2026) replaces the 2024 Colorado AI Act with a narrower rule covering automated decision-making in &ldquo;consequential decisions,&rdquo; alongside a companion chatbot law requiring age estimation and minor disclosures.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> With Congress still without a federal AI law, the US is getting its first real frontier-AI transparency rules one state at a time &mdash; starting today.</p>
+        <span class="src"><a href="https://www.wiley.law/alert-New-York-Finalizes-RAISE-Act-for-Frontier-AI-Models-Law-Takes-Effect-January-1-2027" target="_blank" rel="noopener">Wiley Law &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Google to pay a record $1 billion FTC fine over enabling Gemini for children without consent</h3>
+        <p>The FTC announced a proposed $1 billion settlement with Google on December 16, 2026 &mdash; the largest penalty ever obtained under the Children&rsquo;s Online Privacy Protection Act &mdash; over claims Google turned on its Gemini chatbot by default for children&rsquo;s accounts without adequate parental notice or consent. Under the proposed order, still awaiting court approval, Google must delete children&rsquo;s Gemini data unless parents opt to keep it, add a parental off-switch for the chatbot, and let schools and parents disable AI features including AI Overviews.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A record COPPA fine turns &ldquo;AI defaulted on for kids&rdquo; from a privacy footnote into the year&rsquo;s biggest child-safety enforcement story.</p>
+        <span class="src"><a href="https://www.dexerto.com/entertainment/google-to-pay-record-1-billion-over-claims-it-switched-gemini-on-for-kids-without-asking-parents-3437539/" target="_blank" rel="noopener">Dexerto &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Anthropic delays pretraining of its next frontier model after raising its own AI-research risk rating</h3>
+        <p>In a December 10, 2026 policy update, Anthropic said it raised its &ldquo;automated AI R&amp;D&rdquo; risk rating from &ldquo;low&rdquo; to &ldquo;uncertain,&rdquo; meaning it can no longer confidently rule out catastrophic risk from AI systems automating their own research. CEO Dario Amodei said pretraining of the company&rsquo;s next frontier model was pushed back at least six weeks, from November 2026 to January 2027, to improve model-weight security and alignment testing; currently released models, including Claude Opus 5.5, are unaffected.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A leading lab delaying its own model specifically because it trusts its safety testing less, not for competitive reasons, is a new kind of signal for the industry.</p>
+        <span class="src"><a href="https://gcn.com/anthropic-delays-next-claude-model/23710/" target="_blank" rel="noopener">GCN &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Microsoft moves its post-quantum encryption deadline two years earlier, citing AI-driven threats</h3>
+        <p>Microsoft said on December 18, 2026 it is accelerating its internal target for transitioning critical products and services to post-quantum and hybrid cryptography from 2029 to the end of 2027, with security chief Mark Russinovich citing an &ldquo;AI-accelerated threat landscape.&rdquo; Microsoft plans to publish an updated transition roadmap in late January 2027 and has joined the Linux Foundation&rsquo;s Post-Quantum Cryptography Alliance.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> When even Microsoft&rsquo;s own encryption timeline moves up two years because of AI, the threat to today&rsquo;s encryption is being treated as nearer, not farther off.</p>
+        <span class="src"><a href="https://petri.com/microsoft-post-quantum-cryptography-2027/" target="_blank" rel="noopener">Petri &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="ai-5">
+      <span class="dot"></span>
+      <div>
+        <h3>Agility Robotics will debut its Digit 5 humanoid prototype at CES 2027, running on Nvidia&rsquo;s chips</h3>
+        <p>Agility Robotics will publicly show its Digit 5 humanoid robot prototype for the first time at CES 2027 (January 6-9, Las Vegas), where it has been named a CES Innovation Award honoree in the Robotics and Supply Chain &amp; Logistics categories. The company is standardizing Digit 5 on Nvidia&rsquo;s IGX Thor onboard compute platform paired with Nvidia&rsquo;s Halos safety system, with early access targeted for the first half of 2027 and general availability by year-end.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A warehouse robot standardizing on one chipmaker&rsquo;s compute shows how consolidated the &ldquo;physical AI&rdquo; hardware stack is becoming before any of it ships at scale.</p>
+        <span class="src"><a href="https://www.unite.ai/agility-robotics-standardizes-digit-5-on-nvidia-igx-thor-compute/" target="_blank" rel="noopener">Unite.AI &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="ai-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+    <!-- PRODUCT & BUSINESS -->
+  <section class="lane biz" id="biz">
+    <div class="lane-head">
+      <span class="lane-tag">Product &amp; Business</span>
+      <h2>India&rsquo;s Global Capability Centre boom adds 385 new units in 2026 and vehicle registrations jump nearly 20% in December even as Spotify cuts 400 jobs and Mercedes-Benz opens a buyout window for over 30,000 German staff, US holiday shoppers deliver retailers&rsquo; best season since 2022, bankers bet 2027 tops a record $5.1 trillion year for global dealmaking, and product voice Jeff Patton argues AI still hasn&rsquo;t changed what actually makes a product worth using</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> India&rsquo;s tech-services machine keeps expanding and consumers keep spending, but the companies cutting jobs and offering buyouts this week are reaching for different levers to solve the same problem &mdash; slower growth &mdash; while bankers bet 2027&rsquo;s dealmaking only gets bigger.</p>
+    </div>
+
+    <div class="item" data-story-id="biz-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Sustainable luggage brand Uppercase raises &#8377;29.06 crore Series B extension</h3>
+        <p>Bengaluru-based luggage maker Uppercase raised &#8377;29.06 crore (about $3.4 million) in an extension to its Series B round, led by Equentis (&#8377;6.05 crore) with India Accelerator, Accel India and existing investors participating, according to regulatory filings. The round values the company at roughly &#8377;575 crore post-money, up from &#8377;534 crore after an April 2026 top-up.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Small, steady top-ups like this are the clearest sign that early and growth-stage D2C funding hasn&rsquo;t dried up even as India&rsquo;s mega-rounds stay scarce.</p>
+        <span class="src"><a href="https://www.siliconindia.com/startup/startup-funding/uppercase-raises-rs-2906-crore-in-series-b-round-from-equentis-india-accelerator-accel-nwid-56120.html" target="_blank" rel="noopener">SiliconIndia &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-2">
+      <span class="dot"></span>
+      <div>
+        <h3>India adds 385 new Global Capability Centres in 2026, up 74% from last year</h3>
+        <p>A UnearthIQ GCC Radar report released December 23 found India added 385 new GCC units in 2026, up 74% from 221 in 2025, creating an estimated 2.15 lakh jobs. Brownfield expansions by existing centres accounted for 250 of the new units, with 135 greenfield setups by first-time entrants; Hyderabad captured 48 of the 124 centres launched in the past year, overtaking Bengaluru in fresh centre formation.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> India&rsquo;s GCC boom accelerating even as Washington reviews offshoring&rsquo;s effect on US jobs shows how separate the India growth story has become from that policy fight.</p>
+        <span class="src"><a href="https://www.deccanherald.com/business/indias-global-capability-centre-boom-jumps-74-to-385-units-in-2026-report-4266597" target="_blank" rel="noopener">Deccan Herald &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-3">
+      <span class="dot"></span>
+      <div>
+        <h3>India&rsquo;s vehicle registrations jump nearly 20% in December as EV sales nearly double</h3>
+        <p>VAHAN data shows India&rsquo;s overall vehicle registrations rose close to 20% year-on-year in December 2026, powered by a roughly 30% jump in two-wheeler registrations and a near-doubling of pure electric-vehicle registrations over the same month last year.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> An EV surge this sharp in a month when festive discounting has already faded suggests electric demand is now running on its own momentum.</p>
+        <span class="src"><a href="https://technosports.co.in/india-vehicle-registrations-december-2026-evs-nearly-double/" target="_blank" rel="noopener">TechnoSports &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Mercedes-Benz opens a voluntary buyout window for over 30,000 German staff</h3>
+        <p>Mercedes-Benz reopened a voluntary exit scheme for more than 30,000 salaried employees in Germany, running from December 1, 2026 to September 30, 2027, with severance payouts reportedly reaching up to &euro;422,000 depending on age, seniority and pay. A German job-protection pact bars compulsory layoffs until 2034, making this voluntary route the company&rsquo;s main lever after a prior 2025-26 round cost roughly &euro;1.6 billion for about 5,500 exits.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> When firing workers is nearly impossible by law, German automakers are learning to buy their way to a smaller headcount instead.</p>
+        <span class="src"><a href="https://www.businesstoday.in/auto/story/mercedes-benz-plans-voluntary-exit-scheme-for-30000-employees-with-payouts-up-to-eu422000-570237-2026-11-30" target="_blank" rel="noopener">Business Today &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-5">
+      <span class="dot"></span>
+      <div>
+        <h3>Spotify cuts 400 jobs and proposes closing its Netherlands office</h3>
+        <p>Spotify laid off about 400 employees, roughly 5% of its workforce, across nearly every division including Experience, Platform, Personalization and Advertising, and proposed closing its Netherlands office while paring back German engineering roles. The company expects &euro;40-45 million in Q4 2026 charges, mostly severance, and flagged a further roughly 250 roles that could be affected in 2027 in some countries pending works-council consultation.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Unlike most of 2026&rsquo;s tech layoffs, Spotify didn&rsquo;t cite AI as the driver, framing this instead as straightforward platform consolidation.</p>
+        <span class="src"><a href="https://techcrunch.com/2026/12/09/spotify-lays-off-400-people-as-part-of-broad-restructuring-exercise/" target="_blank" rel="noopener">TechCrunch &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-6">
+      <span class="dot"></span>
+      <div>
+        <h3>US holiday retail spending grows 5.7%, its best season since 2022</h3>
+        <p>Mastercard SpendingPulse data showed US retail sales up 5.7% year-over-year from November 1 through the third week of December 2026, beating a 5.5% forecast. Electronics and software led growth at 18.4%, driven by video games and AI-tool subscriptions, while e-commerce grew 13.7% against in-store&rsquo;s 2.9%; official December retail sales data follows on January 15, 2027.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> E-commerce growing nearly five times faster than in-store shows exactly where this year&rsquo;s resilient holiday spending actually went.</p>
+        <span class="src"><a href="https://www.wcax.com/2026/12/22/holiday-shoppers-step-up-spending-surprising-pace-despite-some-economic-pressures/?outputType=amp" target="_blank" rel="noopener">Associated Press via WCAX &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-6">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-7">
+      <span class="dot"></span>
+      <div>
+        <h3>Global M&amp;A hits a record $5.1 trillion in 2026, and bankers expect an even bigger 2027</h3>
+        <p>Global M&amp;A value rose 16% to $5.1 trillion through December 21, 2026, according to LSEG data cited by Reuters, with megadeals over $5 billion accounting for roughly three-quarters of the year&rsquo;s increase and cross-border dealmaking up 27% to $1.7 trillion. JPMorgan&rsquo;s Ben Wilson called the data consistent with &ldquo;another banner year&rdquo; for M&amp;A in 2027, while Bank of America&rsquo;s Eamon Brabazon said large companies&rsquo; pursuit of scale &ldquo;will endure.&rdquo;</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Strip out the megadeals and dealmaking actually looks more subdued &mdash; this is a story about a handful of giant transactions, not a broad-based boom.</p>
+        <span class="src"><a href="https://www.khaleejtimes.com/business/megadeals-to-drive-global-ma-surge-into-2027-bankers-say" target="_blank" rel="noopener">Khaleej Times (Reuters) &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-7">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="biz-8">
+      <span class="dot"></span>
+      <div>
+        <h3>Product voice Jeff Patton: AI hasn&rsquo;t changed what actually makes a product worth using</h3>
+        <p>In a conversation on Lenny&rsquo;s Podcast, &ldquo;User Story Mapping&rdquo; author Jeff Patton argued that building software has gotten easy, but picking the right problem to solve hasn&rsquo;t, and that AI often just lets teams do the wrong things faster. He said teams should drop the standard &ldquo;As a [user], I want [feature], so that [benefit]&rdquo; story template in favor of being explicit about who, what and why, and warned against relying on AI-synthesized customer research, comparing it to malpractice in medicine.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> As AI makes shipping features nearly frictionless, Patton&rsquo;s point is that the harder skill &mdash; knowing what&rsquo;s worth building &mdash; hasn&rsquo;t gotten any easier.</p>
+        <span class="src"><a href="https://www.lennysnewsletter.com/p/a-grounding-conversation-on-what" target="_blank" rel="noopener">Lenny&rsquo;s Newsletter &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="biz-8">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+    <!-- STOCK MARKET -->
+  <section class="lane mkt" id="mkt">
+    <div class="lane-head">
+      <span class="lane-tag">Stock Market</span>
+      <h2>Sensex and Nifty close out 2026 as their worst calendar year since 2015 even as Wall Street extends a three-day slide on Fed rate-hike fears, Japan&rsquo;s Nikkei ends the year at a record above 61,000, crude tumbles on a surprise US stockpile build, and brokerages bet on a Nifty recovery toward 28,000-30,000 in 2027</h2>
+      <p class="lane-takeaway"><span class="takeaway-label">Takeaway</span> A decade-plus winning streak breaking in India and a rate-driven pullback on Wall Street both left equities weak into year-end &mdash; but a record close in Japan, a near-record one in Europe, and brokerages&rsquo; own 2027 targets suggest investors see this as a pause, not a reversal.</p>
+    </div>
+
+    <p class="world-mkts"><span class="wm-label">World</span> <b>US</b> S&amp;P 500 &minus;0.8% &middot; <b>Europe</b> STOXX 600 +0.2% &middot; <b>Asia</b> Nikkei +0.5%, Hang Seng +1.1% &middot; <b>Crypto</b> Bitcoin $48,300 (+0.5%) &mdash; <span class="wm-why">hawkish Fed minutes extended Wall Street&rsquo;s slide even as Asian and European shares closed out 2026 near record highs</span></p>
+
+    <div class="ticker">
+      <div class="cell">
+        <div class="idx">Nifty 50 &mdash; last close, Wed 30 Dec</div>
+        <div class="val mono">25,078.65<span class="chg down">&minus;196.20 pts &middot; &minus;0.78%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">S&amp;P 500 &mdash; last close, Wed 30 Dec</div>
+        <div class="val mono">7,334.25<span class="chg down">&minus;59.15 pts &middot; &minus;0.80%</span></div>
+      </div>
+      <div class="cell">
+        <div class="idx">Nikkei 225 &mdash; last close, Wed 30 Dec</div>
+        <div class="val mono">61,060.46<span class="chg up">+304.65 pts &middot; +0.50%</span></div>
+      </div>
+    </div>
+
+    <div class="movers">
+      <div class="col">
+        <span class="label">India, Wed 30 Dec</span>
+        <span class="row mono">Rupee <span style="color:var(--down)">93.68/$, from 93.63</span></span>
+        <span class="row mono">Biggest Sensex loser <span style="color:var(--ink-soft)">BSE Ltd, &minus;6.30%</span></span>
+      </div>
+      <div class="col">
+        <span class="label">Week ahead to watch</span>
+        <span class="row mono">NSE/BSE reopen <span style="color:var(--ink-soft)">Mon 4 Jan</span></span>
+        <span class="row mono">Tata Trusts&rsquo; dispute deadline <span style="color:var(--ink-soft)">Fri 15 Jan</span></span>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-1">
+      <span class="dot"></span>
+      <div>
+        <h3>Sensex and Nifty close out 2026 as their worst year since 2015, ending an 11-year winning streak</h3>
+        <p>India&rsquo;s benchmarks ended 2026 lower for the first time since 2015, snapping a run of annual gains that had held since 2016; Nifty finished down roughly 3.25-3.6% and Sensex around 3.6% for the year, weighed by FII outflows exceeding &#8377;1 lakh crore, elevated crude and the mid-year US-Iran conflict. Nifty IT was 2026&rsquo;s weakest sector while Nifty Pharma was the strongest, and a sharp 13-14% rebound in November wasn&rsquo;t enough to pull the indices back into the green.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A rebound that strong in November still falling short of erasing the year&rsquo;s losses shows just how deep the earlier damage from FII selling and geopolitics ran.</p>
+        <span class="src"><a href="https://www.businessworld.in/article/nifty-set-to-end-2026-in-red-for-first-time-since-2015-640043" target="_blank" rel="noopener">Business World &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-1">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-2">
+      <span class="dot"></span>
+      <div>
+        <h3>Sensex, Nifty extend losses for a second day as bank stocks sell off on Fed rate-hike fears</h3>
+        <p>The Sensex fell 635.56 points (0.77%) to 81,546.42 and the Nifty 50 dropped 196.20 points (0.78%) to 25,078.65 on December 30, as Nifty Metal (&minus;2.24%), FMCG (&minus;1.81%) and Consumer Durables (&minus;1.81%) led sectoral losses on hawkish Fed rate-hike signals; Nifty IT was flat. Power Grid (+2.62%), UltraTech Cement (+2.39%) and Bajaj Finance (+2.30%) were the session&rsquo;s biggest gainers, while BSE Ltd (&minus;6.30%), Shriram Finance (&minus;4.06%) and Tata Consumer (&minus;3.52%) led the losses; DIIs bought a net &#8377;2,479.38 crore against FIIs&rsquo; net selling of &#8377;369.08 crore.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> DIIs buying more than six times what FIIs sold shows domestic money is still the main thing cushioning India&rsquo;s market from a rougher global mood.</p>
+        <span class="src"><a href="https://hdfcsky.com/news/market-close-report-today-december-30-2026-sensex-nifty-plunge-as-oil-fails-to-inspire-initial-gains" target="_blank" rel="noopener">HDFC Sky &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-2">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-3">
+      <span class="dot"></span>
+      <div>
+        <h3>Brokerages bet on a Nifty recovery toward 28,000-30,000 by the end of 2027</h3>
+        <p>After 2026&rsquo;s losing year, several brokerages are forecasting a rebound: ICICI Direct targets Nifty at 30,000 and Sensex near 1,00,000 by December 2027, Emkay Research sees Nifty at 29,500, and Nomura, Goldman Sachs and JPMorgan cluster their targets between 28,000 and 29,000. The case rests on an expected earnings recovery, resilient domestic demand and hoped-for FII inflows returning.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Every one of these targets implies a double-digit gain from current levels &mdash; which only makes sense if the FII selling that drove 2026&rsquo;s losses actually reverses.</p>
+        <span class="src"><a href="https://www.equentis.com/blog/stock-market-outlook-2027-can-nifty-rise-10-15-mihir-vora-anand-rathi-and-other-experts-weigh-in/" target="_blank" rel="noopener">Equentis &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-3">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-4">
+      <span class="dot"></span>
+      <div>
+        <h3>Japan&rsquo;s Nikkei closes out 2026 at a record year-end high above 61,000, up 21.3% for the year</h3>
+        <p>The Nikkei 225 rose 304.65 points (0.50%) to 61,060.46 on December 30, its highest-ever year-end close, finishing 2026 up 21.3% after a choppy December that saw it swing between roughly 58,033 and 61,439. Hong Kong&rsquo;s Hang Seng gained 1.1% to 22,744.52 the same day, even as South Korea&rsquo;s Kospi fell 1.6% on renewed US chip-export-control concerns.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> Japan&rsquo;s market closing out the year at a record while India logs its worst year since 2015 is as clean a split-screen as 2026 offers for how differently gains have landed across Asia.</p>
+        <span class="src"><a href="https://www.wpxi.com/news/business/asian-shares-advance/XYQATFWN3I6JNKSOUYLHPABKVA/" target="_blank" rel="noopener">AP via WPXI &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-4">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-story-id="mkt-5">
+      <span class="dot"></span>
+      <div>
+        <h3>Crude tumbles on a surprise US stockpile build but still heads for its best year since 2021</h3>
+        <p>Brent crude fell 2.62% to $87.03 a barrel and US WTI dropped 3.26% to $76.36 on December 30 after a surprise 5-million-barrel build in US crude stocks. Even after that slide, both benchmarks were on track for their best annual gains since 2021, with Brent up roughly 43% and WTI up about 33% for 2026, after the mid-year US-Israel-Iran conflict sent prices spiking.</p>
+        <p class="takeaway"><span class="takeaway-label">Takeaway</span> A single surprise inventory number erasing days of gains shows how little cushion is left in a market still pricing in real Middle East supply risk.</p>
+        <span class="src"><a href="https://investinglive.com/commodities/oil-falls-3-with-brent-near-87-as-us-crude-stocks-jump-by-5-million-barrels/" target="_blank" rel="noopener">Investing Live &rarr;</a></span>
+
+        <div class="vote-row" data-vote-key="mkt-5">
+          <button type="button" class="vote-btn vote-like" data-vote="like" aria-label="This was worth reading">&#128077; <span class="vote-count">0</span></button>
+          <button type="button" class="vote-btn vote-dislike" data-vote="dislike" aria-label="Not useful">&#128078; <span class="vote-count">0</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>On the risk you can diversify away, and the risk you can&rsquo;t, via Zerodha Varsity:</strong> Varsity&rsquo;s chapter on risk distinguishes &ldquo;unsystematic risk&rdquo; &mdash; problems specific to one company or sector &mdash; from &ldquo;systematic,&rdquo; market-wide risk. Spreading money across companies and sectors reduces the first kind, with the benefit tapering off past roughly 20-21 holdings, but the second kind &mdash; the sort driven by a Fed decision or a crude-oil shock &mdash; can&rsquo;t be diversified away and has to be hedged instead.
+      <br><span class="src"><a href="https://zerodha.com/varsity/chapter/risk-part-1/" target="_blank" rel="noopener">Zerodha Varsity &rarr;</a></span>
+    </div>
+  </section>
+      <!-- DAILY QUIZ -->
+  <section class="lane quiz" id="quiz" aria-labelledby="quiz-title">
+    <div class="lane-head">
+      <span class="lane-tag">Daily quiz</span>
+      <h2 id="quiz-title">Five questions on today&rsquo;s edition</h2>
+    </div>
+    <div id="quiz-root"></div>
+    <script type="application/json" id="quiz-data">
+{
+  "v": 1,
+  "date": "2027-01-02",
+  "questions": [
+    {
+      "q": "What minimum aggregate AI training-compute spend makes a developer \"large\" under New York's RAISE Act?",
+      "options": [
+        "$100 million",
+        "$10 million",
+        "$50 million",
+        "$500 million"
+      ],
+      "answer": 0,
+      "why": "New York's RAISE Act defines \"large\" frontier AI developers as those with aggregate training-compute spend over $100 million.",
+      "story": "ai-1"
+    },
+    {
+      "q": "Which company agreed to pay a record $1 billion FTC fine over enabling an AI chatbot for kids without consent?",
+      "options": [
+        "Meta",
+        "Microsoft",
+        "OpenAI",
+        "Google"
+      ],
+      "answer": 3,
+      "why": "The FTC announced a proposed $1 billion settlement with Google on Dec 16, 2026, the largest-ever COPPA penalty.",
+      "story": "ai-2"
+    },
+    {
+      "q": "By how much did India's Global Capability Centre additions rise in 2026 versus 2025?",
+      "options": [
+        "24%",
+        "74%",
+        "50%",
+        "100%"
+      ],
+      "answer": 1,
+      "why": "India added 385 new GCC units in 2026, up 74% from 221 in 2025, per the UnearthIQ GCC Radar report.",
+      "story": "biz-2"
+    },
+    {
+      "q": "Why did Mercedes-Benz open a voluntary buyout window instead of laying off German staff?",
+      "options": [
+        "Workers unanimously rejected layoffs",
+        "It wanted to avoid a stock-price hit",
+        "A job-protection pact bars compulsory layoffs until 2034",
+        "German law requires buyouts for automakers"
+      ],
+      "answer": 2,
+      "why": "A German job-protection pact bars Mercedes-Benz from compulsory layoffs until 2034, making voluntary buyouts its main lever.",
+      "story": "biz-4"
+    },
+    {
+      "q": "Roughly what annual gain did Japan's Nikkei 225 post for 2026, closing the year at a record high?",
+      "options": [
+        "21%",
+        "8%",
+        "14%",
+        "30%"
+      ],
+      "answer": 0,
+      "why": "The Nikkei 225 finished 2026 up 21.3%, its highest-ever year-end close.",
+      "story": "mkt-4"
+    }
+  ]
+}
+      </script>
+    <noscript><p>The daily quiz needs JavaScript.</p></noscript>
+  </section>
+  <section class="comments-section" id="comments" data-edition-date="2027-01-02">
+    <h2>Discuss today's edition</h2>
+    <p class="comments-sub">Leave a name (or make one up) and join the conversation. Comments are public and lightly moderated.</p>
+
+    <form class="comment-form" id="comment-form">
+      <input type="text" id="comment-alias" placeholder="Name or alias" maxlength="40" required>
+      <textarea id="comment-text" placeholder="What stood out to you today?" maxlength="500" required></textarea>
+      <button type="submit">Post comment</button>
+      <div class="comment-status" id="comment-status"></div>
+    </form>
+
+    <div class="comments-list" id="comments-list">
+      <p class="comments-empty">Loading comments…</p>
+    </div>
+  </section>
+
+  <!-- Hour Brief Events block (2026-12-26): keep this in daily publishes; it lists upcoming events live from /events/events.json -->
+  <aside class="callout hbe-promo" aria-label="Business events for marketers">
+    <strong>Business events for marketers.</strong> Conferences, expos and summits across India and abroad, by industry, audience and city, with the organiser contacts to pitch for sponsorships. <a href="/events/">Browse upcoming events &rarr;</a>
+    <ul class="hbe-list" id="hbeList"></ul>
+  </aside>
+  <script>
+  (function () {
+    var ul = document.getElementById('hbeList'); if (!ul || !window.fetch) return;
+    fetch('/events/events.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.events) return;
+      var t = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+      var m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var d = function (s) { return +s.slice(8, 10) + ' ' + m[+s.slice(5, 7) - 1]; };
+      j.events.filter(function (e) { return (e.end || e.start) >= t; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).slice(0, 4).forEach(function (e) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = e.url.replace(/^https?:\/\/[^/]+/, ''); a.textContent = e.name;
+        li.appendChild(a); li.appendChild(document.createTextNode(' \u00b7 ' + d(e.start) + (e.end && e.end !== e.start ? '\u2013' + d(e.end) : '') + ' \u00b7 ' + e.city));
+        ul.appendChild(li);
+      });
+    }).catch(function () {});
+  })();
+  </script>
+  <footer class="colophon">
+    The Hour Brief is compiled daily from public reporting, newsletters and market data, with every summary linked back to its original source. AI &amp; Tech and Product &amp; Business draw on general technology and business press; Stock Market data covers NSE/BSE and US indices via public market reports. <a href="../about.html" target="_blank" rel="noopener">How this is made →</a> · <a href="/events/">Business events for marketers</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy</a>
+    <div class="disclaimer contact-us">
+      <strong style="color:var(--ink)">Contact us:</strong> corrections, feedback or app support &mdash; <a href="mailto:milindroy101292@gmail.com">milindroy101292@gmail.com</a> &middot; <a href="/contact.html">Contact page</a>
+    </div>
+    <div class="disclaimer">
+      New edition every morning. <a href="../feed.xml" target="_blank" rel="noopener">Subscribe via RSS</a> to get each edition in your reader of choice (Feedly, NetNewsWire, Reeder, Inoreader, etc.) — no email or account needed.
+    </div>
+    <div class="disclaimer">
+      Nothing here is investment advice. Market figures are for information and discussion only — verify with a live data source before acting, and consult a licensed advisor for anything you're putting money behind.
+    </div>
+    <div class="disclaimer">
+      Written and published automatically each morning. Milind reads the Stock Market section after it publishes and fixes errors; fixes are noted on the story and listed in the <a href="/corrections.html">corrections log</a>.
+    </div>
+    <div class="disclaimer launch-badges" style="margin-top:12px">
+      <a href="https://productsfarm.com/product/the-hour-brief" target="_blank"><img src="https://productsfarm.com/api/badge/the-hour-brief" alt="The Hour Brief on ProductsFarm" width="220" height="48" /></a>
+    </div>
+  </footer>
+
+  </div>
+
+</div>
+<script>
+(function () {
+  var page = document.querySelector('.page');
+  var editionDate = page ? page.getAttribute('data-edition-date') : '';
+
+  // ---- Archive banner accuracy check ----
+  // Only present on archive/<date>.html pages. If this date turns out to still
+  // be the latest edition (not yet superseded), the "archived" framing is
+  // misleading — swap it for a neutral permalink note instead.
+  var archiveBanner = document.querySelector('.archive-banner');
+  if (archiveBanner && editionDate) {
+    fetch('../editions.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.editions || !data.editions.length) return;
+        var latest = data.editions[data.editions.length - 1];
+        if (latest && latest.date === editionDate) {
+          archiveBanner.innerHTML = '📌 This is also today’s latest edition — permanently linked here. <a href="./" target="_blank" rel="noopener">Browse all editions</a>';
+        }
+      })
+      .catch(function () {});
+  }
+
+  // ---- Scrollspy tabs ----
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
+  var spySections = ['ai', 'biz', 'mkt']
+    .map(function (id) { return document.getElementById(id); })
+    .filter(Boolean);
+  if (navLinks.length && spySections.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-88px 0px -70% 0px', threshold: 0 });
+    spySections.forEach(function (s) { spy.observe(s); });
+  }
+
+  function voteKey(storyId) { return editionDate + ':' + storyId; }
+  function votedFlagKey(storyId) { return 'hb-voted-' + voteKey(storyId); }
+
+  // ---- Votes ----
+  var voteRows = Array.prototype.slice.call(document.querySelectorAll('.vote-row[data-vote-key]'));
+  if (voteRows.length) {
+    var ids = voteRows.map(function (r) { return voteKey(r.getAttribute('data-vote-key')); });
+    fetch('/api/vote?ids=' + encodeURIComponent(ids.join(',')))
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (counts) {
+        voteRows.forEach(function (row) {
+          var storyId = row.getAttribute('data-vote-key');
+          var c = counts[voteKey(storyId)] || { like: 0, dislike: 0 };
+          setCounts(row, c.like, c.dislike);
+          applyVotedState(row, storyId);
+        });
+      })
+      .catch(function () {});
+
+    voteRows.forEach(function (row) {
+      var storyId = row.getAttribute('data-vote-key');
+      applyVotedState(row, storyId);
+      row.querySelectorAll('.vote-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (localStorage.getItem(votedFlagKey(storyId))) return;
+          var type = btn.getAttribute('data-vote');
+          btn.disabled = true;
+          fetch('/api/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: voteKey(storyId), type: type })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              setCounts(row, data.like, data.dislike);
+              localStorage.setItem(votedFlagKey(storyId), type);
+              applyVotedState(row, storyId);
+            })
+            .catch(function () { btn.disabled = false; });
+        });
+      });
+    });
+  }
+
+  function setCounts(row, like, dislike) {
+    var likeEl = row.querySelector('.vote-like .vote-count');
+    var dislikeEl = row.querySelector('.vote-dislike .vote-count');
+    if (likeEl) likeEl.textContent = like != null ? like : 0;
+    if (dislikeEl) dislikeEl.textContent = dislike != null ? dislike : 0;
+  }
+
+  function applyVotedState(row, storyId) {
+    var voted = localStorage.getItem(votedFlagKey(storyId));
+    row.querySelectorAll('.vote-btn').forEach(function (btn) {
+      var type = btn.getAttribute('data-vote');
+      btn.classList.toggle('voted-' + type, voted === type);
+      btn.disabled = !!voted;
+    });
+  }
+
+  // ---- Comments ----
+  var list = document.getElementById('comments-list');
+  var form = document.getElementById('comment-form');
+  var status = document.getElementById('comment-status');
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderComments(comments) {
+    if (!list) return;
+    if (!comments || !comments.length) {
+      list.innerHTML = '<p class="comments-empty">No comments yet — be the first.</p>';
+      return;
+    }
+    list.innerHTML = comments.map(function (c) {
+      var when = '';
+      try { when = new Date(c.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      return '<div class="comment-item"><span class="comment-alias">' + escapeHtml(c.alias) +
+        '</span><span class="comment-time">' + when + '</span>' +
+        '<p class="comment-text">' + escapeHtml(c.text) + '</p></div>';
+    }).join('');
+  }
+
+  if (list && editionDate) {
+    fetch('/api/comments?date=' + encodeURIComponent(editionDate))
+      .then(function (r) { return r.ok ? r.json() : { comments: [] }; })
+      .then(function (data) { renderComments(data.comments); })
+      .catch(function () { list.innerHTML = '<p class="comments-empty">Couldn\'t load comments right now.</p>'; });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var alias = document.getElementById('comment-alias').value.trim();
+      var text = document.getElementById('comment-text').value.trim();
+      if (!text) return;
+      var btn = form.querySelector('button');
+      btn.disabled = true;
+      status.textContent = 'Posting…';
+      fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: editionDate, alias: alias, text: text })
+      })
+        .then(function (r) {
+          if (r.status === 429) { status.textContent = "You're commenting a bit fast — try again in a bit."; throw new Error('rate limited'); }
+          if (!r.ok) { status.textContent = 'Something went wrong — try again.'; throw new Error('failed'); }
+          return r.json();
+        })
+        .then(function (data) {
+          status.textContent = '';
+          document.getElementById('comment-text').value = '';
+          var empty = list.querySelector('.comments-empty');
+          if (empty) list.innerHTML = '';
+          var when = '';
+          try { when = new Date(data.comment.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+          var el = document.createElement('div');
+          el.className = 'comment-item';
+          el.innerHTML = '<span class="comment-alias">' + escapeHtml(data.comment.alias) +
+            '</span><span class="comment-time">' + when + '</span>' +
+            '<p class="comment-text">' + escapeHtml(data.comment.text) + '</p>';
+          list.insertBefore(el, list.firstChild);
+        })
+        .catch(function () {})
+        .finally(function () { btn.disabled = false; });
+    });
+  }
+})();
+</script>
+</body>
+</html>

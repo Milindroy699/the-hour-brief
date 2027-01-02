@@ -5,7 +5,14 @@
   <link href="https://the-hour-brief.vercel.app/feed.xml" rel="self"/>
   <link href="https://the-hour-brief.vercel.app/"/>
   <id>https://the-hour-brief.vercel.app/</id>
-  <updated>2027-01-01T02:55:00Z</updated>
+  <updated>2027-01-02T02:55:00Z</updated>
+  <entry>
+    <title>Edition 137 — 2 January 2027</title>
+    <link href="https://the-hour-brief.vercel.app/archive/2027-01-02.html"/>
+    <id>https://the-hour-brief.vercel.app/archive/2027-01-02.html</id>
+    <updated>2027-01-02T02:55:00Z</updated>
+    <summary type="text">AI &amp; Tech: New state AI-safety laws from New York to California take effect across the US today as Google agrees to pay a record $1 billion FTC fine over enabling Gemini for children without parental consent, even as Anthropic discloses it pushed back pretraining of its next frontier model over its own rising AI-research-risk concerns, Microsoft moves its full post-quantum encryption deadline two years earlier to counter AI-accelerated threats, and Agility Robotics readies an Nvidia-powered humanoid prototype for its CES debut next week. Product &amp; Business: India's Global Capability Centre boom adds 385 new units in 2026 and vehicle registrations jump nearly 20% in December even as Spotify cuts 400 jobs and Mercedes-Benz opens a buyout window for over 30,000 German staff, US holiday shoppers deliver retailers' best season since 2022, bankers bet 2027 tops a record $5.1 trillion year for global dealmaking, and product voice Jeff Patton argues AI still hasn't changed what actually makes a product worth using. Stock Market: Sensex and Nifty close out 2026 as their worst calendar year since 2015 even as Wall Street extends a three-day slide on Fed rate-hike fears, Japan's Nikkei ends the year at a record above 61,000, crude tumbles on a surprise US stockpile build, and brokerages bet on a Nifty recovery toward 28,000-30,000 in 2027.</summary>
+  </entry>
   <entry>
     <title>Edition 136 — 1 January 2027</title>
     <link href="https://the-hour-brief.vercel.app/archive/2027-01-01.html"/>
@@ -208,12 +215,5 @@
     <id>https://the-hour-brief.vercel.app/archive/2026-12-04.html</id>
     <updated>2026-12-04T02:55:00Z</updated>
     <summary type="text">AI &amp; Tech: Jensen Huang tells the Senate Nvidia chips may have reached China through supply-chain gaps as the hearing ends with a subpoena for Commerce Secretary Howard Lutnick, even as Anthropic's own research dents confidence in the post-quantum encryption standards eight tech giants just asked the NSA to help everyone move past, AI inference startup Baseten raises $3 billion at a $30 billion valuation, Bernie Sanders declares AI a "national emergency" on the Senate floor, New Mexico becomes the third state in two weeks to sue xAI over Grok-generated child sexual abuse material, and Amazon releases Ergo, its first homegrown open-weight model. Product &amp; Business: Bombay High Court declines to block Tata Sons' board meeting as the RBI files its own caveat in the listing case, as Kalyan Krishnamurthy's 11-year run as Flipkart CEO ends today, Bengaluru's Soket AI closes a $27 million seed built mostly from government compute credits, Swiggy shares slide toward a 52-week low as early backer Accel sells down its stake, even as Blinkit becomes the first major quick-commerce platform to turn profitable per order while Zepto and Instamart still bleed, PB Fintech swings on a regulator's looming December 31 deadline, and Indian startup funding rebounds 26% to $857 million in November, concentrated mostly in Bengaluru. Stock Market: RBI's rate-setting panel announces its decision today at 10am IST, with consensus pointing to a 25-point hike to 5.75%, as Sensex and Nifty fall for a third straight session into the verdict, even as Wall Street splits overnight with chip-sector jitters snapping the Dow's seven-session win streak while cybersecurity stocks rally on this week's NSA encryption warning.</summary>
-  </entry>
-  <entry>
-    <title>Edition 107 — 3 December 2026</title>
-    <link href="https://the-hour-brief.vercel.app/archive/2026-12-03.html"/>
-    <id>https://the-hour-brief.vercel.app/archive/2026-12-03.html</id>
-    <updated>2026-12-03T02:55:00Z</updated>
-    <summary type="text">AI &amp; Tech: Nvidia CEO Jensen Huang testifies before the Senate today after a week of unsatisfied House grilling over the company's China ties, as OpenAI pushes its always-on Dots agent down to ChatGPT's $20 Plus tier, Microsoft's 60,000 employees face this week's deadline to decide on its buyout offer, and Anthropic launches a new AWS platform letting enterprise customers keep Claude's processing inside their own walls. Product &amp; Business: Tata Sons wins in-principle approval for a ₹10,000-crore-plus Air India capital infusion as the airline's losses more than double, as EV battery-swap startup Baaz raises a ₹46-crore Series B, India's top IT firms spend a record $7.5 billion on acquisitions to close AI capability gaps, Encube Ethicals clears SEBI's nod for a ₹3,000-crore IPO on a 75% profit jump, and Silicon Valley Product Group's Marty Cagan says AI's impact on product management is still the hardest question in the room. Stock Market: Sensex and Nifty extend losses to a second straight session as crude prices surge and the RBI's rate decision looms tomorrow, even as both FIIs and DIIs turn net buyers and Wall Street splits overnight between a seven-session Dow win streak and chip-led Nasdaq weakness, with Tata Sons' IPO push now moving to an RBI review against a December 10 deadline.</summary>
   </entry>
 </feed>
