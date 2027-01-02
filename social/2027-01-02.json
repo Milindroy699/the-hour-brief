@@ -1,0 +1,104 @@
+{
+  "date": "2027-01-02",
+  "edition": 137,
+  "lane": "ai",
+  "storyId": "ai-3",
+  "storyTitle": "Anthropic delays pretraining of its next frontier model after raising its own AI-research risk rating",
+  "insight": "A top AI lab delayed its next model because it trusts its own safety tests less, not because a rival got ahead.",
+  "linkedin": "A top AI lab delayed its own model. Not for competitive reasons.\n\nAnthropic raised its automated AI R&D risk rating from \"low\" to \"uncertain\" and pushed back pretraining of its next frontier model by at least six weeks.\n\nIt can't rule out catastrophic risk from AI automating its own research, so it wants stronger security and alignment testing first.\n\nIf safety doubts can move a release date, governance belongs on your roadmap.\n\nToday's full brief 👉 https://the-hour-brief.vercel.app/e/2027-01-02\n\n#AI #AISafety #Tech",
+  "status": "A top AI lab delayed its next model because it trusts its own safety tests less. Not a rival, not a deadline. Today's brief 👉 https://the-hour-brief.vercel.app/e/2027-01-02",
+  "push": {
+    "title": "An AI lab hit pause on its own model",
+    "body": "Anthropic delayed its next model by 6+ weeks: it can't rule out catastrophic AI-research risk."
+  },
+  "page": "Edition 137 of The Hour Brief opens 2027 with AI governance moving to the front: new state AI-safety laws from New York to California take effect today, Google agrees to a record $1 billion FTC fine over Gemini for children, and Anthropic pushed back pretraining of its next frontier model over its own risk concerns.\n\nAI & Tech: Microsoft moves its post-quantum encryption deadline two years earlier.\n\nBusiness: India added 385 new Global Capability Centres in 2026, up 74%, while Spotify cuts 400 jobs and Mercedes-Benz opens a buyout window for over 30,000 staff.\n\nMarkets: Sensex and Nifty close 2026 as their worst year since 2015, while Japan's Nikkei ends the year at a record above 61,000.\n\nRead it in seven minutes, free.\n\n#AI #Business #IndianMarkets",
+  "x": "A top AI lab delayed its own model. Not for a rival.\n\nAnthropic can no longer rule out catastrophic risk from AI automating its own research, so pretraining slips six weeks or more.\n\nhttps://the-hour-brief.vercel.app/e/2027-01-02",
+  "xpack": {
+    "thread": [
+      "India's stock market just had its worst year since 2015. Nifty fell about 3%, while Japan's Nikkei rose 21.3% to a record. Here's what mattered today 👇",
+      "Anthropic pushed back pretraining of its next big model by at least six weeks. It says it can no longer rule out catastrophic risk from AI doing its own research. A lab slowing down because it trusts its tests less is new.",
+      "Google agreed to pay $1 billion, the biggest fine ever under the US child-privacy law COPPA. The FTC says Gemini was switched on by default for kids without proper parental consent. \"On by default\" now has a price tag.",
+      "India added 385 new Global Capability Centres in 2026, up 74% from 221 the year before. That's about 2.15 lakh new jobs. Hyderabad beat Bengaluru in new centres.",
+      "Mercedes-Benz opened a buyout window for over 30,000 German staff, with payouts up to €422,000. A job pact bars layoffs until 2034, so it's paying people to leave instead.",
+      "Sensex and Nifty ended 2026 down, the first annual loss since 2015. FIIs sold over ₹1 lakh crore. Brokerages still see Nifty at 28,000-30,000 by end of 2027, which only works if that selling reverses.",
+      "The day in one line: AI got rules, Indian hiring boomed, and Indian stocks paid for foreign selling. Full brief, free: https://the-hour-brief.vercel.app/e/2027-01-02"
+    ],
+    "posts": [
+      {
+        "time": "15:00",
+        "text": "Google will pay $1 billion, the largest COPPA fine ever.\n\nThe FTC says it turned Gemini on for kids' accounts by default, without proper parental consent. Google must also add a parental off-switch.\n\nhttps://the-hour-brief.vercel.app/s/2027-01-02/ai-2"
+      },
+      {
+        "time": "18:00",
+        "text": "Global deal-making hit a record $5.1 trillion in 2026.\n\nBut megadeals over $5 billion drove about three-quarters of the rise. Take them out and it looks much calmer.\n\nhttps://the-hour-brief.vercel.app/s/2027-01-02/biz-7"
+      }
+    ],
+    "poll": {
+      "question": "By how much did India's new Global Capability Centres rise in 2026 versus 2025?",
+      "options": [
+        "24%",
+        "74%",
+        "50%",
+        "100%"
+      ],
+      "answer": "The answer: 74%. India added 385 new GCC units in 2026, up from 221 in 2025, per the UnearthIQ GCC Radar report. https://the-hour-brief.vercel.app/s/2027-01-02/biz-2"
+    },
+    "replies": {
+      "facts": [
+        "New York's RAISE Act, live since January 1, makes big AI labs report safety incidents within 72 hours, with fines up to $1 million per violation.",
+        "Google's $1 billion FTC settlement is the largest ever under COPPA, the US children's privacy law.",
+        "Anthropic moved its automated AI R&D risk rating from \"low\" to \"uncertain\" and delayed pretraining by at least six weeks.",
+        "Microsoft now wants its key products on post-quantum encryption by end of 2027, two years earlier than the 2029 plan.",
+        "India added 385 new GCCs in 2026, up 74% from 221 in 2025. Hyderabad opened 48 of the last year's 124 centres.",
+        "Mercedes-Benz can't lay off German staff until 2034, so it's offering buyouts of up to €422,000 to over 30,000 people.",
+        "US holiday retail grew 5.7%, its best since 2022. E-commerce grew 13.7% while in-store grew 2.9%.",
+        "Nifty ended 2026 down about 3%, its first annual loss since 2015, while Japan's Nikkei rose 21.3% to a record year-end close."
+      ],
+      "searches": [
+        "Nifty",
+        "Anthropic delay",
+        "Google FTC fine",
+        "GCC India"
+      ]
+    },
+    "formats": [
+      {
+        "id": "S9",
+        "goal": "save",
+        "text": "What felt normal, and isn't now:\n\n1. Indian stocks rising every year since 2016. 2026 broke it.\n2. Layoffs. Mercedes must pay people to leave.\n3. Kids' chatbots on by default. Google owes $1B.\n4. Labs policing themselves. New York wants reports in 72 hours.",
+        "sendsTo": "a friend who follows markets and tech and keeps lists of things that changed"
+      },
+      {
+        "id": "R2",
+        "goal": "reply",
+        "text": "AI rules felt like a someday problem.\n\nToday: New York makes big AI labs report safety incidents within 72 hours. Google owes $1 billion over Gemini for kids. Anthropic delayed a model over its own risk rating.\n\nWhat's being ignored right now?",
+        "sendsTo": "a friend who works in AI or product and argues about regulation"
+      },
+      {
+        "id": "X3",
+        "goal": "reach",
+        "text": "Shipping features is becoming disposable. Knowing what's worth building is the new moat.\n\nJeff Patton says building software got easy, but picking the right problem didn't. AI often just lets teams do the wrong things faster.",
+        "sendsTo": "a product manager friend who shares takes on AI and building",
+        "reply": "More on Patton's point, from today's brief: https://the-hour-brief.vercel.app/s/2027-01-02/biz-8"
+      }
+    ]
+  },
+  "leaders": {
+    "id": "principles-2026-11-23-2",
+    "category": "principles",
+    "title": "The Sublime You Stopped Noticing: Why Wonder Fades When Everything Is Easy",
+    "post": "Almost no one before 1930 saw the earth from an airplane window. Now we scroll through the flight.\n\nRobert Greene argues wonder is a perishable capacity: the easier an experience, the less we feel its value.\n\nHe points to Marcus Aurelius, who imagined the view from above but could hardly climb higher than the Acropolis.\n\nThe essay also tests where Greene's claim breaks, and offers a two-minute weekly drill to restore awe.\n\nRead the full breakdown 👉 https://the-hour-brief.vercel.app/leaders.html#a=principles-2026-11-23-2\n\n#Stoicism #Mindset #Attention",
+    "hooks": [
+      "Best Hour Brief essay I read this week, and it also shows where the idea breaks.",
+      "Almost no one before the 1930s saw the earth from an airplane window. You probably ignored it on your last flight.",
+      "You are not bored of life. You are numb to things that would have stunned someone in 1900.",
+      "When did you last look out of the window on a flight?"
+    ],
+    "email": {
+      "subject": "Why the airplane window stopped amazing you",
+      "preview": "Robert Greene on why ease dulls wonder, and a two-minute drill to bring it back.",
+      "intro": "Almost no one before 1930 saw the earth from an airplane window. Today nearly everyone has, and we scroll through the flight. In a Daily Stoic conversation with Ryan Holiday, Robert Greene argues that wonder is a perishable capacity: the less effort an experience costs, the less we feel it. Our analysis says the idea holds as a modest claim about attention, but breaks when it blames depression on lost wonder. The use-it-at-work point: pick one thing a week that would have astonished someone in 1900 and give it two screen-free minutes.\n\nRead it 👉 https://www.thehourbrief.com/voices/principles-2026-11-23-2.html?src=voices-email\nDaily brief by 7 AM 👉 https://www.thehourbrief.com/app?src=voices-email"
+    }
+  },
+  "generatedAt": "2027-01-02T01:48:10.000Z"
+}
